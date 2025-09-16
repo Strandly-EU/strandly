@@ -56,24 +56,18 @@ export type PwaSkill = {
   icon?: string;
 };
 
-// In dev we rely on the Vite proxy at /api so it works on localhost and LAN.
-// In prod we use the public Render URL directly.
-const DIRECTUS_URL = "https://strandly.onrender.com";
+// Always target the same-site reverse proxy. In dev, Vite proxies /api → Directus;
+// in production, Cloudflare/Netlify route /api → Directus. This avoids CORS and
+// keeps credentials httpOnly.
+const DIRECTUS_URL = "/api";
 export const DIRECTUS_BASE_URL = DIRECTUS_URL;
 
 // Debug logging
 console.log("DIRECTUS_URL:", DIRECTUS_URL);
 console.log("VITE_DIRECTUS_URL env:", import.meta.env.VITE_DIRECTUS_URL);
 console.log("DEV mode:", import.meta.env.DEV);
-let DIRECTUS_TOKEN: string | undefined = import.meta.env.VITE_DIRECTUS_TOKEN as string | undefined;
-// Fallbacks for local/dev use without rebuilding
-try {
-  if (!DIRECTUS_TOKEN && typeof window !== 'undefined') {
-    DIRECTUS_TOKEN = (window as any).__DIRECTUS_TOKEN__ || localStorage.getItem('DIRECTUS_TOKEN') || undefined;
-  }
-} catch (_) {
-  // ignore storage access errors
-}
+// Do not use client-side tokens in production; the reverse proxy + httpOnly cookies should be used.
+let DIRECTUS_TOKEN: string | undefined = undefined;
 
 export function toAssetUrl(fileId?: string | null): string | undefined {
   if (!fileId) return undefined;
