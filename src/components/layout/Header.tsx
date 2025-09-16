@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, X, MapPin, User, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { UserMenu } from "@/components/auth/UserMenu";
 
 export const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -75,13 +76,7 @@ export const Header = () => {
             className="hidden md:flex items-center space-x-4"
             style={{ fontFamily: "'Open Sans', Arial, sans-serif" }}
           >
-            <Button variant="outline" size="sm" className="font-bold" style={{ fontFamily: "'Open Sans', Arial, sans-serif" }}>
-              <User className="h-4 w-4 mr-2" />
-              <span className="font-bold" style={{ fontFamily: "'Open Sans', Arial, sans-serif" }}>Log In</span>
-            </Button>
-            <Button variant="hero" size="sm" className="font-bold" style={{ fontFamily: "'Open Sans', Arial, sans-serif" }}>
-              <span className="font-bold" style={{ fontFamily: "'Open Sans', Arial, sans-serif" }}>Sign Up</span>
-            </Button>
+            <UserMenu />
           </div>
 
           {/* Mobile Menu Button */}
@@ -129,14 +124,8 @@ export const Header = () => {
             >
               Blog
             </a>
-            <div className="flex flex-col space-y-2 pt-4">
-              <Button variant="outline" size="sm" className="font-bold" style={{ fontFamily: "'Open Sans', Arial, sans-serif" }}>
-                <User className="h-4 w-4 mr-2" />
-                <span className="font-bold" style={{ fontFamily: "'Open Sans', Arial, sans-serif" }}>Log In</span>
-              </Button>
-              <Button variant="hero" size="sm" className="font-bold" style={{ fontFamily: "'Open Sans', Arial, sans-serif" }}>
-                <span className="font-bold" style={{ fontFamily: "'Open Sans', Arial, sans-serif" }}>Sign Up</span>
-              </Button>
+            <div className="pt-4">
+              <UserMenu />
             </div>
           </nav>
         </div>

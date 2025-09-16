@@ -83,7 +83,7 @@ export function toAssetUrl(fileId?: string | null): string | undefined {
   return url.toString();
 }
 
-async function get<T>(path: string, params?: Record<string, string | number | boolean>) {
+async function get<T>(path: string, params?: Record<string, string | number | boolean>): Promise<T> {
   let baseUrl = DIRECTUS_URL;
   if (import.meta.env.DEV && baseUrl.startsWith('/')) {
     baseUrl = window.location.origin + baseUrl;
@@ -96,21 +96,31 @@ async function get<T>(path: string, params?: Record<string, string | number | bo
     url.searchParams.set("access_token", DIRECTUS_TOKEN);
   }
   console.log("Fetching from URL:", url.toString());
-  const res = await fetch(url.toString(), {
-    method: 'GET',
-    mode: 'cors',
-    headers: {
-      Accept: "application/json",
-      'Content-Type': 'application/json',
-    },
-  });
-  console.log("Response status:", res.status);
-  if (!res.ok) {
-    throw new Error(`Directus error ${res.status}: ${res.statusText}`);
+  
+  try {
+    const res = await fetch(url.toString(), {
+      method: 'GET',
+      mode: 'cors',
+      headers: {
+        Accept: "application/json",
+        'Content-Type': 'application/json',
+      },
+    });
+    console.log("Response status:", res.status);
+    if (!res.ok) {
+      throw new Error(`Directus error ${res.status}: ${res.statusText}`);
+    }
+    const json = await res.json();
+    console.log("API response:", json);
+    return (json.data ?? []) as T;
+  } catch (error) {
+    console.error("API fetch failed:", error);
+    // Return empty array for list endpoints
+    if (path.includes('/items/')) {
+      return [] as T;
+    }
+    throw error;
   }
-  const json = await res.json();
-  console.log("API response:", json);
-  return (json.data ?? []) as T;
 }
 
 const stylistFields = "id,ratings,bio,badges,cover_image,location_address,location_city,location_country,location_latitude,location_longitude,social_instagram,social_tiktok,social_facebook,social_whatsapp,social_website,booking_url,is_featured,availability,service_group_order,skills,portfolio,portfolio.directus_files_id,profile.first_name,profile.last_name,profile.avatar";
