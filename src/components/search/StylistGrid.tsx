@@ -1,0 +1,147 @@
+import { Button } from "@/components/ui/button";
+import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
+import { usePwaStylists } from "@/hooks/use-directus";
+import { Skeleton } from "@/components/ui/skeleton";
+import { toAssetUrl } from "@/lib/directus";
+
+interface StylistGridProps {
+  columns?: 3 | 4;
+  query?: string;
+  location?: string;
+}
+
+// No placeholder data: rely strictly on API responses
+
+export const StylistGrid = ({ columns = 4, query, location }: StylistGridProps) => {
+  const handleBookNow = (stylist: Stylist) => {
+    console.log("Booking stylist:", stylist.name);
+    // TODO: Implement booking logic
+  };
+
+  const handleToggleFavorite = (stylistId: string) => {
+    console.log("Toggling favorite for stylist:", stylistId);
+    // TODO: Implement favorite toggle logic
+  };
+
+  const { data: remoteStylists = [], isLoading, isError, error } = usePwaStylists();
+
+  // Debug logging
+  console.log("Remote stylists:", remoteStylists);
+  console.log("Is loading:", isLoading);
+  console.log("Is error:", isError);
+  console.log("Error details:", error);
+
+  // Map Directus data
+  const mapped: Stylist[] = remoteStylists.map((s: any) => {
+    const fullName = s?.profile ? [s.profile.first_name, s.profile.last_name].filter(Boolean).join(" ") : undefined;
+    const profileImage = toAssetUrl(s?.profile?.avatar);
+    const coverImage = toAssetUrl(s?.cover_image);
+    return {
+      id: s.id,
+      name: fullName || undefined,
+      location: [s.location_address, s.location_city, s.location_country].filter(Boolean).join(", ") || undefined,
+      rating: typeof s.ratings === 'number' ? s.ratings : undefined,
+      image: profileImage || coverImage,
+      isTopRated: typeof s.ratings === 'number' ? (s.ratings >= 4.5) : false,
+      isFavorite: false,
+      bio: s.bio,
+      specialties: s.badges,
+      services: s.service_group_order,
+    };
+  });
+
+  const q = (query || "").trim().toLowerCase();
+  const lq = (location || "").trim().toLowerCase();
+  const data = mapped.filter((s) => {
+    const inQuery = q
+      ? [s.name, s.bio, ...(s.specialties || []), ...(s.services || [])]
+          .filter(Boolean)
+          .some((v) => String(v).toLowerCase().includes(q))
+      : true;
+    const inLocation = lq ? (s.location || "").toLowerCase().includes(lq) : true;
+    return inQuery && inLocation;
+  });
+
+  console.log("Mapped data:", data);
+  console.log("Data length:", data.length);
+
+  if (isError) {
+    return (
+      <div className="text-center py-12">
+        <h3 className="text-lg font-display text-red-500 mb-2">Error Loading Stylists</h3>
+        <p className="font-body text-muted-foreground mb-4">
+          {error?.message || "Failed to load stylists. Please try again."}
+        </p>
+        <Button 
+          variant="outline" 
+          onClick={() => window.location.reload()}
+          className="font-body"
+        >
+          Retry
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Results Header */}
+      <div className="flex items-center justify-between">
+        <p className="font-body text-muted-foreground">
+          {isLoading ? 'Loading stylists…' : data.length > 0 ? `Showing ${data.length} stylists` : 'No stylists available'}
+        </p>
+        <select className="font-body text-sm border border-input bg-background rounded-md px-3 py-1">
+          <option>Sort by: Relevance</option>
+          <option>Sort by: Rating</option>
+          <option>Sort by: Price: Low to High</option>
+          <option>Sort by: Price: High to Low</option>
+          <option>Sort by: Distance</option>
+        </select>
+      </div>
+
+      {/* Loading State */}
+      {isLoading && (
+        <div className={
+          columns === 3
+            ? "grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+            : "grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        }>
+          {Array.from({ length: 8 }).map((_, i) => (
+            <Skeleton key={i} className="h-80 w-full rounded-3xl" />
+          ))}
+        </div>
+      )}
+
+      {/* Stylists Grid */}
+      {!isLoading && (
+        <div className={
+          columns === 3
+            ? "grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+            : "grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        }>
+          {data.length === 0 ? (
+            <div className="col-span-full text-center py-12">
+              <h3 className="text-lg font-display text-muted-foreground mb-2">No Stylists Found</h3>
+              <p className="font-body text-muted-foreground">
+                Try adjusting your search criteria or check back later.
+              </p>
+            </div>
+          ) : (
+            data
+              .map((stylist) => (
+                <StylistCard
+                  key={stylist.id}
+                  stylist={stylist}
+                  onBookNow={handleBookNow}
+                  onToggleFavorite={handleToggleFavorite}
+                />
+              ))
+          )}
+        </div>
+      )}
+
+      {/* Load More (disabled until backend pagination is wired) */}
+      {!isLoading && data.length > 0 ? null : null}
+    </div>
+  );
+};

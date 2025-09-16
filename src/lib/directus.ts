@@ -1,0 +1,173 @@
+export type PwaStylist = {
+  id: number;
+  ratings?: number;
+  bio?: string;
+  badges?: string[];
+  cover_image?: string;
+  location_address?: string;
+  location_city?: string;
+  location_country?: string;
+  location_latitude?: string;
+  location_longitude?: string;
+  social_instagram?: string;
+  social_tiktok?: string;
+  social_facebook?: string;
+  social_whatsapp?: string;
+  social_website?: string;
+  booking_url?: string;
+  is_featured?: boolean;
+  availability?: {
+    monday?: { start: string; end: string } | "closed";
+    tuesday?: { start: string; end: string } | "closed";
+    wednesday?: { start: string; end: string } | "closed";
+    thursday?: { start: string; end: string } | "closed";
+    friday?: { start: string; end: string } | "closed";
+    saturday?: { start: string; end: string } | "closed";
+    sunday?: { start: string; end: string } | "closed";
+  };
+  service_group_order?: string[];
+  skills?: number[];
+  portfolio?: Array<string | { id?: string; directus_files_id?: string; file?: string }> | null;
+  profile?: {
+    first_name?: string;
+    last_name?: string;
+    avatar?: string;
+  } | null;
+};
+
+export type PwaService = {
+  id: number;
+  name: string;
+  description?: string;
+  price?: number;
+  duration?: string;
+  service_category?: string;
+  tags?: string[];
+  is_popular?: boolean;
+  display_order?: number;
+  stylist_id?: number;
+  cover_image?: string | null;
+};
+
+export type PwaSkill = {
+  id: number;
+  name?: string;
+  slug?: string;
+  icon?: string;
+};
+
+// In dev we rely on the Vite proxy at /api so it works on localhost and LAN.
+// In prod we use the public Render URL directly.
+const DIRECTUS_URL = "https://strandly.onrender.com";
+export const DIRECTUS_BASE_URL = DIRECTUS_URL;
+
+// Debug logging
+console.log("DIRECTUS_URL:", DIRECTUS_URL);
+console.log("VITE_DIRECTUS_URL env:", import.meta.env.VITE_DIRECTUS_URL);
+console.log("DEV mode:", import.meta.env.DEV);
+let DIRECTUS_TOKEN: string | undefined = import.meta.env.VITE_DIRECTUS_TOKEN as string | undefined;
+// Fallbacks for local/dev use without rebuilding
+try {
+  if (!DIRECTUS_TOKEN && typeof window !== 'undefined') {
+    DIRECTUS_TOKEN = (window as any).__DIRECTUS_TOKEN__ || localStorage.getItem('DIRECTUS_TOKEN') || undefined;
+  }
+} catch (_) {
+  // ignore storage access errors
+}
+
+export function toAssetUrl(fileId?: string | null): string | undefined {
+  if (!fileId) return undefined;
+  if (fileId.startsWith('http://') || fileId.startsWith('https://')) return fileId;
+  const url = new URL(`${DIRECTUS_URL}/assets/${fileId}`);
+  if (DIRECTUS_TOKEN) url.searchParams.set('access_token', DIRECTUS_TOKEN);
+  return url.toString();
+}
+
+async function get<T>(path: string, params?: Record<string, string | number | boolean>) {
+  let baseUrl = DIRECTUS_URL;
+  if (import.meta.env.DEV && baseUrl.startsWith('/')) {
+    baseUrl = window.location.origin + baseUrl;
+  }
+  const url = new URL(`${baseUrl}${path}`);
+  if (params) {
+    Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
+  }
+  if (DIRECTUS_TOKEN && !url.searchParams.has("access_token")) {
+    url.searchParams.set("access_token", DIRECTUS_TOKEN);
+  }
+  console.log("Fetching from URL:", url.toString());
+  const res = await fetch(url.toString(), {
+    method: 'GET',
+    mode: 'cors',
+    headers: {
+      Accept: "application/json",
+      'Content-Type': 'application/json',
+    },
+  });
+  console.log("Response status:", res.status);
+  if (!res.ok) {
+    throw new Error(`Directus error ${res.status}: ${res.statusText}`);
+  }
+  const json = await res.json();
+  console.log("API response:", json);
+  return (json.data ?? []) as T;
+}
+
+const stylistFields = "id,ratings,bio,badges,cover_image,location_address,location_city,location_country,location_latitude,location_longitude,social_instagram,social_tiktok,social_facebook,social_whatsapp,social_website,booking_url,is_featured,availability,service_group_order,skills,portfolio,portfolio.directus_files_id,profile.first_name,profile.last_name,profile.avatar";
+
+export const directusApi = {
+  fetchStylists: () =>
+    get<PwaStylist[]>("/items/stylists", {
+      fields: stylistFields,
+      limit: 50,
+    }),
+
+  fetchFeaturedStylists: () =>
+    get<PwaStylist[]>("/items/stylists", {
+      filter: JSON.stringify({ is_featured: { _eq: true } }),
+      fields: stylistFields,
+      sort: "-date_updated,-date_created",
+      limit: 12,
+    }),
+
+  fetchStylist: (id: string) =>
+    get<PwaStylist[]>(`/items/stylists`, {
+      filter: JSON.stringify({ id: { _eq: id } }),
+      fields: stylistFields,
+      limit: 1,
+    }).then((arr) => arr[0]),
+
+  fetchServices: (stylistId: string) =>
+    get<any[]>("/items/services", {
+      filter: JSON.stringify({ stylist_id: { _eq: stylistId }, is_active: { _eq: true } }),
+      fields: "id,name,description,price,duration,service_category,tags,is_popular,display_order",
+      sort: "display_order,price",
+    }),
+
+  fetchAllServices: () =>
+    get<PwaService[]>("/items/services", {
+      filter: JSON.stringify({ is_active: { _eq: true } }),
+      fields: "id,name,description,price,duration,service_category,tags,is_popular,display_order,stylist_id,cover_image",
+      sort: "display_order,name",
+      limit: 200,
+    }),
+
+  fetchReviews: (stylistId: string) =>
+    get<any[]>("/items/reviews", {
+      filter: JSON.stringify({ stylist_id: { _eq: stylistId }, is_verified: { _eq: true } }),
+      fields: "id,rating,comment,customer_name,created_at,service_name,is_featured",
+      sort: "-created_at",
+      limit: 20,
+    }),
+
+  fetchSkillsByIds: (ids: number[]) =>
+    ids.length === 0
+      ? Promise.resolve([] as PwaSkill[])
+      : get<PwaSkill[]>("/items/skills", {
+          filter: JSON.stringify({ id: { _in: ids } }),
+          fields: "id,name,slug,icon",
+          limit: 200,
+        }),
+};
+
+

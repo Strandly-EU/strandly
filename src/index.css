@@ -1,0 +1,212 @@
+@import url('https://fonts.googleapis.com/css2?family=Prata&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    --background: 34 53% 80%;
+    --foreground: 26 100% 10%;
+
+    --card: 34 53% 80%;
+    --card-foreground: 26 100% 10%;
+
+    --popover: 34 53% 80%;
+    --popover-foreground: 26 100% 10%;
+
+    --primary: 26 100% 10%;
+    --primary-foreground: 34 53% 80%;
+
+    --secondary: 34 53% 80%;
+    --secondary-foreground: 26 100% 10%;
+
+    --muted: 34 53% 80%;
+    --muted-foreground: 26 100% 10%;
+
+    --accent: 26 100% 10%;
+    --accent-foreground: 34 53% 80%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 26 100% 10%;
+    --input: 26 100% 10%;
+    --ring: 26 100% 10%;
+
+    --radius: 0.75rem;
+
+    /* Editorial Design Tokens */
+    --warm-beige: 34 53% 80%;
+    --cocoa-brown: 26 100% 10%;
+    --warm-white: 34 53% 80%;
+    --caramel-gold: 26 100% 10%;
+    --soft-caramel: 26 100% 10%;
+    --strandly-gold: 45 45% 55%;
+    
+    /* Gradients */
+    --gradient-warm: linear-gradient(135deg, hsl(var(--caramel-gold)), hsl(var(--soft-caramel)));
+    --gradient-subtle: linear-gradient(180deg, hsl(var(--warm-white)), hsl(var(--warm-beige)));
+
+    /* Typography Scale */
+    --font-display: 'Prata', serif;
+    --font-accent: 'Raleway Dots', cursive;
+    --font-body: 'Open Sans', sans-serif;
+    --font-handwriting: 'Kalam', cursive;
+
+    /* Shadows */
+    --shadow-soft: 0 4px 20px -8px hsl(var(--cocoa-brown) / 0.1);
+    --shadow-elegant: 0 10px 40px -12px hsl(var(--cocoa-brown) / 0.15);
+    --shadow-warm: 0 8px 30px -10px hsl(var(--caramel-gold) / 0.2);
+
+    /* Transitions */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-elegant: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+    --sidebar-background: 35 25% 95%;
+    --sidebar-foreground: 25 28% 26%;
+    --sidebar-primary: 25 28% 26%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 32 45% 65%;
+    --sidebar-accent-foreground: 25 28% 26%;
+    --sidebar-border: 35 15% 88%;
+    --sidebar-ring: 32 45% 65%;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border transition-[var(--transition-smooth)];
+  }
+
+  body {
+    @apply bg-background text-foreground font-['Open_Sans'] antialiased;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-['Prata'] font-normal;
+  }
+  
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    @apply bg-secondary;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    @apply bg-primary rounded-full;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-primary/80;
+  }
+}
+
+@layer components {
+  /* Hero gradient background */
+  .hero-gradient {
+    background: var(--gradient-warm);
+  }
+  
+  /* Warm shadow utilities */
+  .shadow-warm {
+    box-shadow: var(--shadow-warm);
+  }
+  
+  .shadow-soft {
+    box-shadow: var(--shadow-soft);
+  }
+  
+  .shadow-elegant {
+    box-shadow: var(--shadow-elegant);
+  }
+  
+  /* Button glow effect */
+  .button-glow {
+    box-shadow: 0 0 20px hsl(var(--primary) / 0.3);
+  }
+  
+  /* Smooth transitions */
+  .transition-smooth {
+    transition: var(--transition-smooth);
+  }
+  
+  .transition-elegant {
+    transition: var(--transition-elegant);
+  }
+  
+  /* Glass effect */
+  .glass-effect {
+    @apply backdrop-blur-sm bg-white/10 border border-white/20;
+  }
+}
+
+@layer utilities {
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes float {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+    100% { transform: translateY(0); }
+  }
+
+  .animate-fade-in { animation: fade-in 600ms ease forwards; }
+  .animate-slide-up { animation: slide-up 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .animate-float { animation: float 6s ease-in-out infinite; }
+
+  .delay-100 { animation-delay: 100ms; }
+  .delay-200 { animation-delay: 200ms; }
+  .delay-300 { animation-delay: 300ms; }
+}

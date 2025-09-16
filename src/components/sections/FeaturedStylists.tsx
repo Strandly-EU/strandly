@@ -1,0 +1,102 @@
+import { Button } from "@/components/ui/button";
+import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
+
+import { useNavigate } from "react-router-dom";
+import { usePwaFeaturedStylists } from "@/hooks/use-directus";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import { Skeleton } from "@/components/ui/skeleton";
+import { toAssetUrl } from "@/lib/directus";
+
+export const FeaturedStylists = () => {
+  const handleBookNow = (stylist: Stylist) => {
+    console.log("Booking stylist:", stylist.name);
+  };
+  const navigate = useNavigate();
+  const handleToggleFavorite = (stylistId: string) => {
+    console.log("Toggling favorite for stylist:", stylistId);
+  };
+
+  const { data: apiStylists = [], isLoading, isError } = usePwaFeaturedStylists();
+
+  const data: Stylist[] = apiStylists.map((s: any) => {
+    const fullName = s?.profile ? [s.profile.first_name, s.profile.last_name].filter(Boolean).join(" ") : undefined;
+    const profileImage = toAssetUrl(s?.profile?.avatar);
+    const coverImage = toAssetUrl(s?.cover_image);
+    return {
+      id: s.id,
+      name: fullName || undefined,
+      location: [s.location_address, s.location_city, s.location_country].filter(Boolean).join(", ") || undefined,
+      rating: typeof s.ratings === 'number' ? s.ratings : undefined,
+      image: profileImage || coverImage,
+      isTopRated: Boolean(s.is_featured) || (typeof s.ratings === 'number' ? s.ratings >= 4.5 : false),
+      isFavorite: false,
+      bio: s.bio,
+      specialties: s.badges,
+      services: s.service_group_order,
+    };
+  });
+
+  return (
+    <section className="py-16 sm:py-20 bg-background">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-prata font-bold text-foreground mb-4">
+            Featured Stylists
+          </h2>
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+            Discover top-rated Afro hair specialists in your area
+          </p>
+        </div>
+
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className="h-80 w-full rounded-3xl" />
+            ))}
+          </div>
+        ) : data.length === 0 ? (
+          <div className="text-center text-muted-foreground font-body">No featured stylists available.</div>
+        ) : data.length <= 3 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+            {data.map((stylist) => (
+              <StylistCard
+                key={stylist.id}
+                stylist={stylist}
+                onBookNow={handleBookNow}
+                onToggleFavorite={handleToggleFavorite}
+              />
+            ))}
+          </div>
+        ) : (
+          <Carousel className="relative">
+            <CarouselContent>
+              {data.map((stylist) => (
+                <CarouselItem key={stylist.id} className="md:basis-1/2 lg:basis-1/3">
+                  <StylistCard
+                    stylist={stylist}
+                    onBookNow={handleBookNow}
+                    onToggleFavorite={handleToggleFavorite}
+                  />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious className="hidden lg:flex" />
+            <CarouselNext className="hidden lg:flex" />
+          </Carousel>
+        )}
+     {/* Call to Action Button */}
+     <div className="mt-8 animate-slide-up delay-200 flex justify-center">
+        <Button
+          variant="outline"
+          size="xl"
+          className="font-open-sans font-bold border-cocoa-brown text-cocoa-brown hover:bg-cocoa-brown/10 px-8 py-4 text-lg"
+          onClick={() => navigate('/search')}
+        >
+          View All Stylists
+        </Button>
+      </div>
+
+      </div>
+    </section>
+  );
+};
