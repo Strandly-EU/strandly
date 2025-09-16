@@ -11,6 +11,10 @@ export default defineConfig(({ mode }) => ({
       clientPort: 8081,
       port: 8081,
     },
+    // Allow Render preview host to access the dev server
+    allowedHosts: [
+      'strandly-app.onrender.com'
+    ],
     proxy: {
       '/api': {
         target: 'https://strandly.onrender.com',
