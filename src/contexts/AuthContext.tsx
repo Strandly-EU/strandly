@@ -59,33 +59,46 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Helper for same-site cookie-based requests
+  const apiFetch = async <T,>(input: RequestInfo | URL, init?: RequestInit): Promise<T> => {
+    const res = await fetch(input, {
+      ...init,
+      credentials: "include",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        ...(init?.headers || {}),
+      },
+    });
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      throw new Error(text || `Request failed with ${res.status}`);
+    }
+    return (await res.json()) as T;
+  };
+
   // Check for existing session on mount
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        // TODO: Implement token validation with backend
-        const token = localStorage.getItem("strandly_token");
-        if (token) {
-          // Simulate API call to validate token and get user data
-          await new Promise(resolve => setTimeout(resolve, 1000));
-          
-          // For demo purposes, create a mock user
-          // In real implementation, fetch user data from API
-          const mockUser: User = {
-            id: "1",
-            email: "demo@strandly.com",
-            firstName: "Demo",
-            lastName: "User",
-            userType: "client",
-            isVerified: true,
-            createdAt: new Date().toISOString(),
+        const me = await apiFetch<any>("/api/users/me");
+        if (me && me.id) {
+          const mapped: User = {
+            id: String(me.id),
+            email: me.email || me.email_address || "",
+            firstName: me.first_name || me.firstName || me.profile?.first_name || "",
+            lastName: me.last_name || me.lastName || me.profile?.last_name || "",
+            userType: (me.role_key || me.role?.name || "client").toLowerCase().includes("stylist") ? "stylist" : "client",
+            avatar: me.avatar || me.profile?.avatar,
+            isVerified: Boolean(me.verified || me.isVerified),
+            createdAt: me.date_created || new Date().toISOString(),
           };
-          
-          setUser(mockUser);
+          setUser(mapped);
+        } else {
+          setUser(null);
         }
-      } catch (error) {
-        console.error("Auth check failed:", error);
-        localStorage.removeItem("strandly_token");
+      } catch (_) {
+        setUser(null);
       } finally {
         setIsLoading(false);
       }
@@ -97,29 +110,20 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const login = async (email: string, password: string) => {
     setIsLoading(true);
     try {
-      // TODO: Implement actual login API call
-      console.log("Login attempt:", { email, password });
-      
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Mock successful login
-      const mockUser: User = {
-        id: "1",
-        email,
-        firstName: "Demo",
-        lastName: "User",
-        userType: "client",
-        isVerified: true,
-        createdAt: new Date().toISOString(),
+      await apiFetch("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
+      const me = await apiFetch<any>("/api/users/me");
+      const mapped: User = {
+        id: String(me.id),
+        email: me.email || me.email_address || email,
+        firstName: me.first_name || me.profile?.first_name || "",
+        lastName: me.last_name || me.profile?.last_name || "",
+        userType: (me.role_key || me.role?.name || "client").toLowerCase().includes("stylist") ? "stylist" : "client",
+        avatar: me.avatar || me.profile?.avatar,
+        isVerified: Boolean(me.verified),
+        createdAt: me.date_created || new Date().toISOString(),
       };
-      
-      // Store token
-      localStorage.setItem("strandly_token", "mock_token_123");
-      setUser(mockUser);
-      
+      setUser(mapped);
     } catch (error) {
-      console.error("Login failed:", error);
       throw new Error("Invalid email or password");
     } finally {
       setIsLoading(false);
@@ -129,40 +133,27 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const register = async (userData: RegisterData) => {
     setIsLoading(true);
     try {
-      // TODO: Implement actual registration API call
-      console.log("Registration attempt:", userData);
-      
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Mock successful registration
-      const newUser: User = {
-        id: Date.now().toString(),
+      const body = {
         email: userData.email,
-        firstName: userData.firstName,
-        lastName: userData.lastName,
-        userType: userData.userType,
-        phone: userData.phone,
-        location: userData.location,
-        isVerified: false,
-        createdAt: new Date().toISOString(),
+        password: userData.password,
+        first_name: userData.firstName,
+        last_name: userData.lastName,
       };
-      
-      // Store token
-      localStorage.setItem("strandly_token", "mock_token_123");
-      setUser(newUser);
-      
+      await apiFetch("/api/users", { method: "POST", body: JSON.stringify(body) });
+      await login(userData.email, userData.password);
     } catch (error) {
-      console.error("Registration failed:", error);
       throw new Error("Registration failed. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
 
-  const logout = () => {
-    localStorage.removeItem("strandly_token");
-    setUser(null);
+  const logout = async () => {
+    try {
+      await apiFetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      setUser(null);
+    }
   };
 
   const updateUser = (userData: Partial<User>) => {
@@ -171,16 +162,24 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const refreshUser = async () => {
     try {
-      // TODO: Implement user data refresh from API
-      console.log("Refreshing user data...");
-      
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // In real implementation, fetch updated user data from API
-      
-    } catch (error) {
-      console.error("Failed to refresh user data:", error);
+      const me = await apiFetch<any>("/api/users/me");
+      if (me && me.id) {
+        const mapped: User = {
+          id: String(me.id),
+          email: me.email || me.email_address || "",
+          firstName: me.first_name || me.profile?.first_name || "",
+          lastName: me.last_name || me.profile?.last_name || "",
+          userType: (me.role_key || me.role?.name || "client").toLowerCase().includes("stylist") ? "stylist" : "client",
+          avatar: me.avatar || me.profile?.avatar,
+          isVerified: Boolean(me.verified),
+          createdAt: me.date_created || new Date().toISOString(),
+        };
+        setUser(mapped);
+      } else {
+        setUser(null);
+      }
+    } catch (_) {
+      setUser(null);
     }
   };
 
