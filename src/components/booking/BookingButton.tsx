@@ -1,0 +1,131 @@
+import React, { useState } from "react";
+import { Calendar, Clock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import BookingModal from "./BookingModal";
+import { Service } from "./BookingModal";
+import { useAuth } from "@/contexts/AuthContext";
+
+export interface Stylist {
+  id: string | number;
+  name?: string;
+  location?: string;
+  rating?: number;
+  image?: string;
+  services?: Service[];
+}
+
+export interface BookingButtonProps {
+  stylist: Stylist;
+  className?: string;
+  variant?: "default" | "outline" | "ghost";
+  size?: "sm" | "md" | "lg";
+  showIcon?: boolean;
+}
+
+const BookingButton: React.FC<BookingButtonProps> = ({
+  stylist,
+  className,
+  variant = "default",
+  size = "md",
+  showIcon = true
+}) => {
+  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
+  const { user } = useAuth();
+
+  const handleBookNow = () => {
+    setIsBookingModalOpen(true);
+  };
+
+  const handleBookingConfirm = async (bookingData: any) => {
+    if (!user) {
+      alert('Please log in to make a booking');
+      return;
+    }
+
+    try {
+      // Send booking data to API
+      const response = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          stylistId: stylist.id,
+          userId: user.id,
+          date: bookingData.date.toISOString().split('T')[0],
+          time: bookingData.time,
+          services: bookingData.services,
+          total: bookingData.total,
+          discount: bookingData.discount,
+          promoCode: bookingData.promoCode,
+          notes: `Booking for ${stylist.name}`
+        })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to create booking');
+      }
+
+      const result = await response.json();
+      console.log("Booking created successfully:", result);
+      
+      setIsBookingModalOpen(false);
+      
+      // Show success message
+      alert(`Booking confirmed for ${stylist.name} on ${bookingData.date.toLocaleDateString()} at ${bookingData.time}. Booking ID: ${result.id}`);
+      
+    } catch (error) {
+      console.error('Booking error:', error);
+      alert(`Failed to create booking: ${error.message}`);
+    }
+  };
+
+  const getButtonText = () => {
+    switch (size) {
+      case "sm":
+        return "Book";
+      case "lg":
+        return "Book Appointment";
+      default:
+        return "Book Now";
+    }
+  };
+
+  const getButtonSize = () => {
+    switch (size) {
+      case "sm":
+        return "sm";
+      case "lg":
+        return "lg";
+      default:
+        return "default";
+    }
+  };
+
+  return (
+    <>
+      <Button
+        onClick={handleBookNow}
+        variant={variant}
+        size={getButtonSize()}
+        className={`font-body ${className}`}
+      >
+        {showIcon && <Calendar className="w-4 h-4 mr-2" />}
+        {getButtonText()}
+      </Button>
+
+      <BookingModal
+        isOpen={isBookingModalOpen}
+        onClose={() => setIsBookingModalOpen(false)}
+        onConfirm={handleBookingConfirm}
+        stylistName={stylist.name || `Stylist ${stylist.id}`}
+        stylistId={String(stylist.id)}
+        availableServices={stylist.services}
+      />
+    </>
+  );
+};
+
+export default BookingButton;

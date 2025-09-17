@@ -12,6 +12,8 @@ import StylistProfile from "./pages/StylistProfile";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
+import BookingDemo from "./pages/BookingDemo";
+import PortfolioDemo from "./pages/PortfolioDemo";
 
 const queryClient = new QueryClient();
 
@@ -31,6 +33,8 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/search" element={<Search />} />
             <Route path="/stylists/:id" element={<StylistProfile />} />
+            <Route path="/booking-demo" element={<BookingDemo />} />
+            <Route path="/portfolio-demo" element={<PortfolioDemo />} />
             
             {/* Authentication Routes */}
             <Route 

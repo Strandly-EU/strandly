@@ -4,6 +4,7 @@ import { Heart, MapPin, Star, Clock, Euro, Award } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 import { Badge } from "./badge";
+import BookingButton from "@/components/booking/BookingButton";
 
 export interface Stylist {
   id: number;
@@ -189,6 +190,16 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
               {stylist.bio}
             </p>
           )}
+
+          {/* Book Now Button */}
+          <div className="pt-3">
+            <BookingButton
+              stylist={stylist}
+              className="w-full"
+              size="sm"
+              showIcon={true}
+            />
+          </div>
         </div>
       </div>
     );
