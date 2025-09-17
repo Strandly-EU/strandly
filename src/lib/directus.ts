@@ -56,7 +56,7 @@ export type PwaSkill = {
   icon?: string;
 };
 
-// Use the new Directus API endpoint
+// Use the new Directus API endpoint - FORCE this URL regardless of env vars
 const DIRECTUS_URL = "https://kopilot.sliplane.app";
 export const DIRECTUS_BASE_URL = DIRECTUS_URL;
 
@@ -65,18 +65,10 @@ console.log("DIRECTUS_URL:", DIRECTUS_URL);
 console.log("VITE_DIRECTUS_URL env:", import.meta.env.VITE_DIRECTUS_URL);
 console.log("DEV mode:", import.meta.env.DEV);
 // Use token for authentication if available (set VITE_DIRECTUS_TOKEN)
-let DIRECTUS_TOKEN: string | undefined = (import.meta.env.VITE_DIRECTUS_TOKEN as string | undefined)?.trim() || undefined;
+let DIRECTUS_TOKEN: string | undefined = (import.meta.env.VITE_DIRECTUS_TOKEN as string | undefined)?.trim() || "roMpGoZoOCwObs13v0SDx1UcjEMsIo3u";
 
 function getAbsoluteBaseUrl(): string {
-  const explicit = (import.meta.env.VITE_DIRECTUS_URL as string | undefined)?.trim();
-  if (explicit && explicit !== "/api") {
-    const noTrailingSlash = explicit.replace(/\/$/, "");
-    if (noTrailingSlash.startsWith("/")) {
-      return window.location.origin + noTrailingSlash;
-    }
-    return noTrailingSlash;
-  }
-  // Use the hardcoded API URL
+  // ALWAYS use the hardcoded URL to avoid local development server issues
   return DIRECTUS_URL;
 }
 
