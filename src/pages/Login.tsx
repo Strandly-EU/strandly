@@ -20,6 +20,31 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [validationErrors, setValidationErrors] = useState<{
+    email?: string;
+    password?: string;
+  }>({});
+
+  const validateForm = () => {
+    const errors: { email?: string; password?: string } = {};
+    
+    // Email validation
+    if (!formData.email) {
+      errors.email = "Email is required";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      errors.email = "Please enter a valid email address";
+    }
+    
+    // Password validation
+    if (!formData.password) {
+      errors.password = "Password is required";
+    } else if (formData.password.length < 6) {
+      errors.password = "Password must be at least 6 characters";
+    }
+    
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
@@ -28,12 +53,24 @@ const Login = () => {
       [name]: type === "checkbox" ? checked : value
     }));
     
-    // Clear error when user starts typing
+    // Clear errors when user starts typing
     if (error) setError("");
+    if (validationErrors[name as keyof typeof validationErrors]) {
+      setValidationErrors(prev => ({
+        ...prev,
+        [name]: undefined
+      }));
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Validate form before submission
+    if (!validateForm()) {
+      return;
+    }
+    
     setIsLoading(true);
     setError("");
 
@@ -95,8 +132,11 @@ const Login = () => {
                     onChange={handleInputChange}
                     required
                     placeholder="Enter your email"
-                    className="mt-1 font-body"
+                    className={`mt-1 font-body ${validationErrors.email ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}`}
                   />
+                  {validationErrors.email && (
+                    <p className="mt-1 text-sm text-red-600 font-body">{validationErrors.email}</p>
+                  )}
                 </div>
 
                 <div>
@@ -112,7 +152,7 @@ const Login = () => {
                       onChange={handleInputChange}
                       required
                       placeholder="Enter your password"
-                      className="pr-10 font-body"
+                      className={`pr-10 font-body ${validationErrors.password ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}`}
                     />
                     <button
                       type="button"
@@ -126,6 +166,9 @@ const Login = () => {
                       )}
                     </button>
                   </div>
+                  {validationErrors.password && (
+                    <p className="mt-1 text-sm text-red-600 font-body">{validationErrors.password}</p>
+                  )}
                 </div>
               </div>
 

@@ -9,6 +9,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MapPin, Phone, Instagram, Facebook, Globe, MessageSquare, Star, Clock, Euro, Tag, Award, ThumbsUp, Loader2, Image as ImageIcon } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toAssetUrl } from "@/lib/directus";
+import BookingButton from "@/components/booking/BookingButton";
+import { Service } from "@/components/booking/BookingModal";
+import PortfolioGallery from "@/components/portfolio/PortfolioGallery";
 
 // No placeholder data: rely strictly on API responses
 
@@ -20,6 +23,19 @@ export default function StylistProfile() {
 
   const skillIds = stylist?.skills;
   const { data: skills } = usePwaSkills(skillIds);
+
+  // Convert API services to Service interface format
+  const convertToServices = (apiServices: any[]): Service[] => {
+    return apiServices.map(service => ({
+      id: String(service.id),
+      name: service.name,
+      price: service.price || 0,
+      duration: service.duration_minutes || 60,
+      description: service.description
+    }));
+  };
+
+  const stylistServices = services ? convertToServices(services) : [];
 
   if (isLoadingStylist) {
     return (
@@ -222,9 +238,16 @@ export default function StylistProfile() {
                                   </div>
                                 )}
                               </div>
-                              <Button variant="outline" className="font-body">
-                                Book Now
-                              </Button>
+                              <BookingButton
+                                stylist={{
+                                  id: String(stylist.id),
+                                  name: stylistName,
+                                  services: stylistServices
+                                }}
+                                variant="outline"
+                                size="md"
+                                showIcon={false}
+                              />
                             </div>
                           </div>
                         </Card>
@@ -427,23 +450,21 @@ export default function StylistProfile() {
         </div>
 
         {/* Portfolio Gallery */}
-        <section className="mt-8">
-          <h2 className="font-display text-2xl text-foreground mb-4">See our Work</h2>
-          {portfolioUrls.length > 0 ? (
-            <div className="columns-2 md:columns-3 lg:columns-4 gap-4 [column-fill:_balance]"><div className="hidden"></div>
-              {portfolioUrls.map((src, i) => (
-                <div key={i} className="mb-4 break-inside-avoid rounded-xl overflow-hidden border border-border/30 shadow-soft">
-                  <img src={src} alt={`Portfolio ${i + 1}`} className="w-full h-auto object-cover" loading="lazy" />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="aspect-square bg-card rounded-xl border border-border/30" />
-              ))}
-            </div>
-          )}
+        <section className="mt-12">
+          <div className="text-center mb-8">
+            <h2 className="font-display text-3xl text-foreground mb-2">See My Work</h2>
+            <p className="font-body text-muted-foreground">
+              {portfolioUrls.length > 0 
+                ? `Browse through ${portfolioUrls.length} portfolio images showcasing my work`
+                : "Portfolio images coming soon"
+              }
+            </p>
+          </div>
+          
+          <PortfolioGallery 
+            images={portfolioUrls}
+            stylistName={stylistName}
+          />
         </section>
       </main>
       <Footer />

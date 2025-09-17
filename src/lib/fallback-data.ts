@@ -29,7 +29,12 @@ export const fallbackStylists: PwaStylist[] = [
     },
     service_group_order: ["Hair Styling", "Braiding", "Natural Hair Care"],
     skills: [1, 2, 3],
-    portfolio: ["portfolio1.jpg", "portfolio2.jpg", "portfolio3.jpg"],
+    portfolio: [
+      "/assets/braiding-service.jpg",
+      "/assets/hair-dyeing.jpg", 
+      "/assets/wig-installation.jpg",
+      "/assets/hero-image.png"
+    ],
     profile: {
       first_name: "Amara",
       last_name: "Johnson",
@@ -62,7 +67,11 @@ export const fallbackStylists: PwaStylist[] = [
     },
     service_group_order: ["Loc Maintenance", "Twists", "Natural Hair Treatments"],
     skills: [4, 5, 6],
-    portfolio: ["loc1.jpg", "loc2.jpg", "twist1.jpg"],
+    portfolio: [
+      "/assets/braiding-service.jpg",
+      "/assets/hair-dyeing.jpg",
+      "/assets/wig-installation.jpg"
+    ],
     profile: {
       first_name: "Zara",
       last_name: "Williams",

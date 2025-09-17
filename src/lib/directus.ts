@@ -241,10 +241,13 @@ export const directusApi = {
 
   fetchReviews: (stylistId: string) =>
     get<any[]>("/items/reviews", {
-      filter: JSON.stringify({ stylist_id: { _eq: parseInt(stylistId) }, is_verified: { _eq: true } }),
-      fields: "id,rating,comment,customer_name,created_at,service_name,is_featured",
+      filter: JSON.stringify({ stylist_id: { _eq: parseInt(stylistId) } }),
+      fields: "id,rating,comment,customer_name,created_at,service_name",
       sort: "-created_at",
       limit: 20,
+    }).catch((error) => {
+      console.warn('Reviews fetch failed:', error.message);
+      return []; // Return empty array if reviews collection doesn't exist or has permission issues
     }),
 
   fetchSkillsByIds: (ids: number[]) =>
@@ -254,6 +257,9 @@ export const directusApi = {
           filter: JSON.stringify({ id: { _in: ids } }),
           fields: "id,name,slug,icon",
           limit: 200,
+        }).catch((error) => {
+          console.warn('Skills fetch failed:', error.message);
+          return []; // Return empty array if skills collection doesn't exist or has permission issues
         }),
 
   fetchUser: (userId: string) =>
