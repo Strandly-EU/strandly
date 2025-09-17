@@ -55,12 +55,19 @@ export default function StylistProfile() {
     );
   }
 
+  // Debug logging
+  console.log("StylistProfile - Raw stylist data:", stylist);
+  console.log("StylistProfile - Profile data:", stylist?.profile);
+  console.log("StylistProfile - Services data:", services);
+  console.log("StylistProfile - Reviews data:", reviews);
+  console.log("StylistProfile - Skills data:", skills);
+
   // Use only API data
-  const stylistName = stylist.profile ? [stylist.profile.first_name, stylist.profile.last_name].filter(Boolean).join(' ') : undefined;
-  const stylistLocation = [stylist.location_address, stylist.location_city, stylist.location_country].filter(Boolean).join(', ');
-  const stylistRating = typeof (stylist as any).ratings === 'number' ? (stylist as any).ratings : undefined;
-  const stylistImage = toAssetUrl(stylist.profile?.avatar) || toAssetUrl(stylist.cover_image);
-  const hasCoords = Boolean(stylist.location_latitude && stylist.location_longitude);
+  const stylistName = stylist?.profile ? [stylist.profile.first_name, stylist.profile.last_name].filter(Boolean).join(' ') : undefined;
+  const stylistLocation = [stylist?.location_address, stylist?.location_city, stylist?.location_country].filter(Boolean).join(', ');
+  const stylistRating = typeof (stylist as any)?.ratings === 'number' ? (stylist as any).ratings : undefined;
+  const stylistImage = toAssetUrl(stylist?.profile?.avatar) || toAssetUrl(stylist?.cover_image);
+  const hasCoords = Boolean(stylist?.location_latitude && stylist?.location_longitude);
 
   // Contact preferred link: WhatsApp > booking_url > website > Instagram
   const cleanWhatsapp = (stylist.social_whatsapp || '').replace(/\D/g, '');
