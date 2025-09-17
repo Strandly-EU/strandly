@@ -76,12 +76,8 @@ function getAbsoluteBaseUrl(): string {
   return DIRECTUS_URL;
 }
 
-// CORS proxy service as fallback for production
-const CORS_PROXY = "https://api.allorigins.win/raw?url=";
-
-function getCorsProxyUrl(directusUrl: string): string {
-  return CORS_PROXY + encodeURIComponent(directusUrl);
-}
+// Note: CORS proxy services are unreliable for production use
+// The proper solution is to configure CORS on the Directus server
 
 export function toAssetUrl(fileId?: string | null): string | undefined {
   if (!fileId) return undefined;
@@ -172,44 +168,15 @@ async function get<T>(path: string, params?: Record<string, string | number | bo
   } catch (error) {
     console.error("API fetch failed:", error);
     
-    // If it's a CORS error in production, try with CORS proxy
+    // If it's a CORS error in production, provide helpful information
     if (!import.meta.env.DEV && error instanceof TypeError && 
-        (error.message.includes('CORS') || error.message.includes('Failed to fetch'))) {
-      console.warn("CORS error detected, retrying with CORS proxy...");
-      
-      try {
-        const proxyUrl = getCorsProxyUrl(url.toString());
-        console.log("Retrying with CORS proxy:", proxyUrl);
-        
-        const proxyRes = await fetch(proxyUrl, {
-          method: 'GET',
-          mode: 'cors',
-          headers: {
-            Accept: "application/json",
-            'Content-Type': 'application/json',
-          },
-        });
-        
-        if (!proxyRes.ok) {
-          throw new Error(`CORS proxy error ${proxyRes.status}: ${proxyRes.statusText}`);
-        }
-        
-        const proxyText = await proxyRes.text();
-        const proxyJson = JSON.parse(proxyText);
-        
-        // Handle both array and object responses
-        if (Array.isArray(proxyJson)) {
-          return proxyJson as T;
-        } else if (proxyJson && typeof proxyJson === 'object' && 'data' in proxyJson) {
-          return (proxyJson.data ?? []) as T;
-        } else {
-          console.warn("Unexpected proxy response format:", proxyJson);
-          return [] as T;
-        }
-      } catch (proxyError) {
-        console.error("CORS proxy also failed:", proxyError);
-        // Fall through to original error handling
-      }
+        (error.message.includes('CORS') || error.message.includes('Failed to fetch') || error.message.includes('Load failed'))) {
+      console.warn("CORS error detected in production.");
+      console.warn("This is likely because the Directus server doesn't allow CORS from this domain.");
+      console.warn("To fix this, the Directus server needs to be configured with:");
+      console.warn("CORS_ENABLED=true");
+      console.warn("CORS_ORIGIN=https://strandly.sliplane.app");
+      console.warn("Or contact the server administrator to update CORS settings.");
     }
     
     // Return empty array for list endpoints
