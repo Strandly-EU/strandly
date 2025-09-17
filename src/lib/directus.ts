@@ -69,14 +69,14 @@ let DIRECTUS_TOKEN: string | undefined = undefined;
 
 function getAbsoluteBaseUrl(): string {
   const explicit = (import.meta.env.VITE_DIRECTUS_URL as string | undefined)?.trim();
-  if (explicit) {
+  if (explicit && explicit !== "/api") {
     const noTrailingSlash = explicit.replace(/\/$/, "");
     if (noTrailingSlash.startsWith("/")) {
       return window.location.origin + noTrailingSlash;
     }
     return noTrailingSlash;
   }
-  // DIRECTUS_URL is now always absolute
+  // Use the hardcoded API URL
   return DIRECTUS_URL;
 }
 
