@@ -72,7 +72,11 @@ function getAbsoluteBaseUrl(): string {
   if (import.meta.env.DEV) {
     return "/api";
   }
-  // Use the hardcoded URL in production
+  // For production, use the serverless function proxy to handle CORS
+  if (typeof window !== 'undefined') {
+    return "/api/proxy";
+  }
+  // Fallback to direct URL
   return DIRECTUS_URL;
 }
 
@@ -95,26 +99,56 @@ export function toAssetUrl(fileId?: string | null): string | undefined {
 
 async function get<T>(path: string, params?: Record<string, string | number | boolean>): Promise<T> {
   const baseUrl = getAbsoluteBaseUrl();
-  const suffix = path.startsWith('/') ? path : `/${path}`;
-  const url = new URL(suffix, baseUrl);
-  if (params) {
-    Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
+  let url: URL;
+  
+  if (baseUrl === "/api/proxy") {
+    // For the serverless function proxy, we need to pass the path as a query parameter
+    const proxyUrl = new URL("/api/proxy", window.location.origin);
+    proxyUrl.searchParams.set("path", path);
+    if (params) {
+      Object.entries(params).forEach(([k, v]) => proxyUrl.searchParams.set(k, String(v)));
+    }
+    url = proxyUrl;
+  } else {
+    // For direct API calls (development proxy or direct)
+    const suffix = path.startsWith('/') ? path : `/${path}`;
+    url = new URL(suffix, baseUrl);
+    if (params) {
+      Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
+    }
+    if (DIRECTUS_TOKEN && !url.searchParams.has("access_token")) {
+      url.searchParams.set("access_token", DIRECTUS_TOKEN);
+    }
   }
-  if (DIRECTUS_TOKEN && !url.searchParams.has("access_token")) {
-    url.searchParams.set("access_token", DIRECTUS_TOKEN);
-  }
+  
   console.log("Fetching from URL:", url.toString());
   
   try {
-    const res = await fetch(url.toString(), {
+    const fetchOptions: RequestInit = {
       method: 'GET',
-      mode: 'cors',
       headers: {
         Accept: "application/json",
         'Content-Type': 'application/json',
-        ...(DIRECTUS_TOKEN ? { Authorization: `Bearer ${DIRECTUS_TOKEN}` } : {}),
+        // Only add Authorization header for direct API calls, not for proxy
+        ...(baseUrl !== "/api/proxy" && DIRECTUS_TOKEN ? { Authorization: `Bearer ${DIRECTUS_TOKEN}` } : {}),
       },
-    });
+    };
+
+    // Handle CORS differently for different base URLs
+    if (baseUrl === "/api/proxy") {
+      // For serverless function proxy, use same-origin
+      fetchOptions.mode = 'cors';
+      fetchOptions.credentials = 'same-origin';
+    } else if (baseUrl === "/api") {
+      // For development proxy
+      fetchOptions.mode = 'cors';
+    } else {
+      // For direct API calls
+      fetchOptions.mode = 'cors';
+      fetchOptions.credentials = 'omit';
+    }
+
+    const res = await fetch(url.toString(), fetchOptions);
     console.log("Response status:", res.status);
     if (!res.ok) {
       const errorText = await res.text().catch(() => res.statusText);
@@ -153,6 +187,13 @@ async function get<T>(path: string, params?: Record<string, string | number | bo
     }
   } catch (error) {
     console.error("API fetch failed:", error);
+    
+    // If it's a CORS error in production, try to provide helpful information
+    if (error instanceof TypeError && error.message.includes('CORS')) {
+      console.warn("CORS error detected. This might be due to server configuration.");
+      console.warn("Consider setting up a server-side proxy or configuring CORS on the Directus server.");
+    }
+    
     // Return empty array for list endpoints
     if (path.includes('/items/')) {
       return [] as T;
@@ -167,12 +208,14 @@ const stylistFields = "id,ratings,bio,cover_image,is_featured,profile";
 export const directusApi = {
   fetchStylists: () =>
     get<PwaStylist[]>("/items/stylists", {
+      fields: stylistFields,
       limit: 50,
     }),
 
   fetchFeaturedStylists: () =>
     get<PwaStylist[]>("/items/stylists", {
       filter: JSON.stringify({ is_featured: { _eq: true } }),
+      fields: stylistFields,
       sort: "-date_updated,-date_created",
       limit: 12,
     }),
@@ -180,6 +223,7 @@ export const directusApi = {
   fetchStylist: (id: string) =>
     get<PwaStylist[]>(`/items/stylists`, {
       filter: JSON.stringify({ id: { _eq: id } }),
+      fields: stylistFields,
       limit: 1,
     }).then((arr) => arr[0]),
 

@@ -1,0 +1,18 @@
+{
+    "theme": "Ayu",
+    "selectedAuthType": "oauth-personal",
+    "preferredEditor": "cursor",
+    "mcpServers": {
+      "directus": {
+        "command": "npx",
+        "args": [
+          "@directus/content-mcp@latest"
+        ],
+        "env": {
+          "DIRECTUS_URL": "kopilot.sliplane.app",
+          "DIRECTUS_TOKEN": "roMpGoZoOCwObs13v0SDx1UcjEMsIo3u"
+        }
+      }
+    }
+  }
+  

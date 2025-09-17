@@ -189,3 +189,4 @@ export const fallbackSkills = [
   { id: 9, name: "Cornrows", slug: "cornrows", icon: "zap" }
 ];
 
+

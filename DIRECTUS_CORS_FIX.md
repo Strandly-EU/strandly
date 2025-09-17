@@ -57,3 +57,4 @@ After updating CORS settings:
 2. Refresh the PWA
 3. Check the browser console for CORS errors
 4. Verify that stylist data loads properly
+
