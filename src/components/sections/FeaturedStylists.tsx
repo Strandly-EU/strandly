@@ -18,6 +18,22 @@ export const FeaturedStylists = () => {
 
   const { data: apiStylists = [], isLoading, isError, error } = usePwaFeaturedStylistsWithProfiles();
 
+  // Map service groups to actual service names
+  const mapServiceGroupsToServices = (serviceGroups: string[] | null): string[] => {
+    if (!serviceGroups) return [];
+    
+    const serviceGroupMap: Record<string, string[]> = {
+      "Treatments": ["Olaplex Treatment", "Hair Treatment & Deep Conditioning", "Relaxer Treatment"],
+      "Styling": ["Silk Press", "Silk Press & Trim", "Full Head Highlights"],
+      "Braids": ["Braiding (Small)", "Braiding (Medium)", "Braiding (Large)", "Twists & Coils", "Braids & Extensions Consultation"],
+      "Wigs": ["Extensions Installation"],
+      "Cuts": ["Haircut & Shape"],
+      "Wash": ["Afro Hair Wash & Style"]
+    };
+
+    return serviceGroups.flatMap(group => serviceGroupMap[group] || []);
+  };
+
   const data: Stylist[] = apiStylists.map((s: any) => {
     const fullName = s?.profile ? [s.profile.first_name, s.profile.last_name].filter(Boolean).join(" ") : undefined;
     const profileImage = toAssetUrl(s?.profile?.avatar);
@@ -32,7 +48,7 @@ export const FeaturedStylists = () => {
       isFavorite: false,
       bio: s.bio,
       specialties: s.badges,
-      services: s.service_group_order,
+      services: mapServiceGroupsToServices(s.service_group_order),
     };
   });
 

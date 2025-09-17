@@ -145,12 +145,12 @@ export default function StylistProfile() {
                   </TabsList>
                 </div>
 
-                {/* Skills row */}
-                {stylist?.badges && stylist.badges.length > 0 && (
+                {/* Skills row - Show services as skills */}
+                {services && services.length > 0 && (
                   <div className="mt-4 flex flex-wrap gap-2">
-                    {stylist.badges.map((badge: string, index: number) => (
-                      <Badge key={index} variant="outline" className="font-body text-xs">
-                        {badge}
+                    {services.map((service: any) => (
+                      <Badge key={service.id} variant="outline" className="font-body text-xs">
+                        {service.name}
                       </Badge>
                     ))}
                   </div>

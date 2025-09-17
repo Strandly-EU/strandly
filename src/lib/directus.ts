@@ -180,68 +180,55 @@ export const directusApi = {
     }).then((arr) => arr[0]),
 
   fetchServices: async (stylistId: string) => {
-    // First get the stylist to understand their service groups
+    // First get the stylist to understand their skills
     const stylist = await get<PwaStylist[]>(`/items/stylists`, {
       filter: JSON.stringify({ id: { _eq: parseInt(stylistId) } }),
-      fields: "service_group_order,skills",
+      fields: "skills,service_group_order",
       limit: 1,
     }).then((arr) => arr[0]);
 
     if (!stylist) return [];
 
-    // Get all active services
-    const allServices = await get<any[]>("/items/services", {
-      filter: JSON.stringify({ is_active: { _eq: true } }),
-      fields: "id,name,description,price,duration_minutes,currency,price_is_from,requires_confirmation,buffer_time_after,display_order,cover",
-      sort: "display_order,price",
-    });
+    // Map skill IDs to service IDs based on the data structure
+    const skillToServiceMap: Record<number, number[]> = {
+      14: [22], // Olaplex Treatment
+      15: [23, 25], // Silk Press, Silk Press & Trim
+      16: [24], // Relaxer Treatment
+      17: [26], // Full Head Highlights
+      4: [2, 3, 4], // Braiding (Small, Medium, Large)
+      5: [5], // Twists & Coils
+      6: [27], // Braids & Extensions Consultation
+      7: [7], // Haircut & Shape
+      8: [8], // Extensions Installation
+      9: [6], // Hair Treatment & Deep Conditioning
+      10: [1], // Afro Hair Wash & Style
+      11: [7], // Haircut & Shape
+    };
 
-    // Filter services based on stylist's service groups
-    if (stylist.service_group_order && stylist.service_group_order.length > 0) {
-      return allServices.filter(service => {
-        // Map service names to service groups
-        const serviceGroups = {
-          "Treatments": ["Olaplex Treatment", "Hair Treatment & Deep Conditioning", "Relaxer Treatment"],
-          "Styling": ["Silk Press", "Silk Press & Trim", "Full Head Highlights"],
-          "Braids": ["Braiding (Small)", "Braiding (Medium)", "Braiding (Large)", "Twists & Coils", "Braids & Extensions Consultation"],
-          "Wigs": ["Extensions Installation"],
-          "Cuts": ["Haircut & Shape"],
-          "Wash": ["Afro Hair Wash & Style"]
-        };
+    // Get service IDs for this stylist's skills
+    const serviceIds = stylist.skills?.flatMap(skillId => skillToServiceMap[skillId] || []) || [];
 
-        return stylist.service_group_order.some(group => 
-          serviceGroups[group]?.includes(service.name)
-        );
+    if (serviceIds.length === 0) {
+      // Fallback: return services with display_order = 1 if no skills mapping
+      return get<any[]>("/items/services", {
+        filter: JSON.stringify({ 
+          is_active: { _eq: true },
+          display_order: { _eq: 1 }
+        }),
+        fields: "id,name,description,price,duration_minutes,currency,price_is_from,requires_confirmation,buffer_time_after,display_order,cover",
+        sort: "display_order,price",
       });
     }
 
-    // If stylist has skills but no service groups, map based on skills
-    if (stylist.skills && stylist.skills.length > 0) {
-      // Map skill IDs to service names (this would need to be updated based on actual skill data)
-      const skillToServiceMap = {
-        14: ["Olaplex Treatment"],
-        15: ["Silk Press", "Silk Press & Trim"],
-        16: ["Relaxer Treatment"],
-        17: ["Full Head Highlights"],
-        4: ["Braiding (Small)", "Braiding (Medium)", "Braiding (Large)"],
-        5: ["Twists & Coils"],
-        6: ["Braids & Extensions Consultation"],
-        7: ["Haircut & Shape"],
-        8: ["Extensions Installation"],
-        9: ["Hair Treatment & Deep Conditioning"],
-        10: ["Afro Hair Wash & Style"],
-        11: ["Haircut & Shape"]
-      };
-
-      return allServices.filter(service => 
-        stylist.skills.some(skillId => 
-          skillToServiceMap[skillId]?.includes(service.name)
-        )
-      );
-    }
-
-    // If no service groups defined, return services with display_order = 1 (default stylist services)
-    return allServices.filter(service => service.display_order === 1);
+    // Fetch specific services for this stylist
+    return get<any[]>("/items/services", {
+      filter: JSON.stringify({ 
+        is_active: { _eq: true },
+        id: { _in: serviceIds }
+      }),
+      fields: "id,name,description,price,duration_minutes,currency,price_is_from,requires_confirmation,buffer_time_after,display_order,cover",
+      sort: "display_order,price",
+    });
   },
 
   fetchAllServices: () =>
