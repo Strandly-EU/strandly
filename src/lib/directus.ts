@@ -57,7 +57,7 @@ export type PwaSkill = {
 };
 
 // Always use the Express proxy to avoid CORS issues
-const DIRECTUS_URL = "/api";
+const DIRECTUS_URL = "https://kopilot.sliplane.app";
 export const DIRECTUS_BASE_URL = DIRECTUS_URL;
 
 // Debug logging
