@@ -1,8 +1,7 @@
 import { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Loader2 } from "lucide-react";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -24,10 +23,11 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <Loader2 className="h-8 w-8 animate-spin text-cocoa-brown mx-auto" />
-          <p className="font-body text-muted-foreground">Loading...</p>
-        </div>
+        <LoadingSpinner 
+          size="lg" 
+          text="Loading..." 
+          centered={false}
+        />
       </div>
     );
   }

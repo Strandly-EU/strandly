@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
 import { usePwaStylistsWithProfiles } from "@/hooks/use-directus";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingSpinner, LoadingGrid } from "@/components/ui/loading-spinner";
 import { toAssetUrl } from "@/lib/directus";
 
 interface StylistGridProps {
@@ -101,15 +101,11 @@ export const StylistGrid = ({ columns = 4, query, location }: StylistGridProps) 
 
       {/* Loading State */}
       {isLoading && (
-        <div className={
-          columns === 3
-            ? "grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-            : "grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-        }>
-          {Array.from({ length: 8 }).map((_, i) => (
-            <Skeleton key={i} className="h-80 w-full rounded-3xl" />
-          ))}
-        </div>
+        <LoadingGrid 
+          count={8} 
+          columns={columns} 
+          className="mt-6"
+        />
       )}
 
       {/* Stylists Grid */}
@@ -120,11 +116,24 @@ export const StylistGrid = ({ columns = 4, query, location }: StylistGridProps) 
             : "grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         }>
           {data.length === 0 ? (
-            <div className="col-span-full text-center py-12">
-              <h3 className="text-lg font-display text-muted-foreground mb-2">No Stylists Found</h3>
-              <p className="font-body text-muted-foreground">
-                Try adjusting your search criteria or check back later.
+            <div className="col-span-full text-center py-16">
+              <div className="text-6xl mb-4">💇‍♀️</div>
+              <h3 className="text-xl font-display text-foreground mb-2">No Stylists Found</h3>
+              <p className="font-body text-muted-foreground mb-6 max-w-md mx-auto">
+                {query || location 
+                  ? "Try adjusting your search criteria or location." 
+                  : "No stylists are currently available. Check back later!"
+                }
               </p>
+              {(query || location) && (
+                <Button 
+                  variant="outline" 
+                  onClick={() => window.location.reload()}
+                  className="font-body"
+                >
+                  Clear Filters
+                </Button>
+              )}
             </div>
           ) : (
             data

@@ -4,7 +4,7 @@ import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
 import { useNavigate } from "react-router-dom";
 import { usePwaFeaturedStylistsWithProfiles } from "@/hooks/use-directus";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingSpinner, LoadingGrid } from "@/components/ui/loading-spinner";
 import { toAssetUrl } from "@/lib/directus";
 
 export const FeaturedStylists = () => {
@@ -49,13 +49,19 @@ export const FeaturedStylists = () => {
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-80 w-full rounded-3xl" />
-            ))}
-          </div>
+          <LoadingGrid 
+            count={3} 
+            columns={3} 
+            className="gap-6 lg:gap-8"
+          />
         ) : data.length === 0 ? (
-          <div className="text-center text-muted-foreground font-body">No featured stylists available.</div>
+          <div className="text-center py-16">
+            <div className="text-6xl mb-4">✨</div>
+            <h3 className="text-xl font-display text-foreground mb-2">No Featured Stylists</h3>
+            <p className="font-body text-muted-foreground">
+              We're working on featuring amazing stylists. Check back soon!
+            </p>
+          </div>
         ) : data.length <= 3 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
             {data.map((stylist) => (
