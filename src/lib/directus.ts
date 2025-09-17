@@ -68,7 +68,11 @@ console.log("DEV mode:", import.meta.env.DEV);
 let DIRECTUS_TOKEN: string | undefined = (import.meta.env.VITE_DIRECTUS_TOKEN as string | undefined)?.trim() || "roMpGoZoOCwObs13v0SDx1UcjEMsIo3u";
 
 function getAbsoluteBaseUrl(): string {
-  // ALWAYS use the hardcoded URL to avoid local development server issues
+  // Use proxy in development to avoid CORS issues
+  if (import.meta.env.DEV) {
+    return "/api";
+  }
+  // Use the hardcoded URL in production
   return DIRECTUS_URL;
 }
 
