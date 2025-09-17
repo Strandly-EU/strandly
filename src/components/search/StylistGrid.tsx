@@ -91,6 +91,15 @@ export const StylistGrid = ({ columns = 4, query, location }: StylistGridProps) 
 
   console.log("Mapped data:", data);
   console.log("Data length:", data.length);
+  
+  // Debug each stylist's services
+  data.forEach((stylist, index) => {
+    console.log(`Stylist ${index + 1} (${stylist.name}):`, {
+      services: stylist.services,
+      servicesLength: stylist.services?.length || 0,
+      isTopRated: stylist.isTopRated
+    });
+  });
 
   if (isError) {
     return (
