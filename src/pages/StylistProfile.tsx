@@ -55,13 +55,6 @@ export default function StylistProfile() {
     );
   }
 
-  // Debug logging
-  console.log("StylistProfile - Raw stylist data:", stylist);
-  console.log("StylistProfile - Profile data:", stylist?.profile);
-  console.log("StylistProfile - Services data:", services);
-  console.log("StylistProfile - Reviews data:", reviews);
-  console.log("StylistProfile - Skills data:", skills);
-
   // Use only API data
   const stylistName = stylist?.profile ? [stylist.profile.first_name, stylist.profile.last_name].filter(Boolean).join(' ') : undefined;
   const stylistLocation = [stylist?.location_address, stylist?.location_city, stylist?.location_country].filter(Boolean).join(', ');
@@ -153,11 +146,11 @@ export default function StylistProfile() {
                 </div>
 
                 {/* Skills row */}
-                {skills && skills.length > 0 && (
+                {stylist?.badges && stylist.badges.length > 0 && (
                   <div className="mt-4 flex flex-wrap gap-2">
-                    {skills.map((sk) => (
-                      <Badge key={sk.id} variant="outline" className="font-body text-xs">
-                        {sk.name || sk.slug}
+                    {stylist.badges.map((badge: string, index: number) => (
+                      <Badge key={index} variant="outline" className="font-body text-xs">
+                        {badge}
                       </Badge>
                     ))}
                   </div>
@@ -180,17 +173,17 @@ export default function StylistProfile() {
                               <div className="flex items-start justify-between">
                                 <div>
                                   <h3 className="font-display text-xl text-foreground mb-2">{service.name}</h3>
-                                  {service.service_category && (
+                                  {service.price_is_from && (
                                     <Badge variant="secondary" className="mb-2 font-body">
                                       <Tag className="h-3 w-3 mr-1" />
-                                      {service.service_category}
+                                      From {service.price}
                                     </Badge>
                                   )}
                                 </div>
-                                {service.is_popular && (
-                                  <Badge variant="default" className="bg-cocoa-brown text-white font-body">
+                                {service.requires_confirmation && (
+                                  <Badge variant="default" className="bg-amber-600 text-white font-body">
                                     <ThumbsUp className="h-3 w-3 mr-1" />
-                                    Popular
+                                    Confirmation Required
                                   </Badge>
                                 )}
                               </div>
@@ -201,13 +194,10 @@ export default function StylistProfile() {
                                 </p>
                               )}
                               
-                              {service.tags && service.tags.length > 0 && (
-                                <div className="flex flex-wrap gap-2">
-                                  {service.tags.map((tag: string, index: number) => (
-                                    <Badge key={index} variant="outline" className="font-body text-xs">
-                                      {tag}
-                                    </Badge>
-                                  ))}
+                              {service.buffer_time_after && (
+                                <div className="flex items-center gap-2 text-muted-foreground font-body text-sm">
+                                  <Clock className="h-3 w-3" />
+                                  {service.buffer_time_after} min buffer time
                                 </div>
                               )}
                             </div>
@@ -216,16 +206,21 @@ export default function StylistProfile() {
                               <div className="text-right">
                                 <div className="flex items-center gap-1 mb-1">
                                   <Euro className="h-4 w-4 text-cocoa-brown" />
-                                  {typeof service.price === 'number' && (
-                                    <span className="font-display text-2xl text-foreground">
-                                      {service.price.toFixed(2)}
-                                    </span>
-                                  )}
+                                  <span className="font-display text-2xl text-foreground">
+                                    {service.price}
+                                  </span>
                                 </div>
-                                <div className="flex items-center gap-1 text-muted-foreground font-body text-sm">
-                                  <Clock className="h-3 w-3" />
-                                  {service.duration}
-                                </div>
+                                {service.duration_minutes && (
+                                  <div className="flex items-center gap-1 text-muted-foreground font-body text-sm">
+                                    <Clock className="h-3 w-3" />
+                                    {Math.floor(service.duration_minutes / 60)}h {service.duration_minutes % 60}m
+                                  </div>
+                                )}
+                                {service.requires_confirmation && (
+                                  <div className="text-xs text-amber-600 font-body mt-1">
+                                    Requires confirmation
+                                  </div>
+                                )}
                               </div>
                               <Button variant="outline" className="font-body">
                                 Book Now

@@ -181,8 +181,8 @@ export const directusApi = {
 
   fetchServices: (stylistId: string) =>
     get<any[]>("/items/services", {
-      filter: JSON.stringify({ stylist_id: { _eq: parseInt(stylistId) }, is_active: { _eq: true } }),
-      fields: "id,name,description,price,duration,service_category,tags,is_popular,display_order",
+      filter: JSON.stringify({ is_active: { _eq: true } }),
+      fields: "id,name,description,price,duration_minutes,currency,price_is_from,requires_confirmation,buffer_time_after,display_order,cover",
       sort: "display_order,price",
     }),
 
