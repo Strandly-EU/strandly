@@ -188,3 +188,4 @@ export const fallbackSkills = [
   { id: 8, name: "Weaving", slug: "weaving", icon: "layers" },
   { id: 9, name: "Cornrows", slug: "cornrows", icon: "zap" }
 ];
+
