@@ -113,7 +113,14 @@ async function get<T>(path: string, params?: Record<string, string | number | bo
     });
     console.log("Response status:", res.status);
     if (!res.ok) {
-      throw new Error(`Directus error ${res.status}: ${res.statusText}`);
+      const errorText = await res.text().catch(() => res.statusText);
+      console.error("API Error Details:", {
+        status: res.status,
+        statusText: res.statusText,
+        url: url.toString(),
+        errorText: errorText
+      });
+      throw new Error(`Directus error ${res.status}: ${errorText}`);
     }
     
     // Get response text first to handle potential parsing issues
@@ -150,20 +157,18 @@ async function get<T>(path: string, params?: Record<string, string | number | bo
   }
 }
 
-// Only request fields actually used in the UI
-const stylistFields = "id,ratings,bio,badges,cover_image,location_address,location_city,location_country,is_featured,service_group_order,profile";
+// Start with minimal fields to avoid 400 errors
+const stylistFields = "id,ratings,bio,cover_image,is_featured,profile";
 
 export const directusApi = {
   fetchStylists: () =>
     get<PwaStylist[]>("/items/stylists", {
-      fields: stylistFields,
       limit: 50,
     }),
 
   fetchFeaturedStylists: () =>
     get<PwaStylist[]>("/items/stylists", {
       filter: JSON.stringify({ is_featured: { _eq: true } }),
-      fields: stylistFields,
       sort: "-date_updated,-date_created",
       limit: 12,
     }),
@@ -171,7 +176,6 @@ export const directusApi = {
   fetchStylist: (id: string) =>
     get<PwaStylist[]>(`/items/stylists`, {
       filter: JSON.stringify({ id: { _eq: id } }),
-      fields: stylistFields,
       limit: 1,
     }).then((arr) => arr[0]),
 
