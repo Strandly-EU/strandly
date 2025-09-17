@@ -174,14 +174,14 @@ export const directusApi = {
 
   fetchStylist: (id: string) =>
     get<PwaStylist[]>(`/items/stylists`, {
-      filter: JSON.stringify({ id: { _eq: id } }),
+      filter: JSON.stringify({ id: { _eq: parseInt(id) } }),
       fields: stylistFields,
       limit: 1,
     }).then((arr) => arr[0]),
 
   fetchServices: (stylistId: string) =>
     get<any[]>("/items/services", {
-      filter: JSON.stringify({ stylist_id: { _eq: stylistId }, is_active: { _eq: true } }),
+      filter: JSON.stringify({ stylist_id: { _eq: parseInt(stylistId) }, is_active: { _eq: true } }),
       fields: "id,name,description,price,duration,service_category,tags,is_popular,display_order",
       sort: "display_order,price",
     }),
@@ -196,7 +196,7 @@ export const directusApi = {
 
   fetchReviews: (stylistId: string) =>
     get<any[]>("/items/reviews", {
-      filter: JSON.stringify({ stylist_id: { _eq: stylistId }, is_verified: { _eq: true } }),
+      filter: JSON.stringify({ stylist_id: { _eq: parseInt(stylistId) }, is_verified: { _eq: true } }),
       fields: "id,rating,comment,customer_name,created_at,service_name,is_featured",
       sort: "-created_at",
       limit: 20,
