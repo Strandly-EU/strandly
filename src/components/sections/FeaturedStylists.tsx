@@ -31,7 +31,9 @@ export const FeaturedStylists = () => {
       "Wash": ["Afro Hair Wash & Style"]
     };
 
-    return serviceGroups.flatMap(group => serviceGroupMap[group] || []);
+    const services = serviceGroups.flatMap(group => serviceGroupMap[group] || []);
+    console.log(`Featured - Service groups ${serviceGroups} mapped to services:`, services);
+    return services;
   };
 
   const data: Stylist[] = apiStylists.map((s: any) => {

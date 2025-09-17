@@ -45,7 +45,9 @@ export const StylistGrid = ({ columns = 4, query, location }: StylistGridProps) 
       "Wash": ["Afro Hair Wash & Style"]
     };
 
-    return serviceGroups.flatMap(group => serviceGroupMap[group] || []);
+    const services = serviceGroups.flatMap(group => serviceGroupMap[group] || []);
+    console.log(`Service groups ${serviceGroups} mapped to services:`, services);
+    return services;
   };
 
   const mapped: Stylist[] = remoteStylists.map((s: any) => {
