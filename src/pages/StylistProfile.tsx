@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { usePwaStylist, usePwaServices, usePwaReviews, usePwaSkills } from "@/hooks/use-directus";
+import { usePwaStylistWithProfile, usePwaServices, usePwaReviews, usePwaSkills } from "@/hooks/use-directus";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ import { toAssetUrl } from "@/lib/directus";
 
 export default function StylistProfile() {
   const { id } = useParams<{ id: string }>();
-  const { data: stylist, isLoading: isLoadingStylist, isError: isErrorStylist, error: stylistError } = usePwaStylist(id || '');
+  const { data: stylist, isLoading: isLoadingStylist, isError: isErrorStylist, error: stylistError } = usePwaStylistWithProfile(id || '');
   const { data: services, isLoading: isLoadingServices } = usePwaServices(id || '');
   const { data: reviews, isLoading: isLoadingReviews } = usePwaReviews(id || '');
 
@@ -54,13 +54,6 @@ export default function StylistProfile() {
       </div>
     );
   }
-
-  // Debug logging
-  console.log("StylistProfile - Raw stylist data:", stylist);
-  console.log("StylistProfile - Profile data:", stylist.profile);
-  console.log("StylistProfile - Services data:", services);
-  console.log("StylistProfile - Reviews data:", reviews);
-  console.log("StylistProfile - Skills data:", skills);
 
   // Use only API data
   const stylistName = stylist.profile ? [stylist.profile.first_name, stylist.profile.last_name].filter(Boolean).join(' ') : undefined;

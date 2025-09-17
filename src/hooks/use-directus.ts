@@ -32,6 +32,26 @@ export const usePwaStylist = (id: string) =>
     staleTime: 10 * 60 * 1000,
   });
 
+export const usePwaStylistWithProfile = (id: string) =>
+  useQuery({
+    queryKey: ["pwa-stylist-with-profile", id],
+    queryFn: async () => {
+      const stylist = await directusApi.fetchStylist(id);
+      
+      if (!stylist || !stylist.profile) return stylist;
+      
+      // Fetch user data for the profile
+      const user = await directusApi.fetchUser(stylist.profile);
+      
+      return {
+        ...stylist,
+        profile: user
+      };
+    },
+    enabled: !!id,
+    staleTime: 10 * 60 * 1000,
+  });
+
 export const usePwaServices = (id: string) =>
   useQuery({
     queryKey: ["pwa-services", id],
