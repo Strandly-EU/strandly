@@ -72,7 +72,15 @@ function getAbsoluteBaseUrl(): string {
   if (import.meta.env.DEV) {
     return "/api";
   }
-  // For production, try direct URL first, fallback to CORS proxy if needed
+  // For production, use serverless function proxy on Vercel
+  if (typeof window !== 'undefined' && (
+    window.location.hostname.includes('vercel.app') || 
+    window.location.hostname === 'strandly.app' ||
+    window.location.hostname === 'www.strandly.app'
+  )) {
+    return "/api/proxy";
+  }
+  // Fallback to direct URL (will have CORS issues on static hosting)
   return DIRECTUS_URL;
 }
 
@@ -98,14 +106,26 @@ export function toAssetUrl(fileId?: string | null): string | undefined {
 
 async function get<T>(path: string, params?: Record<string, string | number | boolean>): Promise<T> {
   const baseUrl = getAbsoluteBaseUrl();
-  const suffix = path.startsWith('/') ? path : `/${path}`;
-  const url = new URL(suffix, baseUrl);
+  let url: URL;
   
-  if (params) {
-    Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
-  }
-  if (DIRECTUS_TOKEN && !url.searchParams.has("access_token")) {
-    url.searchParams.set("access_token", DIRECTUS_TOKEN);
+  if (baseUrl === "/api/proxy") {
+    // For the serverless function proxy, we need to pass the path as a query parameter
+    const proxyUrl = new URL("/api/proxy", window.location.origin);
+    proxyUrl.searchParams.set("path", path);
+    if (params) {
+      Object.entries(params).forEach(([k, v]) => proxyUrl.searchParams.set(k, String(v)));
+    }
+    url = proxyUrl;
+  } else {
+    // For direct API calls (development proxy or direct)
+    const suffix = path.startsWith('/') ? path : `/${path}`;
+    url = new URL(suffix, baseUrl);
+    if (params) {
+      Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
+    }
+    if (DIRECTUS_TOKEN && !url.searchParams.has("access_token")) {
+      url.searchParams.set("access_token", DIRECTUS_TOKEN);
+    }
   }
   
   console.log("Fetching from URL:", url.toString());
@@ -117,12 +137,13 @@ async function get<T>(path: string, params?: Record<string, string | number | bo
       headers: {
         Accept: "application/json",
         'Content-Type': 'application/json',
-        ...(DIRECTUS_TOKEN ? { Authorization: `Bearer ${DIRECTUS_TOKEN}` } : {}),
+        // Only add Authorization header for direct API calls, not for proxy
+        ...(baseUrl !== "/api/proxy" && DIRECTUS_TOKEN ? { Authorization: `Bearer ${DIRECTUS_TOKEN}` } : {}),
       },
     };
 
-    // For development proxy, use different credentials
-    if (baseUrl === "/api") {
+    // Handle credentials based on the base URL
+    if (baseUrl === "/api/proxy" || baseUrl === "/api") {
       fetchOptions.credentials = 'same-origin';
     } else {
       fetchOptions.credentials = 'omit';
