@@ -38,6 +38,15 @@ export const FeaturedStylists = () => {
     const fullName = s?.profile ? [s.profile.first_name, s.profile.last_name].filter(Boolean).join(" ") : undefined;
     const profileImage = toAssetUrl(s?.profile?.avatar);
     const coverImage = toAssetUrl(s?.cover_image);
+    const services = mapServiceGroupsToServices(s.service_group_order);
+    
+    // Debug logging
+    console.log(`Featured Stylist ${s.id} (${fullName}):`, {
+      service_group_order: s.service_group_order,
+      mapped_services: services,
+      is_featured: s.is_featured
+    });
+    
     return {
       id: s.id,
       name: fullName || undefined,
@@ -48,7 +57,7 @@ export const FeaturedStylists = () => {
       isFavorite: false,
       bio: s.bio,
       specialties: s.badges,
-      services: mapServiceGroupsToServices(s.service_group_order),
+      services: services,
     };
   });
 
