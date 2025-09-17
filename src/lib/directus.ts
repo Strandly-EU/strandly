@@ -150,8 +150,8 @@ async function get<T>(path: string, params?: Record<string, string | number | bo
   }
 }
 
-// Request only safe, non-nested fields; we'll fetch user profiles separately by ID
-const stylistFields = "id,ratings,bio,badges,cover_image,location_address,location_city,location_country,location_latitude,location_longitude,social_instagram,social_tiktok,social_facebook,social_whatsapp,social_website,booking_url,is_featured,availability,service_group_order,skills,portfolio,profile";
+// Only request fields actually used in the UI
+const stylistFields = "id,ratings,bio,badges,cover_image,location_address,location_city,location_country,is_featured,service_group_order,profile";
 
 export const directusApi = {
   fetchStylists: () =>
