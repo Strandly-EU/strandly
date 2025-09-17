@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
 import { usePwaStylistsWithProfiles } from "@/hooks/use-directus";
-import { LoadingSpinner, LoadingGrid } from "@/components/ui/loading-spinner";
+import { LoadingSpinner, LoadingGrid, ErrorState } from "@/components/ui/loading-spinner";
 import { toAssetUrl } from "@/lib/directus";
 
 interface StylistGridProps {
@@ -67,19 +67,11 @@ export const StylistGrid = ({ columns = 4, query, location }: StylistGridProps) 
 
   if (isError) {
     return (
-      <div className="text-center py-12">
-        <h3 className="text-lg font-display text-red-500 mb-2">Error Loading Stylists</h3>
-        <p className="font-body text-muted-foreground mb-4">
-          {error?.message || "Failed to load stylists. Please try again."}
-        </p>
-        <Button 
-          variant="outline" 
-          onClick={() => window.location.reload()}
-          className="font-body"
-        >
-          Retry
-        </Button>
-      </div>
+      <ErrorState
+        title="Error Loading Stylists"
+        message={error?.message || "We couldn't load the stylists. This might be a temporary issue."}
+        onRetry={() => window.location.reload()}
+      />
     );
   }
 
@@ -87,9 +79,14 @@ export const StylistGrid = ({ columns = 4, query, location }: StylistGridProps) 
     <div className="space-y-6">
       {/* Results Header */}
       <div className="flex items-center justify-between">
-        <p className="font-body text-muted-foreground">
-          {isLoading ? 'Loading stylists…' : data.length > 0 ? `Showing ${data.length} stylists` : 'No stylists available'}
-        </p>
+        <div className="flex items-center space-x-2">
+          {isLoading && (
+            <div className="h-4 w-4 border-2 border-cocoa-brown border-t-transparent rounded-full animate-spin" />
+          )}
+          <p className="font-body text-muted-foreground">
+            {isLoading ? 'Loading stylists…' : data.length > 0 ? `Showing ${data.length} stylists` : 'No stylists available'}
+          </p>
+        </div>
         <select className="font-body text-sm border border-input bg-background rounded-md px-3 py-1">
           <option>Sort by: Relevance</option>
           <option>Sort by: Rating</option>
@@ -101,11 +98,12 @@ export const StylistGrid = ({ columns = 4, query, location }: StylistGridProps) 
 
       {/* Loading State */}
       {isLoading && (
-        <LoadingGrid 
-          count={8} 
-          columns={columns} 
-          className="mt-6"
-        />
+        <div className="mt-6 animate-fade-in">
+          <LoadingGrid 
+            count={8} 
+            columns={columns}
+          />
+        </div>
       )}
 
       {/* Stylists Grid */}

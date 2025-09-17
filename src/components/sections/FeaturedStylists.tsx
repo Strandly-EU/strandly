@@ -4,7 +4,7 @@ import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
 import { useNavigate } from "react-router-dom";
 import { usePwaFeaturedStylistsWithProfiles } from "@/hooks/use-directus";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
-import { LoadingSpinner, LoadingGrid } from "@/components/ui/loading-spinner";
+import { LoadingSpinner, LoadingGrid, ErrorState } from "@/components/ui/loading-spinner";
 import { toAssetUrl } from "@/lib/directus";
 
 export const FeaturedStylists = () => {
@@ -16,7 +16,7 @@ export const FeaturedStylists = () => {
     console.log("Toggling favorite for stylist:", stylistId);
   };
 
-  const { data: apiStylists = [], isLoading, isError } = usePwaFeaturedStylistsWithProfiles();
+  const { data: apiStylists = [], isLoading, isError, error } = usePwaFeaturedStylistsWithProfiles();
 
   const data: Stylist[] = apiStylists.map((s: any) => {
     const fullName = s?.profile ? [s.profile.first_name, s.profile.last_name].filter(Boolean).join(" ") : undefined;
@@ -48,7 +48,13 @@ export const FeaturedStylists = () => {
           </p>
         </div>
 
-        {isLoading ? (
+        {isError ? (
+          <ErrorState
+            title="Error Loading Featured Stylists"
+            message={error?.message || "We couldn't load the featured stylists. Please try again later."}
+            onRetry={() => window.location.reload()}
+          />
+        ) : isLoading ? (
           <LoadingGrid 
             count={3} 
             columns={3} 
