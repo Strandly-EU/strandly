@@ -56,8 +56,8 @@ export type PwaSkill = {
   icon?: string;
 };
 
-// Use the new Directus API endpoint - FORCE this URL regardless of env vars
-const DIRECTUS_URL = "https://kopilot.sliplane.app";
+// Always use the Express proxy to avoid CORS issues
+const DIRECTUS_URL = "/api";
 export const DIRECTUS_BASE_URL = DIRECTUS_URL;
 
 // Debug logging
@@ -68,19 +68,10 @@ console.log("DEV mode:", import.meta.env.DEV);
 let DIRECTUS_TOKEN: string | undefined = (import.meta.env.VITE_DIRECTUS_TOKEN as string | undefined)?.trim() || "roMpGoZoOCwObs13v0SDx1UcjEMsIo3u";
 
 function getAbsoluteBaseUrl(): string {
-  // Use proxy in development to avoid CORS issues
-  if (import.meta.env.DEV) {
-    return "/api";
+  // Always use the Express proxy to avoid CORS issues
+  if (DIRECTUS_URL.startsWith("/")) {
+    return window.location.origin + DIRECTUS_URL;
   }
-  // For production, use serverless function proxy on Vercel
-  if (typeof window !== 'undefined' && (
-    window.location.hostname.includes('vercel.app') || 
-    window.location.hostname === 'strandly.app' ||
-    window.location.hostname === 'www.strandly.app'
-  )) {
-    return "/api/proxy";
-  }
-  // Fallback to direct URL (will have CORS issues on static hosting)
   return DIRECTUS_URL;
 }
 
@@ -106,50 +97,28 @@ export function toAssetUrl(fileId?: string | null): string | undefined {
 
 async function get<T>(path: string, params?: Record<string, string | number | boolean>): Promise<T> {
   const baseUrl = getAbsoluteBaseUrl();
-  let url: URL;
+  const suffix = path.startsWith('/') ? path : `/${path}`;
+  const url = new URL(suffix, baseUrl);
   
-  if (baseUrl === "/api/proxy") {
-    // For the serverless function proxy, we need to pass the path as a query parameter
-    const proxyUrl = new URL("/api/proxy", window.location.origin);
-    proxyUrl.searchParams.set("path", path);
-    if (params) {
-      Object.entries(params).forEach(([k, v]) => proxyUrl.searchParams.set(k, String(v)));
-    }
-    url = proxyUrl;
-  } else {
-    // For direct API calls (development proxy or direct)
-    const suffix = path.startsWith('/') ? path : `/${path}`;
-    url = new URL(suffix, baseUrl);
-    if (params) {
-      Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
-    }
-    if (DIRECTUS_TOKEN && !url.searchParams.has("access_token")) {
-      url.searchParams.set("access_token", DIRECTUS_TOKEN);
-    }
+  if (params) {
+    Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
+  }
+  if (DIRECTUS_TOKEN && !url.searchParams.has("access_token")) {
+    url.searchParams.set("access_token", DIRECTUS_TOKEN);
   }
   
   console.log("Fetching from URL:", url.toString());
   
   try {
-    const fetchOptions: RequestInit = {
+    const res = await fetch(url.toString(), {
       method: 'GET',
       mode: 'cors',
       headers: {
         Accept: "application/json",
         'Content-Type': 'application/json',
-        // Only add Authorization header for direct API calls, not for proxy
-        ...(baseUrl !== "/api/proxy" && DIRECTUS_TOKEN ? { Authorization: `Bearer ${DIRECTUS_TOKEN}` } : {}),
       },
-    };
-
-    // Handle credentials based on the base URL
-    if (baseUrl === "/api/proxy" || baseUrl === "/api") {
-      fetchOptions.credentials = 'same-origin';
-    } else {
-      fetchOptions.credentials = 'omit';
-    }
-
-    const res = await fetch(url.toString(), fetchOptions);
+    });
+    
     console.log("Response status:", res.status);
     if (!res.ok) {
       const errorText = await res.text().catch(() => res.statusText);
@@ -162,19 +131,7 @@ async function get<T>(path: string, params?: Record<string, string | number | bo
       throw new Error(`Directus error ${res.status}: ${errorText}`);
     }
     
-    // Get response text first to handle potential parsing issues
-    const responseText = await res.text();
-    console.log("Raw response:", responseText);
-    
-    let json;
-    try {
-      json = JSON.parse(responseText);
-    } catch (parseError) {
-      console.error("JSON parse error:", parseError);
-      console.error("Response text:", responseText);
-      throw new Error(`Invalid JSON response: ${parseError.message}`);
-    }
-    
+    const json = await res.json();
     console.log("API response:", json);
     
     // Handle both array and object responses
@@ -188,17 +145,6 @@ async function get<T>(path: string, params?: Record<string, string | number | bo
     }
   } catch (error) {
     console.error("API fetch failed:", error);
-    
-    // If it's a CORS error in production, provide helpful information
-    if (!import.meta.env.DEV && error instanceof TypeError && 
-        (error.message.includes('CORS') || error.message.includes('Failed to fetch') || error.message.includes('Load failed'))) {
-      console.warn("CORS error detected in production.");
-      console.warn("This is likely because the Directus server doesn't allow CORS from this domain.");
-      console.warn("To fix this, the Directus server needs to be configured with:");
-      console.warn("CORS_ENABLED=true");
-      console.warn("CORS_ORIGIN=https://strandly.sliplane.app");
-      console.warn("Or contact the server administrator to update CORS settings.");
-    }
     
     // Return empty array for list endpoints
     if (path.includes('/items/')) {
