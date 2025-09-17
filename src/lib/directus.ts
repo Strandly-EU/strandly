@@ -76,9 +76,7 @@ function getAbsoluteBaseUrl(): string {
     }
     return noTrailingSlash;
   }
-  if (DIRECTUS_URL.startsWith("/")) {
-    return window.location.origin + DIRECTUS_URL;
-  }
+  // DIRECTUS_URL is now always absolute
   return DIRECTUS_URL;
 }
 
@@ -100,12 +98,8 @@ export function toAssetUrl(fileId?: string | null): string | undefined {
 }
 
 async function get<T>(path: string, params?: Record<string, string | number | boolean>): Promise<T> {
-  let baseUrl = getAbsoluteBaseUrl();
+  const baseUrl = getAbsoluteBaseUrl();
   const suffix = path.startsWith('/') ? path : `/${path}`;
-  // Ensure absolute base
-  if (!/^https?:\/\//i.test(baseUrl)) {
-    baseUrl = window.location.origin + (baseUrl.startsWith('/') ? baseUrl : `/${baseUrl}`);
-  }
   const url = new URL(suffix, baseUrl);
   if (params) {
     Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
