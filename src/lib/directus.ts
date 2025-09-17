@@ -69,20 +69,28 @@ console.log("DEV mode:", import.meta.env.DEV);
 // Do not use client-side tokens in production; the reverse proxy + httpOnly cookies should be used.
 let DIRECTUS_TOKEN: string | undefined = undefined;
 
+function getAbsoluteBaseUrl(): string {
+  const explicit = (import.meta.env.VITE_DIRECTUS_URL as string | undefined)?.trim();
+  if (explicit) return explicit.replace(/\/$/, "");
+  if (DIRECTUS_URL.startsWith("/")) {
+    return window.location.origin + DIRECTUS_URL;
+  }
+  return DIRECTUS_URL;
+}
+
 export function toAssetUrl(fileId?: string | null): string | undefined {
   if (!fileId) return undefined;
   if (fileId.startsWith('http://') || fileId.startsWith('https://')) return fileId;
-  const url = new URL(`${DIRECTUS_URL}/assets/${fileId}`);
+  const cleanId = fileId.replace(/^\/+/, "");
+  const url = new URL(`${getAbsoluteBaseUrl()}/assets/${cleanId}`);
   if (DIRECTUS_TOKEN) url.searchParams.set('access_token', DIRECTUS_TOKEN);
   return url.toString();
 }
 
 async function get<T>(path: string, params?: Record<string, string | number | boolean>): Promise<T> {
-  let baseUrl = DIRECTUS_URL;
-  if (import.meta.env.DEV && baseUrl.startsWith('/')) {
-    baseUrl = window.location.origin + baseUrl;
-  }
-  const url = new URL(`${baseUrl}${path}`);
+  const baseUrl = getAbsoluteBaseUrl();
+  const suffix = path.startsWith('/') ? path : `/${path}`;
+  const url = new URL(`${baseUrl}${suffix}`);
   if (params) {
     Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
   }
