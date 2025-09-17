@@ -71,7 +71,13 @@ let DIRECTUS_TOKEN: string | undefined = undefined;
 
 function getAbsoluteBaseUrl(): string {
   const explicit = (import.meta.env.VITE_DIRECTUS_URL as string | undefined)?.trim();
-  if (explicit) return explicit.replace(/\/$/, "");
+  if (explicit) {
+    const noTrailingSlash = explicit.replace(/\/$/, "");
+    if (noTrailingSlash.startsWith("/")) {
+      return window.location.origin + noTrailingSlash;
+    }
+    return noTrailingSlash;
+  }
   if (DIRECTUS_URL.startsWith("/")) {
     return window.location.origin + DIRECTUS_URL;
   }
@@ -81,6 +87,10 @@ function getAbsoluteBaseUrl(): string {
 export function toAssetUrl(fileId?: string | null): string | undefined {
   if (!fileId) return undefined;
   if (fileId.startsWith('http://') || fileId.startsWith('https://')) return fileId;
+  // If the value already looks like a path (e.g. "/assets/foo.jpg" or "assets/foo.jpg"),
+  // serve it directly from the same origin without routing through Directus.
+  if (fileId.startsWith('/')) return fileId;
+  if (fileId.startsWith('assets/')) return `/${fileId}`;
   const cleanId = fileId.replace(/^\/+/, "");
   const url = new URL(`${getAbsoluteBaseUrl()}/assets/${cleanId}`);
   if (DIRECTUS_TOKEN) url.searchParams.set('access_token', DIRECTUS_TOKEN);
