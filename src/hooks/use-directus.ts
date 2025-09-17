@@ -74,3 +74,51 @@ export const usePwaAllServices = () =>
     },
     staleTime: 5 * 60 * 1000,
   });
+
+export const usePwaStylistsWithProfiles = () =>
+  useQuery({
+    queryKey: ["pwa-stylists-with-profiles"],
+    queryFn: async () => {
+      const stylists = await directusApi.fetchStylists();
+      
+      // Extract unique profile IDs
+      const profileIds = [...new Set(stylists.map(s => s.profile).filter(Boolean))];
+      
+      if (profileIds.length === 0) return stylists;
+      
+      // Fetch user data for all profiles
+      const users = await directusApi.fetchUsers(profileIds);
+      const userMap = new Map(users.map(u => [u.id, u]));
+      
+      // Combine stylist data with user data
+      return stylists.map(stylist => ({
+        ...stylist,
+        profile: stylist.profile ? userMap.get(stylist.profile) : null
+      }));
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
+export const usePwaFeaturedStylistsWithProfiles = () =>
+  useQuery({
+    queryKey: ["pwa-featured-stylists-with-profiles"],
+    queryFn: async () => {
+      const stylists = await directusApi.fetchFeaturedStylists();
+      
+      // Extract unique profile IDs
+      const profileIds = [...new Set(stylists.map(s => s.profile).filter(Boolean))];
+      
+      if (profileIds.length === 0) return stylists;
+      
+      // Fetch user data for all profiles
+      const users = await directusApi.fetchUsers(profileIds);
+      const userMap = new Map(users.map(u => [u.id, u]));
+      
+      // Combine stylist data with user data
+      return stylists.map(stylist => ({
+        ...stylist,
+        profile: stylist.profile ? userMap.get(stylist.profile) : null
+      }));
+    },
+    staleTime: 5 * 60 * 1000,
+  });

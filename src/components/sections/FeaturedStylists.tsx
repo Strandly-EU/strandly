@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
 
 import { useNavigate } from "react-router-dom";
-import { usePwaFeaturedStylists } from "@/hooks/use-directus";
+import { usePwaFeaturedStylistsWithProfiles } from "@/hooks/use-directus";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toAssetUrl } from "@/lib/directus";
@@ -16,7 +16,7 @@ export const FeaturedStylists = () => {
     console.log("Toggling favorite for stylist:", stylistId);
   };
 
-  const { data: apiStylists = [], isLoading, isError } = usePwaFeaturedStylists();
+  const { data: apiStylists = [], isLoading, isError } = usePwaFeaturedStylistsWithProfiles();
 
   const data: Stylist[] = apiStylists.map((s: any) => {
     const fullName = s?.profile ? [s.profile.first_name, s.profile.last_name].filter(Boolean).join(" ") : undefined;

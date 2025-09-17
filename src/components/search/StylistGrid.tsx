@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
-import { usePwaStylists } from "@/hooks/use-directus";
+import { usePwaStylistsWithProfiles } from "@/hooks/use-directus";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toAssetUrl } from "@/lib/directus";
 
@@ -23,7 +23,7 @@ export const StylistGrid = ({ columns = 4, query, location }: StylistGridProps) 
     // TODO: Implement favorite toggle logic
   };
 
-  const { data: remoteStylists = [], isLoading, isError, error } = usePwaStylists();
+  const { data: remoteStylists = [], isLoading, isError, error } = usePwaStylistsWithProfiles();
 
   // Debug logging
   console.log("Remote stylists:", remoteStylists);

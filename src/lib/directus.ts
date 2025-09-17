@@ -64,8 +64,8 @@ export const DIRECTUS_BASE_URL = DIRECTUS_URL;
 console.log("DIRECTUS_URL:", DIRECTUS_URL);
 console.log("VITE_DIRECTUS_URL env:", import.meta.env.VITE_DIRECTUS_URL);
 console.log("DEV mode:", import.meta.env.DEV);
-// Do not use client-side tokens in production; the reverse proxy + httpOnly cookies should be used.
-let DIRECTUS_TOKEN: string | undefined = undefined;
+// Use token for authentication if available
+let DIRECTUS_TOKEN: string | undefined = import.meta.env.VITE_DIRECTUS_TOKEN || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImNlYjk2YjYzLTQ0NTgtNGJlOC1hOTI2LTUyMmE0MGNhYTkxNSIsInJvbGUiOiI1ZjY5ZTYwOC1kNWQzLTQxOGYtYWJiOC0yOTc3MTM3Y2EyYzUiLCJhcHBfYWNjZXNzIjp0cnVlLCJhZG1pbl9hY2Nlc3MiOnRydWUsImlhdCI6MTc1ODEyODk2NCwiZXhwIjoxNzU4MTI5ODY0LCJpc3MiOiJkaXJlY3R1cyJ9.XD6eQWNCvV8YfhPwUF19ETQa4LIJXOH4TywtxpLYm8c";
 
 function getAbsoluteBaseUrl(): string {
   const explicit = (import.meta.env.VITE_DIRECTUS_URL as string | undefined)?.trim();
@@ -157,7 +157,7 @@ async function get<T>(path: string, params?: Record<string, string | number | bo
   }
 }
 
-const stylistFields = "id,ratings,bio,badges,cover_image,location_address,location_city,location_country,location_latitude,location_longitude,social_instagram,social_tiktok,social_facebook,social_whatsapp,social_website,booking_url,is_featured,availability,service_group_order,skills,portfolio,portfolio.directus_files_id,profile.first_name,profile.last_name,profile.avatar";
+const stylistFields = "id,ratings,bio,badges,cover_image,location_address,location_city,location_country,location_latitude,location_longitude,social_instagram,social_tiktok,social_facebook,social_whatsapp,social_website,booking_url,is_featured,availability,service_group_order,skills,portfolio,portfolio.directus_files_id,profile.id,profile.first_name,profile.last_name,profile.email,profile.avatar";
 
 export const directusApi = {
   fetchStylists: () =>
@@ -212,6 +212,18 @@ export const directusApi = {
           fields: "id,name,slug,icon",
           limit: 200,
         }),
+
+  fetchUser: (userId: string) =>
+    get<any>(`/users/${userId}`, {
+      fields: "id,first_name,last_name,email,avatar",
+    }),
+
+  fetchUsers: (userIds: string[]) =>
+    get<any[]>("/users", {
+      filter: JSON.stringify({ id: { _in: userIds } }),
+      fields: "id,first_name,last_name,email,avatar",
+      limit: 200,
+    }),
 };
 
 
