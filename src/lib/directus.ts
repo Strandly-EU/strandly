@@ -87,20 +87,28 @@ function getAbsoluteBaseUrl(): string {
 export function toAssetUrl(fileId?: string | null): string | undefined {
   if (!fileId) return undefined;
   if (fileId.startsWith('http://') || fileId.startsWith('https://')) return fileId;
-  // If the value already looks like a path (e.g. "/assets/foo.jpg" or "assets/foo.jpg"),
-  // serve it directly from the same origin without routing through Directus.
-  if (fileId.startsWith('/')) return fileId;
-  if (fileId.startsWith('assets/')) return `/${fileId}`;
+  // Always resolve asset paths against Directus base
+  const base = getAbsoluteBaseUrl();
+  if (fileId.startsWith('/assets')) {
+    return `${base}${fileId}`;
+  }
+  if (fileId.startsWith('assets/')) {
+    return `${base}/assets/${fileId.replace(/^assets\//, '')}`;
+  }
   const cleanId = fileId.replace(/^\/+/, "");
-  const url = new URL(`${getAbsoluteBaseUrl()}/assets/${cleanId}`);
+  const url = new URL(`${base}/assets/${cleanId}`);
   if (DIRECTUS_TOKEN) url.searchParams.set('access_token', DIRECTUS_TOKEN);
   return url.toString();
 }
 
 async function get<T>(path: string, params?: Record<string, string | number | boolean>): Promise<T> {
-  const baseUrl = getAbsoluteBaseUrl();
+  let baseUrl = getAbsoluteBaseUrl();
   const suffix = path.startsWith('/') ? path : `/${path}`;
-  const url = new URL(`${baseUrl}${suffix}`);
+  // Ensure absolute base
+  if (!/^https?:\/\//i.test(baseUrl)) {
+    baseUrl = window.location.origin + (baseUrl.startsWith('/') ? baseUrl : `/${baseUrl}`);
+  }
+  const url = new URL(suffix, baseUrl);
   if (params) {
     Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
   }
