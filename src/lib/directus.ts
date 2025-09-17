@@ -154,8 +154,8 @@ async function get<T>(path: string, params?: Record<string, string | number | bo
   }
 }
 
-// Start with minimal fields to avoid 400 errors
-const stylistFields = "id,ratings,bio,cover_image,is_featured,profile";
+// Include all necessary fields for complete stylist data
+const stylistFields = "id,ratings,bio,cover_image,is_featured,profile,location_address,location_city,location_country,location_latitude,location_longitude,social_instagram,social_tiktok,social_facebook,social_whatsapp,social_website,booking_url,availability,service_group_order,skills,portfolio";
 
 export const directusApi = {
   fetchStylists: () =>

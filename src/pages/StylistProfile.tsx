@@ -349,50 +349,77 @@ export default function StylistProfile() {
 
               {/* Contact & Hours */}
               <h3 className="font-display text-xl text-foreground mb-3">Contact & Business Hours</h3>
-              {bestContactHref && (
+              
+              {/* Contact Button */}
+              {bestContactHref ? (
                 <a href={bestContactHref} target="_blank" rel="noreferrer">
                   <Button className="w-full mb-4" size="lg">
                     <Phone className="h-4 w-4 mr-2" />
                     Contact Stylist
                   </Button>
                 </a>
+              ) : (
+                <div className="w-full mb-4 p-4 bg-muted/30 rounded-lg border border-dashed border-border/50">
+                  <div className="text-center">
+                    <Phone className="h-6 w-6 text-muted-foreground mx-auto mb-2" />
+                    <p className="font-body text-sm text-muted-foreground">Contact information coming soon</p>
+                  </div>
+                </div>
               )}
 
-              {/* Hours */}
-              {stylist.availability ? (
-                <div className="grid grid-cols-2 gap-x-6 gap-y-2 font-body text-sm">
-                  {days.map(({ key, label }) => {
-                    const value = stylist.availability?.[key];
-                    const text = value === 'closed' ? 'Closed' : (value ? `${(value as any).start} – ${(value as any).end}` : '—');
-                    return (
-                      <div key={key} className="flex items-center justify-between border-b border-border/30 py-1">
-                        <span className="text-muted-foreground">{label}</span>
-                        <span className="text-foreground">{text}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="font-body text-sm text-muted-foreground">Business hours not available.</p>
-              )}
+              {/* Business Hours */}
+              <div className="space-y-3">
+                <h4 className="font-display text-lg text-foreground">Business Hours</h4>
+                {stylist.availability ? (
+                  <div className="grid grid-cols-2 gap-x-6 gap-y-2 font-body text-sm">
+                    {days.map(({ key, label }) => {
+                      const value = stylist.availability?.[key];
+                      const text = value === 'closed' ? 'Closed' : (value ? `${(value as any).start} – ${(value as any).end}` : '—');
+                      return (
+                        <div key={key} className="flex items-center justify-between border-b border-border/30 py-1">
+                          <span className="text-muted-foreground">{label}</span>
+                          <span className="text-foreground">{text}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="p-4 bg-muted/30 rounded-lg border border-dashed border-border/50">
+                    <div className="text-center">
+                      <Clock className="h-6 w-6 text-muted-foreground mx-auto mb-2" />
+                      <p className="font-body text-sm text-muted-foreground">Business hours not available</p>
+                    </div>
+                  </div>
+                )}
+              </div>
 
               {/* Socials */}
-              {(stylist.social_instagram || stylist.social_facebook || stylist.social_website || stylist.social_whatsapp) ? (
-                <div className="flex items-center gap-4 mt-4 text-muted-foreground">
-                  {stylist.social_instagram && (
-                    <a aria-label="Instagram" href={`https://instagram.com/${stylist.social_instagram}`} target="_blank" rel="noreferrer" className="hover:text-foreground"><Instagram className="h-5 w-5" /></a>
-                  )}
-                  {stylist.social_facebook && (
-                    <a aria-label="Facebook" href={`https://facebook.com/${stylist.social_facebook}`} target="_blank" rel="noreferrer" className="hover:text-foreground"><Facebook className="h-5 w-5" /></a>
-                  )}
-                  {stylist.social_website && (
-                    <a aria-label="Website" href={stylist.social_website.startsWith('http') ? stylist.social_website : `https://${stylist.social_website}`} target="_blank" rel="noreferrer" className="hover:text-foreground"><Globe className="h-5 w-5" /></a>
-                  )}
-                  {stylist.social_whatsapp && (
-                    <a aria-label="WhatsApp" href={`https://wa.me/${cleanWhatsapp}`} target="_blank" rel="noreferrer" className="hover:text-foreground"><MessageSquare className="h-5 w-5" /></a>
-                  )}
-                </div>
-              ) : null}
+              <div className="space-y-3">
+                <h4 className="font-display text-lg text-foreground">Social Media</h4>
+                {(stylist.social_instagram || stylist.social_facebook || stylist.social_website || stylist.social_whatsapp) ? (
+                  <div className="flex items-center gap-4 text-muted-foreground">
+                    {stylist.social_instagram && (
+                      <a aria-label="Instagram" href={`https://instagram.com/${stylist.social_instagram}`} target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors"><Instagram className="h-5 w-5" /></a>
+                    )}
+                    {stylist.social_facebook && (
+                      <a aria-label="Facebook" href={`https://facebook.com/${stylist.social_facebook}`} target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors"><Facebook className="h-5 w-5" /></a>
+                    )}
+                    {stylist.social_website && (
+                      <a aria-label="Website" href={stylist.social_website.startsWith('http') ? stylist.social_website : `https://${stylist.social_website}`} target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors"><Globe className="h-5 w-5" /></a>
+                    )}
+                    {stylist.social_whatsapp && (
+                      <a aria-label="WhatsApp" href={`https://wa.me/${cleanWhatsapp}`} target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors"><MessageSquare className="h-5 w-5" /></a>
+                    )}
+                  </div>
+                ) : (
+                  <div className="p-4 bg-muted/30 rounded-lg border border-dashed border-border/50">
+                    <div className="text-center">
+                      <Globe className="h-6 w-6 text-muted-foreground mx-auto mb-2" />
+                      <p className="font-body text-sm text-muted-foreground">Social media links coming soon</p>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </aside>
         </div>
