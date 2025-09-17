@@ -56,10 +56,8 @@ export type PwaSkill = {
   icon?: string;
 };
 
-// Always target the same-site reverse proxy. In dev, Vite proxies /api → Directus;
-// in production, Cloudflare/Netlify route /api → Directus. This avoids CORS and
-// keeps credentials httpOnly.
-const DIRECTUS_URL = "/api";
+// Use the new Directus API endpoint
+const DIRECTUS_URL = "https://kopilot.sliplane.app";
 export const DIRECTUS_BASE_URL = DIRECTUS_URL;
 
 // Debug logging
@@ -130,9 +128,31 @@ async function get<T>(path: string, params?: Record<string, string | number | bo
     if (!res.ok) {
       throw new Error(`Directus error ${res.status}: ${res.statusText}`);
     }
-    const json = await res.json();
+    
+    // Get response text first to handle potential parsing issues
+    const responseText = await res.text();
+    console.log("Raw response:", responseText);
+    
+    let json;
+    try {
+      json = JSON.parse(responseText);
+    } catch (parseError) {
+      console.error("JSON parse error:", parseError);
+      console.error("Response text:", responseText);
+      throw new Error(`Invalid JSON response: ${parseError.message}`);
+    }
+    
     console.log("API response:", json);
-    return (json.data ?? []) as T;
+    
+    // Handle both array and object responses
+    if (Array.isArray(json)) {
+      return json as T;
+    } else if (json && typeof json === 'object' && 'data' in json) {
+      return (json.data ?? []) as T;
+    } else {
+      console.warn("Unexpected response format:", json);
+      return [] as T;
+    }
   } catch (error) {
     console.error("API fetch failed:", error);
     // Return empty array for list endpoints
