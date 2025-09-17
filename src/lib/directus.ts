@@ -64,8 +64,8 @@ export const DIRECTUS_BASE_URL = DIRECTUS_URL;
 console.log("DIRECTUS_URL:", DIRECTUS_URL);
 console.log("VITE_DIRECTUS_URL env:", import.meta.env.VITE_DIRECTUS_URL);
 console.log("DEV mode:", import.meta.env.DEV);
-// Use token for authentication if available
-let DIRECTUS_TOKEN: string | undefined = import.meta.env.VITE_DIRECTUS_TOKEN || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImNlYjk2YjYzLTQ0NTgtNGJlOC1hOTI2LTUyMmE0MGNhYTkxNSIsInJvbGUiOiI1ZjY5ZTYwOC1kNWQzLTQxOGYtYWJiOC0yOTc3MTM3Y2EyYzUiLCJhcHBfYWNjZXNzIjp0cnVlLCJhZG1pbl9hY2Nlc3MiOnRydWUsImlhdCI6MTc1ODEyODk2NCwiZXhwIjoxNzU4MTI5ODY0LCJpc3MiOiJkaXJlY3R1cyJ9.XD6eQWNCvV8YfhPwUF19ETQa4LIJXOH4TywtxpLYm8c";
+// Use token for authentication if available (set VITE_DIRECTUS_TOKEN)
+let DIRECTUS_TOKEN: string | undefined = (import.meta.env.VITE_DIRECTUS_TOKEN as string | undefined)?.trim() || undefined;
 
 function getAbsoluteBaseUrl(): string {
   const explicit = (import.meta.env.VITE_DIRECTUS_URL as string | undefined)?.trim();
@@ -116,6 +116,7 @@ async function get<T>(path: string, params?: Record<string, string | number | bo
       headers: {
         Accept: "application/json",
         'Content-Type': 'application/json',
+        ...(DIRECTUS_TOKEN ? { Authorization: `Bearer ${DIRECTUS_TOKEN}` } : {}),
       },
     });
     console.log("Response status:", res.status);
