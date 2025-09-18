@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Heart, MapPin, Star, Clock, Euro, Award } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
+import type { Service } from "@/components/booking/BookingModal";
 import { Badge } from "./badge";
 import BookingButton from "@/components/booking/BookingButton";
 
@@ -14,7 +15,7 @@ export interface Stylist {
   image?: string;
   isTopRated?: boolean;
   isFavorite?: boolean;
-  services?: string[];
+  services?: Array<string | Service>;
   experience?: string;
   priceRange?: string;
   specialties?: string[];
@@ -161,7 +162,7 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
               <div className="flex flex-wrap gap-1">
                 {stylist.services.slice(0, 3).map((service, index) => (
                   <Badge key={index} variant="outline" className="font-body text-xs">
-                    {service}
+                    {typeof service === 'string' ? service : service.name}
                   </Badge>
                 ))}
                 {stylist.services.length > 3 && (

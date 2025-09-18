@@ -110,6 +110,15 @@ const BookingButton: React.FC<BookingButtonProps> = ({
     }
   };
 
+  // Normalize services to Service[] to protect consumers
+  const normalizedServices: Service[] | undefined = Array.isArray(stylist.services)
+    ? stylist.services.map((s: any, idx: number) => (
+        typeof s === 'string'
+          ? { id: String(idx + 1), name: s, price: 0, duration: 60, description: undefined }
+          : s
+      ))
+    : undefined;
+
   return (
     <>
       <Button
@@ -128,7 +137,7 @@ const BookingButton: React.FC<BookingButtonProps> = ({
         onConfirm={handleBookingConfirm}
         stylistName={stylist.name || `Stylist ${stylist.id}`}
         stylistId={String(stylist.id)}
-        availableServices={stylist.services}
+        availableServices={normalizedServices}
       />
     </>
   );

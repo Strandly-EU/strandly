@@ -121,11 +121,31 @@ const BookingModal: React.FC<BookingModalProps> = ({
   ];
 
   const services = availableServices.length > 0 ? availableServices : defaultServices;
-  
+
+  // Normalize incoming services to ensure they are render-safe and numeric
+  const normalizedServices: Service[] = services.map((s: any, index: number) => {
+    if (typeof s === 'string') {
+      return {
+        id: `str-${index}-${s}`,
+        name: s,
+        price: 0,
+        duration: 60,
+        description: undefined
+      };
+    }
+    return {
+      id: String(s.id ?? index),
+      name: String(s.name ?? 'Service'),
+      price: toNumberPrice(s.price),
+      duration: Number(s.duration ?? s.duration_minutes ?? 60),
+      description: s.description
+    };
+  });
+
   // Debug: Log the services being used
   console.log('🔍 availableServices:', availableServices);
   console.log('🔍 defaultServices:', defaultServices);
-  console.log('🔍 services being used:', services);
+  console.log('🔍 services normalized:', normalizedServices);
 
   // Payment methods
   const paymentMethods: PaymentMethod[] = [
@@ -410,7 +430,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
             </div>
             
             <div className="space-y-3">
-              {services.map((service) => {
+              {normalizedServices.map((service) => {
                 const isSelected = selectedServices.some(s => s.id === service.id);
                 console.log(`🔍 Service: ${service.name}, ID: ${service.id}, Price: ${service.price}, IsSelected: ${isSelected}`);
                 return (

@@ -93,7 +93,8 @@ export const StylistGrid = ({ columns = 4, query, location }: StylistGridProps) 
       isFavorite: false,
       bio: s.bio,
       specialties: s.badges,
-      services: services,
+      // Keep services as strings for safe rendering in cards; Booking flows normalize as needed
+      services: services.map((svc) => svc.name),
     };
   });
 
