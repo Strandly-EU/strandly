@@ -60,6 +60,16 @@ export const HeroSection = () => {
             src={heroImage}
             alt="Woman with beautiful afro hair styling"
             className="w-full h-full object-cover object-center animate-float"
+            onError={(e) => {
+              const target = e.currentTarget as HTMLImageElement;
+              // Fallback to a public path first, then to a reliable remote image
+              if (!target.dataset.fallback) {
+                target.dataset.fallback = "1";
+                target.src = "/hero-image.png"; // if present in public/
+              } else {
+                target.src = "https://images.unsplash.com/photo-1511994477422-9f2c0a3f5f19?q=80&w=1600&auto=format&fit=crop";
+              }
+            }}
           />  
         </div>
       </div>

@@ -142,10 +142,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
     };
   });
 
-  // Debug: Log the services being used
-  console.log('🔍 availableServices:', availableServices);
-  console.log('🔍 defaultServices:', defaultServices);
-  console.log('🔍 services normalized:', normalizedServices);
+  // (debug logs removed)
 
   // Payment methods
   const paymentMethods: PaymentMethod[] = [
@@ -175,16 +172,11 @@ const BookingModal: React.FC<BookingModalProps> = ({
 
   // Calculate totals using useMemo for better performance and reliability
   const currentTotals = useMemo(() => {
-    console.log('🔍 useMemo triggered with selectedServices:', selectedServices);
-    console.log('🔍 selectedServices length:', selectedServices.length);
     
     const subtotal = selectedServices.reduce((sum, service) => {
       const price = toNumberPrice(service.price);
-      console.log(`🔍 Service: ${service.name}, Price: ${price}, Running sum: ${sum + price}`);
       return sum + price;
     }, 0);
-
-    console.log('🔍 Final subtotal calculated:', subtotal);
 
     const discountAmount = discount || 0;
     const selectedPayment = paymentMethods.find(pm => pm.id === selectedPaymentMethod);
@@ -192,8 +184,6 @@ const BookingModal: React.FC<BookingModalProps> = ({
       (subtotal - discountAmount) * selectedPayment.processingFee : 0;
     
     const total = Math.max(0, subtotal - discountAmount + processingFee);
-
-    console.log('🔍 Final calculation result:', { subtotal, discount: discountAmount, processingFee, total });
 
     return { subtotal, discount: discountAmount, processingFee, total };
   }, [selectedServices, discount, selectedPaymentMethod, paymentMethods]);
@@ -244,14 +234,11 @@ const BookingModal: React.FC<BookingModalProps> = ({
   };
 
   const handleServiceToggle = (service: Service) => {
-    console.log('🔄 Toggling service:', service);
     setSelectedServices(prev => {
       const isSelected = prev.some(s => s.id === service.id);
-      console.log('🔄 Current selectedServices before toggle:', prev);
       const newSelection = isSelected 
         ? prev.filter(s => s.id !== service.id)
         : [...prev, service];
-      console.log('🔄 New selectedServices after toggle:', newSelection);
       return newSelection;
     });
   };
@@ -420,19 +407,9 @@ const BookingModal: React.FC<BookingModalProps> = ({
                 </div>
               )}
             </div>
-            {/* Debug display - remove after fixing */}
-            <div className="mb-4 p-3 bg-red-100 border border-red-400 rounded text-sm">
-              <div><strong>🐛 Debug Info:</strong></div>
-              <div>Selected Services Count: {selectedServices.length}</div>
-              <div>Selected Services: {JSON.stringify(selectedServices.map(s => ({ id: s.id, name: s.name, price: s.price })))}</div>
-              <div>Current Totals: {JSON.stringify(currentTotals)}</div>
-              <div>Expected Subtotal: €325.00 (180 + 65 + 80)</div>
-            </div>
-            
             <div className="space-y-3">
               {normalizedServices.map((service) => {
                 const isSelected = selectedServices.some(s => s.id === service.id);
-                console.log(`🔍 Service: ${service.name}, ID: ${service.id}, Price: ${service.price}, IsSelected: ${isSelected}`);
                 return (
                   <div
                     key={service.id}
