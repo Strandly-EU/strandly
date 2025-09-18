@@ -339,6 +339,8 @@ async function handleBookingEndpoint(req, res, apiPath) {
               total_amount: bookingData.total,
               discount_amount: bookingData.discount,
               promo_code: bookingData.promoCode,
+              payment_method: bookingData.paymentMethod,
+              payment_intent_id: bookingData.paymentIntentId,
               status: 'pending',
               notes: bookingData.notes || ''
             })

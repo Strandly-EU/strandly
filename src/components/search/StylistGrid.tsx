@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
 import { usePwaStylistsWithProfiles } from "@/hooks/use-directus";
 import { LoadingSpinner, LoadingGrid, ErrorState } from "@/components/ui/loading-spinner";
-import { toAssetUrl } from "@/lib/directus";
+import { toAssetUrl, Service } from "@/lib/directus";
 
 interface StylistGridProps {
   columns?: 3 | 4;
@@ -32,17 +32,37 @@ export const StylistGrid = ({ columns = 4, query, location }: StylistGridProps) 
   console.log("Error details:", error);
 
   // Map Directus data
-  // Map service groups to actual service names
-  const mapServiceGroupsToServices = (serviceGroups: string[] | null): string[] => {
+  // Map service groups to actual service objects
+  const mapServiceGroupsToServices = (serviceGroups: string[] | null): Service[] => {
     if (!serviceGroups) return [];
     
-    const serviceGroupMap: Record<string, string[]> = {
-      "Treatments": ["Olaplex Treatment", "Hair Treatment & Deep Conditioning", "Relaxer Treatment"],
-      "Styling": ["Silk Press", "Silk Press & Trim", "Full Head Highlights"],
-      "Braids": ["Braiding (Small)", "Braiding (Medium)", "Braiding (Large)", "Twists & Coils", "Braids & Extensions Consultation"],
-      "Wigs": ["Extensions Installation"],
-      "Cuts": ["Haircut & Shape"],
-      "Wash": ["Afro Hair Wash & Style"]
+    const serviceGroupMap: Record<string, Service[]> = {
+      "Treatments": [
+        { id: "1", name: "Olaplex Treatment", price: 80, duration: 90, description: "Professional Olaplex treatment for damaged hair" },
+        { id: "2", name: "Hair Treatment & Deep Conditioning", price: 45, duration: 60, description: "Intensive hair treatment for healthy hair" },
+        { id: "3", name: "Relaxer Treatment", price: 70, duration: 120, description: "Professional relaxer treatment" }
+      ],
+      "Styling": [
+        { id: "4", name: "Silk Press", price: 80, duration: 120, description: "Professional silk press for smooth, sleek hair" },
+        { id: "5", name: "Silk Press & Trim", price: 100, duration: 150, description: "Silk press with professional trim" },
+        { id: "6", name: "Full Head Highlights", price: 150, duration: 180, description: "Full head highlighting service" }
+      ],
+      "Braids": [
+        { id: "7", name: "Braiding (Small)", price: 80, duration: 60, description: "Small braids for Afro hair - includes consultation and styling" },
+        { id: "8", name: "Braiding (Medium)", price: 120, duration: 60, description: "Medium-sized braids for Afro hair with premium styling" },
+        { id: "9", name: "Braiding (Large)", price: 180, duration: 60, description: "Large braids for Afro hair - premium service with consultation" },
+        { id: "10", name: "Twists & Coils", price: 65, duration: 60, description: "Professional twists and coil styling for natural Afro hair" },
+        { id: "11", name: "Braids & Extensions Consultation", price: 25, duration: 30, description: "Personalized consultation for braid styles and extension options" }
+      ],
+      "Wigs": [
+        { id: "12", name: "Extensions Installation", price: 90, duration: 120, description: "Professional extensions installation" }
+      ],
+      "Cuts": [
+        { id: "13", name: "Haircut & Shape", price: 55, duration: 90, description: "Professional haircut and shaping" }
+      ],
+      "Wash": [
+        { id: "14", name: "Afro Hair Wash & Style", price: 40, duration: 60, description: "Specialized wash and style for Afro hair" }
+      ]
     };
 
     const services = serviceGroups.flatMap(group => serviceGroupMap[group] || []);
