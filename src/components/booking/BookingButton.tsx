@@ -44,7 +44,7 @@ const BookingButton: React.FC<BookingButtonProps> = ({
 
     try {
       // Send booking data to API
-      const response = await fetch('/api/bookings', {
+      const response = await fetch('/api/appointments', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -59,6 +59,8 @@ const BookingButton: React.FC<BookingButtonProps> = ({
           total: bookingData.total,
           discount: bookingData.discount,
           promoCode: bookingData.promoCode,
+          paymentMethod: bookingData.paymentMethod,
+          paymentIntentId: bookingData.paymentIntentId,
           notes: `Booking for ${stylist.name}`
         })
       });
@@ -74,7 +76,11 @@ const BookingButton: React.FC<BookingButtonProps> = ({
       setIsBookingModalOpen(false);
       
       // Show success message
-      alert(`Booking confirmed for ${stylist.name} on ${bookingData.date.toLocaleDateString()} at ${bookingData.time}. Booking ID: ${result.id}`);
+      const paymentMethodName = bookingData.paymentMethod === 'card' ? 'Credit/Debit Card' : 
+                               bookingData.paymentMethod === 'paypal' ? 'PayPal' : 
+                               bookingData.paymentMethod === 'bank_transfer' ? 'Bank Transfer' : 'Unknown';
+      
+      alert(`Booking confirmed for ${stylist.name} on ${bookingData.date.toLocaleDateString()} at ${bookingData.time}.\n\nPayment: €${bookingData.total.toFixed(2)} via ${paymentMethodName}\nBooking ID: ${result.id}`);
       
     } catch (error) {
       console.error('Booking error:', error);

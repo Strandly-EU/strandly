@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { X, Plus, Minus, Calendar, Clock, Euro } from "lucide-react";
+import React, { useState, useEffect, useMemo } from "react";
+import { X, Plus, Minus, Calendar, Clock, Euro, CreditCard, Smartphone, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 export interface Service {
   id: string;
   name: string;
-  price: number;
+  price: number | string; // Accept string prices like "€180"
   duration: number; // in minutes
   description?: string;
 }
@@ -21,6 +21,16 @@ export interface BookingData {
   total: number;
   discount: number;
   originalTotal: number;
+  paymentMethod?: string;
+  paymentIntentId?: string;
+}
+
+export interface PaymentMethod {
+  id: string;
+  name: string;
+  icon: React.ReactNode;
+  description: string;
+  processingFee?: number;
 }
 
 export interface BookingModalProps {
@@ -46,6 +56,37 @@ const BookingModal: React.FC<BookingModalProps> = ({
   const [promoCode, setPromoCode] = useState<string>("");
   const [appliedPromo, setAppliedPromo] = useState<string>("");
   const [discount, setDiscount] = useState<number>(0);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<string>("");
+  const [isCalculating, setIsCalculating] = useState<boolean>(false);
+  const [pricingBreakdown, setPricingBreakdown] = useState({
+    subtotal: 0,
+    discount: 0,
+    processingFee: 0,
+    total: 0
+  });
+
+  // Utility: Coerce any price input (number | string like "€180" or "180.00") to a number
+  const toNumberPrice = (value: unknown): number => {
+    if (typeof value === 'number' && isFinite(value)) return value;
+    if (value == null) return 0;
+    const cleaned = String(value).replace(/[^0-9.,]/g, '').replace(/,/g, '');
+    const parsed = parseFloat(cleaned);
+    return isNaN(parsed) ? 0 : parsed;
+  };
+
+  // Initial calculation on mount
+  useEffect(() => {
+    const initialSubtotal = selectedServices.reduce((sum, service) => {
+      const price = toNumberPrice(service.price);
+      return sum + price;
+    }, 0);
+    
+    setPricingBreakdown(prev => ({
+      ...prev,
+      subtotal: initialSubtotal,
+      total: initialSubtotal
+    }));
+  }, []); // Run once on mount
 
   // Sample services if none provided
   const defaultServices: Service[] = [
@@ -80,6 +121,62 @@ const BookingModal: React.FC<BookingModalProps> = ({
   ];
 
   const services = availableServices.length > 0 ? availableServices : defaultServices;
+  
+  // Debug: Log the services being used
+  console.log('🔍 availableServices:', availableServices);
+  console.log('🔍 defaultServices:', defaultServices);
+  console.log('🔍 services being used:', services);
+
+  // Payment methods
+  const paymentMethods: PaymentMethod[] = [
+    {
+      id: "card",
+      name: "Credit/Debit Card",
+      icon: <CreditCard className="w-5 h-5" />,
+      description: "Visa, Mastercard, American Express",
+      processingFee: 0.029 // 2.9% processing fee
+    },
+    {
+      id: "paypal",
+      name: "PayPal",
+      icon: <Smartphone className="w-5 h-5" />,
+      description: "Pay with your PayPal account",
+      processingFee: 0.034 // 3.4% processing fee
+    },
+    {
+      id: "bank_transfer",
+      name: "Bank Transfer",
+      icon: <Shield className="w-5 h-5" />,
+      description: "Direct bank transfer",
+      processingFee: 0 // No processing fee
+    }
+  ];
+
+
+  // Calculate totals using useMemo for better performance and reliability
+  const currentTotals = useMemo(() => {
+    console.log('🔍 useMemo triggered with selectedServices:', selectedServices);
+    console.log('🔍 selectedServices length:', selectedServices.length);
+    
+    const subtotal = selectedServices.reduce((sum, service) => {
+      const price = toNumberPrice(service.price);
+      console.log(`🔍 Service: ${service.name}, Price: ${price}, Running sum: ${sum + price}`);
+      return sum + price;
+    }, 0);
+
+    console.log('🔍 Final subtotal calculated:', subtotal);
+
+    const discountAmount = discount || 0;
+    const selectedPayment = paymentMethods.find(pm => pm.id === selectedPaymentMethod);
+    const processingFee = selectedPayment?.processingFee ? 
+      (subtotal - discountAmount) * selectedPayment.processingFee : 0;
+    
+    const total = Math.max(0, subtotal - discountAmount + processingFee);
+
+    console.log('🔍 Final calculation result:', { subtotal, discount: discountAmount, processingFee, total });
+
+    return { subtotal, discount: discountAmount, processingFee, total };
+  }, [selectedServices, discount, selectedPaymentMethod, paymentMethods]);
 
   // Time slots
   const timeSlots = {
@@ -88,12 +185,36 @@ const BookingModal: React.FC<BookingModalProps> = ({
     EVENING: ["3:00 PM", "3:15 PM", "3:30 PM", "3:45 PM", "4:00 PM", "4:15 PM", "4:30 PM", "4:45 PM", "5:00 PM", "5:15 PM", "5:30 PM", "5:45 PM"]
   };
 
-  // Calculate totals
-  const originalTotal = selectedServices.reduce((sum, service) => {
-    const price = typeof service.price === 'number' ? service.price : 0;
-    return sum + price;
-  }, 0);
-  const total = Math.max(0, (originalTotal || 0) - (discount || 0));
+  // Real-time pricing calculation
+  useEffect(() => {
+    const calculatePricing = () => {
+      const subtotal = selectedServices.reduce((sum, service) => {
+        const price = toNumberPrice(service.price);
+        return sum + price;
+      }, 0);
+
+      const discountAmount = discount || 0;
+      const selectedPayment = paymentMethods.find(pm => pm.id === selectedPaymentMethod);
+      const processingFee = selectedPayment?.processingFee ? 
+        (subtotal - discountAmount) * selectedPayment.processingFee : 0;
+      
+      const total = Math.max(0, subtotal - discountAmount + processingFee);
+
+      setPricingBreakdown({
+        subtotal,
+        discount: discountAmount,
+        processingFee,
+        total
+      });
+    };
+
+    // Calculate immediately for better responsiveness
+    calculatePricing();
+  }, [selectedServices, discount, selectedPaymentMethod]);
+
+  // Legacy calculations for backward compatibility
+  const originalTotal = pricingBreakdown.subtotal;
+  const total = pricingBreakdown.total;
 
   // Promo codes
   const validPromoCodes = {
@@ -103,13 +224,15 @@ const BookingModal: React.FC<BookingModalProps> = ({
   };
 
   const handleServiceToggle = (service: Service) => {
+    console.log('🔄 Toggling service:', service);
     setSelectedServices(prev => {
       const isSelected = prev.some(s => s.id === service.id);
-      if (isSelected) {
-        return prev.filter(s => s.id !== service.id);
-      } else {
-        return [...prev, service];
-      }
+      console.log('🔄 Current selectedServices before toggle:', prev);
+      const newSelection = isSelected 
+        ? prev.filter(s => s.id !== service.id)
+        : [...prev, service];
+      console.log('🔄 New selectedServices after toggle:', newSelection);
+      return newSelection;
     });
   };
 
@@ -123,15 +246,20 @@ const BookingModal: React.FC<BookingModalProps> = ({
 
   const handleConfirm = () => {
     if (!selectedTime || selectedServices.length === 0) return;
+    if (!selectedPaymentMethod) {
+      alert('Please select a payment method');
+      return;
+    }
 
     const bookingData: BookingData = {
       date: selectedDate,
       time: selectedTime,
       services: selectedServices,
       promoCode: appliedPromo || undefined,
-      total,
-      discount,
-      originalTotal
+      total: currentTotals.total,
+      discount: currentTotals.discount,
+      originalTotal: currentTotals.subtotal,
+      paymentMethod: selectedPaymentMethod
     };
 
     onConfirm(bookingData);
@@ -163,10 +291,10 @@ const BookingModal: React.FC<BookingModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-warm-beige/80 backdrop-blur-sm">
-      <div className="bg-warm-beige rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-cocoa-brown/20">
+      <div className="bg-warm-beige rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-cocoa-brown/20 relative">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-cocoa-brown/20 bg-warm-beige">
-          <div>
+          <div className="flex-1">
             <h2 className="text-2xl font-display font-bold text-cocoa-brown">
               Book with {stylistName}
             </h2>
@@ -174,6 +302,22 @@ const BookingModal: React.FC<BookingModalProps> = ({
               Select your preferred date and time
             </p>
           </div>
+          
+          {/* Live Total Display */}
+          {selectedServices.length > 0 && (
+            <div className="flex items-center gap-3 mr-4">
+              <div className="text-right">
+                <div className="text-sm text-cocoa-brown/70 font-body">Total</div>
+                <div className="text-2xl font-bold text-cocoa-brown font-display">
+                  €{Number(currentTotals.total || 0).toFixed(2)}
+                </div>
+                {isCalculating && (
+                  <div className="w-4 h-4 border-2 border-cocoa-brown/30 border-t-cocoa-brown rounded-full animate-spin mt-1"></div>
+                )}
+              </div>
+            </div>
+          )}
+          
           <Button
             variant="ghost"
             size="sm"
@@ -243,12 +387,32 @@ const BookingModal: React.FC<BookingModalProps> = ({
 
           {/* Service Selection */}
           <div>
-            <h3 className="text-lg font-display font-semibold text-cocoa-brown mb-4">
-              Select Services
-            </h3>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-display font-semibold text-cocoa-brown">
+                Select Services
+              </h3>
+              {selectedServices.length > 0 && (
+                <div className="flex items-center gap-2 px-3 py-1 bg-cocoa-brown/10 rounded-full">
+                  <Euro className="w-4 h-4 text-cocoa-brown" />
+                  <span className="text-sm font-semibold text-cocoa-brown font-body">
+                    €{Number(currentTotals.subtotal || 0).toFixed(2)}
+                  </span>
+                </div>
+              )}
+            </div>
+            {/* Debug display - remove after fixing */}
+            <div className="mb-4 p-3 bg-red-100 border border-red-400 rounded text-sm">
+              <div><strong>🐛 Debug Info:</strong></div>
+              <div>Selected Services Count: {selectedServices.length}</div>
+              <div>Selected Services: {JSON.stringify(selectedServices.map(s => ({ id: s.id, name: s.name, price: s.price })))}</div>
+              <div>Current Totals: {JSON.stringify(currentTotals)}</div>
+              <div>Expected Subtotal: €325.00 (180 + 65 + 80)</div>
+            </div>
+            
             <div className="space-y-3">
               {services.map((service) => {
                 const isSelected = selectedServices.some(s => s.id === service.id);
+                console.log(`🔍 Service: ${service.name}, ID: ${service.id}, Price: ${service.price}, IsSelected: ${isSelected}`);
                 return (
                   <div
                     key={service.id}
@@ -278,9 +442,16 @@ const BookingModal: React.FC<BookingModalProps> = ({
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-lg font-bold text-cocoa-brown font-body">
-                          €{service.price}
-                        </span>
+                        <div className="text-right">
+                          <span className="text-lg font-bold text-cocoa-brown font-body">
+                            €{toNumberPrice(service.price)}
+                          </span>
+                          {isSelected && (
+                            <div className="text-xs text-cocoa-brown/60 font-body">
+                              Selected
+                            </div>
+                          )}
+                        </div>
                         <div className={cn(
                           "w-6 h-6 rounded-full border-2 flex items-center justify-center",
                           isSelected
@@ -298,6 +469,31 @@ const BookingModal: React.FC<BookingModalProps> = ({
               })}
             </div>
           </div>
+
+          {/* Selected Services Summary */}
+          {selectedServices.length > 0 && (
+            <div className="bg-cocoa-brown/5 rounded-lg p-4 border border-cocoa-brown/20">
+              <h4 className="text-sm font-semibold text-cocoa-brown font-body mb-3">
+                Selected Services ({selectedServices.length})
+              </h4>
+              <div className="space-y-2">
+                {selectedServices.map((service) => (
+                  <div key={service.id} className="flex items-center justify-between text-sm">
+                    <span className="text-cocoa-brown font-body">{service.name}</span>
+                    <span className="font-semibold text-cocoa-brown font-body">€{toNumberPrice(service.price)}</span>
+                  </div>
+                ))}
+                <div className="border-t border-cocoa-brown/20 pt-2 mt-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-cocoa-brown font-body">Subtotal</span>
+                    <span className="font-bold text-cocoa-brown font-display">
+                      €{Number(currentTotals.subtotal || 0).toFixed(2)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Promo Code */}
           <div className="border-t border-cocoa-brown/20 pt-4">
@@ -339,42 +535,155 @@ const BookingModal: React.FC<BookingModalProps> = ({
             )}
           </div>
 
-          {/* Pricing Summary */}
+          {/* Payment Method Selection */}
           <div className="border-t border-cocoa-brown/20 pt-4">
             <h3 className="text-lg font-display font-semibold text-cocoa-brown mb-4">
-              Price Summary
+              Payment Method
             </h3>
+            <div className="space-y-3">
+              {paymentMethods.map((method) => (
+                <div
+                  key={method.id}
+                  className={cn(
+                    "p-4 rounded-lg border-2 transition-colors cursor-pointer",
+                    selectedPaymentMethod === method.id
+                      ? "border-cocoa-brown bg-cocoa-brown/10"
+                      : "border-cocoa-brown/30 hover:border-cocoa-brown/60 bg-warm-white"
+                  )}
+                  onClick={() => setSelectedPaymentMethod(method.id)}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className={cn(
+                        "w-6 h-6 rounded-full border-2 flex items-center justify-center",
+                        selectedPaymentMethod === method.id
+                          ? "bg-cocoa-brown border-cocoa-brown"
+                          : "border-cocoa-brown/40"
+                      )}>
+                        {selectedPaymentMethod === method.id && (
+                          <div className="w-2 h-2 bg-warm-beige rounded-full" />
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {method.icon}
+                        <div>
+                          <h4 className="font-semibold text-cocoa-brown font-body">
+                            {method.name}
+                          </h4>
+                          <p className="text-sm text-cocoa-brown/70 font-body">
+                            {method.description}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    {method.processingFee > 0 && (
+                      <div className="text-right">
+                        <span className="text-sm text-cocoa-brown/70 font-body">
+                          +{(method.processingFee * 100).toFixed(1)}% fee
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Pricing Summary */}
+          <div className="border-t border-cocoa-brown/20 pt-4">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-display font-semibold text-cocoa-brown">
+                Price Summary
+              </h3>
+              {isCalculating && (
+                <div className="flex items-center gap-2 text-sm text-cocoa-brown/70">
+                  <div className="w-4 h-4 border-2 border-cocoa-brown/30 border-t-cocoa-brown rounded-full animate-spin"></div>
+                  Calculating...
+                </div>
+              )}
+            </div>
             <div className="space-y-2">
               <div className="flex justify-between text-sm font-body">
-                <span className="text-cocoa-brown/70">Price</span>
-                <span className="text-cocoa-brown">€{Number(originalTotal || 0).toFixed(2)}</span>
+                <span className="text-cocoa-brown/70">Subtotal</span>
+                <span className="text-cocoa-brown">€{Number(currentTotals.subtotal || 0).toFixed(2)}</span>
               </div>
-              {discount > 0 && (
+              {currentTotals.discount > 0 && (
                 <div className="flex justify-between text-sm font-body">
-                  <span className="text-cocoa-brown/70">Discount</span>
-                  <span className="text-green-600">-€{Number(discount || 0).toFixed(2)}</span>
+                  <span className="text-cocoa-brown/70">Discount ({appliedPromo})</span>
+                  <span className="text-green-600">-€{Number(currentTotals.discount || 0).toFixed(2)}</span>
+                </div>
+              )}
+              {currentTotals.processingFee > 0 && (
+                <div className="flex justify-between text-sm font-body">
+                  <span className="text-cocoa-brown/70">Processing Fee</span>
+                  <span className="text-cocoa-brown/70">€{Number(currentTotals.processingFee || 0).toFixed(2)}</span>
                 </div>
               )}
               <div className="border-t border-cocoa-brown/20 pt-2">
                 <div className="flex justify-between text-lg font-bold font-body">
-                  <span className="text-cocoa-brown">TOTAL</span>
-                  <span className="text-cocoa-brown">€{Number(total || 0).toFixed(2)}</span>
+                  <span className="text-cocoa-brown">TOTAL TO PAY</span>
+                  <span className="text-cocoa-brown">€{Number(currentTotals.total || 0).toFixed(2)}</span>
                 </div>
               </div>
+              {selectedServices.length > 0 && (
+                <div className="text-xs text-cocoa-brown/60 font-body mt-2">
+                  * Total includes all selected services and applicable fees
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Confirm Button */}
+          {/* Payment Button */}
           <div className="pt-4">
             <Button
               onClick={handleConfirm}
-              disabled={!selectedTime || selectedServices.length === 0}
+              disabled={!selectedTime || selectedServices.length === 0 || !selectedPaymentMethod || isCalculating}
               className="w-full bg-cocoa-brown hover:bg-cocoa-brown/90 text-warm-beige font-body py-3 text-lg disabled:bg-cocoa-brown/50 disabled:text-cocoa-brown/50"
             >
-              CONFIRM
+              {isCalculating ? (
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 border-2 border-warm-beige/30 border-t-warm-beige rounded-full animate-spin"></div>
+                  Calculating...
+                </div>
+              ) : (
+                <div className="flex items-center justify-center gap-2">
+                  <Euro className="w-5 h-5" />
+                  PAY €{Number(currentTotals.total || 0).toFixed(2)}
+                </div>
+              )}
             </Button>
+            {selectedServices.length > 0 && currentTotals.total > 0 && (
+              <div className="text-center mt-2">
+                <p className="text-xs text-cocoa-brown/60 font-body">
+                  Secure payment • Protected by SSL encryption
+                </p>
+              </div>
+            )}
           </div>
         </div>
+        
+        {/* Floating Total Display */}
+        {selectedServices.length > 0 && (
+          <div className="fixed bottom-6 right-6 z-60 bg-cocoa-brown text-warm-beige rounded-2xl shadow-2xl p-4 min-w-[200px]">
+            <div className="text-center">
+              <div className="text-sm font-body opacity-90">Total to Pay</div>
+              <div className="text-2xl font-bold font-display">
+                €{Number(currentTotals.total || 0).toFixed(2)}
+              </div>
+              {isCalculating && (
+                <div className="flex items-center justify-center gap-2 mt-2">
+                  <div className="w-3 h-3 border-2 border-warm-beige/30 border-t-warm-beige rounded-full animate-spin"></div>
+                  <span className="text-xs font-body">Calculating...</span>
+                </div>
+              )}
+              {selectedServices.length > 0 && (
+                <div className="text-xs font-body opacity-75 mt-1">
+                  {selectedServices.length} service{selectedServices.length > 1 ? 's' : ''} selected
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
