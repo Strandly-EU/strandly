@@ -1,67 +1,84 @@
-import { useState, useEffect, useCallback } from 'react';
-import { 
-  getUserLocation, 
-  getFallbackLocation, 
-  calculateStylistDistances,
-  type Location,
-  type StylistLocation,
-  type StylistWithDistance
-} from '@/lib/geolocation';
+import { useState, useEffect } from 'react';
 
-interface UseLocationReturn {
-  userLocation: Location | null;
-  isLoading: boolean;
-  error: string | null;
-  requestLocation: () => Promise<void>;
-  calculateDistances: (stylists: StylistLocation[]) => StylistWithDistance[];
+interface LocationData {
+  latitude: number;
+  longitude: number;
+  city?: string;
+  country?: string;
 }
 
-export function useLocation(): UseLocationReturn {
-  const [userLocation, setUserLocation] = useState<Location | null>(null);
+export const useLocation = () => {
+  const [userLocation, setUserLocation] = useState<LocationData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const requestLocation = useCallback(async () => {
+  const getCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      setError('Geolocation is not supported by this browser.');
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
 
-    try {
-      const location = await getUserLocation();
-      setUserLocation(location);
-      console.log('📍 User location obtained:', location);
-    } catch (err) {
-      console.warn('⚠️ Failed to get user location, using fallback:', err);
-      const fallbackLocation = getFallbackLocation();
-      setUserLocation(fallbackLocation);
-      setError('Unable to get your location. Using default location (London).');
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        setUserLocation({ latitude, longitude });
+        setIsLoading(false);
+      },
+      (error) => {
+        setError(error.message);
+        setIsLoading(false);
+      }
+    );
+  };
 
-  const calculateDistances = useCallback((stylists: StylistLocation[]): StylistWithDistance[] => {
-    if (!userLocation) {
-      console.warn('No user location available for distance calculation');
-      return stylists.map(stylist => ({
+  const calculateDistances = (stylistLocations: Array<{
+    id: number;
+    latitude: number;
+    longitude: number;
+    name: string;
+    city?: string;
+    country?: string;
+  }>) => {
+    if (!userLocation) return [];
+
+    return stylistLocations.map(stylist => {
+      const distance = calculateDistance(
+        userLocation.latitude,
+        userLocation.longitude,
+        stylist.latitude,
+        stylist.longitude
+      );
+      
+      return {
         ...stylist,
-        distance: 0,
-        distanceText: 'Unknown',
-      }));
-    }
+        distance,
+        distanceText: distance < 1 
+          ? `${Math.round(distance * 1000)}m away`
+          : `${distance.toFixed(1)}km away`
+      };
+    });
+  };
 
-    return calculateStylistDistances(userLocation, stylists);
-  }, [userLocation]);
-
-  // Auto-request location on mount
-  useEffect(() => {
-    requestLocation();
-  }, [requestLocation]);
+  const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
+    const R = 6371; // Radius of the Earth in kilometers
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = 
+      Math.sin(dLat/2) * Math.sin(dLat/2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+      Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+  };
 
   return {
     userLocation,
     isLoading,
     error,
-    requestLocation,
-    calculateDistances,
+    getCurrentLocation,
+    calculateDistances
   };
-}
+};
