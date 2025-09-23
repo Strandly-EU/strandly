@@ -4,11 +4,13 @@ import { GoogleMap, useJsApiLoader, Marker } from "@react-google-maps/api";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Star, MapPin, Navigation, Plus, Minus, X, User, ChevronDown, ChevronUp, Clock, Phone, Instagram, Globe } from "lucide-react";
+import { Star, MapPin, Navigation, Plus, Minus, X, User, ChevronDown, ChevronUp, Clock, Phone, Instagram, Globe, MapPinIcon } from "lucide-react";
 import { usePwaStylistsWithProfiles } from "@/hooks/use-directus";
 import { toAssetUrl } from "@/lib/directus";
 import { MapThemeToggle } from "@/components/map/MapThemeToggle";
 import { mapThemes, MapTheme, getDefaultTheme, getMapTypeId } from "@/lib/mapThemes";
+import { useLocation } from "@/hooks/use-location";
+import { type StylistWithDistance } from "@/lib/geolocation";
 
 const containerStyle = {
   width: '100%',
@@ -28,6 +30,8 @@ export const StylistMap = () => {
   const [map, setMap] = useState(null);
   const [currentTheme, setCurrentTheme] = useState<MapTheme>(getDefaultTheme());
   const { data: stylists, isLoading, isError } = usePwaStylistsWithProfiles();
+  const { userLocation, isLoading: isLocationLoading, error: locationError, calculateDistances } = useLocation();
+  const [stylistsWithDistance, setStylistsWithDistance] = useState<StylistWithDistance[]>([]);
 
   useEffect(() => {
     console.log("🗺️ StylistMap - API Key:", API_KEY ? "✅ Present" : "❌ Missing");
@@ -45,6 +49,28 @@ export const StylistMap = () => {
       })));
     }
   }, [stylists, isLoading, isError]);
+
+  // Calculate distances when stylists and location are available
+  useEffect(() => {
+    if (stylists && userLocation) {
+      const stylistLocations = stylists
+        .filter(s => s.location_latitude && s.location_longitude)
+        .map(s => ({
+          id: s.id,
+          latitude: parseFloat(s.location_latitude),
+          longitude: parseFloat(s.location_longitude),
+          name: s.profile?.first_name && s.profile?.last_name 
+            ? `${s.profile.first_name} ${s.profile.last_name}`
+            : s.profile?.first_name || s.profile?.last_name || `Stylist ${s.id}`,
+          city: s.location_city,
+          country: s.location_country,
+        }));
+
+      const stylistsWithDistances = calculateDistances(stylistLocations);
+      setStylistsWithDistance(stylistsWithDistances);
+      console.log("📍 Stylists with distances:", stylistsWithDistances);
+    }
+  }, [stylists, userLocation, calculateDistances]);
 
   const { isLoaded, loadError } = useJsApiLoader({
     id: 'google-map-script',
@@ -83,14 +109,9 @@ export const StylistMap = () => {
     navigate(`/stylists/${stylistId}`);
   }, [navigate]);
 
-  const handleBookNow = useCallback((stylist: any) => {
-    // Check if stylist has booking URL
-    if (stylist.booking_url) {
-      window.open(stylist.booking_url, '_blank');
-    } else {
-      // Navigate to booking page or show booking modal
-      navigate(`/booking/${stylist.id}`);
-    }
+  const handleBookNow = useCallback((stylistId: number) => {
+    // Both buttons navigate to the profile page
+    navigate(`/stylists/${stylistId}`);
   }, [navigate]);
 
   if (isLoading) {
@@ -291,12 +312,20 @@ export const StylistMap = () => {
                         {specialties}
                       </p>
                       
-                      {/* Location */}
+                      {/* Location and Distance */}
                       <div className="flex items-center gap-1 mb-4">
                         <MapPin className="w-4 h-4 text-[#4B2E2B]" />
                         <span className="text-sm text-[#4B2E2B]/70 font-medium">
                           {location}
                         </span>
+                        {(() => {
+                          const stylistWithDistance = stylistsWithDistance.find(s => s.id === stylist.id);
+                          return stylistWithDistance ? (
+                            <span className="text-xs bg-[#4B2E2B]/10 text-[#4B2E2B] px-2 py-1 rounded-full ml-2">
+                              {stylistWithDistance.distanceText} away
+                            </span>
+                          ) : null;
+                        })()}
                       </div>
                       
                       {/* Action Buttons */}
@@ -312,7 +341,7 @@ export const StylistMap = () => {
                         <Button 
                           size="sm"
                           className="flex-1 bg-[#4B2E2B] hover:bg-[#4B2E2B]/90 text-[#F5E6D3] rounded-xl font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
-                          onClick={() => handleBookNow(stylist)}
+                          onClick={() => handleBookNow(stylist.id)}
                         >
                           Book Now
                         </Button>

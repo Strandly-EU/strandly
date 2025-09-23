@@ -10,6 +10,8 @@ import { toAssetUrl } from "@/lib/directus";
 export const FeaturedStylists = () => {
   const handleBookNow = (stylist: Stylist) => {
     console.log("Booking stylist:", stylist.name);
+    // Navigate to the stylist profile page
+    navigate(`/stylists/${stylist.id}`);
   };
   const navigate = useNavigate();
   const handleToggleFavorite = (stylistId: string) => {

@@ -114,6 +114,109 @@ function getFallbackSkillName(id: number): string {
   return skillMap[id] || `Hair Service ${id}`;
 }
 
+// Fallback data for when Directus server is down
+function getFallbackStylists(): PwaStylist[] {
+  console.log("🔄 Using fallback stylist data");
+  return [
+    {
+      id: 1,
+      ratings: 4.8,
+      bio: "Professional hair stylist with 10+ years of experience in Afro hair care and styling.",
+      cover_image: undefined,
+      location_address: "123 Main Street",
+      location_city: "London",
+      location_country: "United Kingdom",
+      location_latitude: "51.5074",
+      location_longitude: "-0.1278",
+      social_instagram: "https://instagram.com/stylist1",
+      social_whatsapp: "+44123456789",
+      social_website: "https://stylist1.com",
+      booking_url: "https://booking.stylist1.com",
+      is_featured: true,
+      availability: {
+        monday: { start: "09:00", end: "18:00" },
+        tuesday: { start: "09:00", end: "18:00" },
+        wednesday: { start: "09:00", end: "18:00" },
+        thursday: { start: "09:00", end: "18:00" },
+        friday: { start: "09:00", end: "18:00" },
+        saturday: { start: "10:00", end: "16:00" },
+        sunday: "closed"
+      },
+      skills: [4, 5, 6],
+      portfolio: [],
+      profile: {
+        first_name: "Sarah",
+        last_name: "Johnson",
+        avatar: undefined
+      }
+    },
+    {
+      id: 2,
+      ratings: 4.6,
+      bio: "Specialist in natural hair care and protective styling techniques.",
+      cover_image: undefined,
+      location_address: "456 Oak Avenue",
+      location_city: "Paris",
+      location_country: "France",
+      location_latitude: "48.8566",
+      location_longitude: "2.3522",
+      social_instagram: "https://instagram.com/stylist2",
+      social_whatsapp: "+33123456789",
+      social_website: "https://stylist2.com",
+      booking_url: "https://booking.stylist2.com",
+      is_featured: false,
+      availability: {
+        monday: { start: "10:00", end: "19:00" },
+        tuesday: { start: "10:00", end: "19:00" },
+        wednesday: { start: "10:00", end: "19:00" },
+        thursday: { start: "10:00", end: "19:00" },
+        friday: { start: "10:00", end: "19:00" },
+        saturday: { start: "09:00", end: "17:00" },
+        sunday: "closed"
+      },
+      skills: [7, 8, 11],
+      portfolio: [],
+      profile: {
+        first_name: "Marie",
+        last_name: "Dubois",
+        avatar: undefined
+      }
+    },
+    {
+      id: 3,
+      ratings: 4.9,
+      bio: "Expert in hair coloring and chemical treatments with focus on hair health.",
+      cover_image: undefined,
+      location_address: "789 Pine Street",
+      location_city: "Berlin",
+      location_country: "Germany",
+      location_latitude: "52.5200",
+      location_longitude: "13.4050",
+      social_instagram: "https://instagram.com/stylist3",
+      social_whatsapp: "+49123456789",
+      social_website: "https://stylist3.com",
+      booking_url: "https://booking.stylist3.com",
+      is_featured: true,
+      availability: {
+        monday: { start: "08:00", end: "17:00" },
+        tuesday: { start: "08:00", end: "17:00" },
+        wednesday: { start: "08:00", end: "17:00" },
+        thursday: { start: "08:00", end: "17:00" },
+        friday: { start: "08:00", end: "17:00" },
+        saturday: { start: "09:00", end: "15:00" },
+        sunday: "closed"
+      },
+      skills: [24, 25, 9],
+      portfolio: [],
+      profile: {
+        first_name: "Anna",
+        last_name: "Schmidt",
+        avatar: undefined
+      }
+    }
+  ];
+}
+
 async function get<T>(path: string, params?: Record<string, string | number | boolean>): Promise<T> {
   const baseUrl = getAbsoluteBaseUrl();
   const suffix = path.startsWith('/') ? path : `/${path}`;
@@ -147,7 +250,17 @@ async function get<T>(path: string, params?: Record<string, string | number | bo
         url: url.toString(),
         errorText: errorText
       });
-      throw new Error(`Directus error ${res.status}: ${errorText}`);
+      
+      // Handle specific error cases
+      if (res.status === 503) {
+        throw new Error(`Directus server is unavailable (503). The server at ${baseUrl} may be down or overloaded.`);
+      } else if (res.status === 403) {
+        throw new Error(`Access forbidden (403). Check your API token and permissions.`);
+      } else if (res.status === 404) {
+        throw new Error(`Resource not found (404). The endpoint ${path} does not exist.`);
+      } else {
+        throw new Error(`Directus error ${res.status}: ${errorText}`);
+      }
     }
     
     const json = await res.json();
@@ -187,7 +300,8 @@ export const directusApi = {
       return data;
     }).catch(error => {
       console.error("❌ Error fetching all stylists:", error);
-      throw error;
+      console.warn("🔄 Using fallback data due to server error");
+      return getFallbackStylists();
     });
   },
 
@@ -203,7 +317,8 @@ export const directusApi = {
       return data;
     }).catch(error => {
       console.error("❌ Error fetching featured stylists:", error);
-      throw error;
+      console.warn("🔄 Using fallback featured data due to server error");
+      return getFallbackStylists().filter(stylist => stylist.is_featured);
     });
   },
 
