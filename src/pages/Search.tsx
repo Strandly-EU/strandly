@@ -16,9 +16,11 @@ export default function Search() {
   
   // Filter state
   const [filterLocation, setFilterLocation] = useState("");
-  const [priceRange, setPriceRange] = useState([20, 200]);
+  const [priceRange, setPriceRange] = useState([20, 300]);
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
-  const [selectedSpecialties, setSelectedSpecialties] = useState<string[]>([]);
+  
+  // Sort state
+  const [sortBy, setSortBy] = useState<string>("relevance");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -98,8 +100,6 @@ export default function Search() {
                 setPriceRange={setPriceRange}
                 selectedServices={selectedServices}
                 setSelectedServices={setSelectedServices}
-                selectedSpecialties={selectedSpecialties}
-                setSelectedSpecialties={setSelectedSpecialties}
                 onApplyFilters={() => {
                   // Apply filters by updating search location and triggering re-render
                   setSearchLocation(filterLocation);
@@ -107,9 +107,8 @@ export default function Search() {
                 onClearFilters={() => {
                   // Clear all filters including search location
                   setFilterLocation("");
-                  setPriceRange([20, 200]);
+                  setPriceRange([20, 300]);
                   setSelectedServices([]);
-                  setSelectedSpecialties([]);
                   setSearchLocation("");
                 }}
               />
@@ -132,8 +131,9 @@ export default function Search() {
                   query={searchQuery} 
                   location={searchLocation}
                   selectedServices={selectedServices}
-                  selectedSpecialties={selectedSpecialties}
                   priceRange={priceRange}
+                  sortBy={sortBy}
+                  onSortChange={setSortBy}
                 />
               </div>
 
