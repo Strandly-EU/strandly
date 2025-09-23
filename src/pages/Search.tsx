@@ -13,6 +13,12 @@ export default function Search() {
   const [showFilters, setShowFilters] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchLocation, setSearchLocation] = useState("");
+  
+  // Filter state
+  const [filterLocation, setFilterLocation] = useState("");
+  const [priceRange, setPriceRange] = useState([20, 200]);
+  const [selectedServices, setSelectedServices] = useState<string[]>([]);
+  const [selectedSpecialties, setSelectedSpecialties] = useState<string[]>([]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -81,11 +87,32 @@ export default function Search() {
         </div>
 
         {/* Content Layout */}
-        <div className="flex gap-8">
+        <div className="flex flex-col lg:flex-row gap-8">
           {/* Filters Sidebar */}
           {showFilters && (
-            <div className="hidden lg:block w-80 flex-shrink-0">
-              <SearchFilters />
+            <div className="w-full lg:w-80 flex-shrink-0 mb-6 lg:mb-0">
+              <SearchFilters
+                location={filterLocation}
+                setLocation={setFilterLocation}
+                priceRange={priceRange}
+                setPriceRange={setPriceRange}
+                selectedServices={selectedServices}
+                setSelectedServices={setSelectedServices}
+                selectedSpecialties={selectedSpecialties}
+                setSelectedSpecialties={setSelectedSpecialties}
+                onApplyFilters={() => {
+                  // Apply filters by updating search location and triggering re-render
+                  setSearchLocation(filterLocation);
+                }}
+                onClearFilters={() => {
+                  // Clear all filters including search location
+                  setFilterLocation("");
+                  setPriceRange([20, 200]);
+                  setSelectedServices([]);
+                  setSelectedSpecialties([]);
+                  setSearchLocation("");
+                }}
+              />
             </div>
           )}
 
@@ -100,7 +127,14 @@ export default function Search() {
                   : "opacity-0 transform translate-x-4 pointer-events-none absolute inset-0"
                 }
               `}>
-                <StylistGrid columns={showFilters ? 3 : 4} query={searchQuery} location={searchLocation} />
+                <StylistGrid 
+                  columns={showFilters ? 3 : 4} 
+                  query={searchQuery} 
+                  location={searchLocation}
+                  selectedServices={selectedServices}
+                  selectedSpecialties={selectedSpecialties}
+                  priceRange={priceRange}
+                />
               </div>
 
               {/* Map View */}

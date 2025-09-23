@@ -19,19 +19,45 @@ const serviceTypes = [
 ];
 
 const specialties = [
-  "4C Hair Specialist",
+  "Natural Hair Expert",
+  "Braiding Specialist", 
+  "Protective Styles",
+  "Loc Specialist",
+  "Natural Hair Care",
+  "Hair Treatments",
+  "Braiding Expert",
+  "Weaving Specialist",
   "Children's Hair",
   "Bridal Styling",
-  "Ethnic & Cultural Styles",
-  "Hair Loss Solutions",
-  "Organic Products Only"
+  "4C Hair Specialist",
+  "Hair Loss Solutions"
 ];
 
-export const SearchFilters = () => {
-  const [location, setLocation] = useState("");
-  const [priceRange, setPriceRange] = useState([20, 200]);
-  const [selectedServices, setSelectedServices] = useState<string[]>([]);
-  const [selectedSpecialties, setSelectedSpecialties] = useState<string[]>([]);
+interface SearchFiltersProps {
+  location: string;
+  setLocation: (location: string) => void;
+  priceRange: [number, number];
+  setPriceRange: (range: [number, number]) => void;
+  selectedServices: string[];
+  setSelectedServices: (services: string[]) => void;
+  selectedSpecialties: string[];
+  setSelectedSpecialties: (specialties: string[]) => void;
+  onApplyFilters: () => void;
+  onClearFilters: () => void;
+}
+
+export const SearchFilters = ({
+  location,
+  setLocation,
+  priceRange,
+  setPriceRange,
+  selectedServices,
+  setSelectedServices,
+  selectedSpecialties,
+  setSelectedSpecialties,
+  onApplyFilters,
+  onClearFilters
+}: SearchFiltersProps) => {
   const [open, setOpen] = useState(true);
 
   const handleServiceChange = (service: string, checked: boolean) => {
@@ -133,7 +159,7 @@ export const SearchFilters = () => {
         </div>
 
         {/* Apply Filters Button */}
-        <Button className="w-full" size="lg">
+        <Button className="w-full" size="lg" onClick={onApplyFilters}>
           <Search className="h-4 w-4 mr-2" />
           Apply Filters
         </Button>
@@ -142,12 +168,7 @@ export const SearchFilters = () => {
         <Button 
           variant="outline" 
           className="w-full"
-          onClick={() => {
-            setLocation("");
-            setPriceRange([20, 200]);
-            setSelectedServices([]);
-            setSelectedSpecialties([]);
-          }}
+          onClick={onClearFilters}
         >
           Clear All
         </Button>

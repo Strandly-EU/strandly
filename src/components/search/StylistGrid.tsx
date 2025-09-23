@@ -12,11 +12,21 @@ interface StylistGridProps {
   columns?: 3 | 4;
   query?: string;
   location?: string;
+  selectedServices?: string[];
+  selectedSpecialties?: string[];
+  priceRange?: [number, number];
 }
 
 // No placeholder data: rely strictly on API responses
 
-export const StylistGrid = ({ columns = 4, query, location }: StylistGridProps) => {
+export const StylistGrid = ({ 
+  columns = 4, 
+  query, 
+  location, 
+  selectedServices = [], 
+  selectedSpecialties = [], 
+  priceRange = [20, 200] 
+}: StylistGridProps) => {
   const navigate = useNavigate();
   const { userLocation, calculateDistances } = useLocation();
   const [stylistsWithDistance, setStylistsWithDistance] = useState<StylistWithDistance[]>([]);
@@ -139,17 +149,70 @@ export const StylistGrid = ({ columns = 4, query, location }: StylistGridProps) 
   const q = (query || "").trim().toLowerCase();
   const lq = (location || "").trim().toLowerCase();
   const data = mapped.filter((s) => {
+    // Text search
     const inQuery = q
       ? [s.name, s.bio, ...(s.specialties || []), ...(s.services || [])]
           .filter(Boolean)
           .some((v) => String(v).toLowerCase().includes(q))
       : true;
+    
+    // Location filter
     const inLocation = lq ? (s.location || "").toLowerCase().includes(lq) : true;
-    return inQuery && inLocation;
+    
+    // Service type filter - more flexible matching
+    const hasSelectedServices = selectedServices.length === 0 || 
+      selectedServices.some(service => 
+        s.services?.some(stylistService => {
+          const serviceLower = service.toLowerCase();
+          const stylistServiceLower = stylistService.toLowerCase();
+          // Check for exact match or partial match
+          return stylistServiceLower.includes(serviceLower) || 
+                 serviceLower.includes(stylistServiceLower) ||
+                 // Check for key terms
+                 (serviceLower.includes('braiding') && stylistServiceLower.includes('braiding')) ||
+                 (serviceLower.includes('natural') && stylistServiceLower.includes('natural')) ||
+                 (serviceLower.includes('wig') && stylistServiceLower.includes('wig')) ||
+                 (serviceLower.includes('extension') && stylistServiceLower.includes('extension')) ||
+                 (serviceLower.includes('protective') && stylistServiceLower.includes('protective')) ||
+                 (serviceLower.includes('coloring') && stylistServiceLower.includes('coloring')) ||
+                 (serviceLower.includes('treatment') && stylistServiceLower.includes('treatment'));
+        })
+      );
+    
+    // Specialty filter - more flexible matching
+    const hasSelectedSpecialties = selectedSpecialties.length === 0 || 
+      selectedSpecialties.some(specialty => 
+        s.specialties?.some(stylistSpecialty => {
+          const specialtyLower = specialty.toLowerCase();
+          const stylistSpecialtyLower = stylistSpecialty.toLowerCase();
+          // Check for exact match or partial match
+          return stylistSpecialtyLower.includes(specialtyLower) || 
+                 specialtyLower.includes(stylistSpecialtyLower) ||
+                 // Check for key terms
+                 (specialtyLower.includes('natural') && stylistSpecialtyLower.includes('natural')) ||
+                 (specialtyLower.includes('braiding') && stylistSpecialtyLower.includes('braiding')) ||
+                 (specialtyLower.includes('protective') && stylistSpecialtyLower.includes('protective'));
+        })
+      );
+    
+    // Price range filter - check if any service falls within the price range
+    const inPriceRange = priceRange[0] === 20 && priceRange[1] === 200 ? true : 
+      // For now, we'll use a simplified approach since we don't have actual price data
+      // In a real implementation, you'd check the actual service prices
+      true; // Placeholder - all stylists pass price filter for now
+    
+    return inQuery && inLocation && hasSelectedServices && hasSelectedSpecialties && inPriceRange;
   });
 
   console.log("Mapped data:", data);
   console.log("Data length:", data.length);
+  console.log("Applied filters:", {
+    selectedServices,
+    selectedSpecialties,
+    priceRange,
+    query: q,
+    location: lq
+  });
   
   // Debug each stylist's services
   data.forEach((stylist, index) => {
