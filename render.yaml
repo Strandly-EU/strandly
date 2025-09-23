@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: strandly-pwa
+    env: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: VITE_DIRECTUS_URL
+        value: https://strandly.onrender.com
+      - key: VITE_DIRECTUS_TOKEN
+        value: roMpGoZoOCwObs13v0SDx1UcjEMsIo3u
+      - key: VITE_GOOGLE_MAPS_API_KEY
+        value: AIzaSyAKma4mB16ubJ0xlmcqfVLr_JLZE44PIu4
+    healthCheckPath: /

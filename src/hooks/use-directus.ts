@@ -1,25 +1,45 @@
 import { useQuery } from "@tanstack/react-query";
-import { directusApi } from "@/lib/directus";
+import { directusApi, type PwaSkill } from "@/lib/directus";
 
-export const usePwaStylists = () =>
-  useQuery({
+export const usePwaStylists = () => {
+  console.log("🎯 usePwaStylists hook called");
+  return useQuery({
     queryKey: ["pwa-stylists"],
     queryFn: async () => {
+      console.log("🚀 usePwaStylists queryFn executing...");
       const data = await directusApi.fetchStylists();
+      console.log("📊 usePwaStylists data received:", data);
       return data;
     },
     staleTime: 5 * 60 * 1000,
+    onError: (error) => {
+      console.error("💥 usePwaStylists error:", error);
+    },
+    onSuccess: (data) => {
+      console.log("🎉 usePwaStylists success:", data);
+    },
   });
+};
 
-export const usePwaFeaturedStylists = () =>
-  useQuery({
+export const usePwaFeaturedStylists = () => {
+  console.log("🎯 usePwaFeaturedStylists hook called");
+  return useQuery({
     queryKey: ["pwa-featured-stylists"],
     queryFn: async () => {
+      console.log("🚀 usePwaFeaturedStylists queryFn executing...");
       const data = await directusApi.fetchFeaturedStylists();
+      console.log("📊 usePwaFeaturedStylists data received:", data);
       return data;
     },
     staleTime: 5 * 60 * 1000,
+    onError: (error) => {
+      console.error("💥 usePwaFeaturedStylists error:", error);
+    },
+    onSuccess: (data) => {
+      console.log("🎉 usePwaFeaturedStylists success:", data);
+    },
   });
+};
 
 export const usePwaStylist = (id: string) =>
   useQuery({
@@ -104,16 +124,22 @@ export const usePwaStylistsWithProfiles = () =>
       // Extract unique profile IDs
       const profileIds = [...new Set(stylists.map(s => s.profile).filter(Boolean))];
       
-      if (profileIds.length === 0) return stylists;
+      // Extract unique skill IDs from all stylists
+      const skillIds = [...new Set(stylists.flatMap(s => s.skills || []))];
       
       // Fetch user data for all profiles
-      const users = await directusApi.fetchUsers(profileIds);
+      const users = profileIds.length > 0 ? await directusApi.fetchUsers(profileIds) : [];
       const userMap = new Map(users.map(u => [u.id, u]));
       
-      // Combine stylist data with user data
+      // Fetch skill data for all skills
+      const skills = skillIds.length > 0 ? await directusApi.fetchSkillsByIds(skillIds) : [];
+      const skillMap = new Map(skills.map(s => [s.id, s]));
+      
+      // Combine stylist data with user and skill data
       return stylists.map(stylist => ({
         ...stylist,
-        profile: stylist.profile ? userMap.get(stylist.profile) : null
+        profile: stylist.profile ? userMap.get(stylist.profile) : null,
+        skills: stylist.skills?.map(skillId => skillMap.get(skillId)?.name || skillId).filter(Boolean) || []
       }));
     },
     staleTime: 5 * 60 * 1000,

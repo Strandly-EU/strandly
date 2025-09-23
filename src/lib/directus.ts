@@ -57,7 +57,7 @@ export type PwaSkill = {
 };
 
 // Always use the Express proxy to avoid CORS issues
-const DIRECTUS_URL = "https://kopilot.sliplane.app";
+const DIRECTUS_URL = "https://strandly.onrender.com";
 export const DIRECTUS_BASE_URL = DIRECTUS_URL;
 
 // Debug logging
@@ -158,19 +158,35 @@ async function get<T>(path: string, params?: Record<string, string | number | bo
 const stylistFields = "id,ratings,bio,cover_image,is_featured,profile,location_address,location_city,location_country,location_latitude,location_longitude,social_instagram,social_tiktok,social_facebook,social_whatsapp,social_website,booking_url,availability,service_group_order,skills,portfolio";
 
 export const directusApi = {
-  fetchStylists: () =>
-    get<PwaStylist[]>("/items/stylists", {
+  fetchStylists: () => {
+    console.log("🔍 Fetching all stylists...");
+    return get<PwaStylist[]>("/items/stylists", {
       fields: stylistFields,
       limit: 50,
-    }),
+    }).then(data => {
+      console.log("✅ All stylists fetched:", data);
+      return data;
+    }).catch(error => {
+      console.error("❌ Error fetching all stylists:", error);
+      throw error;
+    });
+  },
 
-  fetchFeaturedStylists: () =>
-    get<PwaStylist[]>("/items/stylists", {
+  fetchFeaturedStylists: () => {
+    console.log("🔍 Fetching featured stylists...");
+    return get<PwaStylist[]>("/items/stylists", {
       filter: JSON.stringify({ is_featured: { _eq: true } }),
       fields: stylistFields,
       sort: "-date_updated,-date_created",
       limit: 12,
-    }),
+    }).then(data => {
+      console.log("✅ Featured stylists fetched:", data);
+      return data;
+    }).catch(error => {
+      console.error("❌ Error fetching featured stylists:", error);
+      throw error;
+    });
+  },
 
   fetchStylist: (id: string) =>
     get<PwaStylist[]>(`/items/stylists`, {
@@ -246,7 +262,7 @@ export const directusApi = {
       sort: "-created_at",
       limit: 20,
     }).catch((error) => {
-      console.warn('Reviews fetch failed:', error.message);
+      console.warn('Reviews fetch failed (collection may not exist):', error.message);
       return []; // Return empty array if reviews collection doesn't exist or has permission issues
     }),
 
@@ -258,7 +274,7 @@ export const directusApi = {
           fields: "id,name,slug,icon",
           limit: 200,
         }).catch((error) => {
-          console.warn('Skills fetch failed:', error.message);
+          console.warn('Skills fetch failed (collection may not exist):', error.message);
           return []; // Return empty array if skills collection doesn't exist or has permission issues
         }),
 

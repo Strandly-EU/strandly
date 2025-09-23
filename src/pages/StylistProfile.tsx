@@ -12,6 +12,7 @@ import { toAssetUrl } from "@/lib/directus";
 import BookingButton from "@/components/booking/BookingButton";
 import { Service } from "@/components/booking/BookingModal";
 import PortfolioGallery from "@/components/portfolio/PortfolioGallery";
+import { StylistLocationMap } from "@/components/search/StylistLocationMap";
 
 // No placeholder data: rely strictly on API responses
 
@@ -351,17 +352,7 @@ export default function StylistProfile() {
             <div className="bg-card rounded-2xl border border-border/30 p-6">
               {/* Map */}
               <div className="rounded-xl overflow-hidden mb-3">
-                {hasCoords ? (
-                  <div className="w-full h-48 bg-gradient-to-br from-warm-white to-warm-beige flex items-center justify-center text-muted-foreground">
-                    <span className="font-body text-sm">Map preview</span>
-                  </div>
-                ) : (
-                  <div className="w-full h-48 bg-gradient-to-br from-warm-white to-warm-beige flex flex-col items-center justify-center text-muted-foreground border border-dashed border-border/50 rounded-xl">
-                    <MapPin className="h-6 w-6 text-cocoa-brown mb-2" />
-                    <span className="font-display text-sm text-foreground">Location Coming Soon</span>
-                    <span className="font-body text-xs text-muted-foreground">This stylist hasn't shared map coordinates yet.</span>
-                  </div>
-                )}
+                <StylistLocationMap stylist={stylist} />
               </div>
               {stylistLocation && (
                 <div className="flex items-start gap-2 font-body text-sm text-muted-foreground">

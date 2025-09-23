@@ -1,0 +1,366 @@
+export interface MapTheme {
+  id: string;
+  name: string;
+  icon: string;
+  mapTypeId: google.maps.MapTypeId;
+  styles?: google.maps.MapTypeStyle[];
+}
+
+export const mapThemes: MapTheme[] = [
+  {
+    id: 'roadmap',
+    name: 'Roadmap',
+    icon: '🗺️',
+    mapTypeId: google.maps.MapTypeId.ROADMAP
+  },
+  {
+    id: 'satellite',
+    name: 'Satellite',
+    icon: '🛰️',
+    mapTypeId: google.maps.MapTypeId.SATELLITE
+  },
+  {
+    id: 'hybrid',
+    name: 'Hybrid',
+    icon: '🛰️🗺️',
+    mapTypeId: google.maps.MapTypeId.HYBRID
+  },
+  {
+    id: 'terrain',
+    name: 'Terrain',
+    icon: '🏔️',
+    mapTypeId: google.maps.MapTypeId.TERRAIN
+  },
+  {
+    id: 'light',
+    name: 'Light',
+    icon: '☀️',
+    mapTypeId: google.maps.MapTypeId.ROADMAP,
+    styles: [
+      {
+        featureType: 'all',
+        elementType: 'geometry',
+        stylers: [{ color: '#f5f5f5' }]
+      },
+      {
+        featureType: 'water',
+        elementType: 'geometry',
+        stylers: [{ color: '#c9c9c9' }]
+      },
+      {
+        featureType: 'landscape',
+        elementType: 'geometry',
+        stylers: [{ color: '#f5f5f5' }]
+      }
+    ]
+  },
+  {
+    id: 'dark',
+    name: 'Dark',
+    icon: '🌙',
+    mapTypeId: google.maps.MapTypeId.ROADMAP,
+    styles: [
+      {
+        featureType: 'all',
+        elementType: 'geometry',
+        stylers: [{ color: '#212121' }]
+      },
+      {
+        featureType: 'water',
+        elementType: 'geometry',
+        stylers: [{ color: '#2c2c2c' }]
+      },
+      {
+        featureType: 'landscape',
+        elementType: 'geometry',
+        stylers: [{ color: '#212121' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#757575' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'labels.text.stroke',
+        stylers: [{ color: '#212121' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'geometry',
+        stylers: [{ color: '#181818' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'geometry.fill',
+        stylers: [{ color: '#2c2c2c' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#8a8a8a' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'labels.text.stroke',
+        stylers: [{ color: '#1e1e1e' }]
+      },
+      {
+        featureType: 'transit',
+        elementType: 'geometry',
+        stylers: [{ color: '#2f2f2f' }]
+      },
+      {
+        featureType: 'transit',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#757575' }]
+      },
+      {
+        featureType: 'administrative',
+        elementType: 'geometry',
+        stylers: [{ color: '#757575' }]
+      },
+      {
+        featureType: 'administrative',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#8a8a8a' }]
+      }
+    ]
+  },
+  {
+    id: 'beige',
+    name: 'Beige',
+    icon: '🤎',
+    mapTypeId: google.maps.MapTypeId.ROADMAP,
+    styles: [
+      {
+        featureType: 'all',
+        elementType: 'geometry',
+        stylers: [{ color: '#F5E6D3' }]
+      },
+      {
+        featureType: 'water',
+        elementType: 'geometry',
+        stylers: [{ color: '#E8D5B7' }]
+      },
+      {
+        featureType: 'landscape',
+        elementType: 'geometry',
+        stylers: [{ color: '#F5E6D3' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#4B2E2B' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'labels.text.stroke',
+        stylers: [{ color: '#F5E6D3' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'geometry',
+        stylers: [{ color: '#E8D5B7' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'geometry.fill',
+        stylers: [{ color: '#F5E6D3' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#4B2E2B' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'labels.text.stroke',
+        stylers: [{ color: '#F5E6D3' }]
+      },
+      {
+        featureType: 'transit',
+        elementType: 'geometry',
+        stylers: [{ color: '#E8D5B7' }]
+      },
+      {
+        featureType: 'transit',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#4B2E2B' }]
+      },
+      {
+        featureType: 'administrative',
+        elementType: 'geometry',
+        stylers: [{ color: '#C9A66B' }]
+      },
+      {
+        featureType: 'administrative',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#4B2E2B' }]
+      }
+    ]
+  },
+  {
+    id: 'vintage',
+    name: 'Vintage',
+    icon: '📜',
+    mapTypeId: google.maps.MapTypeId.ROADMAP,
+    styles: [
+      {
+        featureType: 'all',
+        elementType: 'geometry',
+        stylers: [{ color: '#f2e6d3' }]
+      },
+      {
+        featureType: 'water',
+        elementType: 'geometry',
+        stylers: [{ color: '#d4c4a8' }]
+      },
+      {
+        featureType: 'landscape',
+        elementType: 'geometry',
+        stylers: [{ color: '#f2e6d3' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#8b4513' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'labels.text.stroke',
+        stylers: [{ color: '#f2e6d3' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'geometry',
+        stylers: [{ color: '#d4c4a8' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'geometry.fill',
+        stylers: [{ color: '#f2e6d3' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#8b4513' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'labels.text.stroke',
+        stylers: [{ color: '#f2e6d3' }]
+      }
+    ]
+  },
+  {
+    id: 'monochrome',
+    name: 'Monochrome',
+    icon: '⚫',
+    mapTypeId: google.maps.MapTypeId.ROADMAP,
+    styles: [
+      {
+        featureType: 'all',
+        elementType: 'geometry',
+        stylers: [{ color: '#f5f5f5' }]
+      },
+      {
+        featureType: 'water',
+        elementType: 'geometry',
+        stylers: [{ color: '#e0e0e0' }]
+      },
+      {
+        featureType: 'landscape',
+        elementType: 'geometry',
+        stylers: [{ color: '#f5f5f5' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#333333' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'labels.text.stroke',
+        stylers: [{ color: '#f5f5f5' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'geometry',
+        stylers: [{ color: '#e0e0e0' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'geometry.fill',
+        stylers: [{ color: '#f5f5f5' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#333333' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'labels.text.stroke',
+        stylers: [{ color: '#f5f5f5' }]
+      }
+    ]
+  },
+  {
+    id: 'night',
+    name: 'Night',
+    icon: '🌃',
+    mapTypeId: google.maps.MapTypeId.ROADMAP,
+    styles: [
+      {
+        featureType: 'all',
+        elementType: 'geometry',
+        stylers: [{ color: '#1a1a1a' }]
+      },
+      {
+        featureType: 'water',
+        elementType: 'geometry',
+        stylers: [{ color: '#0d0d0d' }]
+      },
+      {
+        featureType: 'landscape',
+        elementType: 'geometry',
+        stylers: [{ color: '#1a1a1a' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#666666' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'labels.text.stroke',
+        stylers: [{ color: '#1a1a1a' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'geometry',
+        stylers: [{ color: '#0d0d0d' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'geometry.fill',
+        stylers: [{ color: '#2a2a2a' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#999999' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'labels.text.stroke',
+        stylers: [{ color: '#1a1a1a' }]
+      }
+    ]
+  }
+];
+
+export const getDefaultTheme = (): MapTheme => mapThemes[0];
+export const getThemeById = (id: string): MapTheme | undefined => 
+  mapThemes.find(theme => theme.id === id);

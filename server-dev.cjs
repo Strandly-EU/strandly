@@ -17,7 +17,7 @@ app.use(express.json());
 // Parse cookies
 app.use(require('cookie-parser')());
 
-const DIRECTUS_URL = 'https://kopilot.sliplane.app';
+const DIRECTUS_URL = 'https://strandly.onrender.com';
 const DIRECTUS_TOKEN = 'roMpGoZoOCwObs13v0SDx1UcjEMsIo3u';
 
 // Handle authentication endpoints
