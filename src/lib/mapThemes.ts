@@ -2,7 +2,7 @@ export interface MapTheme {
   id: string;
   name: string;
   icon: string;
-  mapTypeId: google.maps.MapTypeId;
+  mapTypeId: string; // Use string instead of google.maps.MapTypeId
   styles?: google.maps.MapTypeStyle[];
 }
 
@@ -11,31 +11,31 @@ export const mapThemes: MapTheme[] = [
     id: 'roadmap',
     name: 'Roadmap',
     icon: '🗺️',
-    mapTypeId: google.maps.MapTypeId.ROADMAP
+    mapTypeId: 'roadmap'
   },
   {
     id: 'satellite',
     name: 'Satellite',
     icon: '🛰️',
-    mapTypeId: google.maps.MapTypeId.SATELLITE
+    mapTypeId: 'satellite'
   },
   {
     id: 'hybrid',
     name: 'Hybrid',
     icon: '🛰️🗺️',
-    mapTypeId: google.maps.MapTypeId.HYBRID
+    mapTypeId: 'hybrid'
   },
   {
     id: 'terrain',
     name: 'Terrain',
     icon: '🏔️',
-    mapTypeId: google.maps.MapTypeId.TERRAIN
+    mapTypeId: 'terrain'
   },
   {
     id: 'light',
     name: 'Light',
     icon: '☀️',
-    mapTypeId: google.maps.MapTypeId.ROADMAP,
+    mapTypeId: 'roadmap',
     styles: [
       {
         featureType: 'all',
@@ -58,7 +58,7 @@ export const mapThemes: MapTheme[] = [
     id: 'dark',
     name: 'Dark',
     icon: '🌙',
-    mapTypeId: google.maps.MapTypeId.ROADMAP,
+    mapTypeId: 'roadmap',
     styles: [
       {
         featureType: 'all',
@@ -131,7 +131,7 @@ export const mapThemes: MapTheme[] = [
     id: 'beige',
     name: 'Beige',
     icon: '🤎',
-    mapTypeId: google.maps.MapTypeId.ROADMAP,
+    mapTypeId: 'roadmap',
     styles: [
       {
         featureType: 'all',
@@ -204,7 +204,7 @@ export const mapThemes: MapTheme[] = [
     id: 'vintage',
     name: 'Vintage',
     icon: '📜',
-    mapTypeId: google.maps.MapTypeId.ROADMAP,
+    mapTypeId: 'roadmap',
     styles: [
       {
         featureType: 'all',
@@ -257,7 +257,7 @@ export const mapThemes: MapTheme[] = [
     id: 'monochrome',
     name: 'Monochrome',
     icon: '⚫',
-    mapTypeId: google.maps.MapTypeId.ROADMAP,
+    mapTypeId: 'roadmap',
     styles: [
       {
         featureType: 'all',
@@ -310,7 +310,7 @@ export const mapThemes: MapTheme[] = [
     id: 'night',
     name: 'Night',
     icon: '🌃',
-    mapTypeId: google.maps.MapTypeId.ROADMAP,
+    mapTypeId: 'roadmap',
     styles: [
       {
         featureType: 'all',
@@ -364,3 +364,23 @@ export const mapThemes: MapTheme[] = [
 export const getDefaultTheme = (): MapTheme => mapThemes[0];
 export const getThemeById = (id: string): MapTheme | undefined => 
   mapThemes.find(theme => theme.id === id);
+
+// Helper function to convert string mapTypeId to Google Maps enum
+export const getMapTypeId = (mapTypeId: string): google.maps.MapTypeId | undefined => {
+  if (typeof window === 'undefined' || !window.google?.maps) {
+    return undefined;
+  }
+  
+  switch (mapTypeId) {
+    case 'roadmap':
+      return window.google.maps.MapTypeId.ROADMAP;
+    case 'satellite':
+      return window.google.maps.MapTypeId.SATELLITE;
+    case 'hybrid':
+      return window.google.maps.MapTypeId.HYBRID;
+    case 'terrain':
+      return window.google.maps.MapTypeId.TERRAIN;
+    default:
+      return window.google.maps.MapTypeId.ROADMAP;
+  }
+};

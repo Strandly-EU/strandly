@@ -95,6 +95,25 @@ export function toAssetUrl(fileId?: string | null): string | undefined {
   return url.toString();
 }
 
+// Fallback skill names for common skill IDs
+function getFallbackSkillName(id: number): string {
+  const skillMap: Record<number, string> = {
+    4: 'Hair Cutting',
+    5: 'Hair Coloring',
+    6: 'Hair Styling',
+    7: 'Hair Extensions',
+    8: 'Hair Treatments',
+    9: 'Hair Perms',
+    10: 'Hair Straightening',
+    11: 'Hair Braiding',
+    24: 'Hair Highlights',
+    25: 'Hair Lowlights',
+    26: 'Hair Updos',
+    27: 'Hair Blowouts'
+  };
+  return skillMap[id] || `Hair Service ${id}`;
+}
+
 async function get<T>(path: string, params?: Record<string, string | number | boolean>): Promise<T> {
   const baseUrl = getAbsoluteBaseUrl();
   const suffix = path.startsWith('/') ? path : `/${path}`;
@@ -274,8 +293,18 @@ export const directusApi = {
           fields: "id,name,slug,icon",
           limit: 200,
         }).catch((error) => {
-          console.warn('Skills fetch failed (collection may not exist):', error.message);
-          return []; // Return empty array if skills collection doesn't exist or has permission issues
+          if (error.status === 403) {
+            console.warn('Skills collection access denied (403) - using fallback skill names');
+            // Return fallback skill data based on common skill IDs
+            return ids.map(id => ({
+              id,
+              name: getFallbackSkillName(id),
+              slug: `skill-${id}`,
+              icon: '💇‍♀️'
+            }));
+          }
+          console.warn('Skills fetch failed:', error.message);
+          return []; // Return empty array for other errors
         }),
 
   fetchUser: (userId: string) =>

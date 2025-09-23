@@ -7,7 +7,7 @@ import { Star, MapPin, Navigation, Plus, Minus, X, User, ChevronDown, ChevronUp,
 import { usePwaStylistsWithProfiles } from "@/hooks/use-directus";
 import { toAssetUrl } from "@/lib/directus";
 import { MapThemeToggle } from "@/components/map/MapThemeToggle";
-import { mapThemes, MapTheme, getDefaultTheme } from "@/lib/mapThemes";
+import { mapThemes, MapTheme, getDefaultTheme, getMapTypeId } from "@/lib/mapThemes";
 
 const containerStyle = {
   width: '100%',
@@ -67,7 +67,10 @@ export const StylistMap = () => {
   const handleThemeChange = useCallback((theme: MapTheme) => {
     setCurrentTheme(theme);
     if (map) {
-      map.setMapTypeId(theme.mapTypeId);
+      const mapTypeId = getMapTypeId(theme.mapTypeId);
+      if (mapTypeId) {
+        map.setMapTypeId(mapTypeId);
+      }
       if (theme.styles) {
         map.setOptions({ styles: theme.styles });
       }
@@ -91,11 +94,17 @@ export const StylistMap = () => {
   }
 
   if (loadError) {
+    console.error("🗺️ Google Maps load error:", loadError);
     return (
       <div className="h-[600px] flex items-center justify-center bg-muted rounded-lg">
         <div className="text-center">
           <p className="text-destructive mb-2">Failed to load Google Maps</p>
-          <p className="text-sm text-muted-foreground">Please check your internet connection and try again.</p>
+          <p className="text-sm text-muted-foreground">
+            {loadError.message?.includes('BillingNotEnabled') 
+              ? 'Google Maps billing not enabled. Please contact support.'
+              : 'Please check your internet connection and try again.'
+            }
+          </p>
         </div>
       </div>
     );
@@ -122,7 +131,7 @@ export const StylistMap = () => {
         zoom={6}
         onLoad={onLoad}
         onUnmount={onUnmount}
-        mapTypeId={currentTheme.mapTypeId}
+        mapTypeId={getMapTypeId(currentTheme.mapTypeId)}
         options={{
           styles: currentTheme.styles || [
             {

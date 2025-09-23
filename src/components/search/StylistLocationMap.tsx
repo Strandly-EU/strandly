@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { GoogleMap, useJsApiLoader, Marker } from "@react-google-maps/api";
 import { MapPin } from "lucide-react";
 import { MapThemeToggle } from "@/components/map/MapThemeToggle";
-import { mapThemes, MapTheme, getDefaultTheme } from "@/lib/mapThemes";
+import { mapThemes, MapTheme, getDefaultTheme, getMapTypeId } from "@/lib/mapThemes";
 
 const containerStyle = {
   width: '100%',
@@ -52,7 +52,10 @@ export const StylistLocationMap = ({ stylist }: StylistLocationMapProps) => {
   const handleThemeChange = useCallback((theme: MapTheme) => {
     setCurrentTheme(theme);
     if (map) {
-      map.setMapTypeId(theme.mapTypeId);
+      const mapTypeId = getMapTypeId(theme.mapTypeId);
+      if (mapTypeId) {
+        map.setMapTypeId(mapTypeId);
+      }
       if (theme.styles) {
         map.setOptions({ styles: theme.styles });
       }
@@ -65,7 +68,12 @@ export const StylistLocationMap = ({ stylist }: StylistLocationMapProps) => {
       <div className="w-full h-48 bg-gradient-to-br from-warm-white to-warm-beige flex flex-col items-center justify-center text-muted-foreground border border-dashed border-border/50 rounded-xl">
         <MapPin className="h-6 w-6 text-cocoa-brown mb-2" />
         <span className="font-display text-sm text-foreground">Map Unavailable</span>
-        <span className="font-body text-xs text-muted-foreground">Failed to load map: {loadError.message}</span>
+        <span className="font-body text-xs text-muted-foreground">
+          {loadError.message?.includes('BillingNotEnabled') 
+            ? 'Google Maps billing not enabled. Please contact support.'
+            : `Failed to load map: ${loadError.message}`
+          }
+        </span>
       </div>
     );
   }
@@ -97,7 +105,7 @@ export const StylistLocationMap = ({ stylist }: StylistLocationMapProps) => {
         zoom={15}
         onLoad={onLoad}
         onUnmount={onUnmount}
-        mapTypeId={currentTheme.mapTypeId}
+        mapTypeId={getMapTypeId(currentTheme.mapTypeId)}
         options={{
           styles: currentTheme.styles || [
             {
