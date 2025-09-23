@@ -42,6 +42,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/search" element={<Search />} />
             <Route path="/stylists/:id" element={<StylistProfile />} />
+            <Route path="/booking/:id" element={<BookingDemo />} />
             <Route path="/booking-demo" element={<BookingDemo />} />
             <Route path="/portfolio-demo" element={<PortfolioDemo />} />
             

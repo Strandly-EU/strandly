@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { GoogleMap, useJsApiLoader, Marker } from "@react-google-maps/api";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ console.log("🔑 StylistMap - API Key:", API_KEY);
 console.log("🔑 StylistMap - Env var:", import.meta.env.VITE_GOOGLE_MAPS_API_KEY);
 
 export const StylistMap = () => {
+  const navigate = useNavigate();
   const [selectedStylist, setSelectedStylist] = useState<number | null>(null);
   const [expandedCard, setExpandedCard] = useState<number | null>(null);
   const [map, setMap] = useState(null);
@@ -76,6 +78,20 @@ export const StylistMap = () => {
       }
     }
   }, [map]);
+
+  const handleViewProfile = useCallback((stylistId: number) => {
+    navigate(`/stylists/${stylistId}`);
+  }, [navigate]);
+
+  const handleBookNow = useCallback((stylist: any) => {
+    // Check if stylist has booking URL
+    if (stylist.booking_url) {
+      window.open(stylist.booking_url, '_blank');
+    } else {
+      // Navigate to booking page or show booking modal
+      navigate(`/booking/${stylist.id}`);
+    }
+  }, [navigate]);
 
   if (isLoading) {
     return (
@@ -289,12 +305,14 @@ export const StylistMap = () => {
                           variant="outline" 
                           size="sm"
                           className="flex-1 bg-[#F5E6D3]/50 border-[#4B2E2B]/40 text-[#4B2E2B] hover:bg-[#E8D5B7]/80 hover:border-[#4B2E2B] rounded-xl font-medium transition-all duration-200"
+                          onClick={() => handleViewProfile(stylist.id)}
                         >
                           View Profile
                         </Button>
                         <Button 
                           size="sm"
                           className="flex-1 bg-[#4B2E2B] hover:bg-[#4B2E2B]/90 text-[#F5E6D3] rounded-xl font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                          onClick={() => handleBookNow(stylist)}
                         >
                           Book Now
                         </Button>
