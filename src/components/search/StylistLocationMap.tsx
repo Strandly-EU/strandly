@@ -70,10 +70,11 @@ export const StylistLocationMap = ({ stylist }: StylistLocationMapProps) => {
     );
   }
 
-  if (!isLoaded) {
+  // Additional check to ensure Google Maps is fully loaded
+  if (!isLoaded || !window.google?.maps) {
     return (
-      <div className="w-full h-48 bg-gradient-to-br from-warm-white to-warm-beige flex items-center justify-center text-muted-foreground">
-        <span className="font-body text-sm">Loading map...</span>
+      <div className="w-full h-48 flex items-center justify-center bg-muted rounded-xl">
+        <p className="text-muted-foreground">Loading Google Maps...</p>
       </div>
     );
   }
@@ -128,11 +129,11 @@ export const StylistLocationMap = ({ stylist }: StylistLocationMapProps) => {
         <Marker
           position={{ lat, lng }}
           title={stylist?.name || `Stylist ${stylist?.id}`}
-          icon={{
+          icon={window.google?.maps ? {
             url: '/strandly-marker.svg',
             scaledSize: new window.google.maps.Size(60, 60),
             anchor: new window.google.maps.Point(30, 60)
-          }}
+          } : undefined}
         />
         
         {/* Location Info Overlay */}

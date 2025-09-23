@@ -101,6 +101,15 @@ export const StylistMap = () => {
     );
   }
 
+  // Additional check to ensure Google Maps is fully loaded
+  if (!isLoaded || !window.google?.maps) {
+    return (
+      <div className="h-[600px] flex items-center justify-center bg-muted rounded-lg">
+        <p className="text-muted-foreground">Loading Google Maps...</p>
+      </div>
+    );
+  }
+
   return isLoaded ? (
     <div className="h-[600px] relative rounded-lg overflow-hidden">
       <MapThemeToggle 
@@ -146,6 +155,13 @@ export const StylistMap = () => {
           
           console.log(`🗺️ Marker for ${stylist.name}: lat=${lat}, lng=${lng}`);
           
+          // Create marker icon only when Google Maps is loaded
+          const markerIcon = window.google?.maps ? {
+            url: '/strandly-marker.svg',
+            scaledSize: new window.google.maps.Size(60, 60),
+            anchor: new window.google.maps.Point(30, 60)
+          } : undefined;
+          
           return (
             <Marker
               key={stylist.id}
@@ -154,11 +170,7 @@ export const StylistMap = () => {
               title={stylist.profile?.first_name && stylist.profile?.last_name 
                 ? `${stylist.profile.first_name} ${stylist.profile.last_name}`
                 : stylist.profile?.first_name || stylist.profile?.last_name || `Stylist ${stylist.id}`}
-              icon={{
-                url: '/strandly-marker.svg',
-                scaledSize: new window.google.maps.Size(60, 60),
-                anchor: new window.google.maps.Point(30, 60)
-              }}
+              icon={markerIcon}
             />
           );
         })}
