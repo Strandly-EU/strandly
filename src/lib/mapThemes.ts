@@ -40,17 +40,77 @@ export const mapThemes: MapTheme[] = [
       {
         featureType: 'all',
         elementType: 'geometry',
-        stylers: [{ color: '#f5f5f5' }]
+        stylers: [{ color: '#ffffff' }]
       },
       {
         featureType: 'water',
         elementType: 'geometry',
-        stylers: [{ color: '#c9c9c9' }]
+        stylers: [{ color: '#e6f3ff' }]
       },
       {
         featureType: 'landscape',
         elementType: 'geometry',
-        stylers: [{ color: '#f5f5f5' }]
+        stylers: [{ color: '#f8f9fa' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#333333' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'labels.text.stroke',
+        stylers: [{ color: '#ffffff' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'geometry',
+        stylers: [{ color: '#f0f0f0' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'geometry.fill',
+        stylers: [{ color: '#ffffff' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#333333' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'labels.text.stroke',
+        stylers: [{ color: '#ffffff' }]
+      },
+      {
+        featureType: 'transit',
+        elementType: 'geometry',
+        stylers: [{ color: '#f0f0f0' }]
+      },
+      {
+        featureType: 'transit',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#333333' }]
+      },
+      {
+        featureType: 'administrative',
+        elementType: 'geometry',
+        stylers: [{ color: '#e0e0e0' }]
+      },
+      {
+        featureType: 'administrative',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#333333' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'labels',
+        stylers: [{ visibility: 'on' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'labels',
+        stylers: [{ visibility: 'on' }]
       }
     ]
   },
@@ -356,6 +416,165 @@ export const mapThemes: MapTheme[] = [
         featureType: 'road',
         elementType: 'labels.text.stroke',
         stylers: [{ color: '#1a1a1a' }]
+      }
+    ]
+  },
+  {
+    id: 'ocean',
+    name: 'Ocean',
+    icon: '🌊',
+    mapTypeId: 'roadmap',
+    styles: [
+      {
+        featureType: 'all',
+        elementType: 'geometry',
+        stylers: [{ color: '#e8f4fd' }]
+      },
+      {
+        featureType: 'water',
+        elementType: 'geometry',
+        stylers: [{ color: '#4a90e2' }]
+      },
+      {
+        featureType: 'landscape',
+        elementType: 'geometry',
+        stylers: [{ color: '#f0f8ff' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#2c3e50' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'labels.text.stroke',
+        stylers: [{ color: '#ffffff' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'geometry',
+        stylers: [{ color: '#d1ecf1' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'geometry.fill',
+        stylers: [{ color: '#ffffff' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#2c3e50' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'labels.text.stroke',
+        stylers: [{ color: '#ffffff' }]
+      }
+    ]
+  },
+  {
+    id: 'forest',
+    name: 'Forest',
+    icon: '🌲',
+    mapTypeId: 'roadmap',
+    styles: [
+      {
+        featureType: 'all',
+        elementType: 'geometry',
+        stylers: [{ color: '#f0f8e8' }]
+      },
+      {
+        featureType: 'water',
+        elementType: 'geometry',
+        stylers: [{ color: '#87ceeb' }]
+      },
+      {
+        featureType: 'landscape',
+        elementType: 'geometry',
+        stylers: [{ color: '#90ee90' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#2d5016' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'labels.text.stroke',
+        stylers: [{ color: '#f0f8e8' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'geometry',
+        stylers: [{ color: '#98fb98' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'geometry.fill',
+        stylers: [{ color: '#f5f5dc' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#2d5016' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'labels.text.stroke',
+        stylers: [{ color: '#f0f8e8' }]
+      }
+    ]
+  },
+  {
+    id: 'sunset',
+    name: 'Sunset',
+    icon: '🌅',
+    mapTypeId: 'roadmap',
+    styles: [
+      {
+        featureType: 'all',
+        elementType: 'geometry',
+        stylers: [{ color: '#fff5e6' }]
+      },
+      {
+        featureType: 'water',
+        elementType: 'geometry',
+        stylers: [{ color: '#ffa500' }]
+      },
+      {
+        featureType: 'landscape',
+        elementType: 'geometry',
+        stylers: [{ color: '#ffe4b5' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#8b4513' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'labels.text.stroke',
+        stylers: [{ color: '#fff5e6' }]
+      },
+      {
+        featureType: 'poi',
+        elementType: 'geometry',
+        stylers: [{ color: '#ffd700' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'geometry.fill',
+        stylers: [{ color: '#fff8dc' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'labels.text.fill',
+        stylers: [{ color: '#8b4513' }]
+      },
+      {
+        featureType: 'road',
+        elementType: 'labels.text.stroke',
+        stylers: [{ color: '#fff5e6' }]
       }
     ]
   }

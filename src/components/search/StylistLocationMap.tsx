@@ -1,8 +1,18 @@
-import { useCallback, useEffect, useState } from "react";
-import { GoogleMap, useJsApiLoader, Marker } from "@react-google-maps/api";
-import { MapPin } from "lucide-react";
-import { MapThemeToggle } from "@/components/map/MapThemeToggle";
-import { mapThemes, MapTheme, getDefaultTheme, getMapTypeId } from "@/lib/mapThemes";
+import React, { useCallback, useState, useEffect } from 'react';
+import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
+import { MapPin } from 'lucide-react';
+
+interface StylistLocationMapProps {
+  stylist?: {
+    id: number;
+    name?: string;
+    location?: string;
+    location_latitude?: string;
+    location_longitude?: string;
+    latitude?: number;
+    longitude?: number;
+  };
+}
 
 const containerStyle = {
   width: '100%',
@@ -12,157 +22,211 @@ const containerStyle = {
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "AIzaSyAKma4mB16ubJ0xlmcqfVLr_JLZE44PIu4";
 const LIBRARIES = ['places'] as const;
 
-console.log("🔑 StylistLocationMap - API Key:", API_KEY);
-console.log("🔑 StylistLocationMap - Env var:", import.meta.env.VITE_GOOGLE_MAPS_API_KEY);
+export const StylistLocationMap: React.FC<StylistLocationMapProps> = ({ stylist }) => {
+  const [map, setMap] = useState<google.maps.Map | null>(null);
 
-interface StylistLocationMapProps {
-  stylist: any;
-}
-
-export const StylistLocationMap = ({ stylist }: StylistLocationMapProps) => {
-  const [map, setMap] = useState(null);
-  const [currentTheme, setCurrentTheme] = useState<MapTheme>(getDefaultTheme());
   const { isLoaded, loadError } = useJsApiLoader({
     id: 'google-map-script',
     googleMapsApiKey: API_KEY,
     libraries: LIBRARIES
   });
 
-  useEffect(() => {
-    if (loadError) {
-      console.error("🗺️ StylistLocationMap - Google Maps load error:", loadError);
-    }
-  }, [loadError]);
-
-  useEffect(() => {
-    console.log("🗺️ StylistLocationMap - Stylist:", stylist);
-    console.log("🗺️ StylistLocationMap - API Key:", API_KEY ? "✅ Present" : "❌ Missing");
-  }, [stylist]);
-
-  const onLoad = useCallback(function callback(map) {
+  const onLoad = useCallback((map: google.maps.Map) => {
     setMap(map);
-    console.log("🗺️ StylistLocationMap - Map loaded");
   }, []);
 
-  const onUnmount = useCallback(function callback(map) {
+  const onUnmount = useCallback(() => {
     setMap(null);
-    console.log("🗺️ StylistLocationMap - Map unmounted");
   }, []);
 
-  const handleThemeChange = useCallback((theme: MapTheme) => {
-    setCurrentTheme(theme);
+  // Apply custom styling to map controls
+  useEffect(() => {
     if (map) {
-      const mapTypeId = getMapTypeId(theme.mapTypeId);
-      if (mapTypeId) {
-        map.setMapTypeId(mapTypeId);
-      }
-      if (theme.styles) {
-        map.setOptions({ styles: theme.styles });
-      }
+      // Add custom CSS for map controls
+      const style = document.createElement('style');
+      style.textContent = `
+        .gm-style .gm-style-iw-c {
+          border-radius: 12px !important;
+          box-shadow: 0 8px 32px rgba(75, 46, 43, 0.15) !important;
+        }
+        
+        .gm-style .gm-style-iw-tc::after {
+          background: #F5E6D3 !important;
+        }
+        
+        .gm-style .gm-style-iw-d {
+          border-radius: 12px !important;
+        }
+        
+        .gm-style .gm-control-active {
+          background-color: #C9A66B !important;
+          border-radius: 8px !important;
+          box-shadow: 0 2px 8px rgba(75, 46, 43, 0.2) !important;
+        }
+        
+        .gm-style .gm-control-active:hover {
+          background-color: #B8965A !important;
+        }
+        
+        .gm-style .gm-control-active img {
+          filter: brightness(0) invert(1) !important;
+        }
+        
+        .gm-style .gm-style-iw {
+          border-radius: 12px !important;
+        }
+        
+        .gm-style .gm-style-iw-t {
+          border-radius: 12px !important;
+        }
+        
+        /* Custom zoom control styling - transparent background */
+        .gm-style .gm-control-active {
+          background: transparent !important;
+          border: none !important;
+          border-radius: 8px !important;
+          box-shadow: none !important;
+          transition: all 0.3s ease !important;
+          width: 40px !important;
+          height: 40px !important;
+        }
+        
+        .gm-style .gm-control-active:hover {
+          background: rgba(201, 166, 107, 0.1) !important;
+          transform: translateY(-1px) !important;
+        }
+        
+        .gm-style .gm-control-active:active {
+          transform: translateY(0) !important;
+        }
+        
+        .gm-style .gm-control-active img {
+          filter: sepia(1) saturate(2) hue-rotate(30deg) brightness(0.8) !important;
+          width: 20px !important;
+          height: 20px !important;
+        }
+        
+        /* Map container styling */
+        .gm-style {
+          border-radius: 12px !important;
+          overflow: hidden !important;
+        }
+        
+        /* Info window content styling */
+        .gm-style .gm-style-iw-c {
+          background: #F5E6D3 !important;
+          border: 2px solid #C9A66B !important;
+          color: #4B2E2B !important;
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+        }
+        
+        .gm-style .gm-style-iw-d {
+          color: #4B2E2B !important;
+        }
+        
+        /* Hide any remaining fullscreen controls */
+        .gm-style .gm-fullscreen-control {
+          display: none !important;
+        }
+        
+        .gm-style .gm-fullscreen-control-button {
+          display: none !important;
+        }
+        
+        /* Hide any other unwanted controls */
+        .gm-style .gm-style-cc {
+          display: none !important;
+        }
+      `;
+      document.head.appendChild(style);
+      
+      return () => {
+        document.head.removeChild(style);
+      };
     }
   }, [map]);
 
-  if (loadError) {
-    console.error("🗺️ Google Maps load error:", loadError);
-    return (
-      <div className="w-full h-48 bg-gradient-to-br from-warm-white to-warm-beige flex flex-col items-center justify-center text-muted-foreground border border-dashed border-border/50 rounded-xl">
-        <MapPin className="h-6 w-6 text-cocoa-brown mb-2" />
-        <span className="font-display text-sm text-foreground">Map Unavailable</span>
-        <span className="font-body text-xs text-muted-foreground">
-          {loadError.message?.includes('BillingNotEnabled') 
-            ? 'Google Maps billing not enabled. Please contact support.'
-            : `Failed to load map: ${loadError.message}`
-          }
-        </span>
-      </div>
-    );
-  }
+  // Default to Berlin if no coordinates
+  const defaultCenter = {
+    lat: 52.5200,
+    lng: 13.4050
+  };
 
-  // Additional check to ensure Google Maps is fully loaded
-  if (!isLoaded || !window.google?.maps) {
-    return (
-      <div className="w-full h-48 flex items-center justify-center bg-muted rounded-xl">
-        <p className="text-muted-foreground">Loading Google Maps...</p>
-      </div>
-    );
-  }
-
-  // Use stylist coordinates if available, otherwise use default London coordinates
-  const lat = parseFloat(stylist?.location_latitude) || 51.5074;
-  const lng = parseFloat(stylist?.location_longitude) || -0.1278;
+  // Extract coordinates from stylist data
+  const lat = stylist?.location_latitude ? parseFloat(stylist.location_latitude) : stylist?.latitude;
+  const lng = stylist?.location_longitude ? parseFloat(stylist.location_longitude) : stylist?.longitude;
   
-  console.log(`🗺️ StylistLocationMap - Rendering map for ${stylist?.name}: lat=${lat}, lng=${lng}`);
+  const center = lat && lng 
+    ? { lat, lng }
+    : defaultCenter;
+
+  if (loadError) {
+    return (
+      <div className="w-full h-64 bg-gray-100 rounded-lg flex items-center justify-center">
+        <div className="text-center">
+          <MapPin className="h-8 w-8 text-gray-500 mx-auto mb-2" />
+          <p className="text-gray-600">Map failed to load</p>
+          <p className="text-sm text-gray-500 mt-1">
+            {stylist?.location || 'Location not available'}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isLoaded) {
+    return (
+      <div className="w-full h-64 bg-gray-100 rounded-lg flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cocoa-brown mx-auto mb-2"></div>
+          <p className="text-gray-600">Loading map...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="w-full h-48 relative rounded-xl overflow-hidden">
-      <MapThemeToggle 
-        currentTheme={currentTheme}
-        onThemeChange={handleThemeChange}
-      />
+    <div className="w-full h-64 rounded-lg overflow-hidden">
       <GoogleMap
         mapContainerStyle={containerStyle}
-        center={{ lat, lng }}
+        center={center}
         zoom={15}
         onLoad={onLoad}
         onUnmount={onUnmount}
-        mapTypeId={getMapTypeId(currentTheme.mapTypeId)}
         options={{
-          styles: currentTheme.styles || [
+          styles: [
             {
-              "featureType": "poi",
-              "stylers": [
-                { "visibility": "off" }
-              ]
-            },
-            {
-              "featureType": "road",
-              "elementType": "labels",
-              "stylers": [
-                { "visibility": "off" }
-              ]
+              featureType: "poi",
+              elementType: "labels",
+              stylers: [{ visibility: "off" }]
             }
           ],
+          disableDefaultUI: false,
           zoomControl: true,
-          mapTypeControl: true,
-          scaleControl: true,
-          streetViewControl: true,
-          rotateControl: true,
-          fullscreenControl: true,
-          gestureHandling: 'greedy'
-        }}
-        onError={(error) => {
-          console.error("🗺️ Google Maps render error:", error);
+          zoomControlOptions: {
+            position: google.maps.ControlPosition.TOP_RIGHT,
+            style: google.maps.ZoomControlStyle.SMALL
+          },
+          streetViewControl: false,
+          mapTypeControl: false,
+          fullscreenControl: false,
+          panControl: false,
+          overviewMapControl: false,
+          scaleControl: false,
+          rotateControl: false
         }}
       >
-        <Marker
-          position={{ lat, lng }}
-          title={stylist?.name || `Stylist ${stylist?.id}`}
-          icon={window.google?.maps ? {
-            url: '/strandly-marker.svg',
-            scaledSize: new window.google.maps.Size(60, 60),
-            anchor: new window.google.maps.Point(30, 60)
-          } : undefined}
-        />
-        
-        {/* Location Info Overlay */}
-        <div className="absolute top-2 left-2 right-2 z-10">
-          <div className="bg-[#F5E6D3]/90 backdrop-blur-[15px] border border-[#4B2E2B]/30 rounded-xl px-3 py-2 shadow-lg">
-            <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-[#4B2E2B]" />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-[#4B2E2B] truncate">
-                  {stylist?.name || 'Stylist Location'}
-                </p>
-                <p className="text-xs text-[#4B2E2B]/70 truncate">
-                  {stylist?.location_city && stylist?.location_country 
-                    ? `${stylist.location_city}, ${stylist.location_country}`
-                    : stylist?.location_city || stylist?.location_country || 'Location Available'
-                  }
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+        {lat && lng && (
+          <Marker
+            position={{ lat, lng }}
+            title={stylist?.name || 'Stylist Location'}
+            icon={{
+              url: '/strandly-marker.svg',
+              scaledSize: new google.maps.Size(60, 60),
+              anchor: new google.maps.Point(30, 60)
+            }}
+          />
+        )}
       </GoogleMap>
     </div>
   );

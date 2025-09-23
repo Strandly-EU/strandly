@@ -92,6 +92,113 @@ export const StylistMap = () => {
     setMap(null);
   }, []);
 
+  // Apply custom styling to map controls
+  useEffect(() => {
+    if (map) {
+      // Add custom CSS for map controls
+      const style = document.createElement('style');
+      style.textContent = `
+        .gm-style .gm-style-iw-c {
+          border-radius: 12px !important;
+          box-shadow: 0 8px 32px rgba(75, 46, 43, 0.15) !important;
+        }
+        
+        .gm-style .gm-style-iw-tc::after {
+          background: #F5E6D3 !important;
+        }
+        
+        .gm-style .gm-style-iw-d {
+          border-radius: 12px !important;
+        }
+        
+        .gm-style .gm-control-active {
+          background-color: #C9A66B !important;
+          border-radius: 8px !important;
+          box-shadow: 0 2px 8px rgba(75, 46, 43, 0.2) !important;
+        }
+        
+        .gm-style .gm-control-active:hover {
+          background-color: #B8965A !important;
+        }
+        
+        .gm-style .gm-control-active img {
+          filter: brightness(0) invert(1) !important;
+        }
+        
+        .gm-style .gm-style-iw {
+          border-radius: 12px !important;
+        }
+        
+        .gm-style .gm-style-iw-t {
+          border-radius: 12px !important;
+        }
+        
+        /* Custom zoom control styling - transparent background */
+        .gm-style .gm-control-active {
+          background: transparent !important;
+          border: none !important;
+          border-radius: 8px !important;
+          box-shadow: none !important;
+          transition: all 0.3s ease !important;
+          width: 40px !important;
+          height: 40px !important;
+        }
+        
+        .gm-style .gm-control-active:hover {
+          background: rgba(201, 166, 107, 0.1) !important;
+          transform: translateY(-1px) !important;
+        }
+        
+        .gm-style .gm-control-active:active {
+          transform: translateY(0) !important;
+        }
+        
+        .gm-style .gm-control-active img {
+          filter: sepia(1) saturate(2) hue-rotate(30deg) brightness(0.8) !important;
+          width: 20px !important;
+          height: 20px !important;
+        }
+        
+        /* Map container styling */
+        .gm-style {
+          border-radius: 12px !important;
+          overflow: hidden !important;
+        }
+        
+        /* Info window content styling */
+        .gm-style .gm-style-iw-c {
+          background: #F5E6D3 !important;
+          border: 2px solid #C9A66B !important;
+          color: #4B2E2B !important;
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+        }
+        
+        .gm-style .gm-style-iw-d {
+          color: #4B2E2B !important;
+        }
+        
+        /* Hide any remaining fullscreen controls */
+        .gm-style .gm-fullscreen-control {
+          display: none !important;
+        }
+        
+        .gm-style .gm-fullscreen-control-button {
+          display: none !important;
+        }
+        
+        /* Hide any other unwanted controls */
+        .gm-style .gm-style-cc {
+          display: none !important;
+        }
+      `;
+      document.head.appendChild(style);
+      
+      return () => {
+        document.head.removeChild(style);
+      };
+    }
+  }, [map]);
+
   const handleThemeChange = useCallback((theme: MapTheme) => {
     setCurrentTheme(theme);
     if (map) {
@@ -158,10 +265,12 @@ export const StylistMap = () => {
 
   return isLoaded ? (
     <div className="h-[600px] relative rounded-lg overflow-hidden">
-      <MapThemeToggle 
-        currentTheme={currentTheme}
-        onThemeChange={handleThemeChange}
-      />
+      <div className="absolute top-4 left-4 z-10">
+        <MapThemeToggle 
+          currentTheme={currentTheme}
+          onThemeChange={handleThemeChange}
+        />
+      </div>
       <GoogleMap
         mapContainerStyle={containerStyle}
         center={{ lat: 50.0, lng: 5.0 }}
@@ -185,12 +294,19 @@ export const StylistMap = () => {
               ]
             }
           ],
+          disableDefaultUI: false,
           zoomControl: true,
-          mapTypeControl: true,
-          scaleControl: true,
-          streetViewControl: true,
-          rotateControl: true,
-          fullscreenControl: true,
+          zoomControlOptions: {
+            position: google.maps.ControlPosition.BOTTOM_RIGHT,
+            style: google.maps.ZoomControlStyle.SMALL
+          },
+          mapTypeControl: false,
+          scaleControl: false,
+          streetViewControl: false,
+          rotateControl: false,
+          fullscreenControl: false,
+          panControl: false,
+          overviewMapControl: false,
           gestureHandling: 'greedy'
         }}
       >

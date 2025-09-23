@@ -27,7 +27,7 @@ export const fallbackStylists: PwaStylist[] = [
       saturday: { start: "10:00", end: "16:00" },
       sunday: "closed"
     },
-    service_group_order: ["Hair Styling", "Braiding", "Natural Hair Care"],
+    service_group_order: ["Hair Treatments", "Natural Hair Styling", "Braiding"],
     skills: [1, 2, 3],
     portfolio: [
       "/assets/braiding-service.jpg",
@@ -65,7 +65,7 @@ export const fallbackStylists: PwaStylist[] = [
       saturday: { start: "09:00", end: "17:00" },
       sunday: "closed"
     },
-    service_group_order: ["Loc Maintenance", "Twists", "Natural Hair Treatments"],
+    service_group_order: ["Locs & Dreadlocks", "Protective Styles", "Hair Treatments"],
     skills: [4, 5, 6],
     portfolio: [
       "/assets/braiding-service.jpg",
@@ -103,7 +103,7 @@ export const fallbackStylists: PwaStylist[] = [
       saturday: { start: "10:00", end: "18:00" },
       sunday: { start: "12:00", end: "16:00" }
     },
-    service_group_order: ["Braiding", "Weaving", "Protective Styles"],
+    service_group_order: ["Braiding", "Hair Extensions", "Protective Styles"],
     skills: [7, 8, 9],
     portfolio: ["braid1.jpg", "braid2.jpg", "weave1.jpg"],
     profile: {
