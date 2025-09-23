@@ -27,9 +27,19 @@ app.use((req, res, next) => {
   next();
 });
 
+// Global error handler
+app.use((err, req, res, next) => {
+  console.error('Server error:', err);
+  res.status(500).json({ 
+    error: 'Internal server error',
+    message: err.message,
+    stack: process.env.NODE_ENV === 'development' ? err.stack : undefined
+  });
+});
+
 // Directus configuration
-const DIRECTUS_URL = 'https://kopilot.sliplane.app';
-const DIRECTUS_TOKEN = process.env.DIRECTUS_TOKEN || 'your-directus-token-here';
+const DIRECTUS_URL = process.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com';
+const DIRECTUS_TOKEN = process.env.VITE_DIRECTUS_TOKEN || 'roMpGoZoOCwObs13v0SDx1UcjEMsIo3u';
 
 // Auth endpoints
 app.post('/api/auth/login', async (req, res) => {
@@ -52,16 +62,17 @@ app.post('/api/auth/login', async (req, res) => {
     const data = await response.json();
     
     // Set cookies
+    const isProduction = process.env.NODE_ENV === 'production';
     res.cookie('directus_access_token', data.data.access_token, {
       httpOnly: true,
-      secure: false, // Set to true in production with HTTPS
+      secure: isProduction, // Set to true in production with HTTPS
       sameSite: 'strict',
       maxAge: 60 * 60 * 1000 // 1 hour
     });
     
     res.cookie('directus_refresh_token', data.data.refresh_token, {
       httpOnly: true,
-      secure: false, // Set to true in production with HTTPS
+      secure: isProduction, // Set to true in production with HTTPS
       sameSite: 'strict',
       maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
     });
@@ -108,7 +119,7 @@ app.get('/api/users/me', async (req, res) => {
 
 // Proxy other API requests to Directus
 app.use('/api', createProxyMiddleware({
-  target: 'https://kopilot.sliplane.app',
+  target: DIRECTUS_URL,
   changeOrigin: true,
   pathRewrite: {
     '^/api': '',

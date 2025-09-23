@@ -1,8 +1,12 @@
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
 import { usePwaStylistsWithProfiles } from "@/hooks/use-directus";
 import { LoadingSpinner, LoadingGrid, ErrorState } from "@/components/ui/loading-spinner";
 import { toAssetUrl, Service } from "@/lib/directus";
+import { useNavigate } from "react-router-dom";
+import { useLocation } from "@/hooks/use-location";
+import { type StylistWithDistance } from "@/lib/geolocation";
 
 interface StylistGridProps {
   columns?: 3 | 4;
@@ -13,9 +17,14 @@ interface StylistGridProps {
 // No placeholder data: rely strictly on API responses
 
 export const StylistGrid = ({ columns = 4, query, location }: StylistGridProps) => {
+  const navigate = useNavigate();
+  const { userLocation, calculateDistances } = useLocation();
+  const [stylistsWithDistance, setStylistsWithDistance] = useState<StylistWithDistance[]>([]);
+  
   const handleBookNow = (stylist: Stylist) => {
     console.log("Booking stylist:", stylist.name);
-    // TODO: Implement booking logic
+    // Navigate to the stylist profile page
+    navigate(`/stylists/${stylist.id}`);
   };
 
   const handleToggleFavorite = (stylistId: string) => {
@@ -24,6 +33,28 @@ export const StylistGrid = ({ columns = 4, query, location }: StylistGridProps) 
   };
 
   const { data: remoteStylists = [], isLoading, isError, error } = usePwaStylistsWithProfiles();
+
+  // Calculate distances when stylists and location are available
+  useEffect(() => {
+    if (remoteStylists && userLocation) {
+      const stylistLocations = remoteStylists
+        .filter(s => s.location_latitude && s.location_longitude)
+        .map(s => ({
+          id: s.id,
+          latitude: parseFloat(s.location_latitude),
+          longitude: parseFloat(s.location_longitude),
+          name: s.profile?.first_name && s.profile?.last_name 
+            ? `${s.profile.first_name} ${s.profile.last_name}`
+            : s.profile?.first_name || s.profile?.last_name || `Stylist ${s.id}`,
+          city: s.location_city,
+          country: s.location_country,
+        }));
+
+      const stylistsWithDistances = calculateDistances(stylistLocations);
+      setStylistsWithDistance(stylistsWithDistances);
+      console.log("📍 StylistGrid - Stylists with distances:", stylistsWithDistances);
+    }
+  }, [remoteStylists, userLocation, calculateDistances]);
 
   // Debug logging
   console.log("Remote stylists:", remoteStylists);
@@ -76,11 +107,15 @@ export const StylistGrid = ({ columns = 4, query, location }: StylistGridProps) 
     const coverImage = toAssetUrl(s?.cover_image);
     const services = mapServiceGroupsToServices(s.service_group_order);
     
+    // Find distance information for this stylist
+    const stylistWithDistance = stylistsWithDistance.find(sd => sd.id === s.id);
+    
     // Debug logging
     console.log(`Stylist ${s.id} (${fullName}):`, {
       service_group_order: s.service_group_order,
       mapped_services: services,
-      is_featured: s.is_featured
+      is_featured: s.is_featured,
+      distance: stylistWithDistance?.distanceText
     });
     
     return {
@@ -95,6 +130,9 @@ export const StylistGrid = ({ columns = 4, query, location }: StylistGridProps) 
       specialties: s.badges,
       // Keep services as strings for safe rendering in cards; Booking flows normalize as needed
       services: services.map((svc) => svc.name),
+      // Add distance information
+      distance: stylistWithDistance?.distance,
+      distanceText: stylistWithDistance?.distanceText,
     };
   });
 
@@ -144,12 +182,24 @@ export const StylistGrid = ({ columns = 4, query, location }: StylistGridProps) 
             {isLoading ? 'Loading stylists…' : data.length > 0 ? `Showing ${data.length} stylists` : 'No stylists available'}
           </p>
         </div>
-        <select className="font-body text-sm border border-input bg-background rounded-md px-3 py-1">
-          <option>Sort by: Relevance</option>
-          <option>Sort by: Rating</option>
-          <option>Sort by: Price: Low to High</option>
-          <option>Sort by: Price: High to Low</option>
-          <option>Sort by: Distance</option>
+        <select 
+          className="font-body text-sm border border-input bg-background rounded-md px-3 py-1"
+          onChange={(e) => {
+            const sortBy = e.target.value;
+            if (sortBy === 'distance') {
+              // Sort by distance (closest first)
+              data.sort((a, b) => (a.distance || 0) - (b.distance || 0));
+            } else if (sortBy === 'rating') {
+              // Sort by rating (highest first)
+              data.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+            }
+          }}
+        >
+          <option value="relevance">Sort by: Relevance</option>
+          <option value="rating">Sort by: Rating</option>
+          <option value="distance">Sort by: Distance</option>
+          <option value="price-low">Sort by: Price: Low to High</option>
+          <option value="price-high">Sort by: Price: High to Low</option>
         </select>
       </div>
 

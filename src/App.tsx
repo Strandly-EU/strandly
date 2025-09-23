@@ -15,7 +15,16 @@ import ForgotPassword from "./pages/ForgotPassword";
 import BookingDemo from "./pages/BookingDemo";
 import PortfolioDemo from "./pages/PortfolioDemo";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 3,
+      retryDelay: 1000,
+      staleTime: 5 * 60 * 1000, // 5 minutes
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -33,6 +42,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/search" element={<Search />} />
             <Route path="/stylists/:id" element={<StylistProfile />} />
+            <Route path="/booking/:id" element={<BookingDemo />} />
             <Route path="/booking-demo" element={<BookingDemo />} />
             <Route path="/portfolio-demo" element={<PortfolioDemo />} />
             

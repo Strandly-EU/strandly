@@ -1,0 +1,205 @@
+/* Custom Google Maps Controls - Glassmorphic Design */
+
+/* Base glassmorphic styling for all controls */
+.gm-control-active,
+.gm-style button,
+.gm-style-mtc,
+.gm-fullscreen-control,
+.gm-svpc,
+.gm-style .gm-style-cc {
+  background: rgba(245, 230, 211, 0.85) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(201, 166, 107, 0.3) !important;
+  border-radius: 16px !important;
+  box-shadow: 
+    0 8px 32px rgba(75, 46, 43, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  color: #4B2E2B !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* Hover effects with enhanced glassmorphism */
+.gm-control-active:hover,
+.gm-style button:hover,
+.gm-style-mtc:hover,
+.gm-fullscreen-control:hover,
+.gm-svpc:hover {
+  background: rgba(232, 213, 183, 0.9) !important;
+  backdrop-filter: blur(25px) !important;
+  -webkit-backdrop-filter: blur(25px) !important;
+  border-color: rgba(201, 166, 107, 0.5) !important;
+  box-shadow: 
+    0 12px 40px rgba(75, 46, 43, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* Active state with pressed effect */
+.gm-style button:active,
+.gm-control-active:active {
+  background: rgba(201, 166, 107, 0.8) !important;
+  transform: translateY(0) scale(0.98) !important;
+  box-shadow: 
+    0 4px 16px rgba(75, 46, 43, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Zoom Controls - Enhanced glassmorphic design */
+.gm-control-active {
+  border-radius: 20px !important;
+  padding: 8px !important;
+  margin: 4px !important;
+}
+
+.gm-control-active button {
+  border-radius: 12px !important;
+  margin: 2px !important;
+  padding: 8px 12px !important;
+  font-weight: 500 !important;
+  font-size: 14px !important;
+}
+
+/* Map Type Controls - Glassmorphic dropdown */
+.gm-style-mtc {
+  border-radius: 20px !important;
+  padding: 8px !important;
+  margin: 4px !important;
+}
+
+.gm-style-mtc div {
+  background: rgba(245, 230, 211, 0.9) !important;
+  backdrop-filter: blur(15px) !important;
+  border-radius: 12px !important;
+  margin: 2px !important;
+  padding: 8px 16px !important;
+  border: 1px solid rgba(201, 166, 107, 0.2) !important;
+  transition: all 0.2s ease !important;
+}
+
+.gm-style-mtc div:hover {
+  background: rgba(232, 213, 183, 0.95) !important;
+  transform: translateX(4px) !important;
+}
+
+/* Fullscreen Control - Glassmorphic button */
+.gm-fullscreen-control {
+  border-radius: 16px !important;
+  padding: 12px !important;
+  margin: 4px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Street View Control - Glassmorphic design */
+.gm-svpc {
+  border-radius: 16px !important;
+  padding: 12px !important;
+  margin: 4px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+}
+
+/* Scale Control - Glassmorphic styling */
+.gm-style .gm-style-cc {
+  background: rgba(245, 230, 211, 0.8) !important;
+  backdrop-filter: blur(15px) !important;
+  border-radius: 12px !important;
+  padding: 8px 12px !important;
+  margin: 4px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+}
+
+/* Attribution - Glassmorphic styling */
+.gm-style .gm-style-cc a {
+  color: #4B2E2B !important;
+  text-decoration: none !important;
+  font-weight: 500 !important;
+}
+
+.gm-style .gm-style-cc a:hover {
+  color: #C9A66B !important;
+  text-decoration: underline !important;
+}
+
+/* Custom marker info windows - Glassmorphic */
+.gm-style-iw {
+  background: rgba(245, 230, 211, 0.95) !important;
+  backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(201, 166, 107, 0.3) !important;
+  border-radius: 16px !important;
+  box-shadow: 
+    0 12px 40px rgba(75, 46, 43, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  color: #4B2E2B !important;
+  padding: 16px !important;
+}
+
+.gm-style-iw-tc {
+  border-top-color: rgba(201, 166, 107, 0.3) !important;
+}
+
+/* Enhanced glassmorphic effects for all interactive elements */
+.gm-style button,
+.gm-control-active,
+.gm-style-mtc div {
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+.gm-style button::before,
+.gm-control-active::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%) !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+}
+
+/* Focus states for accessibility */
+.gm-style button:focus,
+.gm-control-active:focus {
+  outline: 2px solid rgba(201, 166, 107, 0.5) !important;
+  outline-offset: 2px !important;
+}
+
+/* Smooth animations for all state changes */
+.gm-style button,
+.gm-control-active,
+.gm-style-mtc,
+.gm-fullscreen-control,
+.gm-svpc {
+  transition: 
+    background 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    backdrop-filter 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .gm-control-active,
+  .gm-style button,
+  .gm-style-mtc,
+  .gm-fullscreen-control,
+  .gm-svpc {
+    border-radius: 12px !important;
+    padding: 6px !important;
+    margin: 2px !important;
+  }
+  
+  .gm-style .gm-style-cc {
+    border-radius: 8px !important;
+    padding: 6px 8px !important;
+    font-size: 10px !important;
+  }
+}

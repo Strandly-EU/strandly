@@ -21,6 +21,8 @@ export interface Stylist {
   specialties?: string[];
   tags?: string[];
   bio?: string;
+  distance?: number;
+  distanceText?: string;
 }
 
 export interface StylistCardProps {
@@ -134,10 +136,15 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
             )}
           </div>
 
-          {/* Location */}
+          {/* Location and Distance */}
           <div className="flex items-center gap-2 text-muted-foreground">
             <MapPin className="w-4 h-4 flex-shrink-0" />
             <span className="text-sm truncate font-body">{stylist.location}</span>
+            {stylist.distanceText && (
+              <span className="text-xs bg-cocoa-brown/10 text-cocoa-brown px-2 py-1 rounded-full ml-2">
+                {stylist.distanceText} away
+              </span>
+            )}
           </div>
 
           {/* Experience and Price Range */}
