@@ -18,13 +18,22 @@ import AuthCallback from "./pages/AuthCallback";
 import BookingDemo from "./pages/BookingDemo";
 import PortfolioDemo from "./pages/PortfolioDemo";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 3,
+      retryDelay: 1000,
+      staleTime: 5 * 60 * 1000, // 5 minutes
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 const App = () => (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
       <HybridAuthProvider>
-          <TooltipProvider>
+        <TooltipProvider>
           <Toaster />
           <Sonner />
           <BrowserRouter
@@ -37,6 +46,7 @@ const App = () => (
               <Route path="/" element={<Index />} />
               <Route path="/search" element={<Search />} />
               <Route path="/stylists/:id" element={<PublicStylistProfile />} />
+              <Route path="/booking/:id" element={<BookingDemo />} />
               <Route path="/booking-demo" element={<BookingDemo />} />
               <Route path="/portfolio-demo" element={<PortfolioDemo />} />
               
@@ -84,7 +94,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
-          </TooltipProvider>
+        </TooltipProvider>
       </HybridAuthProvider>
     </QueryClientProvider>
   </ErrorBoundary>

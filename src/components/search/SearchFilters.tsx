@@ -1,37 +1,50 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Slider } from "@/components/ui/slider";
 import { MapPin, Search } from "lucide-react";
 
-const serviceTypes = [
-  "Braiding",
-  "Locs & Dreadlocks", 
-  "Natural Hair Styling",
-  "Wig Installation",
-  "Hair Extensions",
-  "Protective Styles",
-  "Hair Coloring",
-  "Hair Treatments"
+// All services from the backend (filtered to exclude badges and include only actual hair services)
+const allServices = [
+  "Afro Hair Wash & Style",
+  "Braiding (Small)",
+  "Braiding (Medium)", 
+  "Braiding (Large)",
+  "Twists & Coils",
+  "Extensions Installation",
+  "Hair Treatment & Deep Conditioning",
+  "Haircut & Shape",
+  "Olaplex Treatment",
+  "Relaxer Treatment",
+  "Silk Press",
+  "Silk Press & Trim",
+  "Full Head Highlights",
+  "Braids & Extensions Consultation"
 ];
 
-const specialties = [
-  "4C Hair Specialist",
-  "Children's Hair",
-  "Bridal Styling",
-  "Ethnic & Cultural Styles",
-  "Hair Loss Solutions",
-  "Organic Products Only"
-];
+interface SearchFiltersProps {
+  location: string;
+  setLocation: (location: string) => void;
+  priceRange: [number, number];
+  setPriceRange: (range: [number, number]) => void;
+  selectedServices: string[];
+  setSelectedServices: (services: string[]) => void;
+  onApplyFilters: () => void;
+  onClearFilters: () => void;
+}
 
-export const SearchFilters = () => {
-  const [location, setLocation] = useState("");
-  const [priceRange, setPriceRange] = useState([20, 200]);
-  const [selectedServices, setSelectedServices] = useState<string[]>([]);
-  const [selectedSpecialties, setSelectedSpecialties] = useState<string[]>([]);
+export const SearchFilters = ({
+  location,
+  setLocation,
+  priceRange,
+  setPriceRange,
+  selectedServices,
+  setSelectedServices,
+  onApplyFilters,
+  onClearFilters
+}: SearchFiltersProps) => {
   const [open, setOpen] = useState(true);
 
   const handleServiceChange = (service: string, checked: boolean) => {
@@ -39,14 +52,6 @@ export const SearchFilters = () => {
       setSelectedServices([...selectedServices, service]);
     } else {
       setSelectedServices(selectedServices.filter(s => s !== service));
-    }
-  };
-
-  const handleSpecialtyChange = (specialty: string, checked: boolean) => {
-    if (checked) {
-      setSelectedSpecialties([...selectedSpecialties, specialty]);
-    } else {
-      setSelectedSpecialties(selectedSpecialties.filter(s => s !== specialty));
     }
   };
 
@@ -71,69 +76,53 @@ export const SearchFilters = () => {
           </div>
         </div>
 
-        {/* Service Type */}
+        {/* Services */}
         <div className="space-y-3">
-          <Label>Service Type</Label>
-          <div className="space-y-2 max-h-48 overflow-y-auto">
-            {serviceTypes.map((service) => (
-              <div key={service} className="flex items-center space-x-2">
-                <Checkbox
-                  id={service}
-                  checked={selectedServices.includes(service)}
-                  onCheckedChange={(checked) => 
-                    handleServiceChange(service, checked as boolean)
-                  }
-                />
-                <Label htmlFor={service} className="text-sm font-normal">
+          <Label>Services</Label>
+          <div className="max-h-64 overflow-y-auto space-y-2 pr-2">
+            <div className="grid grid-cols-1 gap-2">
+              {allServices.map((service) => (
+                <button
+                  key={service}
+                  type="button"
+                  onClick={() => handleServiceChange(service, !selectedServices.includes(service))}
+                  className={`px-3 py-2 text-sm rounded-lg border transition-colors font-body text-left ${
+                    selectedServices.includes(service)
+                      ? "bg-cocoa-brown text-white border-cocoa-brown"
+                      : "bg-background text-foreground border-border/30 hover:border-cocoa-brown/50"
+                  }`}
+                >
                   {service}
-                </Label>
-              </div>
-            ))}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
         {/* Price Range */}
         <div className="space-y-3">
-          <Label>Price Range</Label>
+          <Label>Price Range (€)</Label>
           <div className="px-2">
             <Slider
               value={priceRange}
               onValueChange={setPriceRange}
-              max={500}
-              min={10}
-              step={10}
+              max={300}
+              min={20}
+              step={5}
               className="w-full"
             />
             <div className="flex justify-between text-sm text-muted-foreground mt-2">
               <span>€{priceRange[0]}</span>
-              <span>€{priceRange[1]}+</span>
+              <span>€{priceRange[1]}</span>
+            </div>
+            <div className="text-xs text-muted-foreground text-center mt-1">
+              {priceRange[0] === 20 && priceRange[1] === 300 ? "Any price" : `€${priceRange[0]} - €${priceRange[1]}`}
             </div>
           </div>
         </div>
 
-        {/* Specialties */}
-        <div className="space-y-3">
-          <Label>Specialties</Label>
-          <div className="space-y-2">
-            {specialties.map((specialty) => (
-              <div key={specialty} className="flex items-center space-x-2">
-                <Checkbox
-                  id={specialty}
-                  checked={selectedSpecialties.includes(specialty)}
-                  onCheckedChange={(checked) => 
-                    handleSpecialtyChange(specialty, checked as boolean)
-                  }
-                />
-                <Label htmlFor={specialty} className="text-sm font-normal">
-                  {specialty}
-                </Label>
-              </div>
-            ))}
-          </div>
-        </div>
-
         {/* Apply Filters Button */}
-        <Button className="w-full" size="lg">
+        <Button className="w-full" size="lg" onClick={onApplyFilters}>
           <Search className="h-4 w-4 mr-2" />
           Apply Filters
         </Button>
@@ -142,12 +131,7 @@ export const SearchFilters = () => {
         <Button 
           variant="outline" 
           className="w-full"
-          onClick={() => {
-            setLocation("");
-            setPriceRange([20, 200]);
-            setSelectedServices([]);
-            setSelectedSpecialties([]);
-          }}
+          onClick={onClearFilters}
         >
           Clear All
         </Button>

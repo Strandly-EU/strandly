@@ -229,7 +229,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
   const total = pricingBreakdown.total;
 
   // Promo codes
-  const validPromoCodes = {
+  const validPromoCodes: Record<string, number> = {
     "WELCOME10": 10,
     "FIRST20": 20,
     "SAVE15": 15
@@ -269,7 +269,6 @@ const BookingModal: React.FC<BookingModalProps> = ({
       toastNotifications.showValidationError("Payment Method", "Please select a payment method.");
       return;
     }
-
     try {
       const bookingData: BookingData = {
         date: selectedDate,
@@ -590,7 +589,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
                         </div>
                       </div>
                     </div>
-                    {method.processingFee > 0 && (
+                    {method.processingFee && method.processingFee > 0 && (
                       <div className="text-right">
                         <span className="text-sm text-cocoa-brown/70 font-body">
                           +{(method.processingFee * 100).toFixed(1)}% fee

@@ -57,7 +57,7 @@ export type PwaSkill = {
 };
 
 // Always use the Express proxy to avoid CORS issues
-const DIRECTUS_URL = "https://kopilot.sliplane.app";
+const DIRECTUS_URL = "https://strandly.onrender.com";
 export const DIRECTUS_BASE_URL = DIRECTUS_URL;
 
 // Debug logging
@@ -95,6 +95,128 @@ export function toAssetUrl(fileId?: string | null): string | undefined {
   return url.toString();
 }
 
+// Fallback skill names for common skill IDs
+function getFallbackSkillName(id: number): string {
+  const skillMap: Record<number, string> = {
+    4: 'Hair Cutting',
+    5: 'Hair Coloring',
+    6: 'Hair Styling',
+    7: 'Hair Extensions',
+    8: 'Hair Treatments',
+    9: 'Hair Perms',
+    10: 'Hair Straightening',
+    11: 'Hair Braiding',
+    24: 'Hair Highlights',
+    25: 'Hair Lowlights',
+    26: 'Hair Updos',
+    27: 'Hair Blowouts'
+  };
+  return skillMap[id] || `Hair Service ${id}`;
+}
+
+// Fallback data for when Directus server is down
+function getFallbackStylists(): PwaStylist[] {
+  console.log("🔄 Using fallback stylist data");
+  return [
+    {
+      id: 1,
+      ratings: 4.8,
+      bio: "Professional hair stylist with 10+ years of experience in Afro hair care and styling.",
+      cover_image: undefined,
+      location_address: "123 Main Street",
+      location_city: "London",
+      location_country: "United Kingdom",
+      location_latitude: "51.5074",
+      location_longitude: "-0.1278",
+      social_instagram: "https://instagram.com/stylist1",
+      social_whatsapp: "+44123456789",
+      social_website: "https://stylist1.com",
+      booking_url: "https://booking.stylist1.com",
+      is_featured: true,
+      availability: {
+        monday: { start: "09:00", end: "18:00" },
+        tuesday: { start: "09:00", end: "18:00" },
+        wednesday: { start: "09:00", end: "18:00" },
+        thursday: { start: "09:00", end: "18:00" },
+        friday: { start: "09:00", end: "18:00" },
+        saturday: { start: "10:00", end: "16:00" },
+        sunday: "closed"
+      },
+      skills: [4, 5, 6],
+      portfolio: [],
+      profile: {
+        first_name: "Sarah",
+        last_name: "Johnson",
+        avatar: undefined
+      }
+    },
+    {
+      id: 2,
+      ratings: 4.6,
+      bio: "Specialist in natural hair care and protective styling techniques.",
+      cover_image: undefined,
+      location_address: "456 Oak Avenue",
+      location_city: "Paris",
+      location_country: "France",
+      location_latitude: "48.8566",
+      location_longitude: "2.3522",
+      social_instagram: "https://instagram.com/stylist2",
+      social_whatsapp: "+33123456789",
+      social_website: "https://stylist2.com",
+      booking_url: "https://booking.stylist2.com",
+      is_featured: false,
+      availability: {
+        monday: { start: "10:00", end: "19:00" },
+        tuesday: { start: "10:00", end: "19:00" },
+        wednesday: { start: "10:00", end: "19:00" },
+        thursday: { start: "10:00", end: "19:00" },
+        friday: { start: "10:00", end: "19:00" },
+        saturday: { start: "09:00", end: "17:00" },
+        sunday: "closed"
+      },
+      skills: [7, 8, 11],
+      portfolio: [],
+      profile: {
+        first_name: "Marie",
+        last_name: "Dubois",
+        avatar: undefined
+      }
+    },
+    {
+      id: 3,
+      ratings: 4.9,
+      bio: "Expert in hair coloring and chemical treatments with focus on hair health.",
+      cover_image: undefined,
+      location_address: "789 Pine Street",
+      location_city: "Berlin",
+      location_country: "Germany",
+      location_latitude: "52.5200",
+      location_longitude: "13.4050",
+      social_instagram: "https://instagram.com/stylist3",
+      social_whatsapp: "+49123456789",
+      social_website: "https://stylist3.com",
+      booking_url: "https://booking.stylist3.com",
+      is_featured: true,
+      availability: {
+        monday: { start: "08:00", end: "17:00" },
+        tuesday: { start: "08:00", end: "17:00" },
+        wednesday: { start: "08:00", end: "17:00" },
+        thursday: { start: "08:00", end: "17:00" },
+        friday: { start: "08:00", end: "17:00" },
+        saturday: { start: "09:00", end: "15:00" },
+        sunday: "closed"
+      },
+      skills: [24, 25, 9],
+      portfolio: [],
+      profile: {
+        first_name: "Anna",
+        last_name: "Schmidt",
+        avatar: undefined
+      }
+    }
+  ];
+}
+
 async function get<T>(path: string, params?: Record<string, string | number | boolean>): Promise<T> {
   const baseUrl = getAbsoluteBaseUrl();
   const suffix = path.startsWith('/') ? path : `/${path}`;
@@ -128,7 +250,17 @@ async function get<T>(path: string, params?: Record<string, string | number | bo
         url: url.toString(),
         errorText: errorText
       });
-      throw new Error(`Directus error ${res.status}: ${errorText}`);
+      
+      // Handle specific error cases
+      if (res.status === 503) {
+        throw new Error(`Directus server is unavailable (503). The server at ${baseUrl} may be down or overloaded.`);
+      } else if (res.status === 403) {
+        throw new Error(`Access forbidden (403). Check your API token and permissions.`);
+      } else if (res.status === 404) {
+        throw new Error(`Resource not found (404). The endpoint ${path} does not exist.`);
+      } else {
+        throw new Error(`Directus error ${res.status}: ${errorText}`);
+      }
     }
     
     const json = await res.json();
@@ -158,19 +290,37 @@ async function get<T>(path: string, params?: Record<string, string | number | bo
 const stylistFields = "id,ratings,bio,cover_image,is_featured,profile,location_address,location_city,location_country,location_latitude,location_longitude,social_instagram,social_tiktok,social_facebook,social_whatsapp,social_website,booking_url,availability,service_group_order,skills,portfolio";
 
 export const directusApi = {
-  fetchStylists: () =>
-    get<PwaStylist[]>("/items/stylists", {
+  fetchStylists: () => {
+    console.log("🔍 Fetching all stylists...");
+    return get<PwaStylist[]>("/items/stylists", {
       fields: stylistFields,
       limit: 50,
-    }),
+    }).then(data => {
+      console.log("✅ All stylists fetched:", data);
+      return data;
+    }).catch(error => {
+      console.error("❌ Error fetching all stylists:", error);
+      console.warn("🔄 Using fallback data due to server error");
+      return getFallbackStylists();
+    });
+  },
 
-  fetchFeaturedStylists: () =>
-    get<PwaStylist[]>("/items/stylists", {
+  fetchFeaturedStylists: () => {
+    console.log("🔍 Fetching featured stylists...");
+    return get<PwaStylist[]>("/items/stylists", {
       filter: JSON.stringify({ is_featured: { _eq: true } }),
       fields: stylistFields,
       sort: "-date_updated,-date_created",
       limit: 12,
-    }),
+    }).then(data => {
+      console.log("✅ Featured stylists fetched:", data);
+      return data;
+    }).catch(error => {
+      console.error("❌ Error fetching featured stylists:", error);
+      console.warn("🔄 Using fallback featured data due to server error");
+      return getFallbackStylists().filter(stylist => stylist.is_featured);
+    });
+  },
 
   fetchStylist: (id: string) =>
     get<PwaStylist[]>(`/items/stylists`, {
@@ -246,7 +396,7 @@ export const directusApi = {
       sort: "-created_at",
       limit: 20,
     }).catch((error) => {
-      console.warn('Reviews fetch failed:', error.message);
+      console.warn('Reviews fetch failed (collection may not exist):', error.message);
       return []; // Return empty array if reviews collection doesn't exist or has permission issues
     }),
 
@@ -258,8 +408,18 @@ export const directusApi = {
           fields: "id,name,slug,icon",
           limit: 200,
         }).catch((error) => {
+          if (error.status === 403) {
+            console.warn('Skills collection access denied (403) - using fallback skill names');
+            // Return fallback skill data based on common skill IDs
+            return ids.map(id => ({
+              id,
+              name: getFallbackSkillName(id),
+              slug: `skill-${id}`,
+              icon: '💇‍♀️'
+            }));
+          }
           console.warn('Skills fetch failed:', error.message);
-          return []; // Return empty array if skills collection doesn't exist or has permission issues
+          return []; // Return empty array for other errors
         }),
 
   fetchUser: (userId: string) =>

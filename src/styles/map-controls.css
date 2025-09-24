@@ -1,0 +1,27 @@
+/* Map Controls Styles */
+.map-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+}
+
+.map-controls button {
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 8px 12px;
+  margin-left: 5px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.map-controls button:hover {
+  background: #f5f5f5;
+}
+
+.map-controls button.active {
+  background: #007bff;
+  color: white;
+  border-color: #007bff;
+}

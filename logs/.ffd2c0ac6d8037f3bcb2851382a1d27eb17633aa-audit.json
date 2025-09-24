@@ -1,0 +1,20 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 14
+    },
+    "auditLog": "/Users/collinskoech/Dev/strandly/pwa/logs/.ffd2c0ac6d8037f3bcb2851382a1d27eb17633aa-audit.json",
+    "files": [
+        {
+            "date": 1758524043713,
+            "name": "/Users/collinskoech/Dev/strandly/pwa/logs/mcp-puppeteer-2025-09-22.log",
+            "hash": "d56751dbe3c01c4bb4defd0e8b9dbfd19fcecfd9f1e566518838794765585d6b"
+        },
+        {
+            "date": 1758612698046,
+            "name": "/Users/collinskoech/Dev/strandly/pwa/logs/mcp-puppeteer-2025-09-23.log",
+            "hash": "63c88d3003746473b971c7e58c0f33759c849ef3eaae28438cbdcffbfe822b96"
+        }
+    ],
+    "hashType": "sha256"
+}

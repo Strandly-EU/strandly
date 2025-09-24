@@ -18,7 +18,12 @@ export const Footer = () => {
               Get the Strandly app and discover amazing Afro hair stylists on-the-go.
               Book appointments, view portfolios, and connect with specialists near you.
             </p>
-            <Button variant="outline" size="lg" className="bg-primary-foreground text-primary hover:bg-primary-foreground/90">
+            <Button 
+              variant="outline" 
+              size="lg" 
+              className="bg-primary-foreground text-primary hover:bg-primary-foreground/90"
+              onClick={() => window.open('https://apps.apple.com/app/strandly', '_blank')}
+            >
               Download the App
             </Button>
           </div>
@@ -35,16 +40,36 @@ export const Footer = () => {
                 Book appointments, discover new styles, and celebrate your natural beauty.
               </p>
               <div className="flex space-x-4">
-                <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-primary-foreground/10">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="text-primary-foreground hover:bg-primary-foreground/10"
+                  onClick={() => window.open('https://instagram.com/strandly', '_blank')}
+                >
                   <Instagram className="h-5 w-5" />
                 </Button>
-                <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-primary-foreground/10">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="text-primary-foreground hover:bg-primary-foreground/10"
+                  onClick={() => window.open('https://facebook.com/strandly', '_blank')}
+                >
                   <Facebook className="h-5 w-5" />
                 </Button>
-                <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-primary-foreground/10">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="text-primary-foreground hover:bg-primary-foreground/10"
+                  onClick={() => window.open('https://twitter.com/strandly', '_blank')}
+                >
                   <Twitter className="h-5 w-5" />
                 </Button>
-                <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-primary-foreground/10">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="text-primary-foreground hover:bg-primary-foreground/10"
+                  onClick={() => window.open('https://youtube.com/strandly', '_blank')}
+                >
                   <Youtube className="h-5 w-5" />
                 </Button>
               </div>
