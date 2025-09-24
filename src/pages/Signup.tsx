@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Scissors, User, ArrowLeft, CheckCircle } from "lucide-react";
 import { useHybridAuth } from "@/contexts/HybridAuthContext";
-import { useToastNotifications } from "@/hooks/use-toast-notifications";
+import { useToastSimple } from "@/hooks/use-toast-simple";
 
 const Signup = () => {
   const [userType, setUserType] = useState<"stylist" | "client" | null>(null);
@@ -445,7 +445,7 @@ const StylistSignup = ({ onBack }: { onBack: () => void }) => {
 const ClientSignup = ({ onBack }: { onBack: () => void }) => {
   const { signUp } = useHybridAuth();
   const navigate = useNavigate();
-  const { showValidationError, showFormError } = useToastNotifications();
+  const toastNotifications = useToastSimple();
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -480,38 +480,38 @@ const ClientSignup = ({ onBack }: { onBack: () => void }) => {
     
     if (!formData.firstName.trim()) {
       errors.push("First name is required");
-      showValidationError("First Name", "First name is required");
+      toastNotifications.showError("First name is required");
     }
     
     if (!formData.lastName.trim()) {
       errors.push("Last name is required");
-      showValidationError("Last Name", "Last name is required");
+      toastNotifications.showError("Last name is required");
     }
     
     if (!formData.email.trim()) {
       errors.push("Email is required");
-      showValidationError("Email", "Email is required");
+      toastNotifications.showError("Email is required");
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       errors.push("Please enter a valid email address");
-      showValidationError("Email", "Please enter a valid email address");
+      toastNotifications.showError("Please enter a valid email address");
     }
     
     if (!formData.password) {
       errors.push("Password is required");
-      showValidationError("Password", "Password is required");
+      toastNotifications.showError("Password is required");
     } else if (formData.password.length < 6) {
       errors.push("Password must be at least 6 characters");
-      showValidationError("Password", "Password must be at least 6 characters");
+      toastNotifications.showError("Password must be at least 6 characters");
     }
     
     if (formData.password !== formData.confirmPassword) {
       errors.push("Passwords do not match");
-      showValidationError("Password Confirmation", "Passwords do not match");
+      toastNotifications.showError("Passwords do not match");
     }
     
     if (!formData.location.trim()) {
       errors.push("Location is required");
-      showValidationError("Location", "Location is required");
+      toastNotifications.showError("Location is required");
     }
     
     return errors.length === 0;
@@ -521,7 +521,7 @@ const ClientSignup = ({ onBack }: { onBack: () => void }) => {
     e.preventDefault();
     
     if (!validateForm()) {
-      showFormError("Please fix the errors above before submitting.");
+      toastNotifications.showError("Please fix the errors above before submitting.");
       return;
     }
     

@@ -7,12 +7,12 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ArrowLeft, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useHybridAuth } from "@/contexts/HybridAuthContext";
-import { useToastNotifications } from "@/hooks/use-toast-notifications";
+import { useToastSimple } from "@/hooks/use-toast-simple";
 
 const Login = () => {
   const { signIn, signInWithGoogle, signInWithFacebook, isLoading } = useHybridAuth();
   const navigate = useNavigate();
-  const { showValidationError, showFormError } = useToastNotifications();
+  const toastNotifications = useToastSimple();
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -32,19 +32,19 @@ const Login = () => {
     // Email validation
     if (!formData.email) {
       errors.email = "Email is required";
-      showValidationError("Email", "Email is required");
+      toastNotifications.showError("Email is required");
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       errors.email = "Please enter a valid email address";
-      showValidationError("Email", "Please enter a valid email address");
+      toastNotifications.showError("Please enter a valid email address");
     }
     
     // Password validation
     if (!formData.password) {
       errors.password = "Password is required";
-      showValidationError("Password", "Password is required");
+      toastNotifications.showError("Password is required");
     } else if (formData.password.length < 6) {
       errors.password = "Password must be at least 6 characters";
-      showValidationError("Password", "Password must be at least 6 characters");
+      toastNotifications.showError("Password must be at least 6 characters");
     }
     
     setValidationErrors(errors);
@@ -73,7 +73,7 @@ const Login = () => {
     
     // Validate form before submission
     if (!validateForm()) {
-      showFormError("Please fix the errors above before submitting.");
+      toastNotifications.showError("Please fix the errors above before submitting.");
       return;
     }
     

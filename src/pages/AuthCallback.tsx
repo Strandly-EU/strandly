@@ -1,11 +1,11 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
-import { useToastNotifications } from '@/hooks/use-toast-notifications';
+import { useToastSimple } from '@/hooks/use-toast-simple';
 
 const AuthCallback: React.FC = () => {
   const navigate = useNavigate();
-  const { showLoginSuccess, showLoginError } = useToastNotifications();
+  const toastNotifications = useToastSimple();
 
   useEffect(() => {
     const handleAuthCallback = async () => {
@@ -14,27 +14,27 @@ const AuthCallback: React.FC = () => {
         
         if (error) {
           console.error('Auth callback error:', error);
-          showLoginError('Authentication failed');
+          toastNotifications.showError('Authentication failed');
           navigate('/login');
           return;
         }
 
         if (data.session) {
-          showLoginSuccess();
+          toastNotifications.showSuccess('Login successful!');
           navigate('/');
         } else {
-          showLoginError('No session found');
+          toastNotifications.showError('No session found');
           navigate('/login');
         }
       } catch (error) {
         console.error('Auth callback error:', error);
-        showLoginError('Authentication failed');
+        toastNotifications.showError('Authentication failed');
         navigate('/login');
       }
     };
 
     handleAuthCallback();
-  }, [navigate, showLoginSuccess, showLoginError]);
+  }, [navigate, toastNotifications]);
 
   return (
     <div className="min-h-screen flex items-center justify-center">

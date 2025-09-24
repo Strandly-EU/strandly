@@ -1,5 +1,5 @@
 import React, { Component, ErrorInfo, ReactNode } from "react";
-import { useToastNotifications } from "@/hooks/use-toast-notifications";
+import { useToastSimple } from "@/hooks/use-toast-simple";
 
 interface Props {
   children: ReactNode;
@@ -43,14 +43,11 @@ interface ErrorFallbackProps {
 }
 
 const ErrorFallback: React.FC<ErrorFallbackProps> = ({ error, onReset }) => {
-  const { showError } = useToastNotifications();
+  const toastNotifications = useToastSimple();
 
   React.useEffect(() => {
-    showError(
-      "Something went wrong",
-      "An unexpected error occurred. Please try refreshing the page."
-    );
-  }, [showError]);
+    toastNotifications.showError("Something went wrong: An unexpected error occurred. Please try refreshing the page.");
+  }, [toastNotifications]);
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4">
