@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "@/contexts/AuthContext";
+import { useHybridAuth } from "@/contexts/HybridAuthContext";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -24,12 +24,14 @@ import {
 } from "lucide-react";
 
 export const UserMenu = () => {
-  const { user, logout } = useAuth();
+  const { user, signOut } = useHybridAuth();
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
 
+
+
   const handleLogout = () => {
-    logout();
+    signOut();
     navigate("/");
     setIsOpen(false);
   };
@@ -174,5 +176,7 @@ export const UserMenu = () => {
     </DropdownMenu>
   );
 };
+
+
 
 

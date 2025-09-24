@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Scissors, User, ArrowLeft, CheckCircle } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
+import { useHybridAuth } from "@/contexts/HybridAuthContext";
+import { useToastNotifications } from "@/hooks/use-toast-notifications";
 
 const Signup = () => {
   const [userType, setUserType] = useState<"stylist" | "client" | null>(null);
@@ -142,7 +143,7 @@ const Signup = () => {
 
 // Stylist Signup Component
 const StylistSignup = ({ onBack }: { onBack: () => void }) => {
-  const { register } = useAuth();
+  const { signUp } = useHybridAuth();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     firstName: "",
@@ -187,11 +188,9 @@ const StylistSignup = ({ onBack }: { onBack: () => void }) => {
     }
 
     try {
-      await register({
+      await signUp(formData.email, formData.password, {
         firstName: formData.firstName,
         lastName: formData.lastName,
-        email: formData.email,
-        password: formData.password,
         userType: "stylist",
         phone: formData.phone,
         location: formData.location,
@@ -444,8 +443,9 @@ const StylistSignup = ({ onBack }: { onBack: () => void }) => {
 
 // Client Signup Component
 const ClientSignup = ({ onBack }: { onBack: () => void }) => {
-  const { register } = useAuth();
+  const { signUp } = useHybridAuth();
   const navigate = useNavigate();
+  const { showValidationError, showFormError } = useToastNotifications();
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -475,24 +475,63 @@ const ClientSignup = ({ onBack }: { onBack: () => void }) => {
     }));
   };
 
+  const validateForm = () => {
+    const errors: string[] = [];
+    
+    if (!formData.firstName.trim()) {
+      errors.push("First name is required");
+      showValidationError("First Name", "First name is required");
+    }
+    
+    if (!formData.lastName.trim()) {
+      errors.push("Last name is required");
+      showValidationError("Last Name", "Last name is required");
+    }
+    
+    if (!formData.email.trim()) {
+      errors.push("Email is required");
+      showValidationError("Email", "Email is required");
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      errors.push("Please enter a valid email address");
+      showValidationError("Email", "Please enter a valid email address");
+    }
+    
+    if (!formData.password) {
+      errors.push("Password is required");
+      showValidationError("Password", "Password is required");
+    } else if (formData.password.length < 6) {
+      errors.push("Password must be at least 6 characters");
+      showValidationError("Password", "Password must be at least 6 characters");
+    }
+    
+    if (formData.password !== formData.confirmPassword) {
+      errors.push("Passwords do not match");
+      showValidationError("Password Confirmation", "Passwords do not match");
+    }
+    
+    if (!formData.location.trim()) {
+      errors.push("Location is required");
+      showValidationError("Location", "Location is required");
+    }
+    
+    return errors.length === 0;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!validateForm()) {
+      showFormError("Please fix the errors above before submitting.");
+      return;
+    }
+    
     setIsLoading(true);
     setError("");
 
-    // Validate passwords match
-    if (formData.password !== formData.confirmPassword) {
-      setError("Passwords do not match");
-      setIsLoading(false);
-      return;
-    }
-
     try {
-      await register({
+      await signUp(formData.email, formData.password, {
         firstName: formData.firstName,
         lastName: formData.lastName,
-        email: formData.email,
-        password: formData.password,
         userType: "client",
         phone: formData.phone,
         location: formData.location,
@@ -503,7 +542,9 @@ const ClientSignup = ({ onBack }: { onBack: () => void }) => {
       // Redirect to client dashboard
       navigate("/client/dashboard");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Registration failed");
+      const errorMessage = err instanceof Error ? err.message : "Registration failed";
+      setError(errorMessage);
+      // Toast notification is already handled in AuthContext
     } finally {
       setIsLoading(false);
     }

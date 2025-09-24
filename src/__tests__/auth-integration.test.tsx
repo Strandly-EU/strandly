@@ -1,433 +1,394 @@
-import React from 'react'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { UnifiedAuthProvider, useUnifiedAuth } from '@/contexts/UnifiedAuthContext'
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { BrowserRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { HybridAuthProvider } from '@/contexts/HybridAuthContext';
+import Login from '@/pages/Login';
+import Signup from '@/pages/Signup';
+import { supabase } from '@/lib/supabase';
 
-// Mock fetch for API calls
-global.fetch = vi.fn()
-
-// Mock the auth libraries
-vi.mock('@/lib/auth-supabase', () => ({
-  supabaseAuth: {
+// Mock Supabase
+vi.mock('@/lib/supabase', () => ({
+  supabase: {
+    auth: {
+      signInWithPassword: vi.fn(),
     signUp: vi.fn(),
-    signIn: vi.fn(),
-    signInWithMagicLink: vi.fn(),
+      signInWithOAuth: vi.fn(),
     signOut: vi.fn(),
-    getCurrentUser: vi.fn(),
-    getCurrentSession: vi.fn(),
-    resetPassword: vi.fn(),
-    updateProfile: vi.fn(),
-    onAuthStateChange: vi.fn(() => ({ data: { subscription: { unsubscribe: vi.fn() } } }))
-  }
-}))
+      getSession: vi.fn(),
+      onAuthStateChange: vi.fn(),
+    },
+  },
+}));
 
-vi.mock('@/lib/auth-directus', () => ({
-  directusAuth: {
-    signUp: vi.fn(),
-    signIn: vi.fn(),
-    signOut: vi.fn(),
-    getCurrentUser: vi.fn(),
-    refreshToken: vi.fn(),
-    updateProfile: vi.fn(),
-    deleteUser: vi.fn(),
-    isAuthenticated: vi.fn()
-  }
-}))
-
-// Import the mocked modules
-import { supabaseAuth } from '@/lib/auth-supabase'
-import { directusAuth } from '@/lib/auth-directus'
-
-// Test component that simulates a real login form
-const LoginForm = () => {
-  const {
-    user,
-    isLoading,
-    isAuthenticated,
-    provider,
-    error,
-    signIn,
-    signUp,
-    signOut,
-    switchProvider,
-    clearError
-  } = useUnifiedAuth()
-
-  const [email, setEmail] = React.useState('')
-  const [password, setPassword] = React.useState('')
-  const [isSignUp, setIsSignUp] = React.useState(false)
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    clearError()
-
-    if (isSignUp) {
-      await signUp(email, password, { firstName: 'Test', lastName: 'User' })
-    } else {
-      await signIn(email, password)
-    }
-  }
-
-  if (isAuthenticated) {
-    return (
-      <div>
-        <h1>Welcome, {user?.firstName} {user?.lastName}!</h1>
-        <p>Provider: {provider}</p>
-        <button onClick={() => signOut()}>Sign Out</button>
-      </div>
-    )
-  }
+const TestWrapper = ({ children }: { children: React.ReactNode }) => {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false },
+      mutations: { retry: false },
+    },
+  });
 
   return (
-    <div>
-      <h1>Login</h1>
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label>Provider:</label>
-          <select 
-            value={provider || ''} 
-            onChange={(e) => switchProvider(e.target.value as 'supabase' | 'directus')}
-          >
-            <option value="">Select Provider</option>
-            <option value="supabase">Supabase</option>
-            <option value="directus">Directus</option>
-          </select>
-        </div>
-        
-        <div>
-          <label>Email:</label>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </div>
-        
-        <div>
-          <label>Password:</label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </div>
-        
-        <div>
-          <label>
-            <input
-              type="checkbox"
-              checked={isSignUp}
-              onChange={(e) => setIsSignUp(e.target.checked)}
-            />
-            Sign Up
-          </label>
-        </div>
-        
-        <button type="submit" disabled={isLoading || !provider}>
-          {isLoading ? 'Loading...' : isSignUp ? 'Sign Up' : 'Sign In'}
-        </button>
-        
-        {error && <div style={{ color: 'red' }}>Error: {error}</div>}
-      </form>
-    </div>
-  )
-}
-
-// Helper function to render with provider
-const renderWithProvider = (component: React.ReactElement) => {
-  return render(
-    <UnifiedAuthProvider>
-      {component}
-    </UnifiedAuthProvider>
-  )
-}
+    <QueryClientProvider client={queryClient}>
+      <HybridAuthProvider>
+        <BrowserRouter>
+          {children}
+        </BrowserRouter>
+      </HybridAuthProvider>
+    </QueryClientProvider>
+  );
+};
 
 describe('Authentication Integration Tests', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
-    // Mock no initial user
-    vi.mocked(supabaseAuth.getCurrentUser).mockResolvedValue({ user: null, error: null })
-    vi.mocked(directusAuth.getCurrentUser).mockResolvedValue({ user: null, error: null })
-  })
+    vi.clearAllMocks();
+  });
 
   afterEach(() => {
-    vi.restoreAllMocks()
-  })
+    vi.resetAllMocks();
+  });
 
-  describe('Complete Authentication Flow', () => {
-    it('should complete full sign up flow with Supabase', async () => {
-      const mockSupabaseUser = {
-        id: '1',
+  describe('Login Page', () => {
+    it('should render login form with OAuth buttons', () => {
+      render(
+        <TestWrapper>
+          <Login />
+        </TestWrapper>
+      );
+
+      expect(screen.getByText('Welcome Back')).toBeInTheDocument();
+      expect(screen.getByText('Sign in to your Strandly account')).toBeInTheDocument();
+      expect(screen.getByRole('textbox', { name: 'Email Address' })).toBeInTheDocument();
+      expect(screen.getByRole('textbox', { name: 'Password' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Google' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Facebook' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Sign In' })).toBeInTheDocument();
+    });
+
+    it('should handle email/password login', async () => {
+      const mockSignIn = vi.fn().mockResolvedValue({
+        data: { user: { id: '123', email: 'test@example.com' } },
+        error: null,
+      });
+      (supabase.auth.signInWithPassword as any).mockImplementation(mockSignIn);
+
+      render(
+        <TestWrapper>
+          <Login />
+        </TestWrapper>
+      );
+
+      const emailInput = screen.getByRole('textbox', { name: 'Email Address' });
+      const passwordInput = screen.getByRole('textbox', { name: 'Password' });
+      const signInButton = screen.getByRole('button', { name: 'Sign In' });
+
+      fireEvent.change(emailInput, { target: { value: 'test@example.com' } });
+      fireEvent.change(passwordInput, { target: { value: 'password123' } });
+      fireEvent.click(signInButton);
+
+      await waitFor(() => {
+        expect(mockSignIn).toHaveBeenCalledWith({
         email: 'test@example.com',
-        user_metadata: {
-          first_name: 'Test',
-          last_name: 'User'
-        },
-        created_at: '2023-01-01T00:00:00Z'
-      }
+          password: 'password123',
+        });
+      });
+    });
 
-      vi.mocked(supabaseAuth.signUp).mockResolvedValue({
-        data: { user: mockSupabaseUser },
-        error: null
-      })
+    it('should handle Google OAuth login', async () => {
+      const mockSignInWithOAuth = vi.fn().mockResolvedValue({
+        data: { url: 'https://google.com/oauth' },
+        error: null,
+      });
+      (supabase.auth.signInWithOAuth as any).mockImplementation(mockSignInWithOAuth);
 
-      renderWithProvider(<LoginForm />)
+      render(
+        <TestWrapper>
+          <Login />
+        </TestWrapper>
+      );
 
-      // Select Supabase provider
-      fireEvent.change(screen.getByDisplayValue('Select Provider'), {
-        target: { value: 'supabase' }
-      })
-
-      // Fill form
-      fireEvent.change(screen.getByLabelText('Email:'), {
-        target: { value: 'test@example.com' }
-      })
-      fireEvent.change(screen.getByLabelText('Password:'), {
-        target: { value: 'password123' }
-      })
-
-      // Check sign up checkbox
-      fireEvent.click(screen.getByLabelText(/Sign Up/))
-
-      // Submit form
-      fireEvent.click(screen.getByText('Sign Up'))
+      const googleButton = screen.getByRole('button', { name: 'Google' });
+      fireEvent.click(googleButton);
 
       await waitFor(() => {
-        expect(supabaseAuth.signUp).toHaveBeenCalledWith(
-          'test@example.com',
-          'password123',
-          { first_name: 'Test', last_name: 'User' }
-        )
-        expect(screen.getByText('Welcome, Test User!')).toBeInTheDocument()
-        expect(screen.getByText('Provider: supabase')).toBeInTheDocument()
-      })
-    })
+        expect(mockSignInWithOAuth).toHaveBeenCalledWith({
+          provider: 'google',
+          options: {
+            redirectTo: `${window.location.origin}/auth/callback`,
+          },
+        });
+      });
+    });
 
-    it('should complete full sign in flow with Directus', async () => {
-      const mockDirectusUser = {
-        id: '1',
-        email: 'test@example.com',
-        first_name: 'Test',
-        last_name: 'User',
-        date_created: '2023-01-01T00:00:00Z',
-        status: 'active',
-        role: 'client'
-      }
+    it('should handle Facebook OAuth login', async () => {
+      const mockSignInWithOAuth = vi.fn().mockResolvedValue({
+        data: { url: 'https://facebook.com/oauth' },
+        error: null,
+      });
+      (supabase.auth.signInWithOAuth as any).mockImplementation(mockSignInWithOAuth);
 
-      vi.mocked(directusAuth.signIn).mockResolvedValue({
-        data: { user: mockDirectusUser },
-        error: null
-      })
+      render(
+        <TestWrapper>
+          <Login />
+        </TestWrapper>
+      );
 
-      renderWithProvider(<LoginForm />)
-
-      // Select Directus provider
-      fireEvent.change(screen.getByDisplayValue('Select Provider'), {
-        target: { value: 'directus' }
-      })
-
-      // Fill form
-      fireEvent.change(screen.getByLabelText('Email:'), {
-        target: { value: 'test@example.com' }
-      })
-      fireEvent.change(screen.getByLabelText('Password:'), {
-        target: { value: 'password123' }
-      })
-
-      // Submit form
-      fireEvent.click(screen.getByText('Sign In'))
+      const facebookButton = screen.getByRole('button', { name: 'Facebook' });
+      fireEvent.click(facebookButton);
 
       await waitFor(() => {
-        expect(directusAuth.signIn).toHaveBeenCalledWith('test@example.com', 'password123')
-        expect(screen.getByText('Welcome, Test User!')).toBeInTheDocument()
-        expect(screen.getByText('Provider: directus')).toBeInTheDocument()
-      })
-    })
+        expect(mockSignInWithOAuth).toHaveBeenCalledWith({
+          provider: 'facebook',
+          options: {
+            redirectTo: `${window.location.origin}/auth/callback`,
+          },
+        });
+      });
+    });
 
-    it('should handle sign out flow', async () => {
-      const mockSupabaseUser = {
-        id: '1',
-        email: 'test@example.com',
-        user_metadata: {
-          first_name: 'Test',
-          last_name: 'User'
-        },
-        created_at: '2023-01-01T00:00:00Z'
-      }
+    it('should show validation errors for empty fields', async () => {
+      render(
+        <TestWrapper>
+          <Login />
+        </TestWrapper>
+      );
 
-      // Start with authenticated user
-      vi.mocked(supabaseAuth.getCurrentUser).mockResolvedValue({ user: mockSupabaseUser, error: null })
-      vi.mocked(supabaseAuth.signOut).mockResolvedValue({ error: null })
-
-      renderWithProvider(<LoginForm />)
-
-      // Should show welcome message initially
-      await waitFor(() => {
-        expect(screen.getByText('Welcome, Test User!')).toBeInTheDocument()
-      })
-
-      // Sign out
-      fireEvent.click(screen.getByText('Sign Out'))
+      const signInButton = screen.getByRole('button', { name: 'Sign In' });
+      fireEvent.click(signInButton);
 
       await waitFor(() => {
-        expect(supabaseAuth.signOut).toHaveBeenCalled()
-        expect(screen.getByText('Login')).toBeInTheDocument()
-        expect(screen.queryByText('Welcome, Test User!')).not.toBeInTheDocument()
-      })
-    })
-  })
+        expect(screen.getByText('Email is required')).toBeInTheDocument();
+        expect(screen.getByText('Password is required')).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('Signup Page', () => {
+    it('should render signup options', () => {
+      render(
+        <TestWrapper>
+          <Signup />
+        </TestWrapper>
+      );
+
+      expect(screen.getByText('Join Strandly')).toBeInTheDocument();
+      expect(screen.getByText("I'm a Stylist")).toBeInTheDocument();
+      expect(screen.getByText("I'm a Client")).toBeInTheDocument();
+    });
+
+    it('should handle stylist signup', async () => {
+      const mockSignUp = vi.fn().mockResolvedValue({
+        data: { user: { id: '123', email: 'stylist@example.com' } },
+        error: null,
+      });
+      (supabase.auth.signUp as any).mockImplementation(mockSignUp);
+
+      render(
+        <TestWrapper>
+          <Signup />
+        </TestWrapper>
+      );
+
+      const stylistCard = screen.getByText("I'm a Stylist");
+      fireEvent.click(stylistCard);
+
+      await waitFor(() => {
+        expect(screen.getByText('Create Stylist Account')).toBeInTheDocument();
+      });
+
+      const firstNameInput = screen.getByRole('textbox', { name: 'First Name *' });
+      const lastNameInput = screen.getByRole('textbox', { name: 'Last Name *' });
+      const emailInput = screen.getByRole('textbox', { name: 'Email Address *' });
+      const passwordInput = screen.getByRole('textbox', { name: 'Password *' });
+      const confirmPasswordInput = screen.getByRole('textbox', { name: 'Confirm Password *' });
+      const locationInput = screen.getByRole('textbox', { name: 'Location (City, Country) *' });
+      const bioInput = screen.getByRole('textbox', { name: 'Bio *' });
+
+      fireEvent.change(firstNameInput, { target: { value: 'John' } });
+      fireEvent.change(lastNameInput, { target: { value: 'Doe' } });
+      fireEvent.change(emailInput, { target: { value: 'stylist@example.com' } });
+      fireEvent.change(passwordInput, { target: { value: 'password123' } });
+      fireEvent.change(confirmPasswordInput, { target: { value: 'password123' } });
+      fireEvent.change(locationInput, { target: { value: 'London, UK' } });
+      fireEvent.change(bioInput, { target: { value: 'Professional hair stylist' } });
+
+      const createButton = screen.getByRole('button', { name: 'Create Stylist Account' });
+      fireEvent.click(createButton);
+
+      await waitFor(() => {
+        expect(mockSignUp).toHaveBeenCalledWith({
+          email: 'stylist@example.com',
+          password: 'password123',
+          options: {
+            data: {
+              first_name: 'John',
+              last_name: 'Doe',
+              user_type: 'stylist',
+              phone: '',
+              location: 'London, UK',
+              specialties: [],
+              experience: '',
+              bio: 'Professional hair stylist',
+            },
+          },
+        });
+      });
+    });
+
+    it('should handle client signup', async () => {
+      const mockSignUp = vi.fn().mockResolvedValue({
+        data: { user: { id: '123', email: 'client@example.com' } },
+        error: null,
+      });
+      (supabase.auth.signUp as any).mockImplementation(mockSignUp);
+
+      render(
+        <TestWrapper>
+          <Signup />
+        </TestWrapper>
+      );
+
+      const clientCard = screen.getByText("I'm a Client");
+      fireEvent.click(clientCard);
+
+      await waitFor(() => {
+        expect(screen.getByText('Create Client Account')).toBeInTheDocument();
+      });
+
+      const firstNameInput = screen.getByRole('textbox', { name: 'First Name *' });
+      const lastNameInput = screen.getByRole('textbox', { name: 'Last Name *' });
+      const emailInput = screen.getByRole('textbox', { name: 'Email Address *' });
+      const passwordInput = screen.getByRole('textbox', { name: 'Password *' });
+      const confirmPasswordInput = screen.getByRole('textbox', { name: 'Confirm Password *' });
+      const locationInput = screen.getByRole('textbox', { name: 'Location (City, Country) *' });
+
+      fireEvent.change(firstNameInput, { target: { value: 'Jane' } });
+      fireEvent.change(lastNameInput, { target: { value: 'Smith' } });
+      fireEvent.change(emailInput, { target: { value: 'client@example.com' } });
+      fireEvent.change(passwordInput, { target: { value: 'password123' } });
+      fireEvent.change(confirmPasswordInput, { target: { value: 'password123' } });
+      fireEvent.change(locationInput, { target: { value: 'Paris, France' } });
+
+      const createButton = screen.getByRole('button', { name: 'Create Client Account' });
+      fireEvent.click(createButton);
+
+      await waitFor(() => {
+        expect(mockSignUp).toHaveBeenCalledWith({
+          email: 'client@example.com',
+          password: 'password123',
+          options: {
+            data: {
+              first_name: 'Jane',
+              last_name: 'Smith',
+              user_type: 'client',
+              phone: '',
+              location: 'Paris, France',
+              hairType: '',
+              preferredServices: [],
+            },
+          },
+        });
+      });
+    });
+  });
+
+  describe('OAuth Callback', () => {
+    it('should handle OAuth callback successfully', async () => {
+      const mockGetSession = vi.fn().mockResolvedValue({
+        data: { session: { user: { id: '123', email: 'test@example.com' } } },
+        error: null,
+      });
+      (supabase.auth.getSession as any).mockImplementation(mockGetSession);
+
+      // Mock window.location.origin
+      Object.defineProperty(window, 'location', {
+        value: { origin: 'http://localhost:8081' },
+        writable: true,
+      });
+
+      render(
+        <TestWrapper>
+          <div>OAuth Callback Test</div>
+        </TestWrapper>
+      );
+
+      await waitFor(() => {
+        expect(mockGetSession).toHaveBeenCalled();
+      });
+    });
+  });
 
   describe('Error Handling', () => {
-    it('should handle authentication errors gracefully', async () => {
-      vi.mocked(supabaseAuth.signIn).mockResolvedValue({
+    it('should handle login errors gracefully', async () => {
+      const mockSignIn = vi.fn().mockResolvedValue({
         data: null,
-        error: { message: 'Invalid credentials' }
-      })
+        error: { message: 'Invalid credentials' },
+      });
+      (supabase.auth.signInWithPassword as any).mockImplementation(mockSignIn);
 
-      renderWithProvider(<LoginForm />)
+      render(
+        <TestWrapper>
+          <Login />
+        </TestWrapper>
+      );
 
-      // Select Supabase provider
-      fireEvent.change(screen.getByDisplayValue('Select Provider'), {
-        target: { value: 'supabase' }
-      })
+      const emailInput = screen.getByRole('textbox', { name: 'Email Address' });
+      const passwordInput = screen.getByRole('textbox', { name: 'Password' });
+      const signInButton = screen.getByRole('button', { name: 'Sign In' });
 
-      // Fill form with invalid credentials
-      fireEvent.change(screen.getByLabelText('Email:'), {
-        target: { value: 'test@example.com' }
-      })
-      fireEvent.change(screen.getByLabelText('Password:'), {
-        target: { value: 'wrongpassword' }
-      })
-
-      // Submit form
-      fireEvent.click(screen.getByText('Sign In'))
+      fireEvent.change(emailInput, { target: { value: 'test@example.com' } });
+      fireEvent.change(passwordInput, { target: { value: 'wrongpassword' } });
+      fireEvent.click(signInButton);
 
       await waitFor(() => {
-        expect(screen.getByText('Error: Invalid credentials')).toBeInTheDocument()
-        expect(screen.queryByText('Welcome, Test User!')).not.toBeInTheDocument()
-      })
-    })
+        expect(screen.getByText('Invalid credentials')).toBeInTheDocument();
+      });
+    });
 
-    it('should prevent form submission without provider selection', async () => {
-      renderWithProvider(<LoginForm />)
-
-      // Fill form without selecting provider
-      fireEvent.change(screen.getByLabelText('Email:'), {
-        target: { value: 'test@example.com' }
-      })
-      fireEvent.change(screen.getByLabelText('Password:'), {
-        target: { value: 'password123' }
-      })
-
-      // Submit button should be disabled
-      expect(screen.getByText('Sign In')).toBeDisabled()
-    })
-  })
-
-  describe('Provider Switching', () => {
-    it('should switch providers and clear form state', async () => {
-      renderWithProvider(<LoginForm />)
-
-      // Select Supabase first
-      fireEvent.change(screen.getByDisplayValue('Select Provider'), {
-        target: { value: 'supabase' }
-      })
-
-      // Fill form
-      fireEvent.change(screen.getByLabelText('Email:'), {
-        target: { value: 'test@example.com' }
-      })
-
-      // Switch to Directus
-      fireEvent.change(screen.getByDisplayValue('supabase'), {
-        target: { value: 'directus' }
-      })
-
-      // Form should still have the email
-      expect(screen.getByDisplayValue('test@example.com')).toBeInTheDocument()
-    })
-  })
-
-  describe('Loading States', () => {
-    it('should show loading state during authentication', async () => {
-      // Mock a delayed response
-      vi.mocked(supabaseAuth.signIn).mockImplementation(
-        () => new Promise(resolve => 
-          setTimeout(() => resolve({
+    it('should handle signup errors gracefully', async () => {
+      const mockSignUp = vi.fn().mockResolvedValue({
             data: null,
-            error: { message: 'Timeout' }
-          }), 100)
-        )
-      )
+        error: { message: 'Email already exists' },
+      });
+      (supabase.auth.signUp as any).mockImplementation(mockSignUp);
 
-      renderWithProvider(<LoginForm />)
+      render(
+        <TestWrapper>
+          <Signup />
+        </TestWrapper>
+      );
 
-      // Select Supabase provider
-      fireEvent.change(screen.getByDisplayValue('Select Provider'), {
-        target: { value: 'supabase' }
-      })
+      const stylistCard = screen.getByText("I'm a Stylist");
+      fireEvent.click(stylistCard);
 
-      // Fill form
-      fireEvent.change(screen.getByLabelText('Email:'), {
-        target: { value: 'test@example.com' }
-      })
-      fireEvent.change(screen.getByLabelText('Password:'), {
-        target: { value: 'password123' }
-      })
-
-      // Submit form
-      fireEvent.click(screen.getByText('Sign In'))
-
-      // Should show loading state
-      expect(screen.getByText('Loading...')).toBeInTheDocument()
-      expect(screen.getByText('Sign In')).toBeDisabled()
-
-      // Wait for completion
       await waitFor(() => {
-        expect(screen.getByText('Error: Timeout')).toBeInTheDocument()
-      }, { timeout: 200 })
-    })
-  })
+        expect(screen.getByText('Create Stylist Account')).toBeInTheDocument();
+      });
 
-  describe('Form Validation', () => {
-    it('should require email and password', async () => {
-      renderWithProvider(<LoginForm />)
+      // Fill form and submit
+      const firstNameInput = screen.getByRole('textbox', { name: 'First Name *' });
+      const lastNameInput = screen.getByRole('textbox', { name: 'Last Name *' });
+      const emailInput = screen.getByRole('textbox', { name: 'Email Address *' });
+      const passwordInput = screen.getByRole('textbox', { name: 'Password *' });
+      const confirmPasswordInput = screen.getByRole('textbox', { name: 'Confirm Password *' });
+      const locationInput = screen.getByRole('textbox', { name: 'Location (City, Country) *' });
+      const bioInput = screen.getByRole('textbox', { name: 'Bio *' });
 
-      // Select provider
-      fireEvent.change(screen.getByDisplayValue('Select Provider'), {
-        target: { value: 'supabase' }
-      })
+      fireEvent.change(firstNameInput, { target: { value: 'John' } });
+      fireEvent.change(lastNameInput, { target: { value: 'Doe' } });
+      fireEvent.change(emailInput, { target: { value: 'existing@example.com' } });
+      fireEvent.change(passwordInput, { target: { value: 'password123' } });
+      fireEvent.change(confirmPasswordInput, { target: { value: 'password123' } });
+      fireEvent.change(locationInput, { target: { value: 'London, UK' } });
+      fireEvent.change(bioInput, { target: { value: 'Professional hair stylist' } });
 
-      // Try to submit without filling form
-      fireEvent.click(screen.getByText('Sign In'))
+      const createButton = screen.getByRole('button', { name: 'Create Stylist Account' });
+      fireEvent.click(createButton);
 
-      // Form should not submit due to HTML5 validation
-      expect(supabaseAuth.signIn).not.toHaveBeenCalled()
-    })
-
-    it('should validate email format', async () => {
-      renderWithProvider(<LoginForm />)
-
-      // Select provider
-      fireEvent.change(screen.getByDisplayValue('Select Provider'), {
-        target: { value: 'supabase' }
-      })
-
-      // Fill form with invalid email
-      fireEvent.change(screen.getByLabelText('Email:'), {
-        target: { value: 'invalid-email' }
-      })
-      fireEvent.change(screen.getByLabelText('Password:'), {
-        target: { value: 'password123' }
-      })
-
-      // Try to submit
-      fireEvent.click(screen.getByText('Sign In'))
-
-      // Form should not submit due to HTML5 validation
-      expect(supabaseAuth.signIn).not.toHaveBeenCalled()
-    })
-  })
-})
+      await waitFor(() => {
+        expect(screen.getByText('Email already exists')).toBeInTheDocument();
+      });
+    });
+  });
+});

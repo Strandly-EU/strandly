@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { useToastSimple } from "@/hooks/use-toast-simple";
 
 export interface Service {
   id: string;
@@ -50,6 +51,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
   stylistId,
   availableServices = []
 }) => {
+  const toastNotifications = useToastSimple();
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [selectedTime, setSelectedTime] = useState<string>("");
   const [selectedServices, setSelectedServices] = useState<Service[]>([]);
@@ -252,24 +254,39 @@ const BookingModal: React.FC<BookingModalProps> = ({
   };
 
   const handleConfirm = () => {
-    if (!selectedTime || selectedServices.length === 0) return;
+    // Validate required fields
+    if (!selectedTime) {
+      toastNotifications.showValidationError("Time", "Please select a time slot for your appointment.");
+      return;
+    }
+    
+    if (selectedServices.length === 0) {
+      toastNotifications.showValidationError("Services", "Please select at least one service.");
+      return;
+    }
+    
     if (!selectedPaymentMethod) {
-      alert('Please select a payment method');
+      toastNotifications.showValidationError("Payment Method", "Please select a payment method.");
       return;
     }
 
-    const bookingData: BookingData = {
-      date: selectedDate,
-      time: selectedTime,
-      services: selectedServices,
-      promoCode: appliedPromo || undefined,
-      total: currentTotals.total,
-      discount: currentTotals.discount,
-      originalTotal: currentTotals.subtotal,
-      paymentMethod: selectedPaymentMethod
-    };
+    try {
+      const bookingData: BookingData = {
+        date: selectedDate,
+        time: selectedTime,
+        services: selectedServices,
+        promoCode: appliedPromo || undefined,
+        total: currentTotals.total,
+        discount: currentTotals.discount,
+        originalTotal: currentTotals.subtotal,
+        paymentMethod: selectedPaymentMethod
+      };
 
-    onConfirm(bookingData);
+      onConfirm(bookingData);
+      toastNotifications.showBookingSuccess(`Your appointment with ${stylistName} has been confirmed!`);
+    } catch (error) {
+      toastNotifications.showBookingError("Failed to confirm your appointment. Please try again.");
+    }
   };
 
   const formatDate = (date: Date) => {

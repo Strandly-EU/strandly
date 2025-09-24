@@ -6,11 +6,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ArrowLeft, Eye, EyeOff, Loader2 } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
+import { useHybridAuth } from "@/contexts/HybridAuthContext";
+import { useToastNotifications } from "@/hooks/use-toast-notifications";
 
 const Login = () => {
-  const { login } = useAuth();
+  const { signIn, signInWithGoogle, signInWithFacebook, isLoading } = useHybridAuth();
   const navigate = useNavigate();
+  const { showValidationError, showFormError } = useToastNotifications();
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -18,7 +20,6 @@ const Login = () => {
   });
 
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [validationErrors, setValidationErrors] = useState<{
     email?: string;
@@ -31,15 +32,19 @@ const Login = () => {
     // Email validation
     if (!formData.email) {
       errors.email = "Email is required";
+      showValidationError("Email", "Email is required");
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       errors.email = "Please enter a valid email address";
+      showValidationError("Email", "Please enter a valid email address");
     }
     
     // Password validation
     if (!formData.password) {
       errors.password = "Password is required";
+      showValidationError("Password", "Password is required");
     } else if (formData.password.length < 6) {
       errors.password = "Password must be at least 6 characters";
+      showValidationError("Password", "Password must be at least 6 characters");
     }
     
     setValidationErrors(errors);
@@ -68,23 +73,23 @@ const Login = () => {
     
     // Validate form before submission
     if (!validateForm()) {
+      showFormError("Please fix the errors above before submitting.");
       return;
     }
     
-    setIsLoading(true);
     setError("");
 
     try {
-      await login(formData.email, formData.password);
+      await signIn(formData.email, formData.password);
       
       // Redirect to appropriate dashboard based on user type
       // This will be handled by the ProtectedRoute component
       navigate("/");
       
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid email or password. Please try again.");
-    } finally {
-      setIsLoading(false);
+      const errorMessage = err instanceof Error ? err.message : "Invalid email or password. Please try again.";
+      setError(errorMessage);
+      // Toast notification is already handled in HybridAuthContext
     }
   };
 
@@ -232,6 +237,7 @@ const Login = () => {
                   variant="outline"
                   className="w-full font-body"
                   disabled={isLoading}
+                  onClick={signInWithGoogle}
                 >
                   <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24">
                     <path
@@ -258,6 +264,7 @@ const Login = () => {
                   variant="outline"
                   className="w-full font-body"
                   disabled={isLoading}
+                  onClick={signInWithFacebook}
                 >
                   <svg className="h-4 w-4 mr-2" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
