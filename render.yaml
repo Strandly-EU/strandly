@@ -3,7 +3,7 @@ services:
     name: strandly-pwa
     env: node
     plan: free
-    buildCommand: npm install && npm run build
+    buildCommand: npm ci && npm run build
     startCommand: npm start
     envVars:
       - key: NODE_ENV
@@ -16,4 +16,7 @@ services:
         value: AIzaSyAKma4mB16ubJ0xlmcqfVLr_JLZE44PIu4
       - key: VITE_GOOGLE_CLIENT_ID
         value: your_google_client_id_here
+      - key: PORT
+        value: 8081
     healthCheckPath: /
+    autoDeploy: true
