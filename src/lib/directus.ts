@@ -50,12 +50,14 @@ try {
 }
 
 async function get<T>(path: string, params?: Record<string, string | number | boolean>) {
-  const base = DIRECTUS_URL.startsWith("http") ? DIRECTUS_URL : `${window.location.origin}${DIRECTUS_URL}`;
-  const url = new URL(path, base);
+  const url = new URL(`${DIRECTUS_URL}${path}`);
   if (params) {
-    Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined) {
+        url.searchParams.set(key, String(value));
+      }
+    }
   }
-  // Prefer query param (works with most Directus setups) and optionally header
   if (DIRECTUS_TOKEN && !url.searchParams.has("access_token")) {
     url.searchParams.set("access_token", DIRECTUS_TOKEN);
   }
@@ -99,7 +101,7 @@ export const directusApi = {
 
   fetchReviews: (stylistId: string) =>
     get<any[]>("/items/reviews", {
-      filter: JSON.stringify({ stylist_id: { _eq: stylistId }, is_verified: { _eq: true } }),
+      filter: JSON.stringify({ stylist_id: { _eq: stylistId } }),
       fields: "id,rating,comment,customer_name,created_at,service_name,is_featured",
       sort: "-created_at",
       limit: 20,

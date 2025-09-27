@@ -70,6 +70,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
   const [isCalculating] = useState<boolean>(false);
   const [isCreatingCalendarEvent, setIsCreatingCalendarEvent] = useState<boolean>(false);
   const [calendarEventCreated, setCalendarEventCreated] = useState<boolean>(false);
+  const [bookingConfirmed, setBookingConfirmed] = useState<boolean>(false);
 
   // Utility: Coerce any price input (number | string like "€180" or "180.00") to a number
   const toNumberPrice = (value: unknown): number => {
@@ -289,38 +290,44 @@ const BookingModal: React.FC<BookingModalProps> = ({
         paymentMethod: selectedPaymentMethod
       };
 
-      // Create Google Calendar event
+      // Try to create calendar event (optional feature)
       setIsCreatingCalendarEvent(true);
+      let calendarEventCreated = false;
+      
       try {
-        // Initialize Google Calendar if not already done
-        const initialized = await googleCalendarService.initialize();
-        if (initialized) {
-          const calendarBookingData: CalendarBookingData = {
-            date: selectedDate,
-            time: selectedTime,
-            services: selectedServices,
-            total: currentTotals.total,
-            stylistName: stylistName,
-            customerEmail: undefined, // You can add customer email input if needed
-            customerName: undefined
-          };
+        // Check if Google API is available
+        if (typeof window !== 'undefined' && window.gapi) {
+          // Initialize Google Calendar service
+          const initialized = await googleCalendarService.initialize();
+          if (initialized) {
+            // Create calendar event
+            const calendarBookingData: CalendarBookingData = {
+              date: selectedDate,
+              time: selectedTime,
+              services: selectedServices,
+              total: currentTotals.total,
+              stylistName: stylistName,
+              customerEmail: undefined, // Could be added from user profile
+              customerName: undefined  // Could be added from user profile
+            };
 
-          const eventId = await googleCalendarService.createEvent(calendarBookingData);
-          if (eventId) {
-            setCalendarEventCreated(true);
-            toastNotifications.showBookingSuccess(`Calendar event created! Your appointment with ${stylistName} has been confirmed and added to your calendar.`);
-          } else {
-            toastNotifications.showBookingSuccess(`Your appointment with ${stylistName} has been confirmed! (Calendar integration unavailable)`);
+            const eventId = await googleCalendarService.createEvent(calendarBookingData);
+            calendarEventCreated = !!eventId;
           }
-        } else {
-          toastNotifications.showBookingSuccess(`Your appointment with ${stylistName} has been confirmed! (Calendar integration unavailable)`);
         }
-      } catch (calendarError) {
-        console.error('Calendar integration failed:', calendarError);
-        toastNotifications.showBookingSuccess(`Your appointment with ${stylistName} has been confirmed! (Calendar integration unavailable)`);
+      } catch (error) {
+        console.log('Calendar integration not available:', error);
+        // Silently fail - this is an optional feature
       } finally {
         setIsCreatingCalendarEvent(false);
       }
+
+      // Always confirm booking regardless of calendar status
+      setBookingConfirmed(true);
+      setCalendarEventCreated(calendarEventCreated);
+      
+      // Show success message (calendar integration is silent/optional)
+      toastNotifications.showBookingSuccess(`Your appointment with ${stylistName} has been confirmed!`);
 
       onConfirm(bookingData);
     } catch (error) {
@@ -335,8 +342,6 @@ const BookingModal: React.FC<BookingModalProps> = ({
     
     if (date.toDateString() === today.toDateString()) {
       return "TODAY";
-    } else if (date.toDateString() === tomorrow.toDateString()) {
-      return "TOMORROW";
     } else {
     return date.toLocaleDateString('en-US', { 
       month: 'long', 
@@ -407,6 +412,24 @@ const BookingModal: React.FC<BookingModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-warm-beige/80 backdrop-blur-sm">
       <div className="bg-warm-beige rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-cocoa-brown/20 relative">
+        {/* Booking Confirmation Banner */}
+        {bookingConfirmed && (
+          <div className="bg-green-100 border-l-4 border-green-500 p-4 mb-4">
+            <div className="flex items-center">
+              <div className="flex-shrink-0">
+                <svg className="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <div className="ml-3">
+                <p className="text-sm font-medium text-green-800">
+                  Booking Confirmed! Your appointment with {stylistName} has been confirmed.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-cocoa-brown/20 bg-warm-beige">
           <div className="flex-1">
@@ -857,19 +880,14 @@ const BookingModal: React.FC<BookingModalProps> = ({
                 <p className="text-xs text-cocoa-brown/60 font-body">
                   Secure payment • Protected by SSL encryption
                 </p>
-                {calendarEventCreated && (
-                  <p className="text-xs text-green-600 font-body mt-1">
-                    ✓ Calendar event will be created automatically
-                  </p>
-                )}
               </div>
             )}
           </div>
         </div>
         
-        {/* Floating Total Display */}
+        {/* Floating Total Display - Moved to top to avoid overlay issues */}
         {selectedServices.length > 0 && (
-          <div className="fixed bottom-6 right-6 z-60 bg-cocoa-brown text-warm-beige rounded-2xl shadow-2xl p-4 min-w-[200px]">
+          <div className="fixed top-6 right-6 z-60 bg-cocoa-brown text-warm-beige rounded-2xl shadow-2xl p-4 min-w-[200px]">
             <div className="text-center">
               <div className="text-sm font-body opacity-90">Total to Pay</div>
               <div className="text-2xl font-bold font-display">

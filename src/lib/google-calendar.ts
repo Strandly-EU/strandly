@@ -44,9 +44,27 @@ export class GoogleCalendarService {
   // Initialize Google Calendar API
   async initialize(): Promise<boolean> {
     try {
-      // Load Google API script
+      // Check if we have the required credentials
+      if (!this.apiKey || !this.clientId) {
+        console.log('Google Calendar credentials not configured');
+        return false;
+      }
+
+      // Load Google API script if not already loaded
       if (!window.gapi) {
         await this.loadGoogleAPI();
+      }
+      
+      // Wait for gapi to be available
+      let attempts = 0;
+      while (!window.gapi && attempts < 10) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+        attempts++;
+      }
+
+      if (!window.gapi) {
+        console.log('Google API failed to load');
+        return false;
       }
       
       await window.gapi.load('client:auth2', async () => {
@@ -60,7 +78,7 @@ export class GoogleCalendarService {
 
       return true;
     } catch (error) {
-      console.error('Failed to initialize Google Calendar:', error);
+      console.log('Google Calendar initialization failed:', error);
       return false;
     }
   }
@@ -84,11 +102,21 @@ export class GoogleCalendarService {
   // Sign in to Google
   async signIn(): Promise<boolean> {
     try {
+      if (!window.gapi || !window.gapi.auth2) {
+        console.log('Google Auth not available');
+        return false;
+      }
+      
       const authInstance = window.gapi.auth2.getAuthInstance();
+      if (!authInstance) {
+        console.log('Auth instance not available');
+        return false;
+      }
+      
       const user = await authInstance.signIn();
       return user.isSignedIn();
     } catch (error) {
-      console.error('Failed to sign in to Google:', error);
+      console.log('Google sign-in failed:', error);
       return false;
     }
   }
@@ -116,10 +144,16 @@ export class GoogleCalendarService {
   // Create calendar event
   async createEvent(bookingData: BookingData): Promise<string | null> {
     try {
+      if (!window.gapi || !window.gapi.client) {
+        console.log('Google API client not available');
+        return null;
+      }
+
       if (!this.isSignedIn()) {
         const signedIn = await this.signIn();
         if (!signedIn) {
-          throw new Error('User must be signed in to create calendar events');
+          console.log('User sign-in required for calendar events');
+          return null;
         }
       }
 
@@ -132,7 +166,7 @@ export class GoogleCalendarService {
 
       return response.result.id;
     } catch (error) {
-      console.error('Failed to create calendar event:', error);
+      console.log('Calendar event creation failed:', error);
       return null;
     }
   }
@@ -218,6 +252,6 @@ declare global {
 
 // Export singleton instance
 export const googleCalendarService = new GoogleCalendarService(
-  import.meta.env.VITE_GOOGLE_API_KEY || '',
+  import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '',
   import.meta.env.VITE_GOOGLE_CLIENT_ID || ''
 );
