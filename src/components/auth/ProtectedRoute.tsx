@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { useHybridAuth } from "@/contexts/HybridAuthContext";
-import { LoadingSpinner } from "@/components/ui/loading-spinner";
+import { useAuth } from "@/contexts/FinalAuthContext";
+import { FullScreenLoader } from "@/components/ui/FullScreenLoader";
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -16,19 +16,16 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   userType,
   redirectTo,
 }) => {
-  const { user, isLoading, isAuthenticated } = useHybridAuth();
+  const { user, isLoading, isAuthenticated } = useAuth();
   const location = useLocation();
 
   // Show loading state while checking authentication
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <LoadingSpinner 
-          size="lg" 
-          text="Loading..." 
-          centered={false}
-        />
-      </div>
+      <FullScreenLoader 
+        message="Authenticating..." 
+        showProgress={false}
+      />
     );
   }
 
@@ -67,6 +64,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   return <>{children}</>;
 };
+
+
 
 
 

@@ -89,7 +89,7 @@ export const Footer = () => {
                   <a href="#" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">About Us</a>
                 </li>
                 <li>
-                  <a href="#" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">Blog</a>
+                  <Link to="/blog" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">Blog</Link>
                 </li>
               </ul>
             </div>

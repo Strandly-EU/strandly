@@ -1,8 +1,8 @@
 import { createDirectus, rest, authentication, readMe, createUser, updateUser, deleteUser } from '@directus/sdk'
 
 // Directus configuration
-const directusUrl = process.env.VITE_DIRECTUS_URL || 'https://kopilot.sliplane.app'
-const directusToken = process.env.VITE_DIRECTUS_TOKEN || 'your-directus-token'
+const directusUrl = import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com'
+const directusToken = import.meta.env.VITE_DIRECTUS_TOKEN || 'your-directus-token'
 
 // Create Directus client
 export const directus = createDirectus(directusUrl)

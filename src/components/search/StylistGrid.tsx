@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
 import { usePwaStylistsWithProfiles } from "@/hooks/use-directus";
 import { LoadingSpinner, LoadingGrid, ErrorState } from "@/components/ui/loading-spinner";
-import { toAssetUrl, Service } from "@/lib/directus";
+import { getDirectusAssetUrl } from "@/lib/directus-blog";
+import { Service } from "@/lib/directus";
 import { useNavigate } from "react-router-dom";
 import { useLocation } from "@/hooks/use-location";
 import { type StylistWithDistance } from "@/lib/geolocation";
@@ -76,72 +77,33 @@ export const StylistGrid = ({
 
   // Map Directus data
   // Service group mapping - moved outside function for access by sorting
-  const serviceGroupMap: Record<string, Service[]> = {
-      "Hair Treatments": [
-        { id: "1", name: "Olaplex Treatment", price: 50, duration: 60, description: "Professional Olaplex treatment for damaged hair" },
-        { id: "2", name: "Hair Treatment & Deep Conditioning", price: 55, duration: 60, description: "Intensive hair treatment for healthy hair" },
-        { id: "3", name: "Relaxer Treatment", price: 120, duration: 150, description: "Professional relaxer treatment" },
-        { id: "17", name: "Afro Hair Wash & Style", price: 45, duration: 60, description: "Professional wash, conditioning, and styling for Afro hair types" },
-        { id: "18", name: "Haircut & Shape", price: 35, duration: 45, description: "Professional haircut and shaping for Afro hair types" }
-      ],
-      "Natural Hair Styling": [
-        { id: "4", name: "Silk Press", price: 75, duration: 90, description: "Professional silk press for smooth, sleek hair" },
-        { id: "5", name: "Silk Press & Trim", price: 90, duration: 120, description: "Silk press with professional trim" },
-        { id: "6", name: "Full Head Highlights", price: 150, duration: 180, description: "Full head highlighting service" }
-      ],
-      "Braiding": [
-        { id: "7", name: "Braiding (Small)", price: 80, duration: 60, description: "Small braids for Afro hair - includes consultation and styling" },
-        { id: "8", name: "Braiding (Medium)", price: 120, duration: 60, description: "Medium-sized braids for Afro hair with premium styling" },
-        { id: "9", name: "Braiding (Large)", price: 180, duration: 60, description: "Large braids for Afro hair - premium service with consultation" },
-        { id: "10", name: "Twists & Coils", price: 65, duration: 60, description: "Professional twists and coil styling for natural Afro hair" },
-        { id: "11", name: "Braids & Extensions Consultation", price: 25, duration: 30, description: "Personalized consultation for braid styles and extension options" }
-      ],
-      "Wig Installation": [
-        { id: "12", name: "Extensions Installation", price: 90, duration: 120, description: "Professional extensions installation" }
-      ],
-      "Hair Extensions": [
-        { id: "12", name: "Extensions Installation", price: 200, duration: 120, description: "Professional extensions installation" }
-      ],
-      "Hair Coloring": [
-        { id: "6", name: "Full Head Highlights", price: 150, duration: 180, description: "Full head highlighting service" }
-      ],
-      "Protective Styles": [
-        { id: "7", name: "Braiding (Small)", price: 80, duration: 60, description: "Small braids for Afro hair - includes consultation and styling" },
-        { id: "8", name: "Braiding (Medium)", price: 120, duration: 60, description: "Medium-sized braids for Afro hair with premium styling" },
-        { id: "9", name: "Braiding (Large)", price: 180, duration: 60, description: "Large braids for Afro hair - premium service with consultation" },
-        { id: "10", name: "Twists & Coils", price: 65, duration: 60, description: "Professional twists and coil styling for natural Afro hair" }
-      ],
-      "Locs & Dreadlocks": [
-        { id: "15", name: "Loc Maintenance", price: 60, duration: 90, description: "Professional loc maintenance and care" },
-        { id: "16", name: "Dreadlock Installation", price: 120, duration: 180, description: "Professional dreadlock installation" }
-      ],
-      "Braids": [
-        { id: "7", name: "Braiding (Small)", price: 80, duration: 60, description: "Small braids for Afro hair - includes consultation and styling" },
-        { id: "8", name: "Braiding (Medium)", price: 120, duration: 60, description: "Medium-sized braids for Afro hair with premium styling" },
-        { id: "9", name: "Braiding (Large)", price: 180, duration: 60, description: "Large braids for Afro hair - premium service with consultation" },
-        { id: "10", name: "Twists & Coils", price: 65, duration: 60, description: "Professional twists and coil styling for natural Afro hair" },
-        { id: "11", name: "Braids & Extensions Consultation", price: 25, duration: 30, description: "Personalized consultation for braid styles and extension options" }
-      ],
-      "Wigs": [
-        { id: "12", name: "Extensions Installation", price: 200, duration: 120, description: "Professional extensions installation" }
-      ]
-    };
 
-  // Map service groups to actual service objects
-  const mapServiceGroupsToServices = (serviceGroups: string[] | null): Service[] => {
-    if (!serviceGroups) return [];
+  // Map skills to actual service objects
+  const mapSkillsToServices = (skills: any[] | null): Service[] => {
+    if (!skills) return [];
     
-    const services = serviceGroups.flatMap(group => serviceGroupMap[group] || []);
-    console.log(`Service groups ${serviceGroups} mapped to services:`, services);
+    const services = skills.map((skillId, index) => ({
+      id: `skill-${skillId}`,
+      name: `Service ${skillId}`, // This will be replaced with actual service names when we fetch from services collection
+      price: 'Contact for pricing',
+      duration: 60,
+      description: 'Professional styling service'
+    }));
+    
+    console.log(`Skills mapped to services:`, services);
     console.log(`Service names:`, services.map(s => s.name));
     return services;
   };
 
   const mapped: Stylist[] = remoteStylists.map((s: any) => {
     const fullName = s?.profile ? [s.profile.first_name, s.profile.last_name].filter(Boolean).join(" ") : undefined;
-    const profileImage = toAssetUrl(s?.profile?.avatar);
-    const coverImage = toAssetUrl(s?.cover_image);
-    const services = mapServiceGroupsToServices(s.service_group_order);
+    // Use profile avatar as primary image, then cover_image, then first portfolio image as fallback
+    const profileAvatar = getDirectusAssetUrl(s?.profile?.avatar);
+    const coverImage = getDirectusAssetUrl(s?.cover_image);
+    const firstPortfolioImage = s?.portfolio && s.portfolio.length > 0 
+      ? getDirectusAssetUrl(s.portfolio[0].directus_files_id)
+      : null;
+    const services = mapSkillsToServices(s.skills);
     
     // Find distance information for this stylist
     const stylistWithDistance = stylistsWithDistance.find(sd => sd.id === s.id);
@@ -159,7 +121,7 @@ export const StylistGrid = ({
       name: fullName || undefined,
       location: [s.location_address, s.location_city, s.location_country].filter(Boolean).join(", ") || undefined,
       rating: typeof s.ratings === 'number' ? s.ratings : undefined,
-      image: profileImage || coverImage,
+      image: profileAvatar || coverImage || firstPortfolioImage,
       isTopRated: Boolean(s.is_featured) || (typeof s.ratings === 'number' ? s.ratings >= 4.5 : false),
       isFavorite: false,
       bio: s.bio,

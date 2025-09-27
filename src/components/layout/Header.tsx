@@ -62,13 +62,13 @@ export const Header = () => {
             >
               Search
             </button>
-            <a
-              href="#"
+            <Link
+              to="/blog"
               className="text-foreground hover:text-primary transition-colors font-bold"
               style={{ fontFamily: "'Open Sans', Arial, sans-serif" }}
             >
               Blog
-            </a>
+            </Link>
           </nav>
 
           {/* Desktop Actions */}
@@ -117,13 +117,14 @@ export const Header = () => {
             >
               Search
             </button>
-            <a
-              href="#"
+            <Link
+              to="/blog"
+              onClick={() => setIsMenuOpen(false)}
               className="block text-foreground hover:text-primary transition-colors font-bold"
               style={{ fontFamily: "'Open Sans', Arial, sans-serif" }}
             >
               Blog
-            </a>
+            </Link>
             <div className="pt-4">
               <UserMenu />
             </div>

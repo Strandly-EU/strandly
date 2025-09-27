@@ -51,7 +51,7 @@ curl -X POST http://localhost:8081/api/auth/login \
 
 #### **Login Process:**
 1. **User submits credentials** → `/api/auth/login`
-2. **Server validates with Directus** → `https://kopilot.sliplane.app/auth/login`
+2. **Server validates with Directus** → `https://strandly.onrender.com/auth/login`
 3. **On success**: Sets HttpOnly cookies + returns user data
 4. **On failure**: Returns error message
 

@@ -9,6 +9,7 @@
   VITE_DIRECTUS_URL = "https://strandly.onrender.com"
   VITE_DIRECTUS_TOKEN = "roMpGoZoOCwObs13v0SDx1UcjEMsIo3u"
   VITE_GOOGLE_MAPS_API_KEY = "AIzaSyAKma4mB16ubJ0xlmcqfVLr_JLZE44PIu4"
+  VITE_GOOGLE_CLIENT_ID = "your_google_client_id_here"
 
 [[redirects]]
   from = "/*"

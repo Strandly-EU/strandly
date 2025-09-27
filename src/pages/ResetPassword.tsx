@@ -5,10 +5,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ArrowLeft, Eye, EyeOff, CheckCircle, Loader2 } from "lucide-react";
-import { useHybridAuth } from "@/contexts/HybridAuthContext";
+import { useAuth } from "@/contexts/FinalAuthContext";
 
 const ResetPassword = () => {
-  const { updatePassword } = useHybridAuth();
+  const { resetPassword } = useAuth();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({

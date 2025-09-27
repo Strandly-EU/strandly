@@ -80,7 +80,7 @@ const ErrorFallback: React.FC<ErrorFallbackProps> = ({ error, onReset }) => {
           </button>
         </div>
         
-        {process.env.NODE_ENV === 'development' && error && (
+        {import.meta.env.DEV && error && (
           <details className="mt-6 text-left">
             <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground">
               Error Details (Development)

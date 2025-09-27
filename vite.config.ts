@@ -6,10 +6,9 @@ import path from "path";
 export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
-    port: 8081,
+    port: 8083,
     hmr: {
-      clientPort: 8081,
-      port: 8081,
+      port: 8083,
     },
     // Allow Render preview host to access the dev server
     allowedHosts: [
@@ -17,8 +16,10 @@ export default defineConfig(({ mode }) => ({
     ],
     proxy: {
       '/api': {
-        target: 'http://localhost:8081',
+        target: 'https://strandly.onrender.com',
         changeOrigin: true,
+        secure: true,
+        rewrite: (path) => path.replace(/^\/api/, ''),
         configure: (proxy, _options) => {
           proxy.on('error', (err, _req, _res) => {
             console.log('proxy error', err);

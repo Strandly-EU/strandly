@@ -23,12 +23,36 @@ export const LoadingSpinner = ({
   centered = true 
 }: LoadingSpinnerProps) => {
   const content = (
-    <div className={cn("flex flex-col items-center space-y-3", className)}>
-      <Loader2 className={cn("animate-spin text-cocoa-brown", sizeClasses[size])} />
+    <div className={cn("flex flex-col items-center space-y-4", className)}>
+      {/* Enhanced spinner with gradient and pulse effect */}
+      <div className="relative">
+        <div className={cn(
+          "rounded-full border-4 border-cocoa-brown/20",
+          sizeClasses[size]
+        )}>
+          <div className={cn(
+            "rounded-full border-4 border-cocoa-brown border-t-transparent animate-spin",
+            sizeClasses[size]
+          )} />
+        </div>
+        {/* Inner pulse effect */}
+        <div className={cn(
+          "absolute inset-0 rounded-full bg-cocoa-brown/10 animate-ping",
+          sizeClasses[size]
+        )} />
+      </div>
       {text && (
-        <p className="font-body text-muted-foreground text-sm animate-pulse">
-          {text}
-        </p>
+        <div className="text-center">
+          <p className="font-body text-foreground text-sm font-medium animate-pulse">
+            {text}
+          </p>
+          {/* Loading dots animation */}
+          <div className="flex justify-center space-x-1 mt-2">
+            <div className="w-1 h-1 bg-cocoa-brown rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+            <div className="w-1 h-1 bg-cocoa-brown rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+            <div className="w-1 h-1 bg-cocoa-brown rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+          </div>
+        </div>
       )}
     </div>
   );

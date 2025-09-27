@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { X, Plus, Minus, Calendar, Clock, Euro, CreditCard, Smartphone, Shield } from "lucide-react";
+import { X, Clock, Euro, CreditCard, Smartphone, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useToastSimple } from "@/hooks/use-toast-simple";
+import { googleCalendarService, BookingData as CalendarBookingData } from "@/lib/google-calendar";
 
 export interface Service {
   id: string;
@@ -48,24 +49,27 @@ const BookingModal: React.FC<BookingModalProps> = ({
   onClose,
   onConfirm,
   stylistName,
-  stylistId,
+  stylistId: _stylistId,
   availableServices = []
 }) => {
   const toastNotifications = useToastSimple();
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [selectedTime, setSelectedTime] = useState<string>("");
+  const [currentMonth, setCurrentMonth] = useState<Date>(new Date());
+  const [showMonthPicker, setShowMonthPicker] = useState<boolean>(false);
+
+  // Reset selected time when date changes
+  useEffect(() => {
+    setSelectedTime("");
+  }, [selectedDate]);
   const [selectedServices, setSelectedServices] = useState<Service[]>([]);
   const [promoCode, setPromoCode] = useState<string>("");
   const [appliedPromo, setAppliedPromo] = useState<string>("");
   const [discount, setDiscount] = useState<number>(0);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<string>("");
-  const [isCalculating, setIsCalculating] = useState<boolean>(false);
-  const [pricingBreakdown, setPricingBreakdown] = useState({
-    subtotal: 0,
-    discount: 0,
-    processingFee: 0,
-    total: 0
-  });
+  const [isCalculating] = useState<boolean>(false);
+  const [isCreatingCalendarEvent, setIsCreatingCalendarEvent] = useState<boolean>(false);
+  const [calendarEventCreated, setCalendarEventCreated] = useState<boolean>(false);
 
   // Utility: Coerce any price input (number | string like "€180" or "180.00") to a number
   const toNumberPrice = (value: unknown): number => {
@@ -78,16 +82,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
 
   // Initial calculation on mount
   useEffect(() => {
-    const initialSubtotal = selectedServices.reduce((sum, service) => {
-      const price = toNumberPrice(service.price);
-      return sum + price;
-    }, 0);
-    
-    setPricingBreakdown(prev => ({
-      ...prev,
-      subtotal: initialSubtotal,
-      total: initialSubtotal
-    }));
+    // Initial calculation handled by currentTotals useMemo
   }, []); // Run once on mount
 
   // Sample services if none provided
@@ -190,43 +185,55 @@ const BookingModal: React.FC<BookingModalProps> = ({
     return { subtotal, discount: discountAmount, processingFee, total };
   }, [selectedServices, discount, selectedPaymentMethod, paymentMethods]);
 
-  // Time slots
-  const timeSlots = {
-    MORNING: ["9:00 AM", "9:15 AM", "9:30 AM", "9:45 AM", "10:00 AM", "10:15 AM", "10:30 AM", "10:45 AM", "11:00 AM", "11:15 AM", "11:30 AM", "11:45 AM"],
-    AFTERNOON: ["12:00 PM", "12:15 PM", "12:30 PM", "12:45 PM", "1:00 PM", "1:15 PM", "1:30 PM", "1:45 PM", "2:00 PM", "2:15 PM", "2:30 PM", "2:45 PM"],
-    EVENING: ["3:00 PM", "3:15 PM", "3:30 PM", "3:45 PM", "4:00 PM", "4:15 PM", "4:30 PM", "4:45 PM", "5:00 PM", "5:15 PM", "5:30 PM", "5:45 PM"]
+  // Dynamic time slots based on selected date
+  const getTimeSlots = (date: Date) => {
+    const today = new Date();
+    const isToday = date.toDateString() === today.toDateString();
+    const currentHour = today.getHours();
+    
+    // If it's today and past 6 PM, show limited evening slots
+    if (isToday && currentHour >= 18) {
+      return {
+        EVENING: ["7:00 PM", "7:15 PM", "7:30 PM", "7:45 PM", "8:00 PM", "8:15 PM", "8:30 PM", "8:45 PM"]
+      };
+    }
+    
+    // If it's today and past 5 PM, show evening slots only
+    if (isToday && currentHour >= 17) {
+      return {
+        EVENING: ["6:00 PM", "6:15 PM", "6:30 PM", "6:45 PM", "7:00 PM", "7:15 PM", "7:30 PM", "7:45 PM", "8:00 PM", "8:15 PM", "8:30 PM", "8:45 PM"]
+      };
+    }
+    
+    // If it's today and past 2 PM, show afternoon and evening
+    if (isToday && currentHour >= 14) {
+      return {
+        AFTERNOON: ["3:00 PM", "3:15 PM", "3:30 PM", "3:45 PM", "4:00 PM", "4:15 PM", "4:30 PM", "4:45 PM"],
+        EVENING: ["5:00 PM", "5:15 PM", "5:30 PM", "5:45 PM", "6:00 PM", "6:15 PM", "6:30 PM", "6:45 PM", "7:00 PM", "7:15 PM", "7:30 PM", "7:45 PM", "8:00 PM", "8:15 PM", "8:30 PM", "8:45 PM"]
+      };
+    }
+    
+    // If it's today and past 11 AM, show afternoon and evening
+    if (isToday && currentHour >= 11) {
+      return {
+        AFTERNOON: ["12:00 PM", "12:15 PM", "12:30 PM", "12:45 PM", "1:00 PM", "1:15 PM", "1:30 PM", "1:45 PM", "2:00 PM", "2:15 PM", "2:30 PM", "2:45 PM", "3:00 PM", "3:15 PM", "3:30 PM", "3:45 PM", "4:00 PM", "4:15 PM", "4:30 PM", "4:45 PM"],
+        EVENING: ["5:00 PM", "5:15 PM", "5:30 PM", "5:45 PM", "6:00 PM", "6:15 PM", "6:30 PM", "6:45 PM", "7:00 PM", "7:15 PM", "7:30 PM", "7:45 PM", "8:00 PM", "8:15 PM", "8:30 PM", "8:45 PM"]
+      };
+    }
+    
+    // Default: show all time slots
+    return {
+      MORNING: ["9:00 AM", "9:15 AM", "9:30 AM", "9:45 AM", "10:00 AM", "10:15 AM", "10:30 AM", "10:45 AM", "11:00 AM", "11:15 AM", "11:30 AM", "11:45 AM"],
+      AFTERNOON: ["12:00 PM", "12:15 PM", "12:30 PM", "12:45 PM", "1:00 PM", "1:15 PM", "1:30 PM", "1:45 PM", "2:00 PM", "2:15 PM", "2:30 PM", "2:45 PM", "3:00 PM", "3:15 PM", "3:30 PM", "3:45 PM", "4:00 PM", "4:15 PM", "4:30 PM", "4:45 PM"],
+      EVENING: ["5:00 PM", "5:15 PM", "5:30 PM", "5:45 PM", "6:00 PM", "6:15 PM", "6:30 PM", "6:45 PM", "7:00 PM", "7:15 PM", "7:30 PM", "7:45 PM", "8:00 PM", "8:15 PM", "8:30 PM", "8:45 PM"]
+    };
   };
 
-  // Real-time pricing calculation
-  useEffect(() => {
-    const calculatePricing = () => {
-      const subtotal = selectedServices.reduce((sum, service) => {
-        const price = toNumberPrice(service.price);
-        return sum + price;
-      }, 0);
-
-      const discountAmount = discount || 0;
-      const selectedPayment = paymentMethods.find(pm => pm.id === selectedPaymentMethod);
-      const processingFee = selectedPayment?.processingFee ? 
-        (subtotal - discountAmount) * selectedPayment.processingFee : 0;
-      
-      const total = Math.max(0, subtotal - discountAmount + processingFee);
-
-      setPricingBreakdown({
-        subtotal,
-        discount: discountAmount,
-        processingFee,
-        total
-      });
-    };
-
-    // Calculate immediately for better responsiveness
-    calculatePricing();
-  }, [selectedServices, discount, selectedPaymentMethod]);
+  // Real-time pricing calculation handled by currentTotals useMemo
 
   // Legacy calculations for backward compatibility
-  const originalTotal = pricingBreakdown.subtotal;
-  const total = pricingBreakdown.total;
+  // const originalTotal = pricingBreakdown.subtotal;
+  // const total = pricingBreakdown.total;
 
   // Promo codes
   const validPromoCodes: Record<string, number> = {
@@ -253,7 +260,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
     }
   };
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     // Validate required fields
     if (!selectedTime) {
       toastNotifications.showValidationError("Time", "Please select a time slot for your appointment.");
@@ -269,6 +276,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
       toastNotifications.showValidationError("Payment Method", "Please select a payment method.");
       return;
     }
+
     try {
       const bookingData: BookingData = {
         date: selectedDate,
@@ -281,33 +289,117 @@ const BookingModal: React.FC<BookingModalProps> = ({
         paymentMethod: selectedPaymentMethod
       };
 
+      // Create Google Calendar event
+      setIsCreatingCalendarEvent(true);
+      try {
+        // Initialize Google Calendar if not already done
+        const initialized = await googleCalendarService.initialize();
+        if (initialized) {
+          const calendarBookingData: CalendarBookingData = {
+            date: selectedDate,
+            time: selectedTime,
+            services: selectedServices,
+            total: currentTotals.total,
+            stylistName: stylistName,
+            customerEmail: undefined, // You can add customer email input if needed
+            customerName: undefined
+          };
+
+          const eventId = await googleCalendarService.createEvent(calendarBookingData);
+          if (eventId) {
+            setCalendarEventCreated(true);
+            toastNotifications.showBookingSuccess(`Calendar event created! Your appointment with ${stylistName} has been confirmed and added to your calendar.`);
+          } else {
+            toastNotifications.showBookingSuccess(`Your appointment with ${stylistName} has been confirmed! (Calendar integration unavailable)`);
+          }
+        } else {
+          toastNotifications.showBookingSuccess(`Your appointment with ${stylistName} has been confirmed! (Calendar integration unavailable)`);
+        }
+      } catch (calendarError) {
+        console.error('Calendar integration failed:', calendarError);
+        toastNotifications.showBookingSuccess(`Your appointment with ${stylistName} has been confirmed! (Calendar integration unavailable)`);
+      } finally {
+        setIsCreatingCalendarEvent(false);
+      }
+
       onConfirm(bookingData);
-      toastNotifications.showBookingSuccess(`Your appointment with ${stylistName} has been confirmed!`);
     } catch (error) {
       toastNotifications.showBookingError("Failed to confirm your appointment. Please try again.");
     }
   };
 
   const formatDate = (date: Date) => {
+    const today = new Date();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+    
+    if (date.toDateString() === today.toDateString()) {
+      return "TODAY";
+    } else if (date.toDateString() === tomorrow.toDateString()) {
+      return "TOMORROW";
+    } else {
     return date.toLocaleDateString('en-US', { 
       month: 'long', 
       day: 'numeric' 
     }).toUpperCase();
+    }
   };
 
   const getDayOfWeek = (date: Date) => {
     return date.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
   };
 
-  const getNextWeekDays = () => {
+  // Generate calendar days for the current month
+  const getCalendarDays = (month: Date) => {
+    const year = month.getFullYear();
+    const monthIndex = month.getMonth();
+    
+    // Get first day of month and last day of month
+    const firstDay = new Date(year, monthIndex, 1);
+    const lastDay = new Date(year, monthIndex + 1, 0);
+    
+    // Get first day of week (0 = Sunday, 1 = Monday, etc.)
+    const firstDayOfWeek = firstDay.getDay();
+    
+    // Get last day of previous month for padding
+    const prevMonth = new Date(year, monthIndex - 1, 0);
+    const daysInPrevMonth = prevMonth.getDate();
+    
     const days = [];
-    const today = new Date();
-    for (let i = 0; i < 7; i++) {
-      const date = new Date(today);
-      date.setDate(today.getDate() + i);
-      days.push(date);
+    
+    // Add padding days from previous month
+    for (let i = firstDayOfWeek - 1; i >= 0; i--) {
+      const date = new Date(year, monthIndex - 1, daysInPrevMonth - i);
+      days.push({ date, isCurrentMonth: false, isPast: true });
     }
+    
+    // Add days of current month
+    for (let day = 1; day <= lastDay.getDate(); day++) {
+      const date = new Date(year, monthIndex, day);
+    const today = new Date();
+      const isPast = date < today && date.toDateString() !== today.toDateString();
+      days.push({ date, isCurrentMonth: true, isPast });
+    }
+    
+    // Add padding days from next month
+    const remainingDays = 42 - days.length; // 6 weeks * 7 days
+    for (let day = 1; day <= remainingDays; day++) {
+      const date = new Date(year, monthIndex + 1, day);
+      days.push({ date, isCurrentMonth: false, isPast: false });
+    }
+    
     return days;
+  };
+
+  // Navigate months
+  const navigateMonth = (direction: 'prev' | 'next') => {
+    const newMonth = new Date(currentMonth);
+    if (direction === 'prev') {
+      newMonth.setMonth(currentMonth.getMonth() - 1);
+    } else {
+      newMonth.setMonth(currentMonth.getMonth() + 1);
+    }
+    setCurrentMonth(newMonth);
   };
 
   if (!isOpen) return null;
@@ -354,16 +446,95 @@ const BookingModal: React.FC<BookingModalProps> = ({
         <div className="p-6 space-y-6 bg-warm-beige">
           {/* Date Selection */}
           <div>
-            <h3 className="text-lg font-display font-semibold text-cocoa-brown mb-4">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-display font-semibold text-cocoa-brown">
               {formatDate(selectedDate)}
             </h3>
-            <div className="flex gap-2 mb-4">
-              {getNextWeekDays().map((date, index) => (
+              <button
+                onClick={() => setShowMonthPicker(!showMonthPicker)}
+                className="px-4 py-2 text-sm font-body bg-cocoa-brown/10 text-cocoa-brown rounded-lg border border-cocoa-brown/30 hover:bg-cocoa-brown/20 transition-colors"
+              >
+                {currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+              </button>
+            </div>
+            
+            {showMonthPicker && (
+              <div className="mb-4 p-4 bg-warm-white rounded-lg border border-cocoa-brown/20">
+                <div className="flex items-center justify-between mb-4">
+                  <button
+                    onClick={() => navigateMonth('prev')}
+                    className="p-2 hover:bg-cocoa-brown/10 rounded-lg transition-colors"
+                  >
+                    ←
+                  </button>
+                  <h4 className="text-lg font-display font-semibold text-cocoa-brown">
+                    {currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                  </h4>
+                  <button
+                    onClick={() => navigateMonth('next')}
+                    className="p-2 hover:bg-cocoa-brown/10 rounded-lg transition-colors"
+                  >
+                    →
+                  </button>
+                </div>
+                
+                <div className="grid grid-cols-7 gap-1 mb-2">
+                  {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
+                    <div key={day} className="text-center text-sm font-semibold text-cocoa-brown/70 font-body py-2">
+                      {day}
+                    </div>
+                  ))}
+                </div>
+                
+                <div className="grid grid-cols-7 gap-1">
+                  {getCalendarDays(currentMonth).map(({ date, isCurrentMonth, isPast }, index) => {
+                    const isToday = date.toDateString() === new Date().toDateString();
+                    const isSelected = selectedDate.toDateString() === date.toDateString();
+                    
+                    return (
+                      <button
+                        key={index}
+                        onClick={() => {
+                          if (!isPast && isCurrentMonth) {
+                            setSelectedDate(date);
+                            setShowMonthPicker(false);
+                          }
+                        }}
+                        disabled={isPast || !isCurrentMonth}
+                        className={cn(
+                          "h-10 w-10 text-sm font-body rounded-lg transition-colors flex items-center justify-center",
+                          isPast || !isCurrentMonth
+                            ? "text-gray-400 cursor-not-allowed"
+                            : isSelected
+                            ? "bg-cocoa-brown text-warm-beige"
+                            : isToday
+                            ? "bg-cocoa-brown/20 text-cocoa-brown border-2 border-cocoa-brown"
+                            : "hover:bg-cocoa-brown/10 text-cocoa-brown"
+                        )}
+                      >
+                        {date.getDate()}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            
+            {!showMonthPicker && (
+              <div className="flex gap-2 mb-4 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-cocoa-brown/30 scrollbar-track-transparent">
+                {getCalendarDays(currentMonth)
+                  .filter(({ isCurrentMonth, isPast }) => isCurrentMonth && !isPast)
+                  .slice(0, 7) // Show next 7 available days
+                  .map(({ date }, index) => {
+                    const isToday = date.toDateString() === new Date().toDateString();
+                    const isTomorrow = date.toDateString() === new Date(Date.now() + 24 * 60 * 60 * 1000).toDateString();
+                    
+                    return (
                 <button
                   key={index}
                   onClick={() => setSelectedDate(date)}
                   className={cn(
-                    "px-3 py-2 text-sm font-body rounded-lg border transition-colors",
+                          "px-3 py-2 text-sm font-body rounded-lg border transition-colors flex-shrink-0 min-w-[60px]",
                     selectedDate.toDateString() === date.toDateString()
                       ? "bg-cocoa-brown text-warm-beige border-cocoa-brown"
                       : "bg-warm-white text-cocoa-brown border-cocoa-brown/30 hover:border-cocoa-brown hover:bg-cocoa-brown/5"
@@ -371,9 +542,17 @@ const BookingModal: React.FC<BookingModalProps> = ({
                 >
                   <div className="text-xs">{getDayOfWeek(date)}</div>
                   <div className="font-semibold">{date.getDate()}</div>
+                        {isToday && (
+                          <div className="text-xs text-cocoa-brown/70 font-body">TODAY</div>
+                        )}
+                        {isTomorrow && (
+                          <div className="text-xs text-cocoa-brown/70 font-body">TOMORROW</div>
+                        )}
                 </button>
-              ))}
+                    );
+                  })}
             </div>
+            )}
           </div>
 
           {/* Time Selection */}
@@ -381,14 +560,17 @@ const BookingModal: React.FC<BookingModalProps> = ({
             <h3 className="text-lg font-display font-semibold text-cocoa-brown mb-4">
               Select Time
             </h3>
-            <div className="grid grid-cols-3 gap-4">
-              {Object.entries(timeSlots).map(([period, times]) => (
+            <div className={cn(
+              "grid gap-4",
+              Object.keys(getTimeSlots(selectedDate)).length === 1 ? "grid-cols-1" : "grid-cols-2 lg:grid-cols-3"
+            )}>
+              {Object.entries(getTimeSlots(selectedDate)).map(([period, times]) => (
                 <div key={period}>
                   <h4 className="text-sm font-semibold text-cocoa-brown/80 mb-2 font-body">
                     {period}
                   </h4>
-                  <div className="space-y-1">
-                    {times.map((time) => (
+                  <div className="space-y-1 max-h-48 overflow-y-auto scrollbar-thin scrollbar-thumb-cocoa-brown/30 scrollbar-track-transparent">
+                    {times.map((time: string) => (
                       <button
                         key={time}
                         onClick={() => setSelectedTime(time)}
@@ -650,13 +832,18 @@ const BookingModal: React.FC<BookingModalProps> = ({
           <div className="pt-4">
             <Button
               onClick={handleConfirm}
-              disabled={!selectedTime || selectedServices.length === 0 || !selectedPaymentMethod || isCalculating}
+              disabled={!selectedTime || selectedServices.length === 0 || !selectedPaymentMethod || isCalculating || isCreatingCalendarEvent}
               className="w-full bg-cocoa-brown hover:bg-cocoa-brown/90 text-warm-beige font-body py-3 text-lg disabled:bg-cocoa-brown/50 disabled:text-cocoa-brown/50"
             >
               {isCalculating ? (
                 <div className="flex items-center gap-2">
                   <div className="w-4 h-4 border-2 border-warm-beige/30 border-t-warm-beige rounded-full animate-spin"></div>
                   Calculating...
+                </div>
+              ) : isCreatingCalendarEvent ? (
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 border-2 border-warm-beige/30 border-t-warm-beige rounded-full animate-spin"></div>
+                  Creating Calendar Event...
                 </div>
               ) : (
                 <div className="flex items-center justify-center gap-2">
@@ -670,6 +857,11 @@ const BookingModal: React.FC<BookingModalProps> = ({
                 <p className="text-xs text-cocoa-brown/60 font-body">
                   Secure payment • Protected by SSL encryption
                 </p>
+                {calendarEventCreated && (
+                  <p className="text-xs text-green-600 font-body mt-1">
+                    ✓ Calendar event will be created automatically
+                  </p>
+                )}
               </div>
             )}
           </div>

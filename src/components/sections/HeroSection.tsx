@@ -59,7 +59,7 @@ export const HeroSection = () => {
           <img
             src={heroImage}
             alt="Woman with beautiful afro hair styling"
-            className="w-full h-full object-cover object-center animate-float"
+            className="w-full h-full object-cover object-center"
             onError={(e) => {
               const target = e.currentTarget as HTMLImageElement;
               // Fallback to a public path first, then to a reliable remote image

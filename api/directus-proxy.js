@@ -1,5 +1,5 @@
 // Vercel serverless function to proxy Directus API requests
-const DIRECTUS_URL = 'https://kopilot.sliplane.app';
+const DIRECTUS_URL = 'https://strandly.onrender.com';
 const DIRECTUS_TOKEN = 'roMpGoZoOCwObs13v0SDx1UcjEMsIo3u';
 
 export default async function handler(req, res) {
@@ -30,7 +30,7 @@ export default async function handler(req, res) {
     }
     
     // Handle booking endpoints
-    if (apiPath.startsWith('bookings/')) {
+    if (apiPath.startsWith('bookings/') || apiPath === 'appointments') {
       return handleBookingEndpoint(req, res, apiPath);
     }
     
@@ -319,6 +319,7 @@ async function handleBookingEndpoint(req, res, apiPath) {
   
   switch (apiPath) {
     case 'bookings':
+    case 'appointments':
       if (method === 'POST') {
         try {
           const bookingData = JSON.parse(body);
@@ -331,18 +332,11 @@ async function handleBookingEndpoint(req, res, apiPath) {
               'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
             },
             body: JSON.stringify({
+              customer_id: parseInt(bookingData.userId),
               stylist_id: parseInt(bookingData.stylistId),
-              user_id: bookingData.userId,
-              appointment_date: bookingData.date,
-              appointment_time: bookingData.time,
-              services: bookingData.services,
-              total_amount: bookingData.total,
-              discount_amount: bookingData.discount,
-              promo_code: bookingData.promoCode,
-              payment_method: bookingData.paymentMethod,
-              payment_intent_id: bookingData.paymentIntentId,
+              appointment_date: new Date(`${bookingData.date}T${bookingData.time}`).toISOString(),
               status: 'pending',
-              notes: bookingData.notes || ''
+              notes: bookingData.notes || `Booking for ${bookingData.services?.join(', ')}`
             })
           });
           

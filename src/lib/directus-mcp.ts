@@ -1,32 +1,231 @@
+import { createDirectus, rest, authentication, readMe, createUser, updateUser, deleteUser } from '@directus/sdk'
 
-import { createDirectus, rest, createItem } from '@directus/sdk';
-import { PwaStylist } from './directus';
+// Directus configuration
+const directusUrl = import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com'
+const directusToken = import.meta.env.VITE_DIRECTUS_TOKEN || 'roMpGoZoOCwObs13v0SDx1UcjEMsIo3u'
 
-const directus = createDirectus(import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com').with(rest());
+// Create Directus client
+export const directus = createDirectus(directusUrl)
+  .with(rest())
+  .with(authentication())
 
-const DIRECTUS_TOKEN = (import.meta.env.VITE_DIRECTUS_TOKEN as string | undefined)?.trim() || "roMpGoZoOCwObs13v0SDx1UcjEMsIo3u";
-
-async function getAdminToken() {
-    if (DIRECTUS_TOKEN) {
-        return DIRECTUS_TOKEN
-    }
-    const authResponse = await directus.login({
-        email: 'admin@example.com',
-        password: 'password',
-    });
-    return authResponse.access_token;
+// Auth types
+export interface DirectusUser {
+  id: string
+  email: string
+  first_name?: string
+  last_name?: string
+  avatar?: string
+  role?: string
+  status?: string
+  date_created?: string
+  last_access?: string
 }
 
-export async function addStylist(stylistData: Partial<PwaStylist>): Promise<PwaStylist> {
-  try {
-    const response = await directus.request(createItem('stylists', stylistData, {
-        headers: {
-            Authorization: `Bearer ${await getAdminToken()}`,
+export interface DirectusAuthResponse {
+  access_token: string
+  refresh_token: string
+  expires: number
+  user: DirectusUser
+}
+
+// Enhanced auth functions with proper error handling and persistence
+export const directusAuth = {
+  // Sign up with email and password
+  async signUp(userData: {
+    email: string
+    password: string
+    first_name?: string
+    last_name?: string
+    role?: string
+  }) {
+    try {
+      const user = await directus.request(createUser({
+        email: userData.email,
+        password: userData.password,
+        first_name: userData.first_name,
+        last_name: userData.last_name,
+        role: userData.role || 'client',
+        status: 'active'
+      }))
+      return { data: user, error: null }
+    } catch (error: any) {
+      return { data: null, error: error.message }
+    }
+  },
+
+  // Sign in with email and password
+  async signIn(email: string, password: string) {
+    try {
+      const result = await directus.login({ email, password })
+      
+      // Store tokens in localStorage for persistence
+      if (result.access_token) {
+        localStorage.setItem('directus_access_token', result.access_token)
+        localStorage.setItem('directus_refresh_token', result.refresh_token)
+        localStorage.setItem('directus_token_expires', result.expires.toString())
+      }
+      
+      return { data: result, error: null }
+    } catch (error: any) {
+      return { data: null, error: error.message }
+    }
+  },
+
+  // Sign out
+  async signOut() {
+    try {
+      await directus.logout()
+      
+      // Clear stored tokens
+      localStorage.removeItem('directus_access_token')
+      localStorage.removeItem('directus_refresh_token')
+      localStorage.removeItem('directus_token_expires')
+      
+      return { error: null }
+    } catch (error: any) {
+      return { error: error.message }
+    }
+  },
+
+  // Get current user with enhanced data fetching
+  async getCurrentUser() {
+    try {
+      const user = await directus.request(readMe())
+      
+      // Store user data in localStorage for persistence
+      if (user) {
+        localStorage.setItem('directus_user', JSON.stringify(user))
+        localStorage.setItem('directus_user_timestamp', Date.now().toString())
+      }
+      
+      return { user, error: null }
+    } catch (error: any) {
+      return { user: null, error: error.message }
+    }
+  },
+
+  // Refresh token
+  async refreshToken() {
+    try {
+      const result = await directus.refresh()
+      
+      // Update stored tokens
+      if (result.access_token) {
+        localStorage.setItem('directus_access_token', result.access_token)
+        localStorage.setItem('directus_refresh_token', result.refresh_token)
+        localStorage.setItem('directus_token_expires', result.expires.toString())
+      }
+      
+      return { data: result, error: null }
+    } catch (error: any) {
+      return { data: null, error: error.message }
+    }
+  },
+
+  // Update user profile
+  async updateProfile(userId: string, updates: {
+    first_name?: string
+    last_name?: string
+    avatar?: string
+  }) {
+    try {
+      const user = await directus.request(updateUser(userId, updates))
+      
+      // Update stored user data
+      if (user) {
+        localStorage.setItem('directus_user', JSON.stringify(user))
+        localStorage.setItem('directus_user_timestamp', Date.now().toString())
+      }
+      
+      return { data: user, error: null }
+    } catch (error: any) {
+      return { data: null, error: error.message }
+    }
+  },
+
+  // Delete user
+  async deleteUser(userId: string) {
+    try {
+      await directus.request(deleteUser(userId))
+      return { error: null }
+    } catch (error: any) {
+      return { error: error.message }
+    }
+  },
+
+  // Check if user is authenticated
+  async isAuthenticated() {
+    try {
+      const { user } = await this.getCurrentUser()
+      return !!user
+    } catch {
+      return false
+    }
+  },
+
+  // Load user from localStorage if available
+  loadPersistedUser(): DirectusUser | null {
+    try {
+      const storedUser = localStorage.getItem('directus_user')
+      const timestamp = localStorage.getItem('directus_user_timestamp')
+      
+      if (storedUser && timestamp) {
+        const userData = JSON.parse(storedUser)
+        const authTime = parseInt(timestamp)
+        
+        // Check if user data is less than 24 hours old
+        if (Date.now() - authTime < 24 * 60 * 60 * 1000) {
+          return userData
+        } else {
+          // Clear expired data
+          localStorage.removeItem('directus_user')
+          localStorage.removeItem('directus_user_timestamp')
         }
-    }));
-    return response as PwaStylist;
+      }
+    } catch (error) {
+      console.error("Error loading persisted user:", error)
+      // Clear corrupted data
+      localStorage.removeItem('directus_user')
+      localStorage.removeItem('directus_user_timestamp')
+    }
+    return null
+  },
+
+  // Check if tokens are valid
+  isTokenValid(): boolean {
+    try {
+      const expires = localStorage.getItem('directus_token_expires')
+      if (expires) {
+        const expiryTime = parseInt(expires)
+        return Date.now() < expiryTime
+      }
   } catch (error) {
-    console.error('Error creating stylist:', error);
-    throw error;
+      console.error("Error checking token validity:", error)
+    }
+    return false
+  },
+
+  // Initialize auth state from stored data
+  async initializeAuth() {
+    try {
+      // First try to load from localStorage
+      const persistedUser = this.loadPersistedUser()
+      if (persistedUser && this.isTokenValid()) {
+        return { user: persistedUser, error: null }
+      }
+
+      // If no valid persisted data, try to get current user
+      const { user, error } = await this.getCurrentUser()
+      if (user && !error) {
+        return { user, error: null }
+      }
+
+      return { user: null, error: error || 'No authenticated user' }
+    } catch (error: any) {
+      return { user: null, error: error.message }
+    }
   }
 }
+
+export default directus

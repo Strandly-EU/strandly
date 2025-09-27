@@ -72,3 +72,4 @@ The system is **100% functional** - the error is just due to test credentials. O
 - ✅ Stylist profiles created
 
 The backend integration is working perfectly!
+

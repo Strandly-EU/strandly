@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useHybridAuth } from "@/contexts/HybridAuthContext";
+import { useAuth } from "@/contexts/FinalAuthContext";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -24,14 +24,14 @@ import {
 } from "lucide-react";
 
 export const UserMenu = () => {
-  const { user, signOut } = useHybridAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
 
 
 
-  const handleLogout = () => {
-    signOut();
+  const handleLogout = async () => {
+    await logout();
     navigate("/");
     setIsOpen(false);
   };
@@ -50,14 +50,21 @@ export const UserMenu = () => {
 
   if (!user) {
     return (
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" asChild>
-          <Link to="/login" className="font-body">
+      <div className="flex items-center gap-3">
+        <Button 
+          variant="ghost" 
+          asChild
+          className="font-body text-cocoa-brown/80 hover:text-cocoa-brown hover:bg-cocoa-brown/5 border border-transparent hover:border-cocoa-brown/20 transition-all duration-200"
+        >
+          <Link to="/login">
             Sign In
           </Link>
         </Button>
-        <Button asChild>
-          <Link to="/signup" className="font-body">
+        <Button 
+          asChild
+          className="font-body bg-cocoa-brown hover:bg-cocoa-brown/90 text-white transition-all duration-200 shadow-sm hover:shadow-md"
+        >
+          <Link to="/signup">
             Sign Up
           </Link>
         </Button>
@@ -70,54 +77,71 @@ export const UserMenu = () => {
   return (
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="relative h-10 w-auto px-2 hover:bg-muted/50">
-          <div className="flex items-center gap-2">
-            <Avatar className="h-8 w-8">
+        <Button 
+          variant="ghost" 
+          className="relative h-12 w-auto px-3 py-2 hover:bg-cocoa-brown/5 transition-all duration-200 border border-transparent hover:border-cocoa-brown/20 rounded-lg"
+        >
+          <div className="flex items-center gap-3">
+            <Avatar className="h-9 w-9 ring-2 ring-cocoa-brown/10">
               <AvatarImage src={user.avatar} alt={`${user.firstName} ${user.lastName}`} />
-              <AvatarFallback className="text-xs font-body">
+              <AvatarFallback className="text-sm font-semibold bg-cocoa-brown text-white">
                 {getInitials(user.firstName, user.lastName)}
               </AvatarFallback>
             </Avatar>
-            <div className="hidden sm:block text-left">
-              <p className="text-sm font-medium text-foreground font-body">
+            <div className="hidden sm:block text-left min-w-0 flex-1">
+              <p className="text-sm font-semibold text-cocoa-brown font-body truncate">
                 {user.firstName} {user.lastName}
               </p>
-              <div className="flex items-center gap-1">
-                <UserTypeIcon className="h-3 w-3 text-muted-foreground" />
-                <span className="text-xs text-muted-foreground font-body capitalize">
+              <div className="flex items-center gap-1.5">
+                <UserTypeIcon className="h-3.5 w-3.5 text-cocoa-brown/70" />
+                <span className="text-xs font-medium text-cocoa-brown/70 font-body capitalize">
                   {user.userType}
                 </span>
                 {!user.isVerified && (
-                  <Badge variant="outline" className="text-xs px-1 py-0 h-4">
+                  <Badge variant="outline" className="text-xs px-1.5 py-0.5 h-5 text-cocoa-brown/70 border-cocoa-brown/30">
                     Unverified
                   </Badge>
                 )}
               </div>
             </div>
-            <ChevronDown className="h-4 w-4 text-muted-foreground" />
+            <ChevronDown className="h-4 w-4 text-cocoa-brown/60 transition-transform duration-200" />
           </div>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-56" align="end">
-        <DropdownMenuLabel className="font-body">
-          <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">
-              {user.firstName} {user.lastName}
-            </p>
-            <p className="text-xs leading-none text-muted-foreground">
-              {user.email}
-            </p>
+      <DropdownMenuContent className="w-64" align="end" sideOffset={8}>
+        <DropdownMenuLabel className="font-body p-4">
+          <div className="flex items-center gap-3">
+            <Avatar className="h-10 w-10 ring-2 ring-cocoa-brown/10">
+              <AvatarImage src={user.avatar} alt={`${user.firstName} ${user.lastName}`} />
+              <AvatarFallback className="text-sm font-semibold bg-cocoa-brown text-white">
+                {getInitials(user.firstName, user.lastName)}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col space-y-1 min-w-0 flex-1">
+              <p className="text-sm font-semibold leading-none text-cocoa-brown truncate">
+                {user.firstName} {user.lastName}
+              </p>
+              <p className="text-xs leading-none text-cocoa-brown/60 truncate">
+                {user.email}
+              </p>
+              <div className="flex items-center gap-1.5">
+                <UserTypeIcon className="h-3 w-3 text-cocoa-brown/60" />
+                <span className="text-xs font-medium text-cocoa-brown/60 capitalize">
+                  {user.userType}
+                </span>
+              </div>
+            </div>
           </div>
         </DropdownMenuLabel>
-        <DropdownMenuSeparator />
+        <DropdownMenuSeparator className="bg-cocoa-brown/10" />
         
         {/* Dashboard Link */}
-        <DropdownMenuItem asChild>
+        <DropdownMenuItem asChild className="hover:bg-cocoa-brown/5 focus:bg-cocoa-brown/5">
           <Link 
-            to={user.userType === "stylist" ? "/stylist/dashboard" : "/client/dashboard"}
-            className="font-body"
+            to="/"
+            className="font-body text-cocoa-brown/80 hover:text-cocoa-brown"
           >
-            <User className="mr-2 h-4 w-4" />
+            <User className="mr-3 h-4 w-4 text-cocoa-brown/60" />
             Dashboard
           </Link>
         </DropdownMenuItem>
@@ -125,57 +149,61 @@ export const UserMenu = () => {
         {/* User Type Specific Links */}
         {user.userType === "stylist" ? (
           <>
-            <DropdownMenuItem asChild>
-              <Link to="/stylist/profile" className="font-body">
-                <Scissors className="mr-2 h-4 w-4" />
+            <DropdownMenuItem asChild className="hover:bg-cocoa-brown/5 focus:bg-cocoa-brown/5">
+              <Link to="/profile" className="font-body text-cocoa-brown/80 hover:text-cocoa-brown">
+                <Scissors className="mr-3 h-4 w-4 text-cocoa-brown/60" />
                 My Profile
               </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link to="/stylist/bookings" className="font-body">
-                <Calendar className="mr-2 h-4 w-4" />
+            <DropdownMenuItem asChild className="hover:bg-cocoa-brown/5 focus:bg-cocoa-brown/5">
+              <Link to="/bookings" className="font-body text-cocoa-brown/80 hover:text-cocoa-brown">
+                <Calendar className="mr-3 h-4 w-4 text-cocoa-brown/60" />
                 My Bookings
               </Link>
             </DropdownMenuItem>
           </>
         ) : (
           <>
-            <DropdownMenuItem asChild>
-              <Link to="/client/favorites" className="font-body">
-                <Heart className="mr-2 h-4 w-4" />
+            <DropdownMenuItem asChild className="hover:bg-cocoa-brown/5 focus:bg-cocoa-brown/5">
+              <Link to="/client/favorites" className="font-body text-cocoa-brown/80 hover:text-cocoa-brown">
+                <Heart className="mr-3 h-4 w-4 text-cocoa-brown/60" />
                 Favorites
               </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link to="/client/bookings" className="font-body">
-                <Calendar className="mr-2 h-4 w-4" />
+            <DropdownMenuItem asChild className="hover:bg-cocoa-brown/5 focus:bg-cocoa-brown/5">
+              <Link to="/bookings" className="font-body text-cocoa-brown/80 hover:text-cocoa-brown">
+                <Calendar className="mr-3 h-4 w-4 text-cocoa-brown/60" />
                 My Bookings
               </Link>
             </DropdownMenuItem>
           </>
         )}
 
-        <DropdownMenuSeparator />
+        <DropdownMenuSeparator className="bg-cocoa-brown/10" />
         
         {/* Settings */}
-        <DropdownMenuItem asChild>
-          <Link to="/settings" className="font-body">
-            <Settings className="mr-2 h-4 w-4" />
+        <DropdownMenuItem asChild className="hover:bg-cocoa-brown/5 focus:bg-cocoa-brown/5">
+          <Link to="/settings" className="font-body text-cocoa-brown/80 hover:text-cocoa-brown">
+            <Settings className="mr-3 h-4 w-4 text-cocoa-brown/60" />
             Settings
           </Link>
         </DropdownMenuItem>
 
-        <DropdownMenuSeparator />
+        <DropdownMenuSeparator className="bg-cocoa-brown/10" />
         
         {/* Logout */}
-        <DropdownMenuItem onClick={handleLogout} className="font-body text-red-600 focus:text-red-600">
-          <LogOut className="mr-2 h-4 w-4" />
+        <DropdownMenuItem 
+          onClick={handleLogout} 
+          className="font-body text-red-600 hover:text-red-700 hover:bg-red-50 focus:text-red-700 focus:bg-red-50"
+        >
+          <LogOut className="mr-3 h-4 w-4" />
           Log out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 };
+
 
 
 

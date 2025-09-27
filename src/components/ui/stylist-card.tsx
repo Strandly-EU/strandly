@@ -10,6 +10,10 @@ import BookingButton from "@/components/booking/BookingButton";
 export interface Stylist {
   id: number;
   name?: string;
+  profile?: {
+    first_name?: string;
+    last_name?: string;
+  };
   location?: string;
   rating?: number;
   image?: string;
@@ -68,12 +72,29 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
       >
         {/* Image Container */}
         <div className="relative h-64 w-full overflow-hidden">
-          {stylist.image ? (
-            <img
-              src={stylist.image}
-              alt={`${stylist.name || `Stylist ${stylist.id}`} - Professional Stylist`}
-              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 rounded-t-3xl"
-            />
+          {stylist.image && stylist.image.trim() ? (
+            <>
+              <img
+                src={stylist.image}
+                alt={`${stylist.name || `Stylist ${stylist.id}`} - Professional Stylist`}
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 rounded-t-3xl"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                  const nextElement = e.currentTarget.nextElementSibling as HTMLElement;
+                  if (nextElement) {
+                    nextElement.style.display = 'flex';
+                  }
+                }}
+              />
+              <div className="w-full h-full bg-gradient-to-br from-warm-white to-warm-beige flex items-center justify-center hidden">
+                <div className="text-center text-muted-foreground">
+                  <div className="w-16 h-16 bg-cocoa-brown/10 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <span className="text-2xl font-display text-cocoa-brown">S</span>
+                  </div>
+                  <p className="font-body text-sm">Stylist Photo</p>
+                </div>
+              </div>
+            </>
           ) : (
             <div className="w-full h-full bg-gradient-to-br from-warm-white to-warm-beige flex items-center justify-center">
               <div className="text-center text-muted-foreground">
@@ -124,7 +145,10 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
           {/* Name and Rating */}
           <div className="flex items-start justify-between">
             <h3 className="font-display text-xl font-semibold text-foreground truncate flex-1">
-              {stylist.name || `Stylist ${stylist.id}`}
+              {stylist.name || (stylist.profile ? 
+                `${stylist.profile.first_name || ''} ${stylist.profile.last_name || ''}`.trim() : 
+                `Stylist ${stylist.id}`
+              )}
             </h3>
             {stylist.rating && (
               <div className="flex items-center gap-1 ml-2">

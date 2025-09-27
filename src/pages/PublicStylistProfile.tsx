@@ -395,3 +395,4 @@ const PublicStylistProfile = () => {
 };
 
 export default PublicStylistProfile;
+

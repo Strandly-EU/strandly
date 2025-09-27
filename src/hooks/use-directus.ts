@@ -58,15 +58,8 @@ export const usePwaStylistWithProfile = (id: string) =>
     queryFn: async () => {
       const stylist = await directusApi.fetchStylist(id);
       
-      if (!stylist || !stylist.profile) return stylist;
-      
-      // Fetch user data for the profile
-      const user = await directusApi.fetchUser(stylist.profile);
-      
-      return {
-        ...stylist,
-        profile: user
-      };
+      // Return stylist as-is (profile data is already included in stylist data)
+      return stylist;
     },
     enabled: !!id,
     staleTime: 10 * 60 * 1000,
@@ -121,24 +114,16 @@ export const usePwaStylistsWithProfiles = () =>
     queryFn: async () => {
       const stylists = await directusApi.fetchStylists();
       
-      // Extract unique profile IDs
-      const profileIds = [...new Set(stylists.map(s => s.profile).filter(Boolean))];
-      
       // Extract unique skill IDs from all stylists
       const skillIds = [...new Set(stylists.flatMap(s => s.skills || []))];
-      
-      // Fetch user data for all profiles
-      const users = profileIds.length > 0 ? await directusApi.fetchUsers(profileIds) : [];
-      const userMap = new Map(users.map(u => [u.id, u]));
       
       // Fetch skill data for all skills
       const skills = skillIds.length > 0 ? await directusApi.fetchSkillsByIds(skillIds) : [];
       const skillMap = new Map(skills.map(s => [s.id, s]));
       
-      // Combine stylist data with user and skill data
+      // Return stylists with skill data (profile data is already included in stylist data)
       return stylists.map(stylist => ({
         ...stylist,
-        profile: stylist.profile ? userMap.get(stylist.profile) : null,
         skills: stylist.skills?.map(skillId => skillMap.get(skillId)?.name || skillId).filter(Boolean) || []
       }));
     },
@@ -151,20 +136,8 @@ export const usePwaFeaturedStylistsWithProfiles = () =>
     queryFn: async () => {
       const stylists = await directusApi.fetchFeaturedStylists();
       
-      // Extract unique profile IDs
-      const profileIds = [...new Set(stylists.map(s => s.profile).filter(Boolean))];
-      
-      if (profileIds.length === 0) return stylists;
-      
-      // Fetch user data for all profiles
-      const users = await directusApi.fetchUsers(profileIds);
-      const userMap = new Map(users.map(u => [u.id, u]));
-      
-      // Combine stylist data with user data
-      return stylists.map(stylist => ({
-        ...stylist,
-        profile: stylist.profile ? userMap.get(stylist.profile) : null
-      }));
+      // Return stylists as-is (profile data is already included in stylist data)
+      return stylists;
     },
     staleTime: 5 * 60 * 1000,
   });

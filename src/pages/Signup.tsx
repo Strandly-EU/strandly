@@ -4,8 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Scissors, User, ArrowLeft, CheckCircle } from "lucide-react";
-import { useHybridAuth } from "@/contexts/HybridAuthContext";
+import { useAuth } from "@/contexts/FinalAuthContext";
 import { useToastSimple } from "@/hooks/use-toast-simple";
+import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 
 const Signup = () => {
   const [userType, setUserType] = useState<"stylist" | "client" | null>(null);
@@ -143,7 +144,7 @@ const Signup = () => {
 
 // Stylist Signup Component
 const StylistSignup = ({ onBack }: { onBack: () => void }) => {
-  const { signUp } = useHybridAuth();
+  const { register } = useAuth();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     firstName: "",
@@ -188,9 +189,11 @@ const StylistSignup = ({ onBack }: { onBack: () => void }) => {
     }
 
     try {
-      await signUp(formData.email, formData.password, {
+      await register({
         firstName: formData.firstName,
         lastName: formData.lastName,
+        email: formData.email,
+        password: formData.password,
         userType: "stylist",
         phone: formData.phone,
         location: formData.location,
@@ -199,8 +202,8 @@ const StylistSignup = ({ onBack }: { onBack: () => void }) => {
         bio: formData.bio,
       });
       
-      // Redirect to stylist dashboard
-      navigate("/stylist/dashboard");
+      // Redirect to login after successful signup
+      navigate("/login");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed");
     } finally {
@@ -434,6 +437,26 @@ const StylistSignup = ({ onBack }: { onBack: () => void }) => {
                 </Button>
               </div>
             </form>
+
+            {/* Google Sign-In */}
+            <div className="mt-6">
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-border/30" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-background px-2 text-muted-foreground font-body">Or continue with</span>
+                </div>
+              </div>
+              
+              <div className="mt-4">
+                <GoogleSignInButton 
+                  onSuccess={() => navigate('/')}
+                  onError={(error) => toastNotifications.showError('Google sign-in failed', error)}
+                  className="w-full"
+                />
+              </div>
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -443,7 +466,7 @@ const StylistSignup = ({ onBack }: { onBack: () => void }) => {
 
 // Client Signup Component
 const ClientSignup = ({ onBack }: { onBack: () => void }) => {
-  const { signUp } = useHybridAuth();
+  const { register } = useAuth();
   const navigate = useNavigate();
   const toastNotifications = useToastSimple();
   const [formData, setFormData] = useState({
@@ -475,53 +498,42 @@ const ClientSignup = ({ onBack }: { onBack: () => void }) => {
     }));
   };
 
-  const validateForm = () => {
-    const errors: string[] = [];
-    
-    if (!formData.firstName.trim()) {
-      errors.push("First name is required");
-      toastNotifications.showError("First name is required");
-    }
-    
-    if (!formData.lastName.trim()) {
-      errors.push("Last name is required");
-      toastNotifications.showError("Last name is required");
-    }
-    
-    if (!formData.email.trim()) {
-      errors.push("Email is required");
-      toastNotifications.showError("Email is required");
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      errors.push("Please enter a valid email address");
-      toastNotifications.showError("Please enter a valid email address");
-    }
-    
-    if (!formData.password) {
-      errors.push("Password is required");
-      toastNotifications.showError("Password is required");
-    } else if (formData.password.length < 6) {
-      errors.push("Password must be at least 6 characters");
-      toastNotifications.showError("Password must be at least 6 characters");
-    }
-    
-    if (formData.password !== formData.confirmPassword) {
-      errors.push("Passwords do not match");
-      toastNotifications.showError("Passwords do not match");
-    }
-    
-    if (!formData.location.trim()) {
-      errors.push("Location is required");
-      toastNotifications.showError("Location is required");
-    }
-    
-    return errors.length === 0;
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!validateForm()) {
-      toastNotifications.showError("Please fix the errors above before submitting.");
+    const errors: string[] = [];
+    
+    if (!formData.firstName.trim()) {
+      errors.push("First name is required");
+    }
+    
+    if (!formData.lastName.trim()) {
+      errors.push("Last name is required");
+    }
+    
+    if (!formData.email.trim()) {
+      errors.push("Email is required");
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      errors.push("Please enter a valid email address");
+    }
+    
+    if (!formData.password) {
+      errors.push("Password is required");
+    } else if (formData.password.length < 6) {
+      errors.push("Password must be at least 6 characters");
+    }
+    
+    if (formData.password !== formData.confirmPassword) {
+      errors.push("Passwords do not match");
+    }
+    
+    if (!formData.location.trim()) {
+      errors.push("Location is required");
+    }
+    
+    if (errors.length > 0) {
+      setError(errors.join(". "));
       return;
     }
     
@@ -529,9 +541,11 @@ const ClientSignup = ({ onBack }: { onBack: () => void }) => {
     setError("");
 
     try {
-      await signUp(formData.email, formData.password, {
+      await register({
         firstName: formData.firstName,
         lastName: formData.lastName,
+        email: formData.email,
+        password: formData.password,
         userType: "client",
         phone: formData.phone,
         location: formData.location,
@@ -539,8 +553,8 @@ const ClientSignup = ({ onBack }: { onBack: () => void }) => {
         preferredServices: formData.preferredServices,
       });
       
-      // Redirect to client dashboard
-      navigate("/client/dashboard");
+      // Redirect to login after successful signup
+      navigate("/login");
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "Registration failed";
       setError(errorMessage);
@@ -768,6 +782,26 @@ const ClientSignup = ({ onBack }: { onBack: () => void }) => {
                 </Button>
               </div>
             </form>
+
+            {/* Google Sign-In */}
+            <div className="mt-6">
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-border/30" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-background px-2 text-muted-foreground font-body">Or continue with</span>
+                </div>
+              </div>
+              
+              <div className="mt-4">
+                <GoogleSignInButton 
+                  onSuccess={() => navigate('/')}
+                  onError={(error) => toastNotifications.showError('Google sign-in failed', error)}
+                  className="w-full"
+                />
+              </div>
+            </div>
           </CardContent>
         </Card>
       </div>

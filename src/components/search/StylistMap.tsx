@@ -4,11 +4,11 @@ import { GoogleMap, useJsApiLoader, Marker } from "@react-google-maps/api";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Star, MapPin, Navigation, Plus, Minus, X, User, ChevronDown, ChevronUp, Clock, Phone, Instagram, Globe, MapPinIcon } from "lucide-react";
+import { Star, MapPin, X, User, ChevronDown, ChevronUp, Clock, Phone, Instagram, Globe } from "lucide-react";
 import { usePwaStylistsWithProfiles } from "@/hooks/use-directus";
-import { toAssetUrl } from "@/lib/directus";
+import { getDirectusAssetUrl } from "@/lib/directus-blog";
 import { MapThemeToggle } from "@/components/map/MapThemeToggle";
-import { mapThemes, MapTheme, getDefaultTheme, getMapTypeId } from "@/lib/mapThemes";
+import { MapTheme, getDefaultTheme, getMapTypeId } from "@/lib/mapThemes";
 import { useLocation } from "@/hooks/use-location";
 import { type StylistWithDistance } from "@/lib/geolocation";
 
@@ -18,7 +18,7 @@ const containerStyle = {
 };
 
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "AIzaSyAKma4mB16ubJ0xlmcqfVLr_JLZE44PIu4";
-const LIBRARIES = ['places'] as const;
+const LIBRARIES: ("places")[] = ['places'];
 
 console.log("🔑 StylistMap - API Key:", API_KEY);
 console.log("🔑 StylistMap - Env var:", import.meta.env.VITE_GOOGLE_MAPS_API_KEY);
@@ -27,10 +27,10 @@ export const StylistMap = () => {
   const navigate = useNavigate();
   const [selectedStylist, setSelectedStylist] = useState<number | null>(null);
   const [expandedCard, setExpandedCard] = useState<number | null>(null);
-  const [map, setMap] = useState(null);
+  const [map, setMap] = useState<google.maps.Map | null>(null);
   const [currentTheme, setCurrentTheme] = useState<MapTheme>(getDefaultTheme());
   const { data: stylists, isLoading, isError } = usePwaStylistsWithProfiles();
-  const { userLocation, isLoading: isLocationLoading, error: locationError, calculateDistances } = useLocation();
+  const { userLocation, calculateDistances } = useLocation();
   const [stylistsWithDistance, setStylistsWithDistance] = useState<StylistWithDistance[]>([]);
 
   useEffect(() => {
@@ -40,7 +40,7 @@ export const StylistMap = () => {
     console.log("🗺️ StylistMap - Is Error:", isError);
     
     if (stylists) {
-      console.log("🗺️ StylistMap - Stylist locations:", stylists.map(s => ({
+      console.log("🗺️ StylistMap - Stylist locations:", stylists.map((s: any) => ({
         id: s.id,
         name: s.name,
         lat: s.location_latitude,
@@ -54,8 +54,8 @@ export const StylistMap = () => {
   useEffect(() => {
     if (stylists && userLocation) {
       const stylistLocations = stylists
-        .filter(s => s.location_latitude && s.location_longitude)
-        .map(s => ({
+        .filter((s: any) => s.location_latitude && s.location_longitude)
+        .map((s: any) => ({
           id: s.id,
           latitude: parseFloat(s.location_latitude),
           longitude: parseFloat(s.location_longitude),
@@ -84,11 +84,11 @@ export const StylistMap = () => {
     }
   }, [loadError]);
 
-  const onLoad = useCallback(function callback(map) {
+  const onLoad = useCallback(function callback(map: google.maps.Map) {
     setMap(map);
   }, []);
 
-  const onUnmount = useCallback(function callback(map) {
+  const onUnmount = useCallback(function callback() {
     setMap(null);
   }, []);
 
@@ -297,8 +297,7 @@ export const StylistMap = () => {
           disableDefaultUI: false,
           zoomControl: true,
           zoomControlOptions: {
-            position: google.maps.ControlPosition.BOTTOM_RIGHT,
-            style: google.maps.ZoomControlStyle.SMALL
+            position: google.maps.ControlPosition.BOTTOM_RIGHT
           },
           mapTypeControl: false,
           scaleControl: false,
@@ -306,11 +305,10 @@ export const StylistMap = () => {
           rotateControl: false,
           fullscreenControl: false,
           panControl: false,
-          overviewMapControl: false,
           gestureHandling: 'greedy'
         }}
       >
-        {stylists && stylists.map((stylist) => {
+        {stylists && stylists.map((stylist: any) => {
           // Use stylist coordinates if available, otherwise use default London coordinates
           const lat = parseFloat(stylist.location_latitude) || 51.5074;
           const lng = parseFloat(stylist.location_longitude) || -0.1278;
@@ -338,7 +336,7 @@ export const StylistMap = () => {
         })}
 
         {selectedStylist && (() => {
-            const stylist = stylists.find(s => s.id === selectedStylist);
+            const stylist = stylists.find((s: any) => s.id === selectedStylist);
             if (!stylist) return null;
             
             // Get stylist name from profile
@@ -347,7 +345,7 @@ export const StylistMap = () => {
               : stylist.profile?.first_name || stylist.profile?.last_name || 'Professional Stylist';
             
             // Get profile image or create fallback
-            const profileImage = toAssetUrl(stylist.profile?.avatar);
+            const profileImage = getDirectusAssetUrl(stylist.profile?.avatar);
             const hasProfileImage = profileImage && profileImage !== 'null' && profileImage !== '';
             
             // Get location info
@@ -380,7 +378,10 @@ export const StylistMap = () => {
                           className="w-20 h-20 rounded-2xl object-cover border-2 border-[#4B2E2B]/20 shadow-lg"
                           onError={(e) => {
                             e.currentTarget.style.display = 'none';
-                            e.currentTarget.nextElementSibling.style.display = 'flex';
+                            const nextElement = e.currentTarget.nextElementSibling as HTMLElement;
+                            if (nextElement) {
+                              nextElement.style.display = 'flex';
+                            }
                           }}
                         />
                       ) : null}
@@ -496,8 +497,8 @@ export const StylistMap = () => {
                                   <div key={day} className="flex justify-between">
                                     <span className="capitalize text-[#4B2E2B]/70">{day}:</span>
                                     <span className="text-[#4B2E2B]/80">
-                                      {typeof hours === 'object' && hours.start && hours.end 
-                                        ? `${hours.start}-${hours.end}`
+                                      {typeof hours === 'object' && hours && 'start' in hours && 'end' in hours
+                                        ? `${(hours as any).start}-${(hours as any).end}`
                                         : 'Closed'
                                       }
                                     </span>
@@ -549,7 +550,7 @@ export const StylistMap = () => {
                             <div className="mb-4">
                               <h4 className="text-sm font-semibold text-[#4B2E2B] mb-2">Skills</h4>
                               <div className="flex flex-wrap gap-1">
-                                {stylist.skills.slice(0, 5).map((skill, index) => (
+                                {stylist.skills.slice(0, 5).map((skill: any, index: number) => (
                                   <Badge 
                                     key={index}
                                     variant="secondary" 

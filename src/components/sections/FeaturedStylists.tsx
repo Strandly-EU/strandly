@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { usePwaFeaturedStylistsWithProfiles } from "@/hooks/use-directus";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { LoadingSpinner, LoadingGrid, ErrorState } from "@/components/ui/loading-spinner";
-import { toAssetUrl } from "@/lib/directus";
+import { getDirectusAssetUrl } from "@/lib/directus-blog";
 
 export const FeaturedStylists = () => {
   const handleBookNow = (stylist: Stylist) => {
@@ -40,8 +40,8 @@ export const FeaturedStylists = () => {
 
   const data: Stylist[] = apiStylists.map((s: any) => {
     const fullName = s?.profile ? [s.profile.first_name, s.profile.last_name].filter(Boolean).join(" ") : undefined;
-    const profileImage = toAssetUrl(s?.profile?.avatar);
-    const coverImage = toAssetUrl(s?.cover_image);
+    const profileImage = getDirectusAssetUrl(s?.profile?.avatar);
+    const coverImage = getDirectusAssetUrl(s?.cover_image);
     const services = mapServiceGroupsToServices(s.service_group_order);
     
     // Debug logging

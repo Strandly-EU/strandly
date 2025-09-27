@@ -1,5 +1,7 @@
 import { useParams } from "react-router-dom";
-import { usePwaStylistWithProfile, usePwaServices, usePwaReviews, usePwaSkills } from "@/hooks/use-directus";
+import { usePwaStylistWithProfile, usePwaReviews, usePwaSkills } from "@/hooks/use-directus";
+import { directusApi } from "@/lib/directus";
+import { useQuery } from "@tanstack/react-query";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -8,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MapPin, Phone, Instagram, Facebook, Globe, MessageSquare, Star, Clock, Euro, Tag, Award, ThumbsUp, Loader2, Image as ImageIcon } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { toAssetUrl } from "@/lib/directus";
+import { getDirectusAssetUrl } from "@/lib/directus-blog";
 import BookingButton from "@/components/booking/BookingButton";
 import { Service } from "@/components/booking/BookingModal";
 import PortfolioGallery from "@/components/portfolio/PortfolioGallery";
@@ -19,24 +21,34 @@ import { StylistLocationMap } from "@/components/search/StylistLocationMap";
 export default function StylistProfile() {
   const { id } = useParams<{ id: string }>();
   const { data: stylist, isLoading: isLoadingStylist, isError: isErrorStylist, error: stylistError } = usePwaStylistWithProfile(id || '');
-  const { data: services, isLoading: isLoadingServices } = usePwaServices(id || '');
   const { data: reviews, isLoading: isLoadingReviews } = usePwaReviews(id || '');
 
-  const skillIds = stylist?.skills;
-  const { data: skills } = usePwaSkills(skillIds);
+  // Fetch services using skill IDs from stylist data
+  const { data: stylistServices, isLoading: isLoadingServices } = useQuery({
+    queryKey: ["stylist-services", id, stylist?.skills],
+    queryFn: async () => {
+      if (!stylist?.skills || !Array.isArray(stylist.skills) || stylist.skills.length === 0) return [];
+      
+      // Fetch services using the skill IDs
+      const services = await directusApi.fetchSkillsByIds(stylist.skills);
+      return services;
+    },
+    enabled: !!stylist?.skills && Array.isArray(stylist.skills) && stylist.skills.length > 0,
+    staleTime: 5 * 60 * 1000,
+  });
 
-  // Convert API services to Service interface format
-  const convertToServices = (apiServices: any[]): Service[] => {
-    return apiServices.map(service => ({
+  // Convert services data to Service interface format
+  const convertToServices = (servicesData: any[]): Service[] => {
+    return servicesData.map(service => ({
       id: String(service.id),
       name: service.name,
-      price: service.price || 0,
-      duration: service.duration_minutes || 60,
-      description: service.description
+      price: service.price || 'Contact for pricing',
+      duration: 60, // Default duration
+      description: service.description || 'Professional styling service'
     }));
   };
 
-  const stylistServices = services ? convertToServices(services) : [];
+  const services = stylistServices ? convertToServices(stylistServices) : [];
 
   if (isLoadingStylist) {
     return (
@@ -76,7 +88,7 @@ export default function StylistProfile() {
   const stylistName = stylist?.profile ? [stylist.profile.first_name, stylist.profile.last_name].filter(Boolean).join(' ') : undefined;
   const stylistLocation = [stylist?.location_address, stylist?.location_city, stylist?.location_country].filter(Boolean).join(', ');
   const stylistRating = typeof (stylist as any)?.ratings === 'number' ? (stylist as any).ratings : undefined;
-  const stylistImage = toAssetUrl(stylist?.profile?.avatar) || toAssetUrl(stylist?.cover_image);
+  const stylistImage = getDirectusAssetUrl(stylist?.profile?.avatar) || getDirectusAssetUrl(stylist?.cover_image);
   const hasCoords = Boolean(stylist?.location_latitude && stylist?.location_longitude);
 
   // Contact preferred link: WhatsApp > booking_url > website > Instagram
@@ -101,7 +113,7 @@ export default function StylistProfile() {
         .map((p) => (typeof p === 'string' ? p : (p?.directus_files_id || p?.id || p?.file)))
         .filter(Boolean)
     : [];
-  const portfolioUrls = portfolioIds.map((fid) => toAssetUrl(fid)).filter(Boolean) as string[];
+  const portfolioUrls = portfolioIds.map((fid) => getDirectusAssetUrl(fid)).filter(Boolean) as string[];
 
   return (
     <div className="min-h-screen bg-background">
