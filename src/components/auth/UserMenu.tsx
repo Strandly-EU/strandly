@@ -31,9 +31,18 @@ export const UserMenu = () => {
 
 
   const handleLogout = async () => {
-    await logout();
-    navigate("/");
-    setIsOpen(false);
+    try {
+      console.log('🚪 UserMenu: Starting logout...');
+      await logout();
+      console.log('✅ UserMenu: Logout successful');
+      navigate("/");
+      setIsOpen(false);
+    } catch (error) {
+      console.error('❌ UserMenu: Logout failed:', error);
+      // Still navigate and close menu even if logout fails
+      navigate("/");
+      setIsOpen(false);
+    }
   };
 
   const getInitials = (firstName: string, lastName: string) => {

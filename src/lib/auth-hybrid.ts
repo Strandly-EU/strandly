@@ -195,9 +195,17 @@ export const hybridAuth = {
   async signOut() {
     try {
       console.log('🚪 Signing out user...');
+      console.log('🔍 Supabase client:', supabase);
+      console.log('🔍 Supabase URL:', supabase.supabaseUrl);
+      
+      // Check current user before signout
+      const { data: { user: currentUser } } = await supabase.auth.getUser();
+      console.log('🔍 Current user before signout:', currentUser);
       
       // Sign out from Supabase
       const { error } = await supabase.auth.signOut()
+      console.log('🔍 Supabase signout result:', { error });
+      
       if (error) {
         console.error('❌ Supabase signout error:', error);
         throw new Error(error.message)
