@@ -62,38 +62,51 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [refreshInterval, setRefreshInterval] = useState<NodeJS.Timeout | null>(null);
 
-  // Helper for same-site cookie-based requests
+  // Helper for same-site cookie-based requests with timeout
   const apiFetch = async <T,>(input: RequestInfo | URL, init?: RequestInit): Promise<T> => {
-    const res = await fetch(input, {
-      ...init,
-      credentials: "include",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-        ...(init?.headers || {}),
-      },
-    });
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
     
-    if (!res.ok) {
-      let errorMessage = `Request failed with ${res.status}`;
+    try {
+      const res = await fetch(input, {
+        ...init,
+        signal: controller.signal,
+        credentials: "include",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          ...(init?.headers || {}),
+        },
+      });
       
-      try {
-        const errorData = await res.json();
-        errorMessage = errorData.error || errorData.message || errorMessage;
-      } catch {
-        // If JSON parsing fails, try to get text
+      clearTimeout(timeoutId);
+      
+      if (!res.ok) {
+        let errorMessage = `Request failed with ${res.status}`;
+        
         try {
-          const text = await res.text();
-          errorMessage = text || errorMessage;
+          const errorData = await res.json();
+          errorMessage = errorData.error || errorData.message || errorMessage;
         } catch {
-          // Use default error message
+          try {
+            const text = await res.text();
+            errorMessage = text || errorMessage;
+          } catch {
+            // Use default error message
+          }
         }
+        
+        throw new Error(errorMessage);
       }
       
-      throw new Error(errorMessage);
+      return (await res.json()) as T;
+    } catch (error) {
+      clearTimeout(timeoutId);
+      if (error instanceof Error && error.name === 'AbortError') {
+        throw new Error('Request timeout - please try again');
+      }
+      throw error;
     }
-    
-    return (await res.json()) as T;
   };
 
   // Check for existing session on mount
@@ -117,34 +130,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           setUser(null);
         }
       } catch (error) {
-        // If token is invalid/expired, try to refresh it
-        if (error instanceof Error && error.message.includes('401')) {
-          try {
-            await apiFetch("/api/auth/refresh", { method: "POST" });
-            // Retry getting user data after refresh
-            const me = await apiFetch<any>("/api/users/me");
-            if (me && me.id) {
-              const mapped: User = {
-                id: String(me.id),
-                email: me.email || me.email_address || "",
-                firstName: me.first_name || me.firstName || me.profile?.first_name || "",
-                lastName: me.last_name || me.lastName || me.profile?.last_name || "",
-                userType: (me.role_key || me.role?.name || "client").toLowerCase().includes("stylist") ? "stylist" : "client",
-                avatar: me.avatar || me.profile?.avatar,
-                isVerified: Boolean(me.verified || me.isVerified),
-                createdAt: me.date_created || new Date().toISOString(),
-              };
-              setUser(mapped);
-            } else {
-              setUser(null);
-            }
-          } catch (refreshError) {
-            // If refresh also fails, clear user
-            setUser(null);
-          }
-        } else {
-          setUser(null);
-        }
+        // If token is invalid/expired, clear user immediately (no refresh attempt for faster UX)
+        setUser(null);
       } finally {
         setIsLoading(false);
       }
@@ -188,12 +175,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const login = async (email: string, password: string) => {
     setIsLoading(true);
     try {
+      // Login and get user data in one request
       const response = await apiFetch<{ user: any }>("/api/auth/login", { 
         method: "POST", 
         body: JSON.stringify({ email, password }) 
       });
       
-      // Map the user data from the response
+      // Immediately set user from login response to avoid additional API call
       const me = response.user;
       const mapped: User = {
         id: String(me.id),
@@ -207,7 +195,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       };
       setUser(mapped);
     } catch (error) {
-      // Re-throw the error with the actual message from the API
       throw error;
     } finally {
       setIsLoading(false);

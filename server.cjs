@@ -60,24 +60,40 @@ app.post('/api/auth/login', async (req, res) => {
     }
     
     const data = await response.json();
+    const accessToken = data.data.access_token;
+    
+    // Get user data immediately with the access token
+    const userResponse = await fetch(`${DIRECTUS_URL}/users/me`, {
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      }
+    });
+    
+    let userData = null;
+    if (userResponse.ok) {
+      const userResult = await userResponse.json();
+      userData = userResult.data;
+    }
     
     // Set cookies
     const isProduction = process.env.NODE_ENV === 'production';
-    res.cookie('directus_access_token', data.data.access_token, {
+    res.cookie('directus_access_token', accessToken, {
       httpOnly: true,
-      secure: isProduction, // Set to true in production with HTTPS
+      secure: isProduction,
       sameSite: 'strict',
       maxAge: 60 * 60 * 1000 // 1 hour
     });
     
     res.cookie('directus_refresh_token', data.data.refresh_token, {
       httpOnly: true,
-      secure: isProduction, // Set to true in production with HTTPS
+      secure: isProduction,
       sameSite: 'strict',
       maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
     });
     
-    res.json({ user: data.data });
+    // Return user data immediately to avoid additional client request
+    res.json({ user: userData || data.data });
   } catch (error) {
     console.error('Login error:', error);
     res.status(500).json({ error: 'Internal server error' });
