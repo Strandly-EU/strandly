@@ -106,6 +106,7 @@ export const UserMenu = () => {
   const UserTypeIcon = getUserTypeIcon(user.userType);
 
   return (
+    <>
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenuTrigger asChild>
         <Button 
@@ -286,6 +287,7 @@ export const UserMenu = () => {
         </DialogFooter>
       </DialogContent>
     </Dialog>
+    </>
   );
 };
 
