@@ -4,6 +4,7 @@ const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 8081;
+const E2E_SIM = process.env.E2E_SIM === '1' || process.env.NODE_ENV !== 'production';
 
 // Add JSON parsing middleware
 app.use(express.json());
@@ -42,9 +43,165 @@ const DIRECTUS_URL = process.env.VITE_DIRECTUS_URL || 'https://strandly.onrender
 const DIRECTUS_TOKEN = process.env.VITE_DIRECTUS_TOKEN || 'roMpGoZoOCwObs13v0SDx1UcjEMsIo3u';
 
 // Auth endpoints
+// Registration - creates a Directus user and, if stylist, a stylists profile
+app.post('/api/auth/register', async (req, res) => {
+  try {
+    const {
+      firstName,
+      lastName,
+      email,
+      password,
+      userType, // 'stylist' | 'client'
+      phone,
+      location,
+      specialties,
+      experience,
+      bio
+    } = req.body || {};
+
+    if (!firstName || !lastName || !email || !password || !userType) {
+      return res.status(400).json({ error: 'Missing required fields' });
+    }
+
+    // E2E simulation shortcuts
+    if (E2E_SIM && typeof email === 'string') {
+      if (email.includes('+slow')) {
+        // Simulate slow backend causing a client timeout (>10s)
+        await new Promise(resolve => setTimeout(resolve, 12000));
+      }
+      if (email.includes('+429')) {
+        res.set('Retry-After', '30');
+        return res.status(429).json({ error: 'Too many requests - please try again later' });
+      }
+      if (email.includes('+ok')) {
+        // Simulate instant success
+        return res.status(201).json({
+          user: {
+            id: 'e2e-user-id',
+            email,
+            first_name: firstName,
+            last_name: lastName,
+            role: userType,
+            status: 'active'
+          },
+          stylist: userType === 'stylist' ? { id: 'e2e-stylist-id' } : null
+        });
+      }
+    }
+
+    // Resolve role
+    // Prefer explicit stylist role id if known; otherwise try to find by name
+    let roleId = null;
+    try {
+      const rolesResp = await fetch(`${DIRECTUS_URL}/roles`, {
+        headers: { 'Authorization': `Bearer ${DIRECTUS_TOKEN}` }
+      });
+      if (rolesResp.ok) {
+        const rolesJson = await rolesResp.json();
+        const target = (rolesJson.data || []).find(r => {
+          if (!r || !r.name) return false;
+          const n = String(r.name).toLowerCase();
+          return userType === 'stylist' ? n.includes('stylist') : n.includes('client') || n.includes('public');
+        });
+        roleId = target?.id || null;
+      }
+    } catch (_) {
+      // ignore and fallback
+    }
+
+    // Fallback to previously created stylist role id if applicable
+    if (!roleId && userType === 'stylist') {
+      roleId = '6bc0f8e4-84b4-4225-a78d-d25d333f07de';
+    }
+
+    // 1) Create Directus user (admin token)
+    const createUserResp = await fetch(`${DIRECTUS_URL}/users`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        email,
+        password,
+        first_name: firstName,
+        last_name: lastName,
+        role: roleId || undefined,
+        status: 'active'
+      })
+    });
+
+    if (!createUserResp.ok) {
+      const errText = await createUserResp.text();
+      return res.status(400).json({ error: `Failed to create user: ${errText}` });
+    }
+
+    const createdUser = (await createUserResp.json()).data;
+
+    let stylistProfile = null;
+    if (userType === 'stylist') {
+      // Parse location "City, Country"
+      let location_city = null;
+      let location_country = null;
+      if (typeof location === 'string' && location.includes(',')) {
+        const parts = location.split(',');
+        location_city = parts[0].trim();
+        location_country = parts.slice(1).join(',').trim();
+      } else if (typeof location === 'string') {
+        location_city = location.trim();
+      }
+
+      const createStylistResp = await fetch(`${DIRECTUS_URL}/items/stylists`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          profile: createdUser.id,
+          user_id: createdUser.id,
+          head_line: bio ? undefined : null,
+          bio: bio || `${firstName} ${lastName} stylist`,
+          location_city,
+          location_country,
+          is_featured: false,
+          ratings: 5,
+          badges: Array.isArray(specialties) ? specialties : undefined,
+          service_group_order: Array.isArray(specialties) ? specialties : undefined
+        })
+      });
+
+      if (!createStylistResp.ok) {
+        const errText = await createStylistResp.text();
+        return res.status(400).json({ error: `Failed to create stylist profile: ${errText}` });
+      }
+      stylistProfile = (await createStylistResp.json()).data;
+    }
+
+    return res.json({ user: createdUser, stylist: stylistProfile });
+  } catch (error) {
+    console.error('Register error:', error);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body;
+    
+    // E2E simulation shortcuts
+    if (E2E_SIM && typeof email === 'string') {
+      if (email.includes('+slow')) {
+        await new Promise(resolve => setTimeout(resolve, 12000));
+      }
+      if (email.includes('+429')) {
+        res.set('Retry-After', '20');
+        return res.status(429).json({ error: 'Too many requests - please wait and try again' });
+      }
+      if (email.startsWith('invalid.') || email.includes('+invalid')) {
+        return res.status(401).json({ error: 'Invalid credentials' });
+      }
+    }
     
     const response = await fetch(`${DIRECTUS_URL}/auth/login`, {
       method: 'POST',

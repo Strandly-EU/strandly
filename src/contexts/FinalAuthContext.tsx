@@ -2,6 +2,66 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { useToastSimple } from "@/hooks/use-toast-simple";
 import { hybridAuth, HybridUser } from "@/lib/auth-hybrid";
 
+// Helper for same-site cookie-based requests with timeout
+const apiFetch = async <T,>(input: RequestInfo | URL, init?: RequestInit): Promise<T> => {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+  
+  try {
+    const res = await fetch(input, {
+      ...init,
+      signal: controller.signal,
+      credentials: "include",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        ...(init?.headers || {}),
+      },
+    });
+    
+    clearTimeout(timeoutId);
+    
+    if (!res.ok) {
+      let errorMessage = `Request failed with ${res.status}`;
+      // Provide friendly backoff message for rate limiting (429)
+      if (res.status === 429) {
+        const retryAfter = res.headers.get("retry-after");
+        const waitSeconds = retryAfter ? parseInt(retryAfter, 10) : undefined;
+        errorMessage = waitSeconds && !Number.isNaN(waitSeconds)
+          ? `Too many requests. Please wait ${waitSeconds} seconds and try again.`
+          : "Too many requests. Please slow down and try again shortly.";
+      }
+      
+      try {
+        const errorData = await res.json();
+        // Prefer explicit server message unless we already set a friendly 429 message
+        if (res.status !== 429) {
+          errorMessage = errorData.error || errorData.message || errorMessage;
+        }
+      } catch {
+        try {
+          const text = await res.text();
+          if (res.status !== 429) {
+            errorMessage = text || errorMessage;
+          }
+        } catch {
+          // Use default error message
+        }
+      }
+      
+      throw new Error(errorMessage);
+    }
+    
+    return (await res.json()) as T;
+  } catch (error) {
+    clearTimeout(timeoutId);
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new Error('Request timeout - please try again');
+    }
+    throw error;
+  }
+};
+
 export interface User {
   id: string;
   email: string;
@@ -173,30 +233,29 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           return;
         }
 
-        // If no persisted data, try to get current user from hybrid auth
-        console.log("🔍 Checking current user from hybrid auth...");
-        
-        // Add timeout to prevent hanging
-        const authTimeout = setTimeout(() => {
-          console.warn("⏰ Auth check timeout, setting user to null");
-          setUser(null);
-          setIsLoading(false);
-        }, 5000); // 5 second timeout
+        // If no persisted data, try to get current user from Directus
+        console.log("🔍 Checking current user from Directus...");
         
         try {
-          const { user: hybridUser, error } = await hybridAuth.getCurrentUser();
-          clearTimeout(authTimeout);
-          console.log("🔍 Hybrid auth result:", { hybridUser: !!hybridUser, error });
-          if (hybridUser && !error) {
-            const mappedUser = convertHybridUserToUser(hybridUser);
-            setUser(mappedUser);
-            persistUserData(mappedUser);
+          const me = await apiFetch<any>("/api/users/me");
+          if (me && me.id) {
+            const mapped: User = {
+              id: String(me.id),
+              email: me.email || me.email_address || "",
+              firstName: me.first_name || me.profile?.first_name || "",
+              lastName: me.last_name || me.profile?.last_name || "",
+              userType: (me.role_key || me.role?.name || "client").toLowerCase().includes("stylist") ? "stylist" : "client",
+              avatar: me.avatar || me.profile?.avatar,
+              isVerified: Boolean(me.verified || me.isVerified),
+              createdAt: me.date_created || new Date().toISOString(),
+            };
+            setUser(mapped);
+            persistUserData(mapped);
           } else {
             setUser(null);
           }
-        } catch (authError) {
-          clearTimeout(authTimeout);
-          console.error("❌ Auth check error:", authError);
+        } catch (error) {
+          console.log("❌ No valid session found");
           setUser(null);
         }
       } catch (error) {
@@ -246,20 +305,39 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const login = async (email: string, password: string) => {
     setIsLoading(true);
     try {
-      const { data, error } = await hybridAuth.signIn(email, password);
+      // Use Directus authentication directly
+      const response = await apiFetch<{ user: any }>("/api/auth/login", { 
+        method: "POST", 
+        body: JSON.stringify({ email, password }) 
+      });
       
-      if (error || !data) {
-        throw new Error(error || 'Login failed');
+      if (response?.user) {
+        const me = response.user;
+        const mapped: User = {
+          id: String(me.id),
+          email: me.email || me.email_address || email,
+          firstName: me.first_name || me.profile?.first_name || "",
+          lastName: me.last_name || me.profile?.last_name || "",
+          userType: (me.role_key || me.role?.name || "client").toLowerCase().includes("stylist") ? "stylist" : "client",
+          avatar: me.avatar || me.profile?.avatar,
+          isVerified: Boolean(me.verified),
+          createdAt: me.date_created || new Date().toISOString(),
+        };
+        setUser(mapped);
+        persistUserData(mapped);
+        toastNotifications.showSuccess("Welcome back!");
+      } else {
+        throw new Error("No user data received");
       }
-
-      // Convert hybrid user to our User interface
-      const user = convertHybridUserToUser(data.user);
-      setUser(user);
-      persistUserData(user);
-      toastNotifications.showSuccess("Welcome back!");
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Login failed";
-      toastNotifications.showError("Login failed", errorMessage);
+    } catch (error: any) {
+      console.error("Login error:", error);
+      // Ensure no stale auth state is persisted on failed login
+      setUser(null);
+      try {
+        localStorage.removeItem('strandly_user');
+        localStorage.removeItem('strandly_auth_timestamp');
+      } catch {}
+      toastNotifications.showError("Login failed", error.message || "Invalid credentials");
       throw error;
     } finally {
       setIsLoading(false);
@@ -269,27 +347,25 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const register = async (userData: RegisterData) => {
     setIsLoading(true);
     try {
-      const { data, error } = await hybridAuth.signUp({
-        email: userData.email,
-        password: userData.password,
-        firstName: userData.firstName,
-        lastName: userData.lastName,
-        userType: userData.userType,
-        phone: userData.phone,
-        location: userData.location,
-        specialties: userData.specialties,
-        experience: userData.experience,
-        bio: userData.bio,
-        hairType: userData.hairType,
-        preferredServices: userData.preferredServices,
+      await apiFetch('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          firstName: userData.firstName,
+          lastName: userData.lastName,
+          email: userData.email,
+          password: userData.password,
+          userType: userData.userType,
+          phone: userData.phone,
+          location: userData.location,
+          specialties: userData.specialties,
+          experience: userData.experience,
+          bio: userData.bio,
+          hairType: userData.hairType,
+          preferredServices: userData.preferredServices,
+        })
       });
 
-      if (error || !data) {
-        throw new Error(error || 'Registration failed');
-      }
-
-      // Registration successful - user needs to log in manually
-      toastNotifications.showSuccess("Account created successfully! Please log in to continue.");
+      toastNotifications.showSuccess("Account created! Please log in.");
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Registration failed";
       toastNotifications.showError("Registration failed", errorMessage);
@@ -302,18 +378,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const logout = async () => {
     try {
       console.log('🚪 Starting logout process...');
-      const { error } = await hybridAuth.signOut();
       
-      if (error) {
-        console.error('❌ Logout error:', error);
-        toastNotifications.showError("Logout failed", error);
-        return;
-      }
+      // Call Directus logout endpoint
+      await apiFetch("/api/auth/logout", { 
+        method: "POST" 
+      });
       
       console.log('✅ Logout successful');
     } catch (error) {
       console.error('❌ Logout error:', error);
-      toastNotifications.showError("Logout failed", "An error occurred during logout");
+      // Continue with logout even if API call fails
     } finally {
       // Always clear local state regardless of API success
       setUser(null);
