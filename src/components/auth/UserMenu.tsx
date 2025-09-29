@@ -10,6 +10,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -20,29 +28,43 @@ import {
   Heart, 
   Scissors, 
   Users,
-  ChevronDown
+  ChevronDown,
+  AlertTriangle
 } from "lucide-react";
 
 export const UserMenu = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
+  const handleLogoutClick = () => {
+    console.log('🖱️ Logout button clicked!');
+    setShowLogoutDialog(true);
+    setIsOpen(false); // Close the dropdown menu
+  };
 
-
-  const handleLogout = async () => {
+  const handleLogoutConfirm = async () => {
+    setIsLoggingOut(true);
     try {
       console.log('🚪 UserMenu: Starting logout...');
       await logout();
       console.log('✅ UserMenu: Logout successful');
-      navigate("/");
-      setIsOpen(false);
+      setShowLogoutDialog(false);
+      navigate("/login"); // Redirect to login page
     } catch (error) {
       console.error('❌ UserMenu: Logout failed:', error);
-      // Still navigate and close menu even if logout fails
-      navigate("/");
-      setIsOpen(false);
+      // Still redirect and close dialog even if logout fails
+      setShowLogoutDialog(false);
+      navigate("/login");
+    } finally {
+      setIsLoggingOut(false);
     }
+  };
+
+  const handleLogoutCancel = () => {
+    setShowLogoutDialog(false);
   };
 
   const getInitials = (firstName: string, lastName: string) => {
@@ -204,8 +226,7 @@ export const UserMenu = () => {
         <DropdownMenuItem 
           onClick={(e) => {
             e.preventDefault();
-            console.log('🖱️ Logout button clicked!');
-            handleLogout();
+            handleLogoutClick();
           }} 
           className="font-body text-red-600 hover:text-red-700 hover:bg-red-50 focus:text-red-700 focus:bg-red-50"
         >
@@ -214,6 +235,57 @@ export const UserMenu = () => {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+
+    {/* Logout Confirmation Dialog */}
+    <Dialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-100">
+              <AlertTriangle className="h-5 w-5 text-red-600" />
+            </div>
+            <div>
+              <DialogTitle className="font-display text-lg font-semibold text-cocoa-brown">
+                Confirm Logout
+              </DialogTitle>
+              <DialogDescription className="font-body text-cocoa-brown/70">
+                Are you sure you want to sign out? You'll need to sign in again to access your account.
+              </DialogDescription>
+            </div>
+          </div>
+        </DialogHeader>
+        <DialogFooter className="flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleLogoutCancel}
+            disabled={isLoggingOut}
+            className="font-body"
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            onClick={handleLogoutConfirm}
+            disabled={isLoggingOut}
+            className="font-body bg-red-600 hover:bg-red-700"
+          >
+            {isLoggingOut ? (
+              <>
+                <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                Signing out...
+              </>
+            ) : (
+              <>
+                <LogOut className="mr-2 h-4 w-4" />
+                Sign Out
+              </>
+            )}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };
 
