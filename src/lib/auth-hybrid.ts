@@ -194,12 +194,24 @@ export const hybridAuth = {
   // Sign out
   async signOut() {
     try {
+      console.log('🚪 Signing out user...');
+      
+      // Sign out from Supabase
       const { error } = await supabase.auth.signOut()
       if (error) {
+        console.error('❌ Supabase signout error:', error);
         throw new Error(error.message)
       }
+      
+      console.log('✅ Successfully signed out from Supabase');
+      
+      // Clear any local storage
+      localStorage.removeItem('strandly_user');
+      localStorage.removeItem('strandly_auth_timestamp');
+      
       return { error: null }
     } catch (error: any) {
+      console.error('❌ Signout error:', error);
       return { error: error.message }
     }
   },

@@ -301,17 +301,31 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const logout = async () => {
     try {
-      await hybridAuth.signOut();
+      console.log('🚪 Starting logout process...');
+      const { error } = await hybridAuth.signOut();
+      
+      if (error) {
+        console.error('❌ Logout error:', error);
+        toastNotifications.showError("Logout failed", error);
+        return;
+      }
+      
+      console.log('✅ Logout successful');
+    } catch (error) {
+      console.error('❌ Logout error:', error);
+      toastNotifications.showError("Logout failed", "An error occurred during logout");
     } finally {
+      // Always clear local state regardless of API success
       setUser(null);
-      // Clear localStorage
       localStorage.removeItem('strandly_user');
       localStorage.removeItem('strandly_auth_timestamp');
+      
       // Clear refresh interval
       if (refreshInterval) {
         clearInterval(refreshInterval);
         setRefreshInterval(null);
       }
+      
       toastNotifications.showSuccess("Signed out successfully");
     }
   };
