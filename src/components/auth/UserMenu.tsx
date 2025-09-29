@@ -202,7 +202,11 @@ export const UserMenu = () => {
         
         {/* Logout */}
         <DropdownMenuItem 
-          onClick={handleLogout} 
+          onClick={(e) => {
+            e.preventDefault();
+            console.log('🖱️ Logout button clicked!');
+            handleLogout();
+          }} 
           className="font-body text-red-600 hover:text-red-700 hover:bg-red-50 focus:text-red-700 focus:bg-red-50"
         >
           <LogOut className="mr-3 h-4 w-4" />
