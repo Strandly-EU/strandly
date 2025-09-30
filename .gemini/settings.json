@@ -1,37 +1,47 @@
 {
-    "theme": "Ayu",
-    "selectedAuthType": "oauth-personal",
-    "preferredEditor": "cursor",
-    "mcpServers": {
-      "directus": {
-        "command": "npx",
-        "args": [
-          "@directus/content-mcp@latest"
-        ],
-        "env": {
-          "DIRECTUS_URL": "image.png",
-          "DIRECTUS_TOKEN": "roMpGoZoOCwObs13v0SDx1UcjEMsIo3u"
-        }
-      },
-      "puppeteer": {
-        "command": "npx",
-        "args": ["-y", "puppeteer-mcp-server"],
-        "env": {}
-      },
-      "google-maps": {
-        "command": "docker",
-        "args": [
-          "run",
-          "-i",
-          "--rm",
-          "-e",
-          "GOOGLE_MAPS_API_KEY",
-          "mcp/google-maps"
-        ],
-        "env": {
-          "GOOGLE_MAPS_API_KEY": "AIzaSyC_y4_ZzcI3iiuRoUCyvWKqRW91U_wqCgc"
-        }
+  "mcpServers": {
+    "directus": {
+      "command": "npx",
+      "args": [
+        "@directus/content-mcp@latest"
+      ],
+      "env": {
+        "DIRECTUS_URL": "image.png",
+        "DIRECTUS_TOKEN": "roMpGoZoOCwObs13v0SDx1UcjEMsIo3u"
+      }
+    },
+    "puppeteer": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "puppeteer-mcp-server"
+      ],
+      "env": {}
+    },
+    "google-maps": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "GOOGLE_MAPS_API_KEY",
+        "mcp/google-maps"
+      ],
+      "env": {
+        "GOOGLE_MAPS_API_KEY": "AIzaSyC_y4_ZzcI3iiuRoUCyvWKqRW91U_wqCgc"
       }
     }
+  },
+  "general": {
+    "preferredEditor": "cursor"
+  },
+  "security": {
+    "auth": {
+      "selectedType": "oauth-personal"
+    }
+  },
+  "ui": {
+    "theme": "Ayu"
   }
-  
+}

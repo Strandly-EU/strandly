@@ -4,7 +4,6 @@ const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 8081;
-const E2E_SIM = process.env.E2E_SIM === '1' || process.env.NODE_ENV !== 'production';
 
 // Add JSON parsing middleware
 app.use(express.json());
@@ -61,32 +60,6 @@ app.post('/api/auth/register', async (req, res) => {
 
     if (!firstName || !lastName || !email || !password || !userType) {
       return res.status(400).json({ error: 'Missing required fields' });
-    }
-
-    // E2E simulation shortcuts
-    if (E2E_SIM && typeof email === 'string') {
-      if (email.includes('+slow')) {
-        // Simulate slow backend causing a client timeout (>10s)
-        await new Promise(resolve => setTimeout(resolve, 12000));
-      }
-      if (email.includes('+429')) {
-        res.set('Retry-After', '30');
-        return res.status(429).json({ error: 'Too many requests - please try again later' });
-      }
-      if (email.includes('+ok')) {
-        // Simulate instant success
-        return res.status(201).json({
-          user: {
-            id: 'e2e-user-id',
-            email,
-            first_name: firstName,
-            last_name: lastName,
-            role: userType,
-            status: 'active'
-          },
-          stylist: userType === 'stylist' ? { id: 'e2e-stylist-id' } : null
-        });
-      }
     }
 
     // Resolve role
@@ -188,20 +161,6 @@ app.post('/api/auth/register', async (req, res) => {
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body;
-    
-    // E2E simulation shortcuts
-    if (E2E_SIM && typeof email === 'string') {
-      if (email.includes('+slow')) {
-        await new Promise(resolve => setTimeout(resolve, 12000));
-      }
-      if (email.includes('+429')) {
-        res.set('Retry-After', '20');
-        return res.status(429).json({ error: 'Too many requests - please wait and try again' });
-      }
-      if (email.startsWith('invalid.') || email.includes('+invalid')) {
-        return res.status(401).json({ error: 'Invalid credentials' });
-      }
-    }
     
     const response = await fetch(`${DIRECTUS_URL}/auth/login`, {
       method: 'POST',

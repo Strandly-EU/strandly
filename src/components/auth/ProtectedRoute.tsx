@@ -42,7 +42,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   // Redirect if user type doesn't match (e.g., stylist trying to access client-only page)
   if (userType && user?.userType !== userType) {
-    const defaultRedirect = user?.userType === "stylist" ? "/stylist/dashboard" : "/client/dashboard";
+    const defaultRedirect = "/"; // Graceful fallback to home to avoid 404s
     return (
       <Navigate 
         to={redirectTo || defaultRedirect} 
@@ -53,7 +53,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   // Redirect authenticated users away from auth pages
   if (!requireAuth && isAuthenticated) {
-    const defaultRedirect = user?.userType === "stylist" ? "/stylist/dashboard" : "/client/dashboard";
+    const defaultRedirect = "/"; // Send authenticated users to home by default
     return (
       <Navigate 
         to={redirectTo || defaultRedirect} 
@@ -64,6 +64,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   return <>{children}</>;
 };
+
+
 
 
 

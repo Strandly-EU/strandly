@@ -1,4 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
+import * as dotenv from 'dotenv';
+
+dotenv.config({ path: '.env.local' });
 
 /**
  * @see https://playwright.dev/docs/test-configuration
@@ -64,7 +67,7 @@ export default defineConfig({
 
   /* Run your local dev server before starting the tests */
   webServer: {
-    command: 'npm run dev',
+    command: 'node server.js',
     url: 'http://localhost:8081',
     reuseExistingServer: !process.env.CI,
   },

@@ -3,17 +3,13 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { AuthProvider } from "@/contexts/FinalAuthContext";
-import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
-import ErrorBoundary from "@/components/ErrorBoundary";
+import { ClerkProviderWithNavigate } from "@/providers/ClerkProvider";
+import SignInPage from "./pages/SignInPage";
+import ErrorBoundary from "./components/ErrorBoundary";
 import Index from "./pages/Index";
 import Search from "./pages/Search";
 import NotFound from "./pages/NotFound";
 import StylistProfile from "./pages/StylistProfile";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
-import ForgotPassword from "./pages/ForgotPassword";
-import AuthCallback from "./pages/AuthCallback";
 import BookingDemo from "./pages/BookingDemo";
 import PortfolioDemo from "./pages/PortfolioDemo";
 import BlogPage from "./pages/BlogPage";
@@ -21,31 +17,21 @@ import BlogPost from "./pages/BlogPost";
 import Bookings from "./pages/Bookings";
 import Settings from "./pages/Settings";
 import UserProfile from "./pages/UserProfile";
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: 3,
-      retryDelay: 1000,
-      staleTime: 5 * 60 * 1000, // 5 minutes
-      refetchOnWindowFocus: false,
-    },
-  },
-});
+import SignUpPage from "./pages/SignUpPage";
 
 const App = () => (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter
-            future={{
-              v7_startTransition: true,
-              v7_relativeSplatPath: true,
-            }}
-          >
+      <BrowserRouter
+        future={{
+          v7_startTransition: true,
+          v7_relativeSplatPath: true,
+        }}
+      >
+        <ClerkProviderWithNavigate>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/search" element={<Search />} />
@@ -58,84 +44,44 @@ const App = () => (
               
               {/* Authentication Routes */}
               <Route 
-                path="/login" 
-                element={
-                  <ProtectedRoute requireAuth={false}>
-                    <Login />
-                  </ProtectedRoute>
-                } 
+                path="/sign-in/*"
+                element={<SignInPage />}
               />
-              <Route 
-                path="/signup" 
-                element={
-                  <ProtectedRoute requireAuth={false}>
-                    <Signup />
-                  </ProtectedRoute>
-                } 
-              />
-              <Route 
-                path="/forgot-password" 
-                element={
-                  <ProtectedRoute requireAuth={false}>
-                    <ForgotPassword />
-                  </ProtectedRoute>
-                } 
-              />
-              <Route 
-                path="/auth/callback" 
-                element={<AuthCallback />} 
+              <Route
+                path="/sign-up/*"
+                element={<SignUpPage />}
               />
               
               {/* User Profile Routes */}
               <Route 
                 path="/stylist/profile" 
-                element={
-                  <ProtectedRoute requireAuth={true} userType="stylist">
-                    <UserProfile />
-                  </ProtectedRoute>
-                } 
+                element={<UserProfile />}
               />
               <Route 
                 path="/client/profile" 
-                element={
-                  <ProtectedRoute requireAuth={true} userType="client">
-                    <UserProfile />
-                  </ProtectedRoute>
-                } 
+                element={<UserProfile />}
               />
               
               {/* Protected User Routes */}
               <Route 
                 path="/bookings" 
-                element={
-                  <ProtectedRoute requireAuth={true}>
-                    <Bookings />
-                  </ProtectedRoute>
-                } 
+                element={<Bookings />}
               />
               <Route 
                 path="/settings" 
-                element={
-                  <ProtectedRoute requireAuth={true}>
-                    <Settings />
-                  </ProtectedRoute>
-                } 
+                element={<Settings />}
               />
               <Route 
                 path="/profile" 
-                element={
-                  <ProtectedRoute requireAuth={true}>
-                    <UserProfile />
-                  </ProtectedRoute>
-                } 
+                element={<UserProfile />}
               />
               
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
-          </BrowserRouter>
-        </TooltipProvider>
-      </AuthProvider>
+          </TooltipProvider>
+        </ClerkProviderWithNavigate>
+      </BrowserRouter>
     </QueryClientProvider>
   </ErrorBoundary>
 );

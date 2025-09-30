@@ -3,7 +3,7 @@ import { Calendar, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import BookingModal from "./BookingModal";
 import { Service } from "./BookingModal";
-import { useAuth } from "@/contexts/FinalAuthContext";
+import { useUser } from "@clerk/clerk-react";
 
 export interface Stylist {
   id: string | number;
@@ -30,14 +30,14 @@ const BookingButton: React.FC<BookingButtonProps> = ({
   showIcon = true
 }) => {
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
-  const { user } = useAuth();
+  const { user } = useUser();
 
   const handleBookNow = () => {
     setIsBookingModalOpen(true);
   };
 
   const handleBookingConfirm = async (bookingData: any) => {
-    if (!user) {
+    if (!user || !user.id) {
       alert('Please log in to make a booking');
       return;
     }

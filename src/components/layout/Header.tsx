@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, X, MapPin, User, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { UserMenu } from "@/components/auth/UserMenu";
+import { SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
 
 export const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -76,7 +76,14 @@ export const Header = () => {
             className="hidden md:flex items-center space-x-4"
             style={{ fontFamily: "'Open Sans', Arial, sans-serif" }}
           >
-            <UserMenu />
+            <SignedIn>
+              <UserButton afterSignOutUrl="/" />
+            </SignedIn>
+            <SignedOut>
+              <Button asChild>
+                <Link to="/sign-in">Sign in</Link>
+              </Button>
+            </SignedOut>
           </div>
 
           {/* Mobile Menu Button */}
@@ -126,7 +133,14 @@ export const Header = () => {
               Blog
             </Link>
             <div className="pt-4">
-              <UserMenu />
+              <SignedIn>
+                <UserButton afterSignOutUrl="/" />
+              </SignedIn>
+              <SignedOut>
+                <Button asChild>
+                  <Link to="/sign-in">Sign in</Link>
+                </Button>
+              </SignedOut>
             </div>
           </nav>
         </div>
