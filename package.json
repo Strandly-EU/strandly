@@ -29,6 +29,7 @@
     "start": "node server.cjs"
   },
   "dependencies": {
+    "@clerk/themes": "^2.4.23",
     "@directus/sdk": "^20.1.0",
     "@hookform/resolvers": "^3.10.0",
     "@radix-ui/react-accordion": "^1.2.11",

@@ -19,6 +19,8 @@ import Settings from "./pages/Settings";
 import UserProfile from "./pages/UserProfile";
 import SignUpPage from "./pages/SignUpPage";
 
+const queryClient = new QueryClient();
+
 const App = () => (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
