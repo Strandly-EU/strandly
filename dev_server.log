@@ -1,0 +1,2384 @@
+
+> vite_react_shadcn_ts@0.0.0 dev
+> vite --port 8081
+
+WebSocket server error: Port is already in use
+Port 8081 is in use, trying another one...
+WebSocket server error: Port is already in use
+
+  VITE v5.4.20  ready in 170 ms
+
+  ➜  Local:   http://localhost:8082/
+  ➜  Network: http://192.168.0.103:8082/
+11:45:25 AM [vite] hmr update /src/pages/Index.tsx, /src/index.css
+11:48:51 AM [vite] hmr update /src/components/sections/FeaturedStylists.tsx, /src/index.css
+11:51:01 AM [vite] hmr update /src/App.tsx, /src/index.css
+11:51:07 AM [vite] hmr update /src/App.tsx, /src/index.css
+11:51:11 AM [vite] Pre-transform error:   x Expected '</', got 'jsx text (
+  |     )'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/App.tsx:93:1]
+ 90 |                 </ErrorBoundary>
+ 91 |               </TooltipProvider>
+ 92 |             
+ 93 | ,->       </BrowserRouter>
+ 94 | `->     </QueryClientProvider>
+ 95 |     );
+ 96 |     export default App;
+    `----
+
+
+Caused by:
+    Syntax Error
+11:51:11 AM [vite] Internal server error:   x Expected '</', got 'jsx text (
+  |     )'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/App.tsx:93:1]
+ 90 |                 </ErrorBoundary>
+ 91 |               </TooltipProvider>
+ 92 |             
+ 93 | ,->       </BrowserRouter>
+ 94 | `->     </QueryClientProvider>
+ 95 |     );
+ 96 |     export default App;
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/App.tsx
+  
+11:51:13 AM [vite] Internal server error:   x Expected '</', got 'jsx text (
+  |     )'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/App.tsx:93:1]
+ 90 |                 </ErrorBoundary>
+ 91 |               </TooltipProvider>
+ 92 |             
+ 93 | ,->       </BrowserRouter>
+ 94 | `->     </QueryClientProvider>
+ 95 |     );
+ 96 |     export default App;
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/App.tsx
+  
+11:51:14 AM [vite] hmr update /src/App.tsx, /src/index.css
+11:51:22 AM [vite] hmr update /src/pages/Index.tsx, /src/index.css
+11:51:33 AM [vite] hmr update /src/components/sections/HeroSection.tsx, /src/index.css
+11:51:34 AM [vite] Pre-transform error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+11:51:34 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:51:36 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:51:39 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:51:42 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:51:44 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:51:45 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:51:50 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:51:52 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:51:54 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:51:57 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:52:02 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:52:07 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:52:09 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:52:12 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:52:15 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:52:19 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:52:22 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:52:26 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:52:30 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:52:32 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:52:35 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:52:39 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:52:42 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:52:46 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:52:49 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:52:53 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:52:58 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:53:01 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:53:06 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:53:07 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:53:11 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:53:14 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:53:18 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:53:20 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:53:23 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:53:25 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:53:29 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:53:32 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:53:35 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:53:39 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:53:41 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:53:43 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:53:47 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:53:50 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:53:53 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:53:54 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:53:57 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:53:59 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:54:03 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:54:06 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:54:07 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:54:11 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:54:14 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:54:18 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:54:19 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:54:23 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:54:27 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:54:30 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:54:33 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:54:35 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:54:37 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:54:39 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:54:44 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:54:48 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:54:53 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:54:57 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:54:59 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:55:03 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:55:07 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:55:09 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:55:11 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:55:15 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:55:20 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:55:22 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:55:25 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:55:29 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:55:30 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:55:34 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:55:36 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:55:40 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:55:42 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:55:45 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:55:47 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:55:51 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:55:52 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:55:53 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:55:56 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:55:58 AM [vite] Internal server error:   x Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:76:1]
+ 73 |           />  
+ 74 |     </section>
+ 75 |   );
+ 76 | };
+    : ^
+    `----
+  x Expected '</', got 'jsx text (
+  |   );
+  | };)'
+    ,-[/Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx:74:1]
+ 71 |                   }
+ 72 |                 }}
+ 73 |               />  
+ 74 | ,->     </section>
+ 75 | |     );
+ 76 | `-> };
+    `----
+
+
+Caused by:
+    Syntax Error
+  Plugin: vite:react-swc
+  File: /Users/collinskoech/Dev/strandly/pwa/src/components/sections/HeroSection.tsx
+  
+11:56:02 AM [vite] hmr update /src/components/sections/HeroSection.tsx, /src/index.css
+12:03:27 PM [vite] hmr update /src/App.tsx, /src/index.css
+12:04:07 PM [vite] hmr update /src/App.tsx, /src/index.css

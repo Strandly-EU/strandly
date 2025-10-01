@@ -1,0 +1,45 @@
+{"level":"info","message":"Starting MCP server","service":"mcp-puppeteer","timestamp":"2025-10-01 10:49:42.887"}
+{"level":"info","message":"MCP server started successfully","service":"mcp-puppeteer","timestamp":"2025-10-01 10:49:42.889"}
+{"arguments":{"url":"http://localhost:5173"},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-01 11:19:50.305","tool":"puppeteer_navigate"}
+{"0":"n","1":"p","2":"x","level":"info","message":"Launching browser with config:","service":"mcp-puppeteer","timestamp":"2025-10-01 11:19:50.311"}
+{"level":"info","message":"Browser launched successfully","service":"mcp-puppeteer","timestamp":"2025-10-01 11:19:52.069"}
+{"level":"info","message":"Navigating to URL","service":"mcp-puppeteer","timestamp":"2025-10-01 11:19:52.070","url":"http://localhost:5173"}
+{"error":"net::ERR_CONNECTION_REFUSED at http://localhost:5173","level":"error","message":"Navigation failed","service":"mcp-puppeteer","timestamp":"2025-10-01 11:19:52.088","url":"http://localhost:5173"}
+{"arguments":{"url":"http://localhost:8084/"},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-01 11:22:18.380","tool":"puppeteer_navigate"}
+{"level":"info","message":"Navigating to URL","service":"mcp-puppeteer","timestamp":"2025-10-01 11:22:18.381","url":"http://localhost:8084/"}
+{"level":"info","message":"Navigation successful","service":"mcp-puppeteer","status":304,"timestamp":"2025-10-01 11:22:22.178","url":"http://localhost:8084/"}
+{"arguments":{"script":"document.body.innerText.includes(\"Oops! Something went wrong\")"},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-01 11:22:26.757","tool":"puppeteer_evaluate"}
+{"level":"debug","message":"Executing script in browser","scriptLength":62,"service":"mcp-puppeteer","timestamp":"2025-10-01 11:22:26.758"}
+{"hasResult":false,"level":"debug","logCount":0,"message":"Script execution result","resultType":"undefined","service":"mcp-puppeteer","timestamp":"2025-10-01 11:22:26.766"}
+{"arguments":{"name":"verify-fix.png"},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-01 11:22:33.106","tool":"puppeteer_screenshot"}
+{"arguments":{"selector":"summary"},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-01 11:22:41.705","tool":"puppeteer_click"}
+{"arguments":{"name":"error-details.png"},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-01 11:22:47.118","tool":"puppeteer_screenshot"}
+{"arguments":{"url":"http://localhost:8084/"},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-01 11:23:39.416","tool":"puppeteer_navigate"}
+{"level":"info","message":"Navigating to URL","service":"mcp-puppeteer","timestamp":"2025-10-01 11:23:39.417","url":"http://localhost:8084/"}
+{"level":"info","message":"Navigation successful","service":"mcp-puppeteer","status":304,"timestamp":"2025-10-01 11:23:40.094","url":"http://localhost:8084/"}
+{"arguments":{"name":"final-verify.png"},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-01 11:23:44.713","tool":"puppeteer_screenshot"}
+{"arguments":{"url":"http://localhost:8084/"},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-01 11:24:32.398","tool":"puppeteer_navigate"}
+{"level":"info","message":"Navigating to URL","service":"mcp-puppeteer","timestamp":"2025-10-01 11:24:32.399","url":"http://localhost:8084/"}
+{"level":"info","message":"Navigation successful","service":"mcp-puppeteer","status":304,"timestamp":"2025-10-01 11:24:33.051","url":"http://localhost:8084/"}
+{"arguments":{"name":"final-verify-2.png"},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-01 11:24:38.130","tool":"puppeteer_screenshot"}
+{"arguments":{"url":"http://localhost:8084/"},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-01 11:25:15.582","tool":"puppeteer_navigate"}
+{"level":"info","message":"Navigating to URL","service":"mcp-puppeteer","timestamp":"2025-10-01 11:25:15.582","url":"http://localhost:8084/"}
+{"level":"info","message":"Navigation successful","service":"mcp-puppeteer","status":304,"timestamp":"2025-10-01 11:25:16.235","url":"http://localhost:8084/"}
+{"arguments":{"name":"final-verify-3.png"},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-01 11:25:21.656","tool":"puppeteer_screenshot"}
+{"arguments":{"url":"http://localhost:8084/"},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-01 11:26:10.212","tool":"puppeteer_navigate"}
+{"level":"info","message":"Navigating to URL","service":"mcp-puppeteer","timestamp":"2025-10-01 11:26:10.213","url":"http://localhost:8084/"}
+{"level":"info","message":"Navigation successful","service":"mcp-puppeteer","status":304,"timestamp":"2025-10-01 11:26:10.899","url":"http://localhost:8084/"}
+{"arguments":{"name":"final-verify-4.png"},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-01 11:26:16.133","tool":"puppeteer_screenshot"}
+{"arguments":{"url":"http://localhost:8084/"},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-01 11:27:50.852","tool":"puppeteer_navigate"}
+{"level":"info","message":"Navigating to URL","service":"mcp-puppeteer","timestamp":"2025-10-01 11:27:50.853","url":"http://localhost:8084/"}
+{"level":"info","message":"Navigation successful","service":"mcp-puppeteer","status":304,"timestamp":"2025-10-01 11:27:51.483","url":"http://localhost:8084/"}
+{"arguments":{"name":"final-verify-5.png"},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-01 11:27:57.404","tool":"puppeteer_screenshot"}
+{"arguments":{"url":"http://localhost:8084/"},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-01 11:36:53.027","tool":"puppeteer_navigate"}
+{"level":"info","message":"Navigating to URL","service":"mcp-puppeteer","timestamp":"2025-10-01 11:36:53.028","url":"http://localhost:8084/"}
+{"error":"Attempted to use detached Frame '8DBF169FFFFF03EDD3516A5DD314A94B'.","level":"error","message":"Navigation failed","service":"mcp-puppeteer","timestamp":"2025-10-01 11:36:53.028","url":"http://localhost:8084/"}
+{"arguments":{"url":"http://localhost:8084/"},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-01 11:37:22.843","tool":"puppeteer_navigate"}
+{"level":"info","message":"Navigating to URL","service":"mcp-puppeteer","timestamp":"2025-10-01 11:37:22.843","url":"http://localhost:8084/"}
+{"error":"Attempted to use detached Frame '8DBF169FFFFF03EDD3516A5DD314A94B'.","level":"error","message":"Navigation failed","service":"mcp-puppeteer","timestamp":"2025-10-01 11:37:22.843","url":"http://localhost:8084/"}
+{"arguments":{"url":"http://localhost:8082/"},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-01 11:48:33.542","tool":"puppeteer_navigate"}
+{"level":"info","message":"Navigating to URL","service":"mcp-puppeteer","timestamp":"2025-10-01 11:48:33.543","url":"http://localhost:8082/"}
+{"error":"Attempted to use detached Frame '8DBF169FFFFF03EDD3516A5DD314A94B'.","level":"error","message":"Navigation failed","service":"mcp-puppeteer","timestamp":"2025-10-01 11:48:33.544","url":"http://localhost:8082/"}

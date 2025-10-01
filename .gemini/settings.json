@@ -1,47 +1,55 @@
 {
-  "mcpServers": {
-    "directus": {
-      "command": "npx",
-      "args": [
-        "@directus/content-mcp@latest"
-      ],
-      "env": {
-        "DIRECTUS_URL": "image.png",
-        "DIRECTUS_TOKEN": "roMpGoZoOCwObs13v0SDx1UcjEMsIo3u"
-      }
-    },
-    "puppeteer": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "puppeteer-mcp-server"
-      ],
-      "env": {}
-    },
-    "google-maps": {
-      "command": "docker",
-      "args": [
-        "run",
-        "-i",
-        "--rm",
-        "-e",
-        "GOOGLE_MAPS_API_KEY",
-        "mcp/google-maps"
-      ],
-      "env": {
-        "GOOGLE_MAPS_API_KEY": "AIzaSyC_y4_ZzcI3iiuRoUCyvWKqRW91U_wqCgc"
-      }
-    }
-  },
   "general": {
-    "preferredEditor": "cursor"
-  },
-  "security": {
-    "auth": {
-      "selectedType": "oauth-personal"
-    }
+    "vimMode": true,
+    "preferredEditor": "code"
   },
   "ui": {
-    "theme": "Ayu"
+    "theme": "GitHub",
+    "hideBanner": true,
+    "hideTips": false
+  },
+  "tools": {
+    "sandbox": "docker",
+    "discoveryCommand": "bin/get_tools",
+    "callCommand": "bin/call_tool",
+    "exclude": ["write_file"]
+  },
+  "mcpServers": {
+    "mainServer": {
+      "command": "bin/mcp_server.py"
+    },
+    "anotherServer": {
+      "command": "node",
+      "args": ["mcp_server.js", "--verbose"]
+    }
+  },
+  "telemetry": {
+    "enabled": true,
+    "target": "local",
+    "otlpEndpoint": "http://localhost:4317",
+    "logPrompts": true
+  },
+  "privacy": {
+    "usageStatisticsEnabled": true
+  },
+  "model": {
+    "name": "gemini-1.5-pro-latest",
+    "maxSessionTurns": 10,
+    "summarizeToolOutput": {
+      "run_shell_command": {
+        "tokenBudget": 100
+      }
+    }
+  },
+  "context": {
+    "fileName": ["CONTEXT.md", "GEMINI.md"],
+    "includeDirectories": ["path/to/dir1", "~/path/to/dir2", "../path/to/dir3"],
+    "loadFromIncludeDirectories": true,
+    "fileFiltering": {
+      "respectGitIgnore": false
+    }
+  },
+  "advanced": {
+    "excludedEnvVars": ["DEBUG", "DEBUG_MODE", "NODE_ENV"]
   }
 }

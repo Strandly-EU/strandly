@@ -8,12 +8,13 @@ import { LoadingSpinner, LoadingGrid, ErrorState } from "@/components/ui/loading
 import { getDirectusAssetUrl } from "@/lib/directus-blog";
 
 export const FeaturedStylists = () => {
+  const navigate = useNavigate();
   const handleBookNow = (stylist: Stylist) => {
     console.log("Booking stylist:", stylist.name);
     // Navigate to the stylist profile page
     navigate(`/stylists/${stylist.id}`);
   };
-  const navigate = useNavigate();
+
   const handleToggleFavorite = (stylistId: string) => {
     console.log("Toggling favorite for stylist:", stylistId);
   };
