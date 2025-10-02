@@ -9,6 +9,8 @@ export type PwaStylist = {
   location_city?: string;
   location_address?: string;
   location_country?: string;
+  location_latitude?: number;
+  location_longitude?: number;
   rating?: number;
   image?: string;
   profile_image?: string;
@@ -16,6 +18,14 @@ export type PwaStylist = {
   bio?: string;
   badges?: string[];
   ratings?: number;
+  social_whatsapp?: string;
+  booking_url?: string;
+  social_website?: string;
+  social_instagram?: string;
+  social_facebook?: string;
+  availability?: {
+    [key: string]: { start: string; end: string; } | 'closed';
+  };
   portfolio?: Array<{
     id: number;
     stylists_id: number;
@@ -161,4 +171,8 @@ export type Service = {
   tags?: string[];
   is_popular?: boolean;
   display_order?: number;
+  price_is_from?: boolean;
+  requires_confirmation?: boolean;
+  buffer_time_after?: number;
+  duration_minutes?: number;
 };

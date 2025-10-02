@@ -28,6 +28,8 @@ import SignupPage from "./pages/onboarding/stylist/SignupPage";
 import ImagesPage from "./pages/onboarding/stylist/ImagesPage";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { AuthProvider } from "./contexts/FinalAuthContext";
+import EditStylistProfile from "./pages/EditStylistProfile";
+import EditClientProfile from "./pages/EditClientProfile";
 
 const queryClient = new QueryClient();
 
@@ -101,6 +103,20 @@ const App = () => (
                   element={<ProtectedRoute><OnboardingClientPage /></ProtectedRoute>}
                 />
                 
+                <Route 
+                  path="/settings" 
+                  element={<ProtectedRoute><Settings /></ProtectedRoute>}
+                />
+                
+                <Route 
+                  path="/edit-stylist-profile" 
+                  element={<ProtectedRoute userType="stylist"><EditStylistProfile /></ProtectedRoute>}
+                />
+                <Route 
+                  path="/edit-client-profile" 
+                  element={<ProtectedRoute userType="client"><EditClientProfile /></ProtectedRoute>}
+                />
+
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>

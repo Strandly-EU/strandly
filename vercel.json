@@ -2,12 +2,19 @@
   "functions": {
     "api/directus-proxy.js": {
       "runtime": "nodejs18.x"
+    },
+    "api/clerk-webhook.js": {
+      "runtime": "nodejs18.x"
     }
   },
   "rewrites": [
     {
       "source": "/api/proxy/(.*)",
       "destination": "/api/directus-proxy?path=$1"
+    },
+    {
+      "source": "/api/clerk-webhook",
+      "destination": "/api/clerk-webhook.js"
     }
   ],
   "headers": [

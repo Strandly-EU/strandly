@@ -4,11 +4,11 @@ import { MapPin } from 'lucide-react';
 
 interface StylistLocationMapProps {
   stylist?: {
-    id: number;
+    id: number | string;
     name?: string;
     location?: string;
-    location_latitude?: string;
-    location_longitude?: string;
+    location_latitude?: number;
+    location_longitude?: number;
     latitude?: number;
     longitude?: number;
   };

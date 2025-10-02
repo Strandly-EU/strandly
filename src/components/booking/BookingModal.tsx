@@ -13,6 +13,10 @@ export interface Service {
   price: number | string; // Accept string prices like "€180"
   duration: number; // in minutes
   description?: string;
+  price_is_from?: boolean;
+  requires_confirmation?: boolean;
+  buffer_time_after?: number;
+  duration_minutes?: number;
 }
 
 export interface BookingData {

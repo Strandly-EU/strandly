@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { usePwaStylistWithProfile, usePwaReviews, usePwaSkills } from "@/hooks/use-directus";
+import { usePwaStylistWithProfile, usePwaReviews } from "@/hooks/use-directus";
 import { directusApi } from "@/lib/directus";
 import { useQuery } from "@tanstack/react-query";
 import { Header } from "@/components/layout/Header";
@@ -7,7 +7,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { MapPin, Phone, Instagram, Facebook, Globe, MessageSquare, Star, Clock, Euro, Tag, Award, ThumbsUp, Loader2, Image as ImageIcon } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getDirectusAssetUrl } from "@/lib/directus-blog";
@@ -25,12 +25,13 @@ export default function StylistProfile() {
 
   // Fetch services using skill IDs from stylist data
   const { data: stylistServices, isLoading: isLoadingServices } = useQuery({
-    queryKey: ["stylist-services", id, stylist?.skills],
+    queryKey: ["stylist-services", id, stylist?.skills?.map(s => s.id)],
     queryFn: async () => {
       if (!stylist?.skills || !Array.isArray(stylist.skills) || stylist.skills.length === 0) return [];
       
       // Fetch services using the skill IDs
-      const services = await directusApi.fetchSkillsByIds(stylist.skills);
+      const skillIds = stylist.skills.map((s: any) => s.id);
+      const services = await directusApi.fetchSkillsByIds(skillIds);
       return services;
     },
     enabled: !!stylist?.skills && Array.isArray(stylist.skills) && stylist.skills.length > 0,
@@ -89,7 +90,7 @@ export default function StylistProfile() {
   const stylistLocation = [stylist?.location_address, stylist?.location_city, stylist?.location_country].filter(Boolean).join(', ');
   const stylistRating = typeof (stylist as any)?.ratings === 'number' ? (stylist as any).ratings : undefined;
   const stylistImage = getDirectusAssetUrl(stylist?.profile?.avatar) || getDirectusAssetUrl(stylist?.cover_image);
-  const hasCoords = Boolean(stylist?.location_latitude && stylist?.location_longitude);
+
 
   // Contact preferred link: WhatsApp > booking_url > website > Instagram
   const cleanWhatsapp = (stylist.social_whatsapp || '').replace(/\D/g, '');

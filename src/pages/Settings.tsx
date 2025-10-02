@@ -112,8 +112,27 @@ export default function Settings() {
       queryClient.invalidateQueries({ queryKey: ['user-profile', user?.directusId] });
       toast.success('Profile updated successfully');
     },
-    onError: (error) => {
-      
+    onError: (error: any) => {
+      toast.error(`Failed to update profile: ${error.message}`);
+    },
+  });
+
+  const handleSave = (section: string) => {
+    console.log(`Saving ${section}...`);
+    if (section === 'profile') {
+      updateProfileMutation.mutate({
+        first_name: formData.firstName,
+        last_name: formData.lastName,
+        email: formData.email,
+        phone: formData.phone,
+        bio: formData.bio,
+        location: formData.location,
+        website: formData.website,
+        instagram: formData.instagram,
+        twitter: formData.twitter,
+      });
+    }
+  };
 
   const getInitials = (firstName: string, lastName: string) => {
     return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();

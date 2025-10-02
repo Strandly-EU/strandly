@@ -1,152 +1,77 @@
 import { Webhook } from 'svix';
-import { createDirectus, rest, createItem, readRoles } from '@directus/sdk';
+import { buffer } from 'micro';
+import { createDirectus, rest, createItem } from '@directus/sdk';
 
-const WEBHOOK_SECRET = process.env.CLERK_WEBHOOK_SECRET;
-const DIRECTUS_URL = process.env.VITE_DIRECTUS_URL;
-const DIRECTUS_TOKEN = process.env.VITE_DIRECTUS_TOKEN;
+const directus = createDirectus(process.env.VITE_DIRECTUS_URL).with(rest());
 
-const directus = createDirectus(DIRECTUS_URL).with(rest());
+export const config = {
+  api: {
+    bodyParser: false,
+  },
+};
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
+    return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
+  const WEBHOOK_SECRET = process.env.CLERK_WEBHOOK_SECRET;
   if (!WEBHOOK_SECRET) {
-    return res.status(500).json({ error: 'Webhook secret not configured' });
+    throw new Error('Please add CLERK_WEBHOOK_SECRET from Clerk Dashboard to .env or .env.local');
   }
 
+  const headers = req.headers;
+  const svix_id = headers['svix-id'] as string;
+  const svix_timestamp = headers['svix-timestamp'] as string;
+  const svix_signature = headers['svix-signature'] as string;
+
+  if (!svix_id || !svix_timestamp || !svix_signature) {
+    return res.status(400).json({ error: 'Error occured -- no svix headers' });
+  }
+
+  const payload = (await buffer(req)).toString();
   const wh = new Webhook(WEBHOOK_SECRET);
 
-  let evt;
+  let evt: WebhookEvent;
   try {
-    evt = wh.verify(req.body, req.headers);
+    evt = wh.verify(payload, {
+      'svix-id': svix_id,
+      'svix-timestamp': svix_timestamp,
+      'svix-signature': svix_signature,
+    }) as WebhookEvent;
   } catch (err) {
     console.error('Error verifying webhook:', err);
-    return res.status(400).json({ error: 'Invalid webhook signature' });
+    return res.status(400).json({ 'Error': err });
   }
 
-  const { id, type, data } = evt;
+  const { id, ...attributes } = evt.data;
+  const eventType = evt.type;
 
-  switch (type) {
-    case 'user.created':
-      try {
-        const { id: clerk_user_id, email_addresses, first_name, last_name, public_metadata } = data;
-        const email = email_addresses[0].email_address;
-        const userType = public_metadata.userType || 'client';
+  if (eventType === 'user.created') {
+    try {
+      const email = attributes.email_addresses[0].email_address;
+      const userType = attributes.unsafe_metadata.userType || 'client'; // Default to client
 
-        // 1. Get the role ID for the user type
-        const roleName = userType === 'stylist' ? 'Stylist' : 'Client';
-        const roles = await directus.request(readRoles({ filter: { name: { _eq: roleName } } }));
-        if (!roles || roles.length === 0) {
-          throw new Error(`Role '${roleName}' not found in Directus.`);
-        }
-        const roleId = roles[0].id;
+      await directus.request(createItem('users', {
+        id: id,
+        email: email,
+        first_name: attributes.first_name,
+        last_name: attributes.last_name,
+        role: userType === 'stylist' ? 'stylist-role-id' : 'client-role-id', // Replace with actual role IDs
+      }));
 
-        // 2. Create the user
-        const newUser = await directus.request(
-          createItem('directus_users', {
-            first_name,
-            last_name,
-            email,
-            password: Math.random().toString(36).slice(-8), // Generate a random password
-            role: roleId,
-            status: 'active',
-            external_identifier: clerk_user_id,
-          })
-        );
-
-        const userId = newUser.id;
-
-        // 3. Create stylist or client specific profile
-        if (userType === 'stylist') {
-          const { phone_number, location, experience, specialties, bio, head_line, social_instagram, social_tiktok, social_facebook, social_whatsapp, social_website, booking_url } = public_metadata;
-          const [location_city, location_country] = location ? location.split(',').map(s => s.trim()) : [null, null];
-
-          await directus.request(
-            createItem('stylists', {
-              profile: userId,
-              phone_number,
-              location_city,
-              location_country,
-              experience,
-              skills: specialties,
-              bio,
-              head_line,
-              social_instagram,
-              social_tiktok,
-              social_facebook,
-              social_whatsapp,
-              social_website,
-              booking_url,
-            })
-          );
-        } else if (userType === 'client') {
-          const { hair_type, hair_concerns, favorite_styles } = public_metadata;
-          await directus.request(
-            createItem('clients', {
-              user: userId,
-              hair_type,
-              hair_concerns,
-              favorite_styles,
-            })
-          );
-        }
-
-
-      } catch (error) {
-        console.error('Error creating user in Directus:', error);
-        return res.status(500).json({ error: 'Failed to create user in Directus' });
+      if (userType === 'client') {
+        await directus.request(createItem('clients', { user: id }));
+      } else if (userType === 'stylist') {
+        await directus.request(createItem('stylists', { profile: id }));
       }
-      break;
-    case 'user.updated':
-      try {
-        const { id: clerk_user_id, first_name, last_name } = data;
 
-        const users = await directus.request(
-          readItems('directus_users', {
-            filter: { external_identifier: { _eq: clerk_user_id } },
-          })
-        );
-
-        if (users.length > 0) {
-          const userId = users[0].id;
-          await directus.request(
-            updateItem('directus_users', userId, {
-              first_name,
-              last_name,
-            })
-          );
-          console.log('User updated in Directus:', data);
-        }
-      } catch (error) {
-        console.error('Error updating user in Directus:', error);
-        return res.status(500).json({ error: 'Failed to update user in Directus' });
-      }
-      break;
-    case 'user.deleted':
-      try {
-        const { id: clerk_user_id } = data;
-
-        const users = await directus.request(
-          readItems('directus_users', {
-            filter: { external_identifier: { _eq: clerk_user_id } },
-          })
-        );
-
-        if (users.length > 0) {
-          const userId = users[0].id;
-          await directus.request(deleteItem('directus_users', userId));
-          console.log('User deleted in Directus:', data);
-        }
-      } catch (error) {
-        console.error('Error deleting user in Directus:', error);
-        return res.status(500).json({ error: 'Failed to delete user in Directus' });
-      }
-      break;
-    default:
-      console.log('Unhandled webhook event:', type);
+      return res.status(200).json({ message: 'User created successfully' });
+    } catch (error) {
+      console.error('Error creating user in Directus:', error);
+      return res.status(500).json({ error: 'Error creating user' });
+    }
   }
 
-  res.status(200).json({ received: true });
+  return res.status(200).json({ message: 'Webhook received' });
 }

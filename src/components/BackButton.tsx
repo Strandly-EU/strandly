@@ -11,7 +11,7 @@ const BackButton = () => {
 
   return (
     <Button
-      variant="outline"
+      variant="backOutline"
       onClick={handleBack}
       className="flex items-center gap-2"
     >

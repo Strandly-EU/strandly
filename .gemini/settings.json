@@ -24,9 +24,6 @@
         "@playwright/mcp@latest"
       ]
     },
-    "clerk-mcp-server": {
-      "url": "http://localhost:3000/mcp"
-    },
     "google-maps": {
       "command": "docker",
       "args": [

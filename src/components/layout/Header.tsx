@@ -4,10 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Menu, X, MapPin, User, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
+import { useAuth } from "@/contexts/FinalAuthContext";
 
 export const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const profileLink = user?.userType === 'stylist' ? '/edit-stylist-profile' : '/edit-client-profile';
 
   // Utility class for Open Sans font
   const openSans = "font-[Open_Sans], 'Open Sans', Arial, sans-serif";
@@ -77,6 +80,14 @@ export const Header = () => {
             style={{ fontFamily: "'Open Sans', Arial, sans-serif" }}
           >
             <SignedIn>
+              {user && user.userType && (
+                <span className="inline-flex items-center rounded-full bg-[#6B3F1D]/10 px-3 py-1 text-sm font-medium text-[#6B3F1D] ring-1 ring-inset ring-[#6B3F1D]/20 capitalize">
+                  {user.userType}
+                </span>
+              )}
+              <Link to={profileLink} className="text-foreground hover:text-primary transition-colors">
+                <User className="h-5 w-5" />
+              </Link>
               <UserButton afterSignOutUrl="/" />
             </SignedIn>
             <SignedOut>
@@ -134,6 +145,17 @@ export const Header = () => {
             </Link>
             <div className="pt-4">
               <SignedIn>
+                {user && user.userType && (
+                  <span className="inline-flex items-center rounded-full bg-[#6B3F1D]/10 px-3 py-1 text-sm font-medium text-[#6B3F1D] ring-1 ring-inset ring-[#6B3F1D]/20 capitalize mb-2">
+                    {user.userType}
+                  </span>
+                )}
+                <Link to={profileLink} onClick={() => setIsMenuOpen(false)} className="block text-foreground hover:text-primary transition-colors mb-2">
+                  <Button variant="ghost" className="w-full justify-start">
+                    <User className="h-5 w-5 mr-2" />
+                    Profile
+                  </Button>
+                </Link>
                 <UserButton afterSignOutUrl="/" />
               </SignedIn>
               <SignedOut>
