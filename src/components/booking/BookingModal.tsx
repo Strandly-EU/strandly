@@ -316,7 +316,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
           }
         }
       } catch (error) {
-        console.log('Calendar integration not available:', error);
+        
         // Silently fail - this is an optional feature
       } finally {
         setIsCreatingCalendarEvent(false);

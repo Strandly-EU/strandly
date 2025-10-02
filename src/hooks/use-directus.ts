@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { directusApi, type PwaSkill } from "@/lib/directus";
 
 export const usePwaStylists = () => {
-  console.log("🎯 usePwaStylists hook called");
+
   return useQuery({
     queryKey: ["pwa-stylists"],
     queryFn: async () => {

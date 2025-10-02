@@ -40,7 +40,7 @@ export const UserMenu = () => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const handleLogoutClick = () => {
-    console.log('🖱️ Logout button clicked!');
+
     setShowLogoutDialog(true);
     setIsOpen(false); // Close the dropdown menu
   };

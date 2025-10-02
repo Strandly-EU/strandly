@@ -6,7 +6,7 @@
 import { chromium } from 'playwright';
 
 async function testGoogleCalendarIntegration() {
-  console.log('🧪 Starting Google Calendar Integration Test...\n');
+
   
   const browser = await chromium.launch({ 
     headless: false,

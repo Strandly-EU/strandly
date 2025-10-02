@@ -17,7 +17,7 @@ export const StylistCardExample = () => {
   };
 
   const handleBookNow = (stylist: Stylist) => {
-    console.log("Booking stylist:", stylist.name);
+
     // Implement your booking logic here
     alert(`Booking ${stylist.name} - Coming soon!`);
   };

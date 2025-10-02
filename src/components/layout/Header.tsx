@@ -81,7 +81,7 @@ export const Header = () => {
             </SignedIn>
             <SignedOut>
               <Button asChild>
-                <Link to="/sign-in">Sign in</Link>
+                <Link to="/login">Sign in</Link>
               </Button>
             </SignedOut>
           </div>
@@ -138,7 +138,7 @@ export const Header = () => {
               </SignedIn>
               <SignedOut>
                 <Button asChild>
-                  <Link to="/sign-in">Sign in</Link>
+                  <Link to="/login">Sign in</Link>
                 </Button>
               </SignedOut>
             </div>

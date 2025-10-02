@@ -46,7 +46,7 @@ export class GoogleCalendarService {
     try {
       // Check if we have the required credentials
       if (!this.apiKey || !this.clientId) {
-        console.log('Google Calendar credentials not configured');
+
         return false;
       }
 

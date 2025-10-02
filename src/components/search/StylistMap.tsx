@@ -34,10 +34,7 @@ export const StylistMap = () => {
   const [stylistsWithDistance, setStylistsWithDistance] = useState<StylistWithDistance[]>([]);
 
   useEffect(() => {
-    console.log("🗺️ StylistMap - API Key:", API_KEY ? "✅ Present" : "❌ Missing");
-    console.log("🗺️ StylistMap - Stylists:", stylists);
-    console.log("🗺️ StylistMap - Is Loading:", isLoading);
-    console.log("🗺️ StylistMap - Is Error:", isError);
+
     
     if (stylists) {
       console.log("🗺️ StylistMap - Stylist locations:", stylists.map((s: any) => ({

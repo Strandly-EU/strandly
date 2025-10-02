@@ -24,6 +24,16 @@
             "date": 1759216932013,
             "name": "/Users/collinskoech/Dev/strandly/pwa/logs/mcp-puppeteer-2025-09-30.log",
             "hash": "c6cb078d474a59f312823d22e0cd7b1d1ca45fda99e6db860e125521286d53ac"
+        },
+        {
+            "date": 1759321732616,
+            "name": "/Users/collinskoech/Dev/strandly/pwa/logs/mcp-puppeteer-2025-10-01.log",
+            "hash": "cc0e2eaf1198bcd7579b7a86d172862927e6a93dcc3b6e9ba5ede0ab007f71e9"
+        },
+        {
+            "date": 1759385619252,
+            "name": "/Users/collinskoech/Dev/strandly/pwa/logs/mcp-puppeteer-2025-10-02.log",
+            "hash": "8de646e094a902e30b002844d3bfa8a8ada0a7dda12cc0272584b9bc48f6e1a7"
         }
     ],
     "hashType": "sha256"

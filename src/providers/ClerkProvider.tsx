@@ -60,6 +60,8 @@ export const ClerkProviderWithNavigate = ({ children }: { children: React.ReactN
       publishableKey={PUBLISHABLE_KEY}
       navigate={(to) => navigate(to)}
       appearance={strandlyTheme}
+      signInUrl="/login"
+      signUpUrl="/sign-up"
     >
       {children}
     </ClerkProvider>

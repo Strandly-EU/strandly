@@ -90,8 +90,7 @@ export const StylistGrid = ({
       description: 'Professional styling service'
     }));
     
-    console.log(`Skills mapped to services:`, services);
-    console.log(`Service names:`, services.map(s => s.name));
+
     return services;
   };
 

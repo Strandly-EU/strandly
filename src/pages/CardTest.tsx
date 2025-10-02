@@ -42,12 +42,12 @@ export default function CardTest() {
   ];
 
   const handleBookNow = (stylist: Stylist) => {
-    console.log("Viewing profile for:", stylist.name);
+
     alert(`Viewing profile for ${stylist.name}`);
   };
 
   const handleToggleFavorite = (stylistId: string) => {
-    console.log("Toggling favorite for stylist:", stylistId);
+
   };
 
   return (

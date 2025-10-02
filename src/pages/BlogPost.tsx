@@ -47,7 +47,7 @@ const BlogPost: React.FC = () => {
           url: url,
         });
       } catch (err) {
-        console.log('Error sharing:', err);
+
       }
     } else {
       // Fallback to clipboard
@@ -55,7 +55,7 @@ const BlogPost: React.FC = () => {
         await navigator.clipboard.writeText(url);
         alert('Article URL copied to clipboard!');
       } catch (err) {
-        console.log('Error copying to clipboard:', err);
+
       }
     }
   };

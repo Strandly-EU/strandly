@@ -35,10 +35,6 @@ export type PwaStylist = {
 // Use production backend for both dev and prod environments
 const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || "https://strandly.onrender.com";
 
-// Debug logging
-console.log("DIRECTUS_URL:", DIRECTUS_URL);
-console.log("VITE_DIRECTUS_URL env:", import.meta.env.VITE_DIRECTUS_URL);
-console.log("DEV mode:", import.meta.env.DEV);
 let DIRECTUS_TOKEN: string | undefined = import.meta.env.VITE_DIRECTUS_TOKEN as string | undefined;
 // Fallbacks for local/dev use without rebuilding
 try {
@@ -49,8 +45,23 @@ try {
   // ignore storage access errors
 }
 
+function getApiBasePath() {
+  if (import.meta.env.DEV) {
+    return '/api';
+  }
+  // VERCEL is a default env var on Vercel
+  if (import.meta.env.VERCEL) {
+    return '/api/proxy';
+  }
+  return DIRECTUS_URL;
+}
+
 async function get<T>(path: string, params?: Record<string, string | number | boolean>) {
-  const url = new URL(`${DIRECTUS_URL}${path}`);
+  const basePath = getApiBasePath();
+  const isProxy = basePath.startsWith('/api');
+
+  const url = new URL(isProxy ? `${basePath}${path}` : path, isProxy ? window.location.origin : basePath);
+
   if (params) {
     for (const [key, value] of Object.entries(params)) {
       if (value !== undefined) {
@@ -63,11 +74,10 @@ async function get<T>(path: string, params?: Record<string, string | number | bo
   }
   const res = await fetch(url.toString(), {
     method: 'GET',
-    mode: 'cors',
+    mode: isProxy ? 'same-origin' : 'cors',
     headers: {
       Accept: "application/json",
       'Content-Type': 'application/json',
-      // Some Directus deployments reject Authorization for Public; keep it off by default
     },
   });
   if (!res.ok) {

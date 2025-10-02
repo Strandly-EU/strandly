@@ -21,7 +21,7 @@ const GoogleSignInButton = ({ onSuccess, onError, className = "" }: GoogleSignIn
 
   const handleGoogleSignIn = async () => {
     try {
-      console.log('🚀 Starting Google OAuth flow...');
+      
       await signInWithGoogle();
       // The OAuth flow will redirect to /auth/callback, then to home
       // onSuccess will be called after the redirect completes

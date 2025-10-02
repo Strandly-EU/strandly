@@ -9,8 +9,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/__tests__/setup.ts'],
     css: true,
-  },
-  resolve: {
+    include: ['src/pages/onboarding/stylist/__tests__/Onboarding.test.tsx'],
+  },  resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
     },

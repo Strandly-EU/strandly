@@ -119,7 +119,7 @@ const PublicStylistProfile = () => {
 
   const handleBookAppointment = () => {
     // Navigate to booking page or open booking modal
-    console.log("Book appointment for stylist:", id);
+    
   };
 
   const handleToggleFavorite = () => {

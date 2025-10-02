@@ -194,8 +194,8 @@ export const hybridAuth = {
   // Sign out
   async signOut() {
     try {
-      console.log('🚪 Signing out user...');
-      console.log('🔍 Supabase client:', supabase);
+
+
       console.log('🔍 Supabase URL:', supabase.supabaseUrl);
       
       // Check current user before signout
@@ -499,5 +499,50 @@ export const hybridAuth = {
         callback(null)
       }
     })
+  },
+
+  // Create Directus user from Clerk data
+  async createDirectusUserFromClerk(userData: {
+    email: string;
+    firstName: string;
+    lastName: string;
+    userType: 'stylist' | 'client';
+    clerkId: string;
+  }) {
+    try {
+      console.log('🚀 Creating Directus user from Clerk data:', userData);
+      
+      await directusAdmin.setToken(directusToken)
+
+      // Map user type to role ID
+      const roleId = userData.userType === 'stylist' ? 1 : 2;
+      
+      // NOTE: Ensure you have a 'clerk_user_id' field in your Directus 'users' collection.
+      const userRecord = await directusAdmin.request(createItem('users', {
+        email: userData.email,
+        first_name: userData.firstName,
+        last_name: userData.lastName,
+        role: roleId,
+        status: 'published',
+        clerk_user_id: userData.clerkId
+      }));
+      
+      console.log('✅ User created in Directus:', userRecord);
+      
+      const profileRecord = await directusAdmin.request(createItem('profiles', {
+        user_id: userRecord.id,
+        first_name: userData.firstName,
+        last_name: userData.lastName,
+        email: userData.email,
+        status: 'published'
+      }));
+      
+      console.log('✅ Profile created in Directus:', profileRecord);
+      
+      return { user: userRecord, profile: profileRecord, error: null };
+    } catch (error: any) {
+      console.error('❌ Error creating Directus user from Clerk data:', error);
+      return { user: null, profile: null, error: error.message };
+    }
   }
 }

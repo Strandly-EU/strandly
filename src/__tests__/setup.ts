@@ -58,16 +58,7 @@ Object.defineProperty(document, 'createElement', {
   }),
 })
 
-// Mock document.body methods
-Object.defineProperty(document.body, 'appendChild', {
-  writable: true,
-  value: vi.fn(),
-})
 
-Object.defineProperty(document.body, 'removeChild', {
-  writable: true,
-  value: vi.fn(),
-})
 
 // Mock console methods to reduce noise in tests
 const originalConsoleError = console.error

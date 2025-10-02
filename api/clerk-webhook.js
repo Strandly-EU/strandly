@@ -58,16 +58,42 @@ export default async function handler(req, res) {
 
         const userId = newUser.id;
 
-        // 3. If the user is a stylist, create a stylist item
+        // 3. Create stylist or client specific profile
         if (userType === 'stylist') {
+          const { phone_number, location, experience, specialties, bio, head_line, social_instagram, social_tiktok, social_facebook, social_whatsapp, social_website, booking_url } = public_metadata;
+          const [location_city, location_country] = location ? location.split(',').map(s => s.trim()) : [null, null];
+
           await directus.request(
             createItem('stylists', {
               profile: userId,
+              phone_number,
+              location_city,
+              location_country,
+              experience,
+              skills: specialties,
+              bio,
+              head_line,
+              social_instagram,
+              social_tiktok,
+              social_facebook,
+              social_whatsapp,
+              social_website,
+              booking_url,
+            })
+          );
+        } else if (userType === 'client') {
+          const { hair_type, hair_concerns, favorite_styles } = public_metadata;
+          await directus.request(
+            createItem('clients', {
+              user: userId,
+              hair_type,
+              hair_concerns,
+              favorite_styles,
             })
           );
         }
 
-        console.log('User created in Directus:', newUser);
+
       } catch (error) {
         console.error('Error creating user in Directus:', error);
         return res.status(500).json({ error: 'Failed to create user in Directus' });

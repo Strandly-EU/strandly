@@ -161,7 +161,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // Persist user data to localStorage
   const persistUserData = (userData: User) => {
     try {
-      console.log("💾 Persisting user data:", userData);
+
       localStorage.setItem('strandly_user', JSON.stringify(userData));
       localStorage.setItem('strandly_auth_timestamp', Date.now().toString());
       console.log("✅ User data persisted successfully");

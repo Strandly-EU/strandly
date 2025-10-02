@@ -137,7 +137,7 @@ export const getDirectusAssetUrl = (assetId: string | null | undefined, params?:
   const finalUrl = query ? `${base}?${query}` : base;
   
   if (import.meta.env.DEV) {
-    console.log('[Directus] Asset URL:', finalUrl);
+
   }
   
   return finalUrl;

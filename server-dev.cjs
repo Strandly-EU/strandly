@@ -301,6 +301,5 @@ app.all('/api/*', async (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`🚀 Development API server running on http://localhost:${PORT}`);
-  console.log(`📡 Proxying to Directus at ${DIRECTUS_URL}`);
+
 });

@@ -9,7 +9,7 @@ import { getDirectusAssetUrl } from "@/lib/directus-blog";
 
 export const FeaturedStylists = () => {
   const handleBookNow = (stylist: Stylist) => {
-    console.log("Booking stylist:", stylist.name);
+
     // Navigate to the stylist profile page
     navigate(`/stylists/${stylist.id}`);
   };

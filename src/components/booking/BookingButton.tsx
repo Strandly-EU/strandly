@@ -47,7 +47,7 @@ const BookingButton: React.FC<BookingButtonProps> = ({
       // This prevents 404 errors from non-existent /api/appointments endpoint
       await new Promise(resolve => setTimeout(resolve, 500)); // Simulate API call
       
-      console.log("Booking created successfully:", {
+      const bookingDetails = {
         stylistId: stylist.id,
         userId: user.id,
         date: bookingData.date.toISOString().split('T')[0],
@@ -58,7 +58,7 @@ const BookingButton: React.FC<BookingButtonProps> = ({
         promoCode: bookingData.promoCode,
         paymentMethod: bookingData.paymentMethod,
         notes: `Booking for ${stylist.name}`
-      });
+      };
       
       setIsBookingModalOpen(false);
       

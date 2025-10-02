@@ -102,9 +102,8 @@ export default function StyleTest() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <StylistCard
               stylist={testStylist}
-              onBookNow={(stylist) => console.log("Book:", stylist.name)}
-              onToggleFavorite={(id) => console.log("Toggle favorite:", id)}
-            />
+              onBookNow={(stylist) => stylist.name}
+// onToggleFavorite={(id) => id}            />
           </div>
         </div>
 

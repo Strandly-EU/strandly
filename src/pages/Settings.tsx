@@ -113,47 +113,7 @@ export default function Settings() {
       toast.success('Profile updated successfully');
     },
     onError: (error) => {
-      console.error('Error updating profile:', error);
-      toast.error('Failed to update profile');
-    }
-  });
-
-  const handleSave = async (section: string) => {
-    setIsLoading(true);
-    try {
-      if (section === 'profile') {
-        await updateProfileMutation.mutateAsync({
-          first_name: formData.firstName,
-          last_name: formData.lastName,
-          email: formData.email,
-          phone: formData.phone,
-          bio: formData.bio,
-          location: formData.location,
-          website: formData.website,
-          instagram: formData.instagram,
-          twitter: formData.twitter
-        });
-        
-        // Update local user context
-        updateUser({
-          firstName: formData.firstName,
-          lastName: formData.lastName,
-          email: formData.email,
-          phone: formData.phone,
-          location: formData.location
-        });
-      } else {
-        // For notifications and privacy, you would implement similar mutations
-        console.log(`Saving ${section} settings:`, { notificationSettings, privacySettings });
-        toast.success(`${section} settings saved successfully`);
-      }
-    } catch (error) {
-      console.error("Error saving settings:", error);
-      toast.error(`Failed to save ${section} settings`);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+      
 
   const getInitials = (firstName: string, lastName: string) => {
     return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();

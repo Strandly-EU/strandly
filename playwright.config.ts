@@ -7,7 +7,7 @@ dotenv.config({ path: '.env.local' });
  * @see https://playwright.dev/docs/test-configuration
  */
 export default defineConfig({
-  testDir: './src/__tests__',
+  testMatch: ['/src/__tests__/**/*.@(ts|tsx)', '/tests/**/*.@(ts|tsx)'],
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */

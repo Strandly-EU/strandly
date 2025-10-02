@@ -17,7 +17,17 @@ import BlogPost from "./pages/BlogPost";
 import Bookings from "./pages/Bookings";
 import Settings from "./pages/Settings";
 import UserProfile from "./pages/UserProfile";
-import SignUpPage from "./pages/SignUpPage";
+import SignUpChooserPage from "./pages/SignUpChooserPage";
+import SignUpClientPage from "./pages/SignUpClientPage";
+import OnboardingClientPage from "./pages/onboarding/client/OnboardingClientPage";
+import PersonalPage from "./pages/onboarding/stylist/PersonalPage";
+import ProfessionalPage from "./pages/onboarding/stylist/ProfessionalPage";
+import SpecialtiesPage from "./pages/onboarding/stylist/SpecialtiesPage";
+import BioPage from "./pages/onboarding/stylist/BioPage";
+import SignupPage from "./pages/onboarding/stylist/SignupPage";
+import ImagesPage from "./pages/onboarding/stylist/ImagesPage";
+import { ProtectedRoute } from "./components/auth/ProtectedRoute";
+import { AuthProvider } from "./contexts/FinalAuthContext";
 
 const queryClient = new QueryClient();
 
@@ -31,57 +41,71 @@ const App = () => (
         }}
       >
         <ClerkProviderWithNavigate>
-          <TooltipProvider>
-            <Toaster />
-            <Sonner />
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/search" element={<Search />} />
-              <Route path="/stylists/:id" element={<StylistProfile />} />
-              <Route path="/booking/:id" element={<BookingDemo />} />
-              <Route path="/booking-demo" element={<BookingDemo />} />
-              <Route path="/portfolio-demo" element={<PortfolioDemo />} />
-              <Route path="/blog" element={<BlogPage />} />
-              <Route path="/blog/:slug" element={<BlogPost />} />
-              
-              {/* Authentication Routes */}
-              <Route 
-                path="/sign-in/*"
-                element={<SignInPage />}
-              />
-              <Route
-                path="/sign-up/*"
-                element={<SignUpPage />}
-              />
-              
-              {/* User Profile Routes */}
-              <Route 
-                path="/stylist/profile" 
-                element={<UserProfile />}
-              />
-              <Route 
-                path="/client/profile" 
-                element={<UserProfile />}
-              />
-              
-              {/* Protected User Routes */}
-              <Route 
-                path="/bookings" 
-                element={<Bookings />}
-              />
-              <Route 
-                path="/settings" 
-                element={<Settings />}
-              />
-              <Route 
-                path="/profile" 
-                element={<UserProfile />}
-              />
-              
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </TooltipProvider>
+          <AuthProvider>
+            <TooltipProvider>
+              <Toaster />
+              <Sonner />
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/search" element={<Search />} />
+                <Route path="/stylists/:id" element={<StylistProfile />} />
+                <Route path="/booking/:id" element={<BookingDemo />} />
+                <Route path="/booking-demo" element={<BookingDemo />} />
+                <Route path="/portfolio-demo" element={<PortfolioDemo />} />
+                <Route path="/blog" element={<BlogPage />} />
+                <Route path="/blog/:slug" element={<BlogPost />} />
+                
+                {/* Authentication Routes */}
+                <Route 
+                  path="/login/*"
+                  element={<SignInPage />}
+                />
+                <Route
+                  path="/sign-up"
+                  element={<SignUpChooserPage />}
+                />
+                <Route
+                  path="/sign-up/client"
+                  element={<SignUpClientPage />}
+                />
+                <Route
+                  path="/sign-up/stylist"
+                  element={<PersonalPage />}
+                />
+                <Route
+                  path="/onboarding/stylist/personal"
+                  element={<PersonalPage />}
+                />
+                <Route
+                  path="/onboarding/stylist/professional"
+                  element={<ProfessionalPage />}
+                />
+                <Route
+                  path="/onboarding/stylist/specialties"
+                  element={<SpecialtiesPage />}
+                />
+                <Route
+                  path="/onboarding/stylist/bio"
+                  element={<BioPage />}
+                />
+                <Route
+                  path="/onboarding/stylist/signup/*"
+                  element={<SignupPage />}
+                />
+                <Route 
+                  path="/onboarding/stylist/images" 
+                  element={<ProtectedRoute><ImagesPage /></ProtectedRoute>}
+                />
+                <Route 
+                  path="/onboarding/client" 
+                  element={<ProtectedRoute><OnboardingClientPage /></ProtectedRoute>}
+                />
+                
+                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </TooltipProvider>
+          </AuthProvider>
         </ClerkProviderWithNavigate>
       </BrowserRouter>
     </QueryClientProvider>
