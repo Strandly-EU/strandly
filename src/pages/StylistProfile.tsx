@@ -25,7 +25,7 @@ export default function StylistProfile() {
 
   // Fetch services using skill IDs from stylist data
   const { data: stylistServices, isLoading: isLoadingServices } = useQuery({
-    queryKey: ["stylist-services", id, stylist?.skills?.map(s => s.id)],
+    queryKey: ["stylist-services", id, stylist?.skills?.map((s: any) => s.id)],
     queryFn: async () => {
       if (!stylist?.skills || !Array.isArray(stylist.skills) || stylist.skills.length === 0) return [];
       
@@ -40,7 +40,7 @@ export default function StylistProfile() {
 
   // Convert services data to Service interface format
   const convertToServices = (servicesData: any[]): Service[] => {
-    return servicesData.map(service => ({
+    return servicesData.map((service: any) => ({
       id: String(service.id),
       name: service.name,
       price: service.price || 'Contact for pricing',
@@ -99,7 +99,7 @@ export default function StylistProfile() {
     : (stylist.booking_url || (stylist.social_website ? (stylist.social_website.startsWith('http') ? stylist.social_website : `https://${stylist.social_website}`) : undefined) || (stylist.social_instagram ? `https://instagram.com/${stylist.social_instagram}` : undefined));
 
   // Availability rendering
-  const days: Array<{ key: keyof NonNullable<typeof stylist.availability>; label: string }> = [
+  const days: Array<{ key: keyof NonNullable<any>; label: string }> = [
     { key: 'monday', label: 'Mon' },
     { key: 'tuesday', label: 'Tue' },
     { key: 'wednesday', label: 'Wed' },
@@ -179,7 +179,7 @@ export default function StylistProfile() {
                 {services && services.length > 0 && (
                   <div className="mt-4 flex flex-wrap gap-2">
                     {services.map((service: any) => (
-                      <Badge key={service.id} variant="outline" className="font-body text-xs">
+                      <Badge key={service.id} className="font-body text-xs">
                         {service.name}
                       </Badge>
                     ))}
@@ -196,7 +196,7 @@ export default function StylistProfile() {
                     </div>
                   ) : (services && services.length > 0) ? (
                         <div className="space-y-4">
-                          {services.map((service) => (
+                          {services.map((service: any) => (
                         <Card key={service.id} className="p-6 hover:shadow-lg transition-shadow">
                           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                             <div className="flex-1 space-y-3">
@@ -204,14 +204,14 @@ export default function StylistProfile() {
                                 <div>
                                   <h3 className="font-display text-xl text-foreground mb-2">{service.name}</h3>
                                   {service.price_is_from && (
-                                    <Badge variant="secondary" className="mb-2 font-body">
+                                    <Badge className="mb-2 font-body">
                                       <Tag className="h-3 w-3 mr-1" />
                                       From {service.price}
                                     </Badge>
                                   )}
                                 </div>
                                 {service.requires_confirmation && (
-                                  <Badge variant="default" className="bg-amber-600 text-white font-body">
+                                  <Badge className="bg-amber-600 text-white font-body">
                                     <ThumbsUp className="h-3 w-3 mr-1" />
                                     Confirmation Required
                                   </Badge>
@@ -258,8 +258,6 @@ export default function StylistProfile() {
                                   name: stylistName,
                                   services: stylistServices
                                 }}
-                                variant="outline"
-                                size="md"
                                 showIcon={false}
                               />
                             </div>
@@ -288,7 +286,7 @@ export default function StylistProfile() {
                         </div>
                       ) : (reviews && reviews.length > 0) ? (
                     <div className="space-y-4">
-                      {reviews.map((review) => (
+                      {reviews.map((review: any) => (
                         <Card key={review.id} className={`p-6 ${review.is_featured ? 'border-cocoa-brown/30 bg-cocoa-brown/5' : ''}`}>
                           <div className="space-y-3">
                             <div className="flex items-start justify-between">
@@ -311,7 +309,7 @@ export default function StylistProfile() {
                                   </span>
                                 )}
                                 {review.is_featured && (
-                                  <Badge variant="default" className="bg-cocoa-brown text-white font-body text-xs">
+                                  <Badge className="bg-cocoa-brown text-white font-body text-xs">
                                     <Award className="h-3 w-3 mr-1" />
                                     Featured
                                   </Badge>
@@ -332,7 +330,7 @@ export default function StylistProfile() {
                                   {review.customer_name}
                                 </span>
                                 {review.service_name && (
-                                  <Badge variant="outline" className="font-body text-xs">
+                                  <Badge className="font-body text-xs">
                                     {review.service_name}
                                   </Badge>
                                 )}
@@ -382,7 +380,7 @@ export default function StylistProfile() {
               {/* Contact Button */}
               {bestContactHref ? (
                 <a href={bestContactHref} target="_blank" rel="noreferrer">
-                  <Button className="w-full mb-4" size="lg">
+                  <Button className="w-full mb-4">
                     <Phone className="h-4 w-4 mr-2" />
                     Contact Stylist
                   </Button>
@@ -402,10 +400,10 @@ export default function StylistProfile() {
                 {stylist.availability ? (
                   <div className="grid grid-cols-2 gap-x-6 gap-y-2 font-body text-sm">
                     {days.map(({ key, label }) => {
-                      const value = stylist.availability?.[key];
+                      const value = (stylist.availability as any)?.[key];
                       const text = value === 'closed' ? 'Closed' : (value ? `${(value as any).start} – ${(value as any).end}` : '—');
                       return (
-                        <div key={key} className="flex items-center justify-between border-b border-border/30 py-1">
+                        <div key={String(key)} className="flex items-center justify-between border-b border-border/30 py-1">
                           <span className="text-muted-foreground">{label}</span>
                           <span className="text-foreground">{text}</span>
                         </div>
@@ -475,5 +473,3 @@ export default function StylistProfile() {
     </div>
   );
 }
-
-

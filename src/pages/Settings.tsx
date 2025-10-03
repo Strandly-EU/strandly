@@ -8,8 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { directus } from "@/lib/directus-client";
-import { readItems, updateItem } from "@directus/sdk";
+import directus, { readItems, updateItem } from "@/lib/directus-client";
 import { toast } from "sonner";
 import { 
   User, 

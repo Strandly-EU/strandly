@@ -6,8 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useQuery } from "@tanstack/react-query";
-import { directus } from "@/lib/directus-client";
-import { readItems } from "@directus/sdk";
+import directus, { readItems } from "@/lib/directus-client";
 import {
   Star,
   MapPin,

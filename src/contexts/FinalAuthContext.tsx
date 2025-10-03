@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { useToastSimple } from "@/hooks/use-toast-simple";
 import { hybridAuth, HybridUser } from "@/lib/auth-hybrid";
+import { useUser } from '@clerk/clerk-react';
+import directus, { readItems } from '@/lib/directus-client';
 
 // Helper for same-site cookie-based requests with timeout
 const apiFetch = async <T,>(input: RequestInfo | URL, init?: RequestInit): Promise<T> => {
@@ -135,6 +137,7 @@ interface AuthProviderProps {
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const { user: clerkUser, isLoaded } = useUser();
   const [refreshInterval, setRefreshInterval] = useState<NodeJS.Timeout | null>(null);
 
   const toastNotifications = useToastSimple();
@@ -268,6 +271,54 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
     checkAuth();
   }, []);
+
+  useEffect(() => {
+    const syncClerkUser = async () => {
+      if (isLoaded && clerkUser && !user) {
+        setIsLoading(true);
+        try {
+          // @ts-ignore
+          const users = await directus.request(readItems('users', {
+            filter: { clerk_user_id: { _eq: clerkUser.id } },
+            deep: { role: { fields: ['name'] } }
+          }));
+
+          if (users.length > 0) {
+            const directusUser = users[0];
+
+            // @ts-ignore
+            const profiles = await directus.request(readItems('profiles', {
+                filter: { user_id: { _eq: directusUser.id } },
+            }));
+            const profile = profiles[0] || {};
+
+            const mappedUser: User = {
+              id: directusUser.id,
+              email: directusUser.email,
+              firstName: profile.first_name || clerkUser.firstName || '',
+              lastName: profile.last_name || clerkUser.lastName || '',
+              userType: directusUser.role?.name?.toLowerCase() === 'stylist' ? 'stylist' : 'client',
+              avatar: profile.avatar || clerkUser.imageUrl,
+              isVerified: clerkUser.emailAddresses.some(e => e.verification.status === 'verified'),
+              createdAt: directusUser.date_created || clerkUser.createdAt.toISOString(),
+              directusId: directusUser.id,
+              profileLoaded: true,
+            };
+            setUser(mappedUser);
+            persistUserData(mappedUser);
+          }
+        } catch (error) {
+          console.error("Error syncing clerk user with directus", error);
+        } finally {
+            setIsLoading(false);
+        }
+      }
+    };
+
+    if(!user) { // only run if no user from other methods
+        syncClerkUser();
+    }
+  }, [clerkUser, isLoaded, user]);
 
   // Set up periodic token refresh when user is authenticated
   useEffect(() => {

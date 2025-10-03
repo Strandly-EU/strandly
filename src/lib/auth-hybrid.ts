@@ -508,6 +508,12 @@ export const hybridAuth = {
     lastName: string;
     userType: 'stylist' | 'client';
     clerkId: string;
+    phone_number?: string;
+    location?: string;
+    experience?: string;
+    head_line?: string;
+    specialties?: string[];
+    bio?: string;
   }) {
     try {
       console.log('🚀 Creating Directus user from Clerk data:', userData);
@@ -517,7 +523,6 @@ export const hybridAuth = {
       // Map user type to role ID
       const roleId = userData.userType === 'stylist' ? 1 : 2;
       
-      // NOTE: Ensure you have a 'clerk_user_id' field in your Directus 'users' collection.
       const userRecord = await directusAdmin.request(createItem('users', {
         email: userData.email,
         first_name: userData.firstName,
@@ -534,10 +539,33 @@ export const hybridAuth = {
         first_name: userData.firstName,
         last_name: userData.lastName,
         email: userData.email,
-        status: 'published'
+        status: 'published',
+        phone_number: userData.phone_number,
+        bio: userData.bio,
       }));
       
       console.log('✅ Profile created in Directus:', profileRecord);
+
+      if (userData.userType === 'stylist') {
+        const locationParts = userData.location?.split(',').map(part => part.trim());
+        const location_city = locationParts?.[0];
+        const location_country = locationParts?.[1];
+
+        const stylistRecord = await directusAdmin.request(createItem('stylists', {
+          // @ts-ignore
+          profile: profileRecord.id,
+          // @ts-ignore
+          user_id: userRecord.id,
+          bio: userData.bio,
+          experience: userData.experience,
+          head_line: userData.head_line,
+          location_city: location_city,
+          location_country: location_country,
+          ratings: 5, // default
+          is_featured: false, // default
+        }));
+        console.log('✅ Stylist record created in Directus:', stylistRecord);
+      }
       
       return { user: userRecord, profile: profileRecord, error: null };
     } catch (error: any) {

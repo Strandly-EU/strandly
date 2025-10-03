@@ -22,7 +22,15 @@ const ImagesPage = () => {
           lastName: user.lastName || stylistOnboardingData.lastName,
           userType: 'stylist',
           clerkId: user.id,
+          phone_number: stylistOnboardingData.phone_number,
+          location: stylistOnboardingData.location,
+          experience: stylistOnboardingData.experience,
+          head_line: stylistOnboardingData.head_line,
+          specialties: stylistOnboardingData.specialties,
+          bio: stylistOnboardingData.bio,
         });
+
+        await user.update({ publicMetadata: { userType: 'stylist' } });
 
         localStorage.setItem('directusUserCreated', 'true');
       }

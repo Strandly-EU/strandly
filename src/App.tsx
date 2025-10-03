@@ -30,6 +30,7 @@ import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { AuthProvider } from "./contexts/FinalAuthContext";
 import EditStylistProfile from "./pages/EditStylistProfile";
 import EditClientProfile from "./pages/EditClientProfile";
+import { ClerkUserMetadataUpdater } from "./components/auth/ClerkUserMetadataUpdater";
 
 const queryClient = new QueryClient();
 
@@ -44,7 +45,8 @@ const App = () => (
       >
         <ClerkProviderWithNavigate>
           <AuthProvider>
-            <TooltipProvider>
+            <ClerkUserMetadataUpdater>
+              <TooltipProvider>
               <Toaster />
               <Sonner />
               <Routes>
@@ -59,7 +61,7 @@ const App = () => (
                 
                 {/* Authentication Routes */}
                 <Route 
-                  path="/login/*"
+                  path="/login"
                   element={<SignInPage />}
                 />
                 <Route
@@ -121,6 +123,7 @@ const App = () => (
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </TooltipProvider>
+            </ClerkUserMetadataUpdater>
           </AuthProvider>
         </ClerkProviderWithNavigate>
       </BrowserRouter>

@@ -4,7 +4,7 @@ import { createDirectus, rest, createItem } from '@directus/sdk';
 import { Sparkles, Heart, Check } from 'lucide-react';
 import PhoneInput from 'react-phone-number-input';
 import type { E164Number } from 'react-phone-number-input';
-import 'react-phone-number-input/style.css';
+import { hybridAuth } from '@/lib/auth-hybrid';
 
 const directus = createDirectus(import.meta.env.VITE_DIRECTUS_URL).with(rest());
 
@@ -30,11 +30,26 @@ const OnboardingClientPage = () => {
     if (!user) return;
 
     try {
-      await directus.request(createItem('clients', {
-        user: user.id,
-        ...formData,
-        phone: phone,
-      }));
+      // Create user in Directus
+      const { user: directusUser } = await hybridAuth.createDirectusUserFromClerk({
+        email: user.primaryEmailAddress!.emailAddress,
+        firstName: user.firstName!,
+        lastName: user.lastName!,
+        userType: 'client',
+        clerkId: user.id,
+      });
+
+      if (directusUser) {
+        // Create client profile in Directus
+        await directus.request(createItem('clients', {
+          // @ts-ignore
+          user: directusUser.id,
+          ...formData,
+          phone: phone,
+        }));
+      }
+
+      await user.update({ publicMetadata: { userType: 'client' } });
 
       window.location.href = '/search';
 

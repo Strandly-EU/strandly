@@ -3,7 +3,7 @@ import { createDirectus, rest, authentication, readItems, createItem, updateItem
 const directusUrl = import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com'
 const directusToken = import.meta.env.VITE_DIRECTUS_TOKEN || 'roMpGoZoOCwObs13v0SDx1UcjEMsIo3u'
 
-export const directus = createDirectus(directusUrl)
+const directus = createDirectus(directusUrl)
   .with(rest())
   .with(authentication())
 
@@ -18,4 +18,4 @@ if (directusToken) {
 }
 
 export { readItems, createItem, updateItem }
-
+export default directus
