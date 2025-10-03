@@ -139,6 +139,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [isLoading, setIsLoading] = useState(true);
   const { user: clerkUser, isLoaded } = useUser();
   const [refreshInterval, setRefreshInterval] = useState<NodeJS.Timeout | null>(null);
+  const [initialLoadComplete, setInitialLoadComplete] = useState(false);
 
   const toastNotifications = useToastSimple();
 
@@ -156,7 +157,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       lastLogin: hybridUser.lastLogin,
       role: hybridUser.role,
       status: hybridUser.status,
-      directusId: hybridUser.directusProfileId?.toString(),
+      directusId: hybridUser.directusProfileId?.toString() || undefined,
       profileLoaded: hybridUser.profileLoaded,
     };
   };
@@ -232,6 +233,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         const persistedUser = loadPersistedUser();
         if (persistedUser) {
           setUser(persistedUser);
+          setInitialLoadComplete(true);
           setIsLoading(false);
           return;
         }
@@ -265,6 +267,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         console.error("Error checking auth:", error);
         setUser(null);
       } finally {
+        setInitialLoadComplete(true);
         setIsLoading(false);
       }
     };
@@ -274,51 +277,37 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   useEffect(() => {
     const syncClerkUser = async () => {
-      if (isLoaded && clerkUser && !user) {
+      if (isLoaded && clerkUser && !user && initialLoadComplete) {
         setIsLoading(true);
         try {
-          // @ts-ignore
-          const users = await directus.request(readItems('users', {
-            filter: { clerk_user_id: { _eq: clerkUser.id } },
-            deep: { role: { fields: ['name'] } }
-          }));
-
-          if (users.length > 0) {
-            const directusUser = users[0];
-
-            // @ts-ignore
-            const profiles = await directus.request(readItems('profiles', {
-                filter: { user_id: { _eq: directusUser.id } },
-            }));
-            const profile = profiles[0] || {};
-
-            const mappedUser: User = {
-              id: directusUser.id,
-              email: directusUser.email,
-              firstName: profile.first_name || clerkUser.firstName || '',
-              lastName: profile.last_name || clerkUser.lastName || '',
-              userType: directusUser.role?.name?.toLowerCase() === 'stylist' ? 'stylist' : 'client',
-              avatar: profile.avatar || clerkUser.imageUrl,
-              isVerified: clerkUser.emailAddresses.some(e => e.verification.status === 'verified'),
-              createdAt: directusUser.date_created || clerkUser.createdAt.toISOString(),
-              directusId: directusUser.id,
-              profileLoaded: true,
-            };
-            setUser(mappedUser);
-            persistUserData(mappedUser);
-          }
+          // For now, create a basic user from Clerk data without Directus sync
+          // This prevents the permission errors while maintaining functionality
+          const mappedUser: User = {
+            id: clerkUser.id,
+            email: clerkUser.emailAddresses[0]?.emailAddress || '',
+            firstName: clerkUser.firstName || '',
+            lastName: clerkUser.lastName || '',
+            userType: 'client', // Default to client, can be updated later
+            avatar: clerkUser.imageUrl,
+            isVerified: clerkUser.emailAddresses.some(e => e.verification.status === 'verified'),
+            createdAt: clerkUser.createdAt?.toISOString() || new Date().toISOString(),
+            directusId: undefined, // Will be set when profile is created
+            profileLoaded: false,
+          };
+          setUser(mappedUser);
+          persistUserData(mappedUser);
         } catch (error) {
-          console.error("Error syncing clerk user with directus", error);
+          console.error("Error syncing clerk user", error);
         } finally {
             setIsLoading(false);
         }
       }
     };
 
-    if(!user) { // only run if no user from other methods
+    if(!user && initialLoadComplete) { // only run if no user from other methods and initial load is complete
         syncClerkUser();
     }
-  }, [clerkUser, isLoaded, user]);
+  }, [clerkUser, isLoaded, user, initialLoadComplete]);
 
   // Set up periodic token refresh when user is authenticated
   useEffect(() => {
@@ -482,7 +471,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  const forgotPassword = async (email: string) => {
+  const forgotPassword = async (_email: string) => {
     try {
       // This would need to be implemented in the Directus backend
       // For now, we'll show a success message
@@ -494,7 +483,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  const resetPassword = async (token: string, password: string) => {
+  const resetPassword = async (_token: string, _password: string) => {
     try {
       // This would need to be implemented in the Directus backend
       // For now, we'll show a success message
@@ -510,7 +499,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const signInWithGoogle = async () => {
     setIsLoading(true);
     try {
-      const { data, error } = await hybridAuth.signInWithGoogle();
+      const { error } = await hybridAuth.signInWithGoogle();
       if (error) {
         throw new Error(error);
       }

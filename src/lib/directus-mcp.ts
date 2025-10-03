@@ -1,13 +1,8 @@
-import { createDirectus, rest, authentication, readMe, createUser, updateUser, deleteUser } from '@directus/sdk'
+import { readMe, createUser, updateUser, deleteUser } from '@directus/sdk'
+import directus from './directus-client'
 
-// Directus configuration
-const directusUrl = import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com'
-const directusToken = import.meta.env.VITE_DIRECTUS_TOKEN || 'roMpGoZoOCwObs13v0SDx1UcjEMsIo3u'
-
-// Create Directus client
-export const directus = createDirectus(directusUrl)
-  .with(rest())
-  .with(authentication())
+// Re-export the centralized client
+export { directus }
 
 // Auth types
 export interface DirectusUser {

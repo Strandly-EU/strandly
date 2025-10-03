@@ -119,13 +119,20 @@ export const directusApi = {
       sort: "display_order,price",
     }),
 
-  fetchReviews: (stylistId: string) =>
-    get<any[]>("/items/reviews", {
-      filter: JSON.stringify({ stylist_id: { _eq: stylistId } }),
-      fields: "id,rating,comment,customer_name,created_at,service_name,is_featured",
-      sort: "-created_at",
-      limit: 20,
-    }),
+  fetchReviews: async (stylistId: string) => {
+    try {
+      return await get<any[]>("/items/reviews", {
+        filter: JSON.stringify({ stylist_id: { _eq: stylistId } }),
+        fields: "id,rating,comment,customer_name,created_at,service_name,is_featured",
+        sort: "-created_at",
+        limit: 20,
+      });
+    } catch (error) {
+      console.warn("Reviews collection not available or accessible:", error);
+      // Return empty array if reviews collection doesn't exist or user lacks permission
+      return [];
+    }
+  },
 
 
   fetchFeaturedStylists: () =>

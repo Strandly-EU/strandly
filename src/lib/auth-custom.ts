@@ -1,18 +1,8 @@
-import { createDirectus, rest, authentication, readMe, createItem, readItems } from '@directus/sdk'
+import { readMe, createItem, readItems } from '@directus/sdk'
+import directus, { directusAdmin } from './directus-client'
 
-// Directus configuration
-const directusUrl = import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com'
-const directusToken = import.meta.env.VITE_DIRECTUS_TOKEN || 'roMpGoZoOCwObs13v0SDx1UcjEMsIo3u'
-
-// Create Directus client
-export const directus = createDirectus(directusUrl)
-  .with(rest())
-  .with(authentication())
-
-// Create admin client for user creation
-export const directusAdmin = createDirectus(directusUrl)
-  .with(rest())
-  .with(authentication())
+// Re-export the centralized clients
+export { directus, directusAdmin }
 
 // Custom auth types
 export interface CustomUser {

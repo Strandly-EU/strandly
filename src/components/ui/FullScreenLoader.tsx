@@ -17,7 +17,7 @@ export const FullScreenLoader = ({
   useEffect(() => {
     const interval = setInterval(() => {
       setDots(prev => prev.length >= 3 ? '' : prev + '.');
-    }, 500);
+    }, 800); // Slower animation to reduce flickering
 
     return () => clearInterval(interval);
   }, []);
@@ -40,9 +40,9 @@ export const FullScreenLoader = ({
           <Sparkles className="h-8 w-8 text-cocoa-brown -rotate-45" />
         </div>
         
-        {/* Gradient orbs */}
-        <div className="absolute top-1/4 left-1/4 w-32 h-32 bg-cocoa-brown/5 rounded-full blur-xl animate-pulse" />
-        <div className="absolute bottom-1/4 right-1/4 w-24 h-24 bg-cocoa-brown/10 rounded-full blur-lg animate-pulse" style={{ animationDelay: '1s' }} />
+        {/* Gradient orbs - reduced opacity to prevent flickering */}
+        <div className="absolute top-1/4 left-1/4 w-32 h-32 bg-cocoa-brown/3 rounded-full blur-xl animate-pulse" />
+        <div className="absolute bottom-1/4 right-1/4 w-24 h-24 bg-cocoa-brown/5 rounded-full blur-lg animate-pulse" style={{ animationDelay: '2s' }} />
       </div>
 
       {/* Main loading content */}

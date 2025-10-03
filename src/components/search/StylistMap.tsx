@@ -17,11 +17,14 @@ const containerStyle = {
   height: '100%'
 };
 
-const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "AIzaSyAKma4mB16ubJ0xlmcqfVLr_JLZE44PIu4";
+const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 const LIBRARIES: ("places")[] = ['places'];
 
-console.log("🔑 StylistMap - API Key:", API_KEY);
-console.log("🔑 StylistMap - Env var:", import.meta.env.VITE_GOOGLE_MAPS_API_KEY);
+if (!API_KEY) {
+  console.error("❌ Google Maps API key not found. Please set VITE_GOOGLE_MAPS_API_KEY environment variable.");
+}
+
+console.log("🔑 StylistMap - API Key configured:", !!API_KEY);
 
 export const StylistMap = () => {
   const navigate = useNavigate();
@@ -34,8 +37,6 @@ export const StylistMap = () => {
   const [stylistsWithDistance, setStylistsWithDistance] = useState<StylistWithDistance[]>([]);
 
   useEffect(() => {
-
-    
     if (stylists) {
       console.log("🗺️ StylistMap - Stylist locations:", stylists.map((s: any) => ({
         id: s.id,
@@ -268,43 +269,44 @@ export const StylistMap = () => {
           onThemeChange={handleThemeChange}
         />
       </div>
-      <GoogleMap
-        mapContainerStyle={containerStyle}
-        center={{ lat: 50.0, lng: 5.0 }}
-        zoom={6}
-        onLoad={onLoad}
-        onUnmount={onUnmount}
-        mapTypeId={getMapTypeId(currentTheme.mapTypeId)}
-        options={{
-          styles: currentTheme.styles || [
-            {
-              "featureType": "poi",
-              "stylers": [
-                { "visibility": "off" }
-              ]
+      <div className="relative">
+        <GoogleMap
+          mapContainerStyle={containerStyle}
+          center={{ lat: 50.0, lng: 5.0 }}
+          zoom={6}
+          onLoad={onLoad}
+          onUnmount={onUnmount}
+          mapTypeId={getMapTypeId(currentTheme.mapTypeId)}
+          options={{
+            styles: currentTheme.styles || [
+              {
+                "featureType": "poi",
+                "stylers": [
+                  { "visibility": "off" }
+                ]
+              },
+              {
+                "featureType": "road",
+                "elementType": "labels",
+                "stylers": [
+                  { "visibility": "off" }
+                ]
+              }
+            ],
+            disableDefaultUI: false,
+            zoomControl: true,
+            zoomControlOptions: {
+              position: google.maps.ControlPosition.BOTTOM_RIGHT
             },
-            {
-              "featureType": "road",
-              "elementType": "labels",
-              "stylers": [
-                { "visibility": "off" }
-              ]
-            }
-          ],
-          disableDefaultUI: false,
-          zoomControl: true,
-          zoomControlOptions: {
-            position: google.maps.ControlPosition.BOTTOM_RIGHT
-          },
-          mapTypeControl: false,
-          scaleControl: false,
-          streetViewControl: false,
-          rotateControl: false,
-          fullscreenControl: false,
-          panControl: false,
-          gestureHandling: 'greedy'
-        }}
-      >
+            mapTypeControl: false,
+            scaleControl: false,
+            streetViewControl: false,
+            rotateControl: false,
+            fullscreenControl: false,
+            panControl: false,
+            gestureHandling: 'greedy'
+          }}
+        >
         {stylists && stylists.map((stylist: any) => {
           // Use stylist coordinates if available, otherwise use default London coordinates
           const lat = parseFloat(stylist.location_latitude) || 51.5074;
@@ -575,7 +577,15 @@ export const StylistMap = () => {
               </Card>
             );
           })()}
-      </GoogleMap>
+        </GoogleMap>
+        {/* Error overlay for billing issues */}
+        <div className="absolute top-4 right-4 z-10">
+          <div className="bg-yellow-100 border border-yellow-400 text-yellow-700 px-3 py-2 rounded-md text-sm">
+            <p className="font-medium">Google Maps Billing Notice</p>
+            <p className="text-xs">Map functionality may be limited due to billing configuration.</p>
+          </div>
+        </div>
+      </div>
     </div>
   ) : (
     <div className="h-[600px] flex items-center justify-center bg-muted rounded-lg">

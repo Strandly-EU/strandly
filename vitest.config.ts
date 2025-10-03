@@ -9,7 +9,11 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/__tests__/setup.ts'],
     css: true,
-    include: ['src/pages/onboarding/stylist/__tests__/Onboarding.test.tsx'],
+         include: [
+           'src/pages/onboarding/stylist/__tests__/Onboarding.test.tsx',
+           'src/__tests__/stylist-profile-basic.test.tsx',
+           'src/__tests__/stylist-sync-simple.test.ts',
+         ],
   },  resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

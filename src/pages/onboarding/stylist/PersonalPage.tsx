@@ -1,14 +1,22 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Camera, User } from 'lucide-react';
+import PhoneInput from 'react-phone-number-input';
+import type { Value as E164Number } from 'react-phone-number-input';
+import 'react-phone-number-input/style.css';
 
 const PersonalPage = () => {
   const navigate = useNavigate();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [formData, setFormData] = useState({
     first_name: '',
     last_name: '',
     phone_number: '',
+    avatar: null as File | null,
   });
+  const [phone, setPhone] = useState<E164Number | undefined>();
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
 
   useEffect(() => {
     localStorage.removeItem('stylistOnboardingData');
@@ -18,9 +26,29 @@ const PersonalPage = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setFormData({ ...formData, avatar: file });
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setAvatarPreview(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleAvatarClick = () => {
+    fileInputRef.current?.click();
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    localStorage.setItem('stylistOnboardingData', JSON.stringify(formData));
+    const dataToSave = {
+      ...formData,
+      phone_number: phone,
+    };
+    localStorage.setItem('stylistOnboardingData', JSON.stringify(dataToSave));
     navigate('/onboarding/stylist/professional');
   };
 
@@ -29,21 +57,84 @@ const PersonalPage = () => {
       <div className="w-full max-w-md">
         <h1 className="font-display text-4xl text-center mb-8 text-brown-700">Strandly Account Setup</h1>
         <div className="p-8 border border-brown-200 rounded-lg bg-cream-100 shadow-lg">
-          <h2 className="font-display text-2xl mb-4 text-center">Personal Information (1/5)</h2>
+          <h2 className="font-display text-2xl mb-6 text-center">Personal Information (1/5)</h2>
+          
+          {/* Avatar Upload Section */}
+          <div className="flex justify-center mb-6">
+            <div className="relative">
+              <div 
+                onClick={handleAvatarClick}
+                className="w-24 h-24 rounded-full bg-[#e7cfb1] border-4 border-[#6B3F1D]/30 flex items-center justify-center cursor-pointer hover:border-[#6B3F1D]/50 transition-colors"
+              >
+                {avatarPreview ? (
+                  <img 
+                    src={avatarPreview} 
+                    alt="Avatar preview" 
+                    className="w-full h-full rounded-full object-cover"
+                  />
+                ) : (
+                  <User className="w-8 h-8 text-[#6B3F1D]" />
+                )}
+              </div>
+              <div className="absolute -bottom-1 -right-1 bg-[#6B3F1D] rounded-full p-2 cursor-pointer hover:bg-[#6B3F1D]/90 transition-colors">
+                <Camera className="w-3 h-3 text-white" />
+              </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarChange}
+                className="hidden"
+              />
+            </div>
+          </div>
+          
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label htmlFor="first_name">First Name *</label>
-              <input id="first_name" type="text" name="first_name" value={formData.first_name} onChange={handleChange} required className="w-full p-3 bg-background border border-border/30 rounded-md focus:border-primary focus:ring-primary" />
+            {/* Inline Name Fields */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="first_name" className="block text-sm font-medium text-[#1a0f0a] mb-1">First Name *</label>
+                <input 
+                  id="first_name" 
+                  type="text" 
+                  name="first_name" 
+                  value={formData.first_name} 
+                  onChange={handleChange} 
+                  required 
+                  className="w-full p-3 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none" 
+                />
+              </div>
+              <div>
+                <label htmlFor="last_name" className="block text-sm font-medium text-[#1a0f0a] mb-1">Last Name *</label>
+                <input 
+                  id="last_name" 
+                  type="text" 
+                  name="last_name" 
+                  value={formData.last_name} 
+                  onChange={handleChange} 
+                  required 
+                  className="w-full p-3 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none" 
+                />
+              </div>
             </div>
+            
+            {/* Phone Number with Flag Selector */}
             <div>
-              <label htmlFor="last_name">Last Name *</label>
-              <input id="last_name" type="text" name="last_name" value={formData.last_name} onChange={handleChange} required className="w-full p-3 bg-background border border-border/30 rounded-md focus:border-primary focus:ring-primary" />
+              <label htmlFor="phone_number" className="block text-sm font-medium text-[#1a0f0a] mb-1">Phone Number</label>
+              <PhoneInput
+                international
+                defaultCountry="US"
+                value={phone}
+                onChange={setPhone}
+                className="w-full [&_.PhoneInputInput]:w-full [&_.PhoneInputInput]:p-3 [&_.PhoneInputInput]:bg-[#e7cfb1] [&_.PhoneInputInput]:border [&_.PhoneInputInput]:border-[#6B3F1D]/30 [&_.PhoneInputInput]:rounded-md [&_.PhoneInputInput]:focus:border-[#6B3F1D] [&_.PhoneInputInput]:focus:ring-[#6B3F1D] [&_.PhoneInputInput]:focus:outline-none [&_.PhoneInputCountrySelect]:bg-[#e7cfb1] [&_.PhoneInputCountrySelect]:border [&_.PhoneInputCountrySelect]:border-[#6B3F1D]/30 [&_.PhoneInputCountrySelect]:rounded-l-md [&_.PhoneInputCountrySelect]:border-r-0"
+                style={{
+                  '--PhoneInputCountryFlag-height': '1.5em',
+                  '--PhoneInputCountrySelectArrow-color': '#6B3F1D',
+                } as React.CSSProperties}
+              />
             </div>
-            <div>
-              <label htmlFor="phone_number">Phone Number</label>
-              <input id="phone_number" type="tel" name="phone_number" value={formData.phone_number} onChange={handleChange} className="w-full p-3 bg-background border border-border/30 rounded-md focus:border-primary focus:ring-primary" />
-            </div>
-            <button type="submit" className="w-full p-3 bg-primary text-white rounded-md">Next</button>
+            
+            <button type="submit" className="w-full p-3 bg-[#6B3F1D] text-white rounded-md hover:bg-[#6B3F1D]/90 transition-colors font-medium">Next</button>
           </form>
         </div>
       </div>

@@ -48,8 +48,8 @@ const SpecialtiesPage = () => {
               className="w-full"
             />
             <div className="flex justify-between">
-              <button type="button" onClick={() => navigate('/onboarding/stylist/professional')} className="p-3 bg-gray-300 rounded-md">Back</button>
-              <button type="submit" className="p-3 bg-primary text-white rounded-md">Next</button>
+              <button type="button" onClick={() => navigate('/onboarding/stylist/professional')} className="p-3 bg-[#e7cfb1] border border-[#6B3F1D] text-[#6B3F1D] rounded-md hover:bg-[#e7cfb1]/80 transition-colors font-medium">Back</button>
+              <button type="submit" className="p-3 bg-[#6B3F1D] text-white rounded-md hover:bg-[#6B3F1D]/90 transition-colors font-medium">Next</button>
             </div>
           </form>
         </div>

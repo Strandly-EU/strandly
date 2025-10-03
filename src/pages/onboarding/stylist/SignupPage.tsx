@@ -27,7 +27,7 @@ const SignupPage = () => {
             routing="path"
           />
           <div className="mt-4 text-center">
-            <button type="button" onClick={() => navigate('/onboarding/stylist/bio')} className="p-3 bg-gray-300 rounded-md">Back</button>
+            <button type="button" onClick={() => navigate('/onboarding/stylist/bio')} className="p-3 bg-[#e7cfb1] border border-[#6B3F1D] text-[#6B3F1D] rounded-md hover:bg-[#e7cfb1]/80 transition-colors font-medium">Back</button>
           </div>
         </div>
       </div>

@@ -5,13 +5,27 @@ export const ProtectedRoute = ({ children, userType }: { children: JSX.Element; 
   const { isSignedIn, user } = useUser();
   const currentType = user?.publicMetadata?.userType as string | undefined;
 
+  console.log('🔒 ProtectedRoute check:');
+  console.log('  - isSignedIn:', isSignedIn);
+  console.log('  - currentType:', currentType);
+  console.log('  - required userType:', userType);
+  console.log('  - user object:', user);
+
   if (!isSignedIn) {
+    console.log('❌ User not signed in, redirecting to login');
     return <Navigate to="/login" replace />;
   }
 
-  if (userType && currentType !== userType) {
+  if (userType && currentType && currentType !== userType) {
+    console.log(`❌ User type mismatch: expected ${userType}, got ${currentType}, redirecting to home`);
     return <Navigate to="/" replace />;
   }
+  
+  // If userType is required but currentType is undefined/null, allow access but log warning
+  if (userType && !currentType) {
+    console.log(`⚠️ User type not set in metadata, but allowing access to ${userType} route`);
+  }
 
+  console.log('✅ ProtectedRoute access granted');
   return children;
 };

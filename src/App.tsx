@@ -14,9 +14,7 @@ import BookingDemo from "./pages/BookingDemo";
 import PortfolioDemo from "./pages/PortfolioDemo";
 import BlogPage from "./pages/BlogPage";
 import BlogPost from "./pages/BlogPost";
-import Bookings from "./pages/Bookings";
 import Settings from "./pages/Settings";
-import UserProfile from "./pages/UserProfile";
 import SignUpChooserPage from "./pages/SignUpChooserPage";
 import SignUpClientPage from "./pages/SignUpClientPage";
 import OnboardingClientPage from "./pages/onboarding/client/OnboardingClientPage";
@@ -31,6 +29,9 @@ import { AuthProvider } from "./contexts/FinalAuthContext";
 import EditStylistProfile from "./pages/EditStylistProfile";
 import EditClientProfile from "./pages/EditClientProfile";
 import { ClerkUserMetadataUpdater } from "./components/auth/ClerkUserMetadataUpdater";
+import { StylistDataVerification } from "./components/admin/StylistDataVerification";
+import SSOCallback from "./pages/SSOCallback";
+import AuthErrorBoundary from "./components/auth/AuthErrorBoundary";
 
 const queryClient = new QueryClient();
 
@@ -47,9 +48,10 @@ const App = () => (
           <AuthProvider>
             <ClerkUserMetadataUpdater>
               <TooltipProvider>
-              <Toaster />
-              <Sonner />
-              <Routes>
+              <div className="prevent-flicker">
+                <Toaster />
+                <Sonner />
+                <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/search" element={<Search />} />
                 <Route path="/stylists/:id" element={<StylistProfile />} />
@@ -62,7 +64,19 @@ const App = () => (
                 {/* Authentication Routes */}
                 <Route 
                   path="/login"
-                  element={<SignInPage />}
+                  element={
+                    <AuthErrorBoundary>
+                      <SignInPage />
+                    </AuthErrorBoundary>
+                  }
+                />
+                <Route 
+                  path="/login/sso-callback"
+                  element={
+                    <AuthErrorBoundary>
+                      <SSOCallback />
+                    </AuthErrorBoundary>
+                  }
                 />
                 <Route
                   path="/sign-up"
@@ -118,10 +132,22 @@ const App = () => (
                   path="/edit-client-profile" 
                   element={<ProtectedRoute userType="client"><EditClientProfile /></ProtectedRoute>}
                 />
+                {/* Fallback profile route that works for any authenticated user */}
+                <Route 
+                  path="/profile" 
+                  element={<ProtectedRoute><EditClientProfile /></ProtectedRoute>}
+                />
+                
+                {/* Admin/Verification Routes */}
+                <Route 
+                  path="/admin/verify-stylist-data" 
+                  element={<ProtectedRoute><StylistDataVerification /></ProtectedRoute>}
+                />
 
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
-              </Routes>
+                </Routes>
+              </div>
             </TooltipProvider>
             </ClerkUserMetadataUpdater>
           </AuthProvider>

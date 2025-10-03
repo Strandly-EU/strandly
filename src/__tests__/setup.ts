@@ -9,6 +9,21 @@ vi.mock('import.meta.env', () => ({
   VITE_DIRECTUS_TOKEN: 'test-directus-token'
 }))
 
+// Mock @directus/sdk
+vi.mock('@directus/sdk', () => ({
+  createDirectus: vi.fn(() => ({
+    with: vi.fn(() => ({
+      request: vi.fn(),
+    })),
+  })),
+  rest: vi.fn(),
+  readItems: vi.fn(),
+  createItem: vi.fn(),
+  updateItem: vi.fn(),
+  uploadFiles: vi.fn(),
+  deleteItem: vi.fn(),
+}))
+
 // Mock window.matchMedia
 Object.defineProperty(window, 'matchMedia', {
   writable: true,

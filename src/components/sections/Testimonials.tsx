@@ -7,7 +7,7 @@ const testimonials = [
     location: "Berlin",
     rating: 5,
     text: "I finally found a stylist who truly understands my hair texture. The braiding work was absolutely stunning and lasted for months. Strandly made it so easy to find exactly what I needed.",
-    image: "https://images.unsplash.com/photo-1494790108755-2616b056b3e5?w=80&h=80&fit=crop&crop=face",
+    image: "/placeholder.svg",
     service: "Box Braids"
   },
   {
@@ -15,7 +15,7 @@ const testimonials = [
     location: "Munich",
     rating: 5,
     text: "The wig installation was flawless! My stylist took time to understand exactly what I wanted and delivered beyond my expectations. I've never felt more confident with my hair.",
-    image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&h=80&fit=crop&crop=face",
+    image: "/placeholder.svg",
     service: "Wig Installation"
   }
 ];

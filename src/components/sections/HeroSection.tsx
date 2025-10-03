@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, MapPin, Star } from "lucide-react";
+import { Search } from "lucide-react";
 import heroImage from "@/assets/hero-image.png";
 
 export const HeroSection = () => {
@@ -25,7 +25,7 @@ export const HeroSection = () => {
 
         {/* Search Form */}
         <div className="rounded-2xl p-5 md:p-6 border shadow-soft bg-background/40 backdrop-blur supports-[backdrop-filter]:bg-background/25 border-border/50 max-w-3xl mx-auto lg:mx-0 animate-slide-up delay-100" style={{ backgroundColor: "rgba(101, 67, 33, 0.07)" }}>
-             <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-4 items-center">
+          <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-4 items-center">
             <Input
               placeholder="Select by service"
               value={searchQuery}
@@ -38,14 +38,16 @@ export const HeroSection = () => {
               onChange={(e) => setLocation(e.target.value)}
               className="h-12 bg-background/70 border border-border/40 text-foreground placeholder:text-muted-foreground rounded-xl font-body"
             />
+            {/* Mobile: Full-width button, Desktop: Circular button */}
             <Button 
               variant="hero"
               size="lg"
-              className="h-12 w-12 rounded-full p-0 bg-cocoa-brown hover:bg-cocoa-brown/90 text-white justify-center"
+              className="h-12 sm:w-12 w-full sm:rounded-full rounded-xl sm:p-0 px-4 bg-cocoa-brown hover:bg-cocoa-brown/90 text-white justify-center font-body"
               aria-label="Search stylists"
               onClick={() => navigate('/search')}
             >
-              <Search className="h-5 w-5" />
+              <Search className="h-5 w-5 sm:mr-0 mr-2" />
+              <span className="sm:hidden">Search Stylists</span>
             </Button>
           </div>
         </div>
@@ -67,7 +69,7 @@ export const HeroSection = () => {
                 target.dataset.fallback = "1";
                 target.src = "/hero-image.png"; // if present in public/
               } else {
-                target.src = "https://images.unsplash.com/photo-1511994477422-9f2c0a3f5f19?q=80&w=1600&auto=format&fit=crop";
+                target.src = "/placeholder.svg";
               }
             }}
           />  

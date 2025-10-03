@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { useUser } from '@clerk/clerk-react';
-import { createDirectus, rest, createItem } from '@directus/sdk';
+import { createItem } from '@directus/sdk';
 import { Sparkles, Heart, Check } from 'lucide-react';
 import PhoneInput from 'react-phone-number-input';
-import type { E164Number } from 'react-phone-number-input';
+import type { Value as E164Number } from 'react-phone-number-input';
 import { hybridAuth } from '@/lib/auth-hybrid';
-
-const directus = createDirectus(import.meta.env.VITE_DIRECTUS_URL).with(rest());
+import directus from '@/lib/directus-client';
 
 const OnboardingClientPage = () => {
   const { user } = useUser();
@@ -31,13 +30,11 @@ const OnboardingClientPage = () => {
 
     try {
       // Create user in Directus
-      const { user: directusUser } = await hybridAuth.createDirectusUserFromClerk({
-        email: user.primaryEmailAddress!.emailAddress,
-        firstName: user.firstName!,
-        lastName: user.lastName!,
-        userType: 'client',
-        clerkId: user.id,
-      });
+      const { user: directusUser } = await hybridAuth.signUp(
+        user.primaryEmailAddress!.emailAddress,
+        'temp-password', // This is a placeholder since we're using Clerk
+        'client'
+      );
 
       if (directusUser) {
         // Create client profile in Directus
@@ -49,7 +46,9 @@ const OnboardingClientPage = () => {
         }));
       }
 
-      await user.update({ publicMetadata: { userType: 'client' } });
+      await user.update({ 
+        unsafeMetadata: { userType: 'client' } 
+      });
 
       window.location.href = '/search';
 

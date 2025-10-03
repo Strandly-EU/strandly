@@ -19,8 +19,12 @@ const containerStyle = {
   height: '100%'
 };
 
-const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "AIzaSyAKma4mB16ubJ0xlmcqfVLr_JLZE44PIu4";
+const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 const LIBRARIES = ['places'] as const;
+
+if (!API_KEY) {
+  console.error("❌ Google Maps API key not found. Please set VITE_GOOGLE_MAPS_API_KEY environment variable.");
+}
 
 export const StylistLocationMap: React.FC<StylistLocationMapProps> = ({ stylist }) => {
   const [map, setMap] = useState<google.maps.Map | null>(null);

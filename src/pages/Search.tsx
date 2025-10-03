@@ -120,7 +120,7 @@ export default function Search() {
             <div className="relative w-full h-full">
               {/* Grid View */}
               <div className={`
-                transition-all duration-500 ease-in-out
+                transition-all duration-300 ease-in-out
                 ${viewMode === "grid" 
                   ? "opacity-100 transform translate-x-0" 
                   : "opacity-0 transform translate-x-4 pointer-events-none absolute inset-0"
@@ -139,7 +139,7 @@ export default function Search() {
 
               {/* Map View */}
               <div className={`
-                transition-all duration-500 ease-in-out
+                transition-all duration-300 ease-in-out
                 ${viewMode === "map" 
                   ? "opacity-100 transform translate-x-0" 
                   : "opacity-0 transform -translate-x-4 pointer-events-none absolute inset-0"

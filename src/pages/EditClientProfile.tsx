@@ -1,34 +1,235 @@
+import { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { ArrowLeft, Edit, Star, Heart, MapPin } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ArrowLeft, Edit, Star, Heart, MapPin, Calendar, ShoppingBag, Settings, Save, X } from "lucide-react";
 import { useAuth } from '@/contexts/FinalAuthContext';
 import { Link } from 'react-router-dom';
+import { UserTypeBanner } from '@/components/ui/UserTypeBanner';
+import { useClientProfile, useUpdateClientProfile, useClientAppointments } from '@/hooks/use-profile';
+import { getDirectusAssetUrl } from '@/lib/directus-blog';
 
 const ClientSidebar = () => {
   const { user } = useAuth();
+  const { data: profile, isLoading } = useClientProfile();
+  const updateProfile = useUpdateClientProfile();
+  const [isEditing, setIsEditing] = useState(false);
+  const [formData, setFormData] = useState({
+    first_name: '',
+    last_name: '',
+    email: '',
+    phone_number: '',
+    bio: '',
+    gender: '',
+    location: ''
+  });
+
+  const handleEdit = () => {
+    if (profile) {
+      setFormData({
+        first_name: profile.first_name || '',
+        last_name: profile.last_name || '',
+        email: profile.email || user?.email || '',
+        phone_number: profile.phone_number || '',
+        bio: profile.bio || '',
+        gender: profile.gender || '',
+        location: profile.location || ''
+      });
+    }
+    setIsEditing(true);
+  };
+
+  const handleSave = () => {
+    updateProfile.mutate(formData, {
+      onSuccess: () => {
+        setIsEditing(false);
+      }
+    });
+  };
+
+  const handleCancel = () => {
+    setIsEditing(false);
+  };
+
+  if (isLoading) {
+    return (
+      <Card className="bg-[#d9b994] border-[#6B3F1D]/20 shadow-elegant rounded-2xl p-6 md:p-8">
+        <div className="animate-pulse">
+          <div className="h-8 bg-foreground/20 rounded mb-4"></div>
+          <div className="h-32 bg-foreground/20 rounded mb-4"></div>
+          <div className="space-y-3">
+            <div className="h-4 bg-foreground/20 rounded"></div>
+            <div className="h-4 bg-foreground/20 rounded"></div>
+            <div className="h-4 bg-foreground/20 rounded"></div>
+          </div>
+        </div>
+      </Card>
+    );
+  }
 
   return (
     <Card className="bg-[#d9b994] border-[#6B3F1D]/20 shadow-elegant rounded-2xl p-6 md:p-8">
       <div className="flex justify-end mb-4">
-        <Button variant="ghost" size="icon" className="text-foreground/70 hover:text-foreground">
-          <Edit className="h-5 w-5" />
-        </Button>
+        {isEditing ? (
+          <div className="flex gap-2">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="text-green-600 hover:text-green-700"
+              onClick={handleSave}
+              disabled={updateProfile.isPending}
+            >
+              <Save className="h-5 w-5" />
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="text-red-600 hover:text-red-700"
+              onClick={handleCancel}
+            >
+              <X className="h-5 w-5" />
+            </Button>
+          </div>
+        ) : (
+          <Button variant="ghost" size="icon" className="text-foreground/70 hover:text-foreground" onClick={handleEdit}>
+            <Edit className="h-5 w-5" />
+          </Button>
+        )}
       </div>
       <div className="flex flex-col items-center text-center">
-        <Avatar className="w-28 h-28 md:w-32 md:h-32 border-4 border-white/50 shadow-lg mb-4">
-          <AvatarImage src={user?.avatar} alt={user?.firstName} />
-          <AvatarFallback className="text-4xl bg-[#e7cfb1] text-foreground">
-            {user?.firstName?.charAt(0)}
-          </AvatarFallback>
-        </Avatar>
+        <div className="relative">
+          <Avatar className="w-28 h-28 md:w-32 md:h-32 border-4 border-white/50 shadow-lg mb-4">
+            <AvatarImage 
+              src={profile?.profile_picture ? getDirectusAssetUrl(profile.profile_picture) : user?.avatar} 
+              alt={profile?.first_name || user?.firstName} 
+            />
+            <AvatarFallback className="text-4xl bg-[#e7cfb1] text-foreground">
+              {(profile?.first_name || user?.firstName)?.charAt(0)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="absolute -bottom-2 -right-2 bg-[#6B3F1D] rounded-full p-1">
+            <Edit className="h-3 w-3 text-white" />
+          </div>
+        </div>
         <h1 className="font-display text-3xl md:text-4xl text-foreground mb-1">
-          {user?.firstName} {user?.lastName}
+          {profile?.first_name || user?.firstName} {profile?.last_name || user?.lastName}
         </h1>
-        <p className="text-foreground/80 text-sm">{user?.email}</p>
-        <p className="text-foreground/80 text-sm mt-2">{user?.phone}</p>
-        <p className="text-foreground/80 text-sm mt-1">Gender: Female</p>
+        <div className="text-left w-full mt-6 space-y-3">
+          {isEditing ? (
+            <>
+              <div>
+                <Label htmlFor="first_name" className="text-foreground/80 text-sm font-medium">First Name</Label>
+                <Input
+                  id="first_name"
+                  value={formData.first_name}
+                  onChange={(e) => setFormData(prev => ({ ...prev, first_name: e.target.value }))}
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="last_name" className="text-foreground/80 text-sm font-medium">Last Name</Label>
+                <Input
+                  id="last_name"
+                  value={formData.last_name}
+                  onChange={(e) => setFormData(prev => ({ ...prev, last_name: e.target.value }))}
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="email" className="text-foreground/80 text-sm font-medium">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="phone_number" className="text-foreground/80 text-sm font-medium">Phone Number</Label>
+                <Input
+                  id="phone_number"
+                  value={formData.phone_number}
+                  onChange={(e) => setFormData(prev => ({ ...prev, phone_number: e.target.value }))}
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="gender" className="text-foreground/80 text-sm font-medium">Gender</Label>
+                <Select value={formData.gender} onValueChange={(value) => setFormData(prev => ({ ...prev, gender: value }))}>
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="Select gender" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="female">Female</SelectItem>
+                    <SelectItem value="male">Male</SelectItem>
+                    <SelectItem value="other">Other</SelectItem>
+                    <SelectItem value="prefer-not-to-say">Prefer not to say</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="location" className="text-foreground/80 text-sm font-medium">Location</Label>
+                <Input
+                  id="location"
+                  value={formData.location}
+                  onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="bio" className="text-foreground/80 text-sm font-medium">Bio</Label>
+                <Textarea
+                  id="bio"
+                  value={formData.bio}
+                  onChange={(e) => setFormData(prev => ({ ...prev, bio: e.target.value }))}
+                  className="mt-1"
+                  rows={3}
+                />
+              </div>
+            </>
+          ) : (
+            <>
+              <div>
+                <p className="text-foreground/80 text-sm font-medium">First Name</p>
+                <p className="text-foreground text-sm">{profile?.first_name || user?.firstName}</p>
+              </div>
+              <div>
+                <p className="text-foreground/80 text-sm font-medium">Last Name</p>
+                <p className="text-foreground text-sm">{profile?.last_name || user?.lastName}</p>
+              </div>
+              <div>
+                <p className="text-foreground/80 text-sm font-medium">Email</p>
+                <p className="text-foreground text-sm">{profile?.email || user?.email}</p>
+              </div>
+              <div>
+                <p className="text-foreground/80 text-sm font-medium">Phone Number</p>
+                <p className="text-foreground text-sm">{profile?.phone_number || user?.phone || "Not provided"}</p>
+              </div>
+              <div>
+                <p className="text-foreground/80 text-sm font-medium">Gender</p>
+                <p className="text-foreground text-sm">{profile?.gender || "Not specified"}</p>
+              </div>
+              {profile?.location && (
+                <div>
+                  <p className="text-foreground/80 text-sm font-medium">Location</p>
+                  <p className="text-foreground text-sm">{profile.location}</p>
+                </div>
+              )}
+              {profile?.bio && (
+                <div>
+                  <p className="text-foreground/80 text-sm font-medium">Bio</p>
+                  <p className="text-foreground text-sm">{profile.bio}</p>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </Card>
   );
@@ -77,9 +278,135 @@ const FavoritesTab = () => (
   </div>
 );
 
-const AppointmentsTab = () => (
-    <Card className="bg-white/60"><CardContent className="p-6">Appointments content goes here.</CardContent></Card>
-);
+const AppointmentsTab = () => {
+  const { data: appointments, isLoading } = useClientAppointments();
+  
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <div className="animate-pulse">
+          <div className="h-8 bg-foreground/20 rounded mb-4"></div>
+          <div className="h-32 bg-foreground/20 rounded mb-6"></div>
+          <div className="h-8 bg-foreground/20 rounded mb-4"></div>
+          <div className="space-y-4">
+            <div className="h-24 bg-foreground/20 rounded"></div>
+            <div className="h-24 bg-foreground/20 rounded"></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const upcomingAppointments = appointments?.filter(apt => 
+    new Date(apt.appointment_date) > new Date() && apt.status === 'confirmed'
+  ) || [];
+  
+  const previousAppointments = appointments?.filter(apt => 
+    new Date(apt.appointment_date) <= new Date() || apt.status === 'completed'
+  ) || [];
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h3 className="font-display text-2xl text-foreground mb-4">Upcoming</h3>
+        {upcomingAppointments.length > 0 ? (
+          <div className="space-y-4">
+            {upcomingAppointments.map((appointment) => (
+              <Card key={appointment.id} className="bg-white/60 rounded-2xl overflow-hidden">
+                <CardContent className="p-4">
+                  <div className="flex gap-4">
+                    <div className="w-20 h-20 bg-[#6B3F1D]/10 rounded-lg flex items-center justify-center">
+                      <Calendar className="h-8 w-8 text-[#6B3F1D]" />
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="font-display text-lg text-foreground">
+                        {appointment.stylist_id?.business_name || 'Stylist'}
+                      </h4>
+                      <p className="text-foreground/80 text-sm">
+                        {new Date(appointment.appointment_date).toLocaleDateString('en-US', {
+                          weekday: 'long',
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric'
+                        })} at {appointment.appointment_time}
+                      </p>
+                      <p className="text-foreground/80 text-sm">
+                        €{appointment.total_amount} • {appointment.services?.length || 0} service(s)
+                      </p>
+                      <div className="flex gap-2 mt-2">
+                        <Button variant="outline" size="sm">Reschedule</Button>
+                        <Button variant="outline" size="sm" className="text-red-600">Cancel</Button>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <Card className="bg-white/60 rounded-2xl">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-4">
+                <div className="bg-[#6B3F1D]/10 rounded-full p-3">
+                  <Calendar className="h-6 w-6 text-[#6B3F1D]" />
+                </div>
+                <div>
+                  <p className="text-foreground font-medium">No upcoming appointments</p>
+                  <p className="text-foreground/80 text-sm">Your upcoming appointments will appear here once you book.</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+      
+      <div>
+        <h3 className="font-display text-2xl text-foreground mb-4">Previous</h3>
+        {previousAppointments.length > 0 ? (
+          <div className="space-y-4">
+            {previousAppointments.map((appointment) => (
+              <Card key={appointment.id} className="bg-white/60 rounded-2xl overflow-hidden">
+                <CardContent className="p-4">
+                  <div className="flex gap-4">
+                    <div className="w-20 h-20 bg-[#6B3F1D]/10 rounded-lg flex items-center justify-center">
+                      <Calendar className="h-8 w-8 text-[#6B3F1D]" />
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="font-display text-lg text-foreground">
+                        {appointment.stylist_id?.business_name || 'Stylist'}
+                      </h4>
+                      <p className="text-foreground/80 text-sm">
+                        {new Date(appointment.appointment_date).toLocaleDateString('en-US', {
+                          weekday: 'long',
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric'
+                        })} at {appointment.appointment_time}
+                      </p>
+                      <p className="text-foreground/80 text-sm">
+                        €{appointment.total_amount} • {appointment.services?.length || 0} service(s)
+                      </p>
+                      <Button variant="outline" size="sm" className="mt-2">Book Again</Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <Card className="bg-white/60 rounded-2xl">
+            <CardContent className="p-6">
+              <div className="text-center py-8">
+                <Calendar className="h-12 w-12 text-foreground/40 mx-auto mb-4" />
+                <p className="text-foreground/60">No previous appointments</p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+};
 
 const OrdersTab = () => (
     <Card className="bg-white/60"><CardContent className="p-6">Product Orders content goes here.</CardContent></Card>
@@ -90,8 +417,11 @@ const SettingsTab = () => (
 );
 
 export default function EditClientProfile() {
+  const { user } = useAuth();
+  
   return (
     <div className="bg-[#e7cfb1] min-h-screen text-[#1a0f0a] font-body">
+      <UserTypeBanner userType="client" />
       <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Link to="/">
             <Button variant="ghost" className="mb-4 text-sm hover:bg-black/5">
