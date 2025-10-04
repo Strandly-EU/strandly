@@ -20,3 +20,34 @@ export const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
   return R * c;
 };
+
+export const calculateDistances = (stylistLocations: Array<{
+  id: number;
+  latitude: number;
+  longitude: number;
+  name: string;
+  city?: string;
+  country?: string;
+}>, userLocation: { latitude: number; longitude: number }): StylistWithDistance[] => {
+  return stylistLocations.map(stylist => {
+    const distance = calculateDistance(
+      userLocation.latitude,
+      userLocation.longitude,
+      stylist.latitude,
+      stylist.longitude
+    );
+    
+    return {
+      id: stylist.id,
+      latitude: stylist.latitude,
+      longitude: stylist.longitude,
+      name: stylist.name,
+      city: stylist.city,
+      country: stylist.country,
+      distance,
+      distanceText: distance < 1 
+        ? `${Math.round(distance * 1000)}m` 
+        : `${distance.toFixed(1)}km`
+    };
+  });
+};

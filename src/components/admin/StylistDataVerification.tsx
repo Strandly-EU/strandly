@@ -179,7 +179,7 @@ export const StylistDataVerification = () => {
                       {stylist.profile?.avatar ? (
                         <img
                           src={getDirectusAssetUrl(stylist.profile.avatar)}
-                          alt={`${stylist.profile.first_name} ${stylist.profile.last_name}`}
+                          alt={`${stylist.first_name} ${stylist.last_name}`}
                           className="w-12 h-12 rounded-full object-cover"
                         />
                       ) : (
@@ -258,9 +258,9 @@ export const StylistDataVerification = () => {
             <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
               <h4 className="font-body font-semibold text-green-800 mb-2">✅ Required Fields for Display Components:</h4>
               <ul className="font-body text-sm text-green-700 space-y-1">
-                <li>• <strong>StylistGrid:</strong> id, profile.first_name, profile.last_name, location_city, location_country, ratings, cover_image, bio, skills</li>
-                <li>• <strong>StylistMap:</strong> id, location_latitude, location_longitude, profile.first_name, profile.last_name, location_city, location_country</li>
-                <li>• <strong>StylistProfile:</strong> id, profile.first_name, profile.last_name, location_address, location_city, location_country, ratings, cover_image, bio, portfolio, skills</li>
+                <li>• <strong>StylistGrid:</strong> id, first_name, last_name, location_city, location_country, ratings, cover_image, bio, skills</li>
+                <li>• <strong>StylistMap:</strong> id, location_latitude, location_longitude, first_name, last_name, location_city, location_country</li>
+                <li>• <strong>StylistProfile:</strong> id, first_name, last_name, location_address, location_city, location_country, ratings, cover_image, bio, portfolio, skills</li>
               </ul>
             </div>
 

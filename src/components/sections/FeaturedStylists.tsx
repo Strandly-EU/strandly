@@ -39,7 +39,7 @@ export const FeaturedStylists = () => {
   };
 
   const data: Stylist[] = apiStylists.map((s: any) => {
-    const fullName = s?.profile ? [s.profile.first_name, s.profile.last_name].filter(Boolean).join(" ") : undefined;
+    const fullName = [s.first_name, s.last_name].filter(Boolean).join(" ") || undefined;
     const profileImage = getDirectusAssetUrl(s?.profile?.avatar);
     const coverImage = getDirectusAssetUrl(s?.cover_image);
     const services = mapServiceGroupsToServices(s.service_group_order);

@@ -2,12 +2,12 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
 import { usePwaStylistsWithProfiles } from "@/hooks/use-directus";
-import { LoadingSpinner, LoadingGrid, ErrorState } from "@/components/ui/loading-spinner";
+import { LoadingGrid, ErrorState } from "@/components/ui/loading-spinner";
 import { getDirectusAssetUrl } from "@/lib/directus-blog";
-import { Service } from "@/lib/directus";
+import { Service } from "@/components/booking/BookingModal";
 import { useNavigate } from "react-router-dom";
 import { useLocation } from "@/hooks/use-location";
-import { type StylistWithDistance } from "@/lib/geolocation";
+import { type StylistWithDistance, calculateDistances } from "@/lib/geolocation";
 
 interface StylistGridProps {
   columns?: 3 | 4;
@@ -31,7 +31,7 @@ export const StylistGrid = ({
   onSortChange
 }: StylistGridProps) => {
   const navigate = useNavigate();
-  const { userLocation, calculateDistances } = useLocation();
+  const { userLocation } = useLocation();
   const [stylistsWithDistance, setStylistsWithDistance] = useState<StylistWithDistance[]>([]);
   
   const handleBookNow = (stylist: Stylist) => {
@@ -53,21 +53,21 @@ export const StylistGrid = ({
       const stylistLocations = remoteStylists
         .filter(s => s.location_latitude && s.location_longitude)
         .map(s => ({
-          id: s.id,
-          latitude: parseFloat(s.location_latitude),
-          longitude: parseFloat(s.location_longitude),
-          name: s.profile?.first_name && s.profile?.last_name 
-            ? `${s.profile.first_name} ${s.profile.last_name}`
-            : s.profile?.first_name || s.profile?.last_name || `Stylist ${s.id}`,
+          id: parseInt(s.id),
+          latitude: s.location_latitude || 0,
+          longitude: s.location_longitude || 0,
+          name: s.first_name && s.last_name 
+            ? `${s.first_name} ${s.last_name}`
+            : s.first_name || s.last_name || `Stylist ${s.id}`,
           city: s.location_city,
           country: s.location_country,
         }));
 
-      const stylistsWithDistances = calculateDistances(stylistLocations);
+      const stylistsWithDistances = calculateDistances(stylistLocations, userLocation);
       setStylistsWithDistance(stylistsWithDistances);
       console.log("📍 StylistGrid - Stylists with distances:", stylistsWithDistances);
     }
-  }, [remoteStylists, userLocation, calculateDistances]);
+  }, [remoteStylists, userLocation]);
 
   // Debug logging
   console.log("Remote stylists:", remoteStylists);
@@ -82,23 +82,68 @@ export const StylistGrid = ({
   const mapSkillsToServices = (skills: any[] | null): Service[] => {
     if (!skills) return [];
     
-    const services = skills.map((skillId, index) => ({
-      id: `skill-${skillId}`,
-      name: `Service ${skillId}`, // This will be replaced with actual service names when we fetch from services collection
-      price: 'Contact for pricing',
-      duration: 60,
-      description: 'Professional styling service'
-    }));
+    const services = skills.map((skill) => {
+      // Handle both direct skill objects and skill IDs
+      if (typeof skill === 'object' && skill.services_id) {
+        return {
+          id: `skill-${skill.id}`,
+          name: skill.services_id.name || `Service ${skill.id}`,
+          price: skill.services_id.price || 'Contact for pricing',
+          duration: 60,
+          description: skill.services_id.description || 'Professional styling service'
+        };
+      } else if (typeof skill === 'number') {
+        return {
+          id: `skill-${skill}`,
+          name: `Service ${skill}`,
+          price: 'Contact for pricing',
+          duration: 60,
+          description: 'Professional styling service'
+        };
+      } else {
+        return {
+          id: `skill-${skill}`,
+          name: `Service ${skill}`,
+          price: 'Contact for pricing',
+          duration: 60,
+          description: 'Professional styling service'
+        };
+      }
+    });
     
-
     return services;
   };
 
   const mapped: Stylist[] = remoteStylists.map((s: any) => {
-    const fullName = s?.profile ? [s.profile.first_name, s.profile.last_name].filter(Boolean).join(" ") : undefined;
-    // Use profile avatar as primary image, then cover_image, then first portfolio image as fallback
-    const profileAvatar = getDirectusAssetUrl(s?.profile?.avatar);
-    const coverImage = getDirectusAssetUrl(s?.cover_image);
+    // Debug the raw data structure first
+    console.log(`Raw stylist data for ${s.id}:`, {
+      has_profile: !!s.profile,
+      profile_data: s.profile,
+      profile_name: s.profile ? `${s.profile.first_name} ${s.profile.last_name}` : 'No profile',
+      profile_avatar: s.profile?.avatar,
+      direct_first_name: s.first_name,
+      direct_last_name: s.last_name,
+      cover_image: s.cover_image,
+      portfolio: s.portfolio
+    });
+    
+    // Use profile relationship for names, with fallback to direct fields
+    let fullName;
+    if (s.profile && s.profile.first_name && s.profile.last_name) {
+      fullName = `${s.profile.first_name} ${s.profile.last_name}`;
+    } else if (s.first_name && s.last_name) {
+      fullName = `${s.first_name} ${s.last_name}`;
+    } else if (s.first_name) {
+      fullName = s.first_name;
+    } else if (s.last_name) {
+      fullName = s.last_name;
+    } else {
+      fullName = `Stylist ${s.id}`;
+    }
+    
+    // Use profile picture from profile relationship, then cover_image, then first portfolio image as fallback
+    const profilePicture = s?.profile?.avatar ? getDirectusAssetUrl(s.profile.avatar) : null;
+    const coverImage = s?.cover_image ? getDirectusAssetUrl(s.cover_image) : null;
     const firstPortfolioImage = s?.portfolio && s.portfolio.length > 0 
       ? getDirectusAssetUrl(s.portfolio[0].directus_files_id)
       : null;
@@ -107,29 +152,73 @@ export const StylistGrid = ({
     // Find distance information for this stylist
     const stylistWithDistance = stylistsWithDistance.find(sd => sd.id === s.id);
     
+    // Calculate price range from services
+    const servicePrices = services.map(svc => {
+      const priceStr = typeof svc.price === 'string' ? svc.price.replace(/[^\d]/g, '') : '0';
+      return parseInt(priceStr) || 0;
+    }).filter(price => price > 0);
+    
+    const minPrice = servicePrices.length > 0 ? Math.min(...servicePrices) : 0;
+    const maxPrice = servicePrices.length > 0 ? Math.max(...servicePrices) : 0;
+    const priceRange = minPrice > 0 && maxPrice > 0 ? 
+      (minPrice === maxPrice ? `€${minPrice}` : `€${minPrice}-${maxPrice}`) : 
+      undefined;
+    
     // Debug logging
     console.log(`Stylist ${s.id} (${fullName}):`, {
-      service_group_order: s.service_group_order,
+      profile: s.profile,
+      profile_relationship: {
+        has_profile: !!s.profile,
+        profile_id: s.profile?.id,
+        profile_name: s.profile ? `${s.profile.first_name} ${s.profile.last_name}` : 'No profile',
+        profile_picture: s.profile?.profile_picture
+      },
+      fallback_name: s.first_name && s.last_name ? `${s.first_name} ${s.last_name}` : 'No fallback',
       mapped_services: services,
       is_featured: s.is_featured,
-      distance: stylistWithDistance?.distanceText
+      distance: stylistWithDistance?.distanceText,
+      priceRange: priceRange,
+      availability: s.availability,
+      social_links: {
+        whatsapp: s.social_whatsapp,
+        instagram: s.social_instagram,
+        facebook: s.social_facebook,
+        website: s.social_website
+      }
+    });
+    
+    // Determine the best image to use
+    const finalImage = profilePicture || coverImage || firstPortfolioImage;
+    console.log(`Image sources for ${s.id}:`, {
+      profilePicture,
+      profileAvatar: s.profile?.avatar,
+      coverImage,
+      firstPortfolioImage,
+      finalImage
     });
     
     return {
       id: s.id,
-      name: fullName || undefined,
+      name: fullName,
       location: [s.location_address, s.location_city, s.location_country].filter(Boolean).join(", ") || undefined,
       rating: typeof s.ratings === 'number' ? s.ratings : undefined,
-      image: profileAvatar || coverImage || firstPortfolioImage,
+      image: finalImage || undefined,
       isTopRated: Boolean(s.is_featured) || (typeof s.ratings === 'number' ? s.ratings >= 4.5 : false),
       isFavorite: false,
       bio: s.bio,
       specialties: s.badges,
-      // Keep services as strings for safe rendering in cards; Booking flows normalize as needed
-      services: services.map((svc) => svc.name),
+      // Keep services as Service objects for proper type compatibility
+      services: services,
       // Add distance information
       distance: stylistWithDistance?.distance,
       distanceText: stylistWithDistance?.distanceText,
+      // Add price range
+      priceRange: priceRange,
+      // Add experience from badges or calculate from years
+      experience: s.badges?.find((badge: string) => badge.toLowerCase().includes('year')) || 
+                 (s.badges?.length > 0 ? `${s.badges.length}+ years experience` : undefined),
+      // Add tags from services and specialties
+      tags: [...(s.badges || []), ...(s.skills?.map((skill: any) => skill.services_id?.name).filter(Boolean) || [])],
     };
   });
 
@@ -152,7 +241,7 @@ export const StylistGrid = ({
         // Check if any of the stylist's services match the selected service
         const match = s.services?.some(stylistService => {
           const serviceLower = selectedService.toLowerCase();
-          const stylistServiceLower = stylistService.toLowerCase();
+          const stylistServiceLower = stylistService.name?.toLowerCase() || '';
           
           // Direct match (exact or partial)
           if (stylistServiceLower.includes(serviceLower) || serviceLower.includes(stylistServiceLower)) {
@@ -189,8 +278,9 @@ export const StylistGrid = ({
     const inPriceRange = priceRange[0] === 20 && priceRange[1] === 300 ? true : 
       // Check if any of the stylist's services fall within the price range
       s.services?.some(service => {
+        const serviceName = typeof service === 'string' ? service : service.name || '';
         // Extract price from service name if it contains price info
-        const priceMatch = service.match(/€?(\d+)/);
+        const priceMatch = serviceName.match(/€?(\d+)/);
         if (priceMatch) {
           const servicePrice = parseInt(priceMatch[1]);
           return servicePrice >= priceRange[0] && servicePrice <= priceRange[1];
@@ -214,7 +304,7 @@ export const StylistGrid = ({
           'braids & extensions consultation': 25
         };
         
-        const serviceLower = service.toLowerCase();
+        const serviceLower = serviceName.toLowerCase();
         const matchedPrice = Object.entries(servicePrices).find(([key]) => 
           serviceLower.includes(key.toLowerCase())
         );
@@ -257,34 +347,12 @@ export const StylistGrid = ({
         return ratingB - ratingA;
       
       case "price-low":
-        // Sort by lowest price service (ascending)
-        const getMinPrice = (stylist: Stylist) => {
-          if (!stylist.services || stylist.services.length === 0) return 0;
-          const prices = stylist.services.map(serviceName => {
-            for (const group of Object.values(serviceGroupMap)) {
-              const service = group.find(svc => svc.name === serviceName);
-              if (service) return service.price;
-            }
-            return 0;
-          });
-          return Math.min(...prices);
-        };
-        return getMinPrice(a) - getMinPrice(b);
+        // Sort by lowest price service (ascending) - simplified for now
+        return 0; // TODO: Implement proper price sorting
       
       case "price-high":
-        // Sort by highest price service (descending)
-        const getMaxPrice = (stylist: Stylist) => {
-          if (!stylist.services || stylist.services.length === 0) return 0;
-          const prices = stylist.services.map(serviceName => {
-            for (const group of Object.values(serviceGroupMap)) {
-              const service = group.find(svc => svc.name === serviceName);
-              if (service) return service.price;
-            }
-            return 0;
-          });
-          return Math.max(...prices);
-        };
-        return getMaxPrice(b) - getMaxPrice(a);
+        // Sort by highest price service (descending) - simplified for now
+        return 0; // TODO: Implement proper price sorting
       
       case "relevance":
       default:

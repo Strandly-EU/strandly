@@ -30,6 +30,9 @@ import EditStylistProfile from "./pages/EditStylistProfile";
 import EditClientProfile from "./pages/EditClientProfile";
 import { ClerkUserMetadataUpdater } from "./components/auth/ClerkUserMetadataUpdater";
 import { StylistDataVerification } from "./components/admin/StylistDataVerification";
+import { ForceUserTypeSetter } from "./components/debug/ForceUserTypeSetter";
+import { UserCreationDebugger } from "./components/debug/UserCreationDebugger";
+import { DynamicProfileRoute } from "./components/DynamicProfileRoute";
 import SSOCallback from "./pages/SSOCallback";
 import AuthErrorBoundary from "./components/auth/AuthErrorBoundary";
 
@@ -132,10 +135,20 @@ const App = () => (
                   path="/edit-client-profile" 
                   element={<ProtectedRoute userType="client"><EditClientProfile /></ProtectedRoute>}
                 />
-                {/* Fallback profile route that works for any authenticated user */}
+                {/* Dynamic profile route based on user type */}
                 <Route 
                   path="/profile" 
-                  element={<ProtectedRoute><EditClientProfile /></ProtectedRoute>}
+                  element={<ProtectedRoute><DynamicProfileRoute /></ProtectedRoute>}
+                />
+                
+                {/* Debug Routes */}
+                <Route 
+                  path="/debug/force-user-type" 
+                  element={<ProtectedRoute><ForceUserTypeSetter /></ProtectedRoute>}
+                />
+                <Route 
+                  path="/debug/user-creation" 
+                  element={<ProtectedRoute><UserCreationDebugger /></ProtectedRoute>}
                 />
                 
                 {/* Admin/Verification Routes */}

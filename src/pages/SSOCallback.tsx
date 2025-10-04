@@ -9,7 +9,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 const SSOCallback = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { isSignedIn, isLoaded } = useUser();
+  const { isSignedIn, isLoaded, user } = useUser();
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
   const [errorMessage, setErrorMessage] = useState<string>('');
 
@@ -22,11 +22,33 @@ const SSOCallback = () => {
         }
 
         // Check if user is signed in after SSO callback
-        if (isSignedIn) {
+        if (isSignedIn && user) {
           setStatus('success');
-          // Redirect to home after successful authentication
+          
+          // Debug logging
+          console.log('🔍 SSO Callback Debug Info:');
+          console.log('  - User:', user);
+          console.log('  - Public Metadata:', user.publicMetadata);
+          console.log('  - Private Metadata:', user.privateMetadata);
+          console.log('  - Unsafe Metadata:', user.unsafeMetadata);
+          
+          // Get user type from Clerk metadata
+          const userType = user.unsafeMetadata?.userType as string;
+          console.log('  - Detected User Type:', userType);
+          
+          // Redirect based on user type
           setTimeout(() => {
-            navigate('/', { replace: true });
+            console.log('🚀 Redirecting based on user type:', userType);
+            if (userType === 'stylist') {
+              console.log('  → Redirecting to stylist profile');
+              navigate('/edit-stylist-profile', { replace: true });
+            } else if (userType === 'client') {
+              console.log('  → Redirecting to client profile');
+              navigate('/edit-client-profile', { replace: true });
+            } else {
+              console.log('  → No user type detected, redirecting to home');
+              navigate('/', { replace: true });
+            }
           }, 2000);
         } else {
           // Check for error parameters in URL
@@ -59,6 +81,16 @@ const SSOCallback = () => {
     navigate('/', { replace: true });
   };
 
+  const handleGoToProfile = () => {
+    if (user?.unsafeMetadata?.userType === 'stylist') {
+      navigate('/edit-stylist-profile', { replace: true });
+    } else if (user?.unsafeMetadata?.userType === 'client') {
+      navigate('/edit-client-profile', { replace: true });
+    } else {
+      navigate('/', { replace: true });
+    }
+  };
+
   if (status === 'loading') {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
@@ -89,17 +121,17 @@ const SSOCallback = () => {
               Welcome Back!
             </CardTitle>
             <CardDescription className="text-base">
-              You have been successfully signed in. Redirecting you to the home page...
+              You have been successfully signed in. Redirecting you to your profile...
             </CardDescription>
           </CardHeader>
           <CardContent className="text-center">
             <Button 
-              onClick={handleGoHome}
+              onClick={handleGoToProfile}
               variant="default"
               size="lg"
               className="w-full"
             >
-              Go to Home
+              Go to Profile
             </Button>
           </CardContent>
         </Card>

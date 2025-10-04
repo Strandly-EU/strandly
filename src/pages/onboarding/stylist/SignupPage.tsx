@@ -9,9 +9,27 @@ const SignupPage = () => {
 
   useEffect(() => {
     const savedData = localStorage.getItem('stylistOnboardingData');
+    let parsedData = {};
+    
     if (savedData) {
-      setOnboardingData(JSON.parse(savedData));
+      try {
+        parsedData = JSON.parse(savedData);
+      } catch (error) {
+        console.error('Error parsing saved data:', error);
+      }
     }
+    
+    // Ensure userType is set to stylist for this signup flow
+    const updatedData = {
+      ...parsedData,
+      userType: 'stylist'
+    };
+    
+    // Save to localStorage to persist the userType
+    localStorage.setItem('stylistOnboardingData', JSON.stringify(updatedData));
+    setOnboardingData(updatedData);
+    
+    console.log('Stylist signup data:', updatedData);
   }, []);
 
   return (

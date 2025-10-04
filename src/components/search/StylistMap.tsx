@@ -57,9 +57,9 @@ export const StylistMap = () => {
           id: s.id,
           latitude: parseFloat(s.location_latitude),
           longitude: parseFloat(s.location_longitude),
-          name: s.profile?.first_name && s.profile?.last_name 
-            ? `${s.profile.first_name} ${s.profile.last_name}`
-            : s.profile?.first_name || s.profile?.last_name || `Stylist ${s.id}`,
+          name: s.first_name && s.last_name 
+            ? `${s.first_name} ${s.last_name}`
+            : s.first_name || s.last_name || `Stylist ${s.id}`,
           city: s.location_city,
           country: s.location_country,
         }));
@@ -326,9 +326,9 @@ export const StylistMap = () => {
               key={stylist.id}
               position={{ lat, lng }}
               onClick={() => setSelectedStylist(selectedStylist === stylist.id ? null : stylist.id)}
-              title={stylist.profile?.first_name && stylist.profile?.last_name 
-                ? `${stylist.profile.first_name} ${stylist.profile.last_name}`
-                : stylist.profile?.first_name || stylist.profile?.last_name || `Stylist ${stylist.id}`}
+              title={stylist.first_name && stylist.last_name 
+                ? `${stylist.first_name} ${stylist.last_name}`
+                : stylist.first_name || stylist.last_name || `Stylist ${stylist.id}`}
               icon={markerIcon}
             />
           );
@@ -338,10 +338,10 @@ export const StylistMap = () => {
             const stylist = stylists.find((s: any) => s.id === selectedStylist);
             if (!stylist) return null;
             
-            // Get stylist name from profile
-            const stylistName = stylist.profile?.first_name && stylist.profile?.last_name 
-              ? `${stylist.profile.first_name} ${stylist.profile.last_name}`
-              : stylist.profile?.first_name || stylist.profile?.last_name || 'Professional Stylist';
+            // Get stylist name from direct fields
+            const stylistName = stylist.first_name && stylist.last_name 
+              ? `${stylist.first_name} ${stylist.last_name}`
+              : stylist.first_name || stylist.last_name || 'Professional Stylist';
             
             // Get profile image or create fallback
             const profileImage = getDirectusAssetUrl(stylist.profile?.avatar);

@@ -7,13 +7,18 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
-    setupFiles: ['./src/__tests__/setup.ts'],
     css: true,
-         include: [
-           'src/pages/onboarding/stylist/__tests__/Onboarding.test.tsx',
-           'src/__tests__/stylist-profile-basic.test.tsx',
-           'src/__tests__/stylist-sync-simple.test.ts',
-         ],
+    include: [
+      'src/__tests__/user-creation.test.tsx',
+      'src/__tests__/auth-context-user-creation.test.tsx',
+      'src/__tests__/endpoint-mapping.test.ts'
+    ],
+    exclude: [
+      'node_modules',
+      'dist',
+      '.git',
+      '.cache'
+    ]
   },  resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

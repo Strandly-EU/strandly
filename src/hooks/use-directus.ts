@@ -110,7 +110,7 @@ export const usePwaAllServices = () =>
 
 export const usePwaStylistsWithProfiles = () =>
   useQuery({
-    queryKey: ["pwa-stylists-with-profiles"],
+    queryKey: ["pwa-stylists-with-profiles-v2"],
     queryFn: async () => {
       const stylists = await directusApi.fetchStylists();
       

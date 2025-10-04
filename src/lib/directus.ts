@@ -1,9 +1,13 @@
 export type PwaStylist = {
   id: string;
   name?: string;
+  first_name?: string;
+  last_name?: string;
   profile?: {
-    first_name?: string;
-    last_name?: string;
+    id: string;
+    first_name: string;
+    last_name: string;
+    email: string;
     avatar?: string;
   };
   location_city?: string;
@@ -40,6 +44,10 @@ export type PwaStylist = {
       price: string;
     };
   }>;
+  clerk_user_id?: string;
+  email?: string;
+  role?: string;
+  is_featured?: boolean;
 };
 
 // Use production backend for both dev and prod environments
@@ -79,7 +87,11 @@ async function get<T>(path: string, params?: Record<string, string | number | bo
       }
     }
   }
-  if (DIRECTUS_TOKEN && !url.searchParams.has("access_token")) {
+  // Don't use token for public requests to avoid permission conflicts
+  const publicCollections = ["stylists", "services", "users", "profiles", "reviews", "stylists_services"];
+  const isPublicRequest = publicCollections.some(collection => path.includes(collection));
+  
+  if (DIRECTUS_TOKEN && !url.searchParams.has("access_token") && !isPublicRequest) {
     url.searchParams.set("access_token", DIRECTUS_TOKEN);
   }
   const res = await fetch(url.toString(), {
@@ -102,13 +114,13 @@ export const directusApi = {
     // Use only limit as per working endpoint
     get<PwaStylist[]>("/items/stylists", {
       limit: 50,
-      fields: "id,profile.first_name,profile.last_name,profile.avatar,location_city,location_address,location_country,ratings,cover_image,bio,badges,skills,is_featured,portfolio,portfolio.*",
+      fields: "id,location_city,location_address,location_country,location_latitude,location_longitude,ratings,cover_image,bio,badges,skills,is_featured,portfolio,portfolio.*,availability,social_whatsapp,social_instagram,social_facebook,social_website,booking_url,clerk_user_id,email,role,profile,profile.first_name,profile.last_name,profile.email,profile.avatar",
     }),
 
   fetchStylist: (id: string) =>
     get<PwaStylist[]>(`/items/stylists`, {
       filter: JSON.stringify({ id: { _eq: id } }),
-      fields: "id,profile.first_name,profile.last_name,profile.avatar,location_city,location_address,location_country,ratings,cover_image,bio,badges,skills,is_featured,portfolio,portfolio.*",
+      fields: "id,location_city,location_address,location_country,location_latitude,location_longitude,ratings,cover_image,bio,badges,skills,is_featured,portfolio,portfolio.*,availability,social_whatsapp,social_instagram,social_facebook,social_website,booking_url,clerk_user_id,email,role,profile,profile.first_name,profile.last_name,profile.email,profile.avatar",
       limit: 1,
     }).then((arr) => arr[0]),
 
@@ -139,7 +151,7 @@ export const directusApi = {
     get<PwaStylist[]>("/items/stylists", {
       filter: JSON.stringify({ is_featured: { _eq: true } }),
       limit: 10,
-      fields: "id,profile.first_name,profile.last_name,profile.avatar,location_city,location_address,location_country,ratings,cover_image,bio,badges,skills,is_featured,portfolio,portfolio.*",
+      fields: "id,location_city,location_address,location_country,location_latitude,location_longitude,ratings,cover_image,bio,badges,skills,is_featured,portfolio,portfolio.*,availability,social_whatsapp,social_instagram,social_facebook,social_website,booking_url,clerk_user_id,email,role,profile,profile.first_name,profile.last_name,profile.email,profile.avatar",
     }),
 
   fetchSkillsByIds: (skillIds: number[]) =>

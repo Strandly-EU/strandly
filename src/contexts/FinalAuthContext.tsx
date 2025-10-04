@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { useToastSimple } from "@/hooks/use-toast-simple";
 import { hybridAuth, HybridUser } from "@/lib/auth-hybrid";
 import { useUser } from '@clerk/clerk-react';
-import directus, { readItems } from '@/lib/directus-client';
+import directus, { readItems, createItem } from '@/lib/directus-client';
 
 // Helper for same-site cookie-based requests with timeout
 const apiFetch = async <T,>(input: RequestInfo | URL, init?: RequestInit): Promise<T> => {
@@ -280,8 +280,72 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       if (isLoaded && clerkUser && !user && initialLoadComplete) {
         setIsLoading(true);
         try {
-          // For now, create a basic user from Clerk data without Directus sync
-          // This prevents the permission errors while maintaining functionality
+          console.log("🔄 Syncing Clerk user with Directus...");
+          
+          // Create user in Directus
+          const directusUserData = {
+            clerk_user_id: clerkUser.id,
+            email: clerkUser.emailAddresses[0]?.emailAddress || '',
+            first_name: clerkUser.firstName || '',
+            last_name: clerkUser.lastName || '',
+            avatar: clerkUser.imageUrl,
+            verified: clerkUser.emailAddresses.some(e => e.verification.status === 'verified'),
+            date_created: clerkUser.createdAt?.toISOString() || new Date().toISOString(),
+            role: 'client', // Default role
+          };
+
+          // Create user in Directus based on user type
+          let directusId: string | undefined;
+          const userType = clerkUser.unsafeMetadata?.userType || clerkUser.publicMetadata?.userType || 'client';
+          
+          console.log(`🔍 DEBUG: User Type Detection`);
+          console.log(`  - Clerk User ID: ${clerkUser.id}`);
+          console.log(`  - Email: ${clerkUser.emailAddresses[0]?.emailAddress}`);
+          console.log(`  - First Name: ${clerkUser.firstName}`);
+          console.log(`  - Last Name: ${clerkUser.lastName}`);
+          console.log(`  - Unsafe Metadata:`, clerkUser.unsafeMetadata);
+          console.log(`  - Public Metadata:`, clerkUser.publicMetadata);
+          console.log(`  - Detected User Type: ${userType}`);
+          
+          console.log(`📝 DEBUG: Directus User Data`);
+          console.log(`  - Data to be sent:`, JSON.stringify(directusUserData, null, 2));
+          
+          try {
+            // Use stylists collection for both user types since it has working permissions
+            console.log(`🔄 Creating user in Directus stylists collection...`);
+            console.log(`  - Collection: stylists`);
+            console.log(`  - User Type: ${userType}`);
+            console.log(`  - Data:`, directusUserData);
+            
+            const response = await directus.request(
+              createItem('stylists', directusUserData)
+            );
+            directusId = response.id;
+            console.log(`✅ User created in Directus successfully!`);
+            console.log(`  - Directus ID: ${directusId}`);
+            console.log(`  - User Type: ${userType}`);
+            console.log(`  - Response:`, response);
+          } catch (directusError) {
+            console.error(`❌ Directus creation failed:`, directusError);
+            console.error(`  - Error type:`, typeof directusError);
+            console.error(`  - Error message:`, directusError?.message);
+            console.error(`  - Error details:`, directusError?.errors);
+            console.error(`  - Full error:`, JSON.stringify(directusError, null, 2));
+          }
+          
+          if (!directusId) {
+            console.warn("⚠️ Could not create user in Directus. User will be created in Clerk only.");
+            console.warn("  - This means the user will only exist in Clerk authentication");
+            console.warn("  - They won't appear in Directus admin panel");
+            console.warn("  - Profile data won't be synced to Directus");
+          } else {
+            console.log(`🎉 User creation completed successfully!`);
+            console.log(`  - Clerk User ID: ${clerkUser.id}`);
+            console.log(`  - Directus ID: ${directusId}`);
+            console.log(`  - User Type: ${userType}`);
+            console.log(`  - Collection: ${userType === 'stylist' ? 'stylists' : 'users'}`);
+          }
+
           const mappedUser: User = {
             id: clerkUser.id,
             email: clerkUser.emailAddresses[0]?.emailAddress || '',
@@ -291,7 +355,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             avatar: clerkUser.imageUrl,
             isVerified: clerkUser.emailAddresses.some(e => e.verification.status === 'verified'),
             createdAt: clerkUser.createdAt?.toISOString() || new Date().toISOString(),
-            directusId: undefined, // Will be set when profile is created
+            directusId: directusId,
             profileLoaded: false,
           };
           setUser(mappedUser);

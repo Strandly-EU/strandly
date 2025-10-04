@@ -1,13 +1,15 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
+import { useUser } from "@clerk/clerk-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle, Home, LogIn, ArrowLeft } from "lucide-react";
+import { AlertCircle, Home, LogIn, ArrowLeft, User } from "lucide-react";
 
 const NotFound = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, isSignedIn } = useUser();
 
   useEffect(() => {
     console.error("404 Error: User attempted to access non-existent route:", location.pathname);
@@ -29,6 +31,27 @@ const NotFound = () => {
 
   const handleGoBack = () => {
     navigate(-1);
+  };
+
+  const handleGoToProfile = () => {
+    // Debug logging
+    console.log('🔍 NotFound Profile Debug Info:');
+    console.log('  - Is Signed In:', isSignedIn);
+    console.log('  - User:', user);
+    console.log('  - Public Metadata:', user?.publicMetadata);
+    console.log('  - Unsafe Metadata:', user?.unsafeMetadata);
+    console.log('  - User Type:', user?.unsafeMetadata?.userType);
+    
+    if (isSignedIn && user?.unsafeMetadata?.userType === 'stylist') {
+      console.log('  → Redirecting to stylist profile');
+      navigate('/edit-stylist-profile', { replace: true });
+    } else if (isSignedIn && user?.unsafeMetadata?.userType === 'client') {
+      console.log('  → Redirecting to client profile');
+      navigate('/edit-client-profile', { replace: true });
+    } else {
+      console.log('  → No user type detected, redirecting to home');
+      navigate('/', { replace: true });
+    }
   };
 
   return (
@@ -68,6 +91,18 @@ const NotFound = () => {
               >
                 <LogIn className="mr-2 h-4 w-4" />
                 Go to Login
+              </Button>
+            )}
+            
+            {isSignedIn && (
+              <Button 
+                onClick={handleGoToProfile}
+                variant="default"
+                size="lg"
+                className="w-full"
+              >
+                <User className="mr-2 h-4 w-4" />
+                Go to Profile
               </Button>
             )}
             

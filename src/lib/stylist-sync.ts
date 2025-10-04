@@ -82,37 +82,40 @@ export class StylistSyncService {
     onboardingData: StylistOnboardingData
   ): Promise<{ success: boolean; profileId?: string; error?: string }> {
     try {
-      // Check if profile already exists
-      const existingProfiles = await directus.request(
-        readItems('profiles', {
+      // Check if directus_user already exists
+      const existingUsers = await directus.request(
+        readItems('directus_users', {
           filter: { clerk_user_id: { _eq: clerkUser.id } }
         })
       );
       
-      const profileData = {
+      const userData = {
         clerk_user_id: clerkUser.id,
         first_name: onboardingData.first_name,
         last_name: onboardingData.last_name,
         email: clerkUser.primaryEmailAddress?.emailAddress,
         phone_number: onboardingData.phone_number,
         user_type: 'stylist',
-        is_verified: clerkUser.emailAddresses.some((e: any) => e.verification.status === 'verified'),
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
+        status: 'active',
+        bio: onboardingData.bio,
+        avatar: null // Will be set when image is uploaded
       };
       
       let profileId: string;
       
-      if (existingProfiles.length > 0) {
-        // Update existing profile
-        profileId = existingProfiles[0].id;
-        await directus.request(updateItem('profiles', profileId, profileData));
-        console.log('📝 Updated existing profile:', profileId);
+      if (existingUsers.length > 0) {
+        // Update existing directus_user
+        profileId = existingUsers[0].id;
+        await directus.request(updateItem('directus_users', profileId, userData));
+        console.log('📝 Updated existing directus_user:', profileId);
       } else {
-        // Create new profile
-        const newProfile = await directus.request(createItem('profiles', profileData));
-        profileId = newProfile.id;
-        console.log('✨ Created new profile:', profileId);
+        // Create new directus_user
+        const newUser = await directus.request(createItem('directus_users', {
+          id: clerkUser.id, // Use Clerk user ID as Directus user ID
+          ...userData
+        }));
+        profileId = newUser.id;
+        console.log('✨ Created new directus_user:', profileId);
       }
       
       return { success: true, profileId };
@@ -139,24 +142,23 @@ export class StylistSyncService {
       );
       
       const stylistData = {
-        profile: profileId,
-        business_name: `${onboardingData.first_name} ${onboardingData.last_name}`,
-        business_address: onboardingData.location_details?.address || onboardingData.location,
-        business_phone: onboardingData.phone_number,
-        business_email: '', // Will be set from profile
+        profile: profileId, // This is the directus_users.id (UUID)
+        first_name: onboardingData.first_name,
+        last_name: onboardingData.last_name,
+        email: '', // Will be set from directus_users
+        clerk_user_id: profileId, // Use the same ID as profile
         location_address: onboardingData.location_details?.address || onboardingData.location,
         location_city: onboardingData.location_details?.city || '',
         location_country: onboardingData.location_details?.country || '',
         location_latitude: onboardingData.location_details?.latitude?.toString() || '',
         location_longitude: onboardingData.location_details?.longitude?.toString() || '',
-        years_experience: onboardingData.experience,
-        specialties: onboardingData.specialties.join(', '),
         bio: onboardingData.bio,
-        headline: onboardingData.head_line,
+        head_line: onboardingData.head_line,
         is_featured: false,
-        ratings: 0,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
+        ratings: 5, // Default rating
+        badges: onboardingData.specialties,
+        service_group_order: onboardingData.specialties,
+        status: 'active'
       };
       
       let stylistId: string;

@@ -85,8 +85,8 @@ export default function StylistProfile() {
     );
   }
 
-  // Use only API data
-  const stylistName = stylist?.profile ? [stylist.profile.first_name, stylist.profile.last_name].filter(Boolean).join(' ') : undefined;
+  // Use only API data - get name from direct fields
+  const stylistName = [stylist?.first_name, stylist?.last_name].filter(Boolean).join(' ') || undefined;
   const stylistLocation = [stylist?.location_address, stylist?.location_city, stylist?.location_country].filter(Boolean).join(', ');
   const stylistRating = typeof (stylist as any)?.ratings === 'number' ? (stylist as any).ratings : undefined;
   const stylistImage = getDirectusAssetUrl(stylist?.profile?.avatar) || getDirectusAssetUrl(stylist?.cover_image);

@@ -78,9 +78,9 @@ const PublicStylistProfile = () => {
         // Transform the data to match our interface
         const transformedStylist: StylistData = {
           id: stylistData.id.toString(),
-          businessName: stylistData.profile?.first_name && stylistData.profile?.last_name 
-            ? stylistData.profile.first_name + " " + stylistData.profile.last_name 
-            : "Stylist " + stylistData.id, // Fallback to "Stylist ID"
+          businessName: stylistData.first_name && stylistData.last_name 
+            ? stylistData.first_name + " " + stylistData.last_name 
+            : stylistData.first_name || stylistData.last_name || "Stylist " + stylistData.id, // Fallback to "Stylist ID"
           address: stylistData.location_address || "",
           phone: stylistData.profile?.phone || "",
           email: stylistData.profile?.email || "",

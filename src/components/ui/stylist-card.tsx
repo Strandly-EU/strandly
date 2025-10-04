@@ -1,8 +1,7 @@
 import * as React from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, MapPin, Star, Clock, Euro, Award } from "lucide-react";
+import { Heart, MapPin, Star, Euro, Award } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "./button";
 import type { Service } from "@/components/booking/BookingModal";
 import { Badge } from "./badge";
 import BookingButton from "@/components/booking/BookingButton";
@@ -10,16 +9,21 @@ import BookingButton from "@/components/booking/BookingButton";
 export interface Stylist {
   id: number;
   name?: string;
+  first_name?: string;
+  last_name?: string;
   profile?: {
+    id?: string;
     first_name?: string;
     last_name?: string;
+    email?: string;
+    avatar?: string;
   };
   location?: string;
   rating?: number;
   image?: string;
   isTopRated?: boolean;
   isFavorite?: boolean;
-  services?: Array<string | Service>;
+  services?: Service[];
   experience?: string;
   priceRange?: string;
   specialties?: string[];
@@ -27,6 +31,14 @@ export interface Stylist {
   bio?: string;
   distance?: number;
   distanceText?: string;
+  availability?: {
+    [key: string]: { start: string; end: string; } | 'closed';
+  };
+  social_whatsapp?: string;
+  social_instagram?: string;
+  social_facebook?: string;
+  social_website?: string;
+  booking_url?: string;
 }
 
 export interface StylistCardProps {
@@ -49,10 +61,21 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
     ...props 
   }, ref) => {
     const navigate = useNavigate();
+    
+    // Debug the stylist data
+    console.log(`StylistCard received data for ${stylist.id}:`, {
+      name: stylist.name,
+      first_name: stylist.first_name,
+      last_name: stylist.last_name,
+      profile: stylist.profile,
+      image: stylist.image,
+      rating: stylist.rating,
+      location: stylist.location
+    });
 
-    const handleBookNow = () => {
-      onBookNow?.(stylist);
-    };
+    // const handleBookNow = () => {
+    //   onBookNow?.(stylist);
+    // };
 
     const handleToggleFavorite = (e: React.MouseEvent) => {
       e.stopPropagation();
@@ -72,18 +95,22 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
       >
         {/* Image Container */}
         <div className="relative h-64 w-full overflow-hidden">
-          {stylist.image && stylist.image.trim() ? (
+          {stylist.image && stylist.image.trim() && stylist.image !== 'null' && stylist.image !== 'undefined' ? (
             <>
               <img
                 src={stylist.image}
                 alt={`${stylist.name || `Stylist ${stylist.id}`} - Professional Stylist`}
                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 rounded-t-3xl"
                 onError={(e) => {
+                  console.log(`Image failed to load for stylist ${stylist.id}:`, stylist.image);
                   e.currentTarget.style.display = 'none';
                   const nextElement = e.currentTarget.nextElementSibling as HTMLElement;
                   if (nextElement) {
                     nextElement.style.display = 'flex';
                   }
+                }}
+                onLoad={() => {
+                  console.log(`Image loaded successfully for stylist ${stylist.id}:`, stylist.image);
                 }}
               />
               <div className="w-full h-full bg-gradient-to-br from-warm-white to-warm-beige flex items-center justify-center hidden">
@@ -145,9 +172,9 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
           {/* Name and Rating */}
           <div className="flex items-start justify-between">
             <h3 className="font-display text-xl font-semibold text-foreground truncate flex-1">
-              {stylist.name || (stylist.profile ? 
-                `${stylist.profile.first_name || ''} ${stylist.profile.last_name || ''}`.trim() : 
-                `Stylist ${stylist.id}`
+              {stylist.name || (stylist.first_name && stylist.last_name ? 
+                `${stylist.first_name} ${stylist.last_name}` : 
+                stylist.first_name || stylist.last_name || `Stylist ${stylist.id}`
               )}
             </h3>
             {stylist.rating && (
