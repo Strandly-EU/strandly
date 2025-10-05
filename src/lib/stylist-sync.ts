@@ -1,326 +1,64 @@
-import { createDirectus, rest, createItem, updateItem, readItems, uploadFiles } from '@directus/sdk';
-import { hybridAuth } from './auth-hybrid';
+// Legacy stylist sync service - now using SimpleSignupService instead
 
-const directus = createDirectus(import.meta.env.VITE_DIRECTUS_URL).with(rest());
+// This file is kept for backward compatibility but should not be used
+// Use SimpleSignupService from simple-signup-service.ts instead
 
 export interface StylistOnboardingData {
-  // Personal Information
   first_name: string;
   last_name: string;
   phone_number: string;
-  avatar?: File | null;
-  
-  // Professional Information
+  avatar?: string;
   location: string;
-  location_details?: {
-    address: string;
-    city: string;
-    country: string;
-    latitude: number;
-    longitude: number;
-  } | null;
+  location_details?: any;
   experience: string;
   head_line: string;
-  
-  // Specialties and Bio
   specialties: string[];
   bio: string;
-  
-  // Images
-  cover_image?: File | null;
+  cover_image?: File;
   portfolio?: File[];
 }
 
 export class StylistSyncService {
   /**
    * Complete stylist data synchronization between Clerk and Directus
+   * @deprecated Use SimpleSignupService.createStylistUser instead
    */
   static async syncStylistData(
     clerkUser: any,
     onboardingData: StylistOnboardingData
   ): Promise<{ success: boolean; stylistId?: string; error?: string }> {
+    console.warn('⚠️ StylistSyncService.syncStylistData is deprecated. Use SimpleSignupService.createStylistUser instead.');
+    
+    // Import SimpleSignupService dynamically to avoid circular dependencies
+    const { SimpleSignupService } = await import('./simple-signup-service');
+    
     try {
-      console.log('🔄 Starting complete stylist data sync...');
-      
-      // Step 1: Create/Update Directus user profile
-      const profileResult = await this.createOrUpdateProfile(clerkUser, onboardingData);
-      if (!profileResult.success) {
-        throw new Error(profileResult.error);
-      }
-      
-      // Step 2: Create/Update stylist record
-      const stylistResult = await this.createOrUpdateStylist(
-        profileResult.profileId!,
-        onboardingData
-      );
-      if (!stylistResult.success) {
-        throw new Error(stylistResult.error);
-      }
-      
-      // Step 3: Upload and link images
-      if (onboardingData.avatar || onboardingData.cover_image || onboardingData.portfolio) {
-        await this.uploadAndLinkImages(stylistResult.stylistId!, onboardingData);
-      }
-      
-      // Step 4: Update Clerk metadata
-      await this.updateClerkMetadata(clerkUser, onboardingData);
-      
-      console.log('✅ Complete stylist data sync successful');
-      return { success: true, stylistId: stylistResult.stylistId };
-      
-    } catch (error: any) {
-      console.error('❌ Stylist data sync failed:', error);
-      return { success: false, error: error.message };
-    }
-  }
-  
-  /**
-   * Create or update user profile in Directus
-   */
-  private static async createOrUpdateProfile(
-    clerkUser: any,
-    onboardingData: StylistOnboardingData
-  ): Promise<{ success: boolean; profileId?: string; error?: string }> {
-    try {
-      // Check if directus_user already exists
-      const existingUsers = await directus.request(
-        readItems('directus_users', {
-          filter: { clerk_user_id: { _eq: clerkUser.id } }
-        })
-      );
-      
-      const userData = {
-        clerk_user_id: clerkUser.id,
+      // Convert StylistOnboardingData to SimpleStylistOnboardingData format
+      const simpleOnboardingData = {
         first_name: onboardingData.first_name,
         last_name: onboardingData.last_name,
-        email: clerkUser.primaryEmailAddress?.emailAddress,
         phone_number: onboardingData.phone_number,
-        user_type: 'stylist',
-        status: 'active',
-        bio: onboardingData.bio,
-        avatar: null // Will be set when image is uploaded
-      };
-      
-      let profileId: string;
-      
-      if (existingUsers.length > 0) {
-        // Update existing directus_user
-        profileId = existingUsers[0].id;
-        await directus.request(updateItem('directus_users', profileId, userData));
-        console.log('📝 Updated existing directus_user:', profileId);
-      } else {
-        // Create new directus_user
-        const newUser = await directus.request(createItem('directus_users', {
-          id: clerkUser.id, // Use Clerk user ID as Directus user ID
-          ...userData
-        }));
-        profileId = newUser.id;
-        console.log('✨ Created new directus_user:', profileId);
-      }
-      
-      return { success: true, profileId };
-      
-    } catch (error: any) {
-      console.error('❌ Profile sync failed:', error);
-      return { success: false, error: error.message };
-    }
-  }
-  
-  /**
-   * Create or update stylist record in Directus
-   */
-  private static async createOrUpdateStylist(
-    profileId: string,
-    onboardingData: StylistOnboardingData
-  ): Promise<{ success: boolean; stylistId?: string; error?: string }> {
-    try {
-      // Check if stylist record already exists
-      const existingStylists = await directus.request(
-        readItems('stylists', {
-          filter: { profile: { _eq: profileId } }
-        })
-      );
-      
-      const stylistData = {
-        profile: profileId, // This is the directus_users.id (UUID)
-        first_name: onboardingData.first_name,
-        last_name: onboardingData.last_name,
-        email: '', // Will be set from directus_users
-        clerk_user_id: profileId, // Use the same ID as profile
-        location_address: onboardingData.location_details?.address || onboardingData.location,
-        location_city: onboardingData.location_details?.city || '',
-        location_country: onboardingData.location_details?.country || '',
-        location_latitude: onboardingData.location_details?.latitude?.toString() || '',
-        location_longitude: onboardingData.location_details?.longitude?.toString() || '',
-        bio: onboardingData.bio,
+        avatar: onboardingData.avatar ? new File([], onboardingData.avatar) : null,
+        location: onboardingData.location,
+        location_details: onboardingData.location_details,
+        experience: onboardingData.experience,
         head_line: onboardingData.head_line,
-        is_featured: false,
-        ratings: 5, // Default rating
-        badges: onboardingData.specialties,
-        service_group_order: onboardingData.specialties,
-        status: 'active'
+        specialties: onboardingData.specialties,
+        bio: onboardingData.bio,
+        cover_image: onboardingData.cover_image,
+        portfolio: onboardingData.portfolio
       };
       
-      let stylistId: string;
+      const result = await SimpleSignupService.createStylistUser(clerkUser, simpleOnboardingData);
       
-      if (existingStylists.length > 0) {
-        // Update existing stylist
-        stylistId = existingStylists[0].id;
-        await directus.request(updateItem('stylists', stylistId, stylistData));
-        console.log('📝 Updated existing stylist:', stylistId);
+      if (result.success) {
+        return { success: true, stylistId: clerkUser.id };
       } else {
-        // Create new stylist
-        const newStylist = await directus.request(createItem('stylists', stylistData));
-        stylistId = newStylist.id;
-        console.log('✨ Created new stylist:', stylistId);
+        return { success: false, error: result.error };
       }
-      
-      return { success: true, stylistId };
-      
     } catch (error: any) {
-      console.error('❌ Stylist record sync failed:', error);
+      console.error('❌ Stylist sync failed:', error);
       return { success: false, error: error.message };
-    }
-  }
-  
-  /**
-   * Upload and link images to stylist record
-   */
-  private static async uploadAndLinkImages(
-    stylistId: string,
-    onboardingData: StylistOnboardingData
-  ): Promise<void> {
-    try {
-      const updates: any = {};
-      
-      // Upload avatar if provided
-      if (onboardingData.avatar) {
-        const avatarData = new FormData();
-        avatarData.append('file', onboardingData.avatar);
-        const avatarResponse = await directus.request(uploadFiles(avatarData));
-        
-        // Update profile with avatar
-        const profile = await directus.request(
-          readItems('stylists', {
-            filter: { id: { _eq: stylistId } },
-            fields: ['profile']
-          })
-        );
-        
-        if (profile.length > 0) {
-          await directus.request(updateItem('profiles', profile[0].profile, {
-            avatar: avatarResponse.id
-          }));
-        }
-      }
-      
-      // Upload cover image if provided
-      if (onboardingData.cover_image) {
-        const coverData = new FormData();
-        coverData.append('file', onboardingData.cover_image);
-        const coverResponse = await directus.request(uploadFiles(coverData));
-        updates.cover_image = coverResponse.id;
-      }
-      
-      // Upload portfolio images if provided
-      if (onboardingData.portfolio && onboardingData.portfolio.length > 0) {
-        const portfolioData = new FormData();
-        onboardingData.portfolio.forEach(file => {
-          portfolioData.append('files[]', file);
-        });
-        const portfolioResponse = await directus.request(uploadFiles(portfolioData));
-        updates.portfolio = (portfolioResponse as any[]).map(file => file.id);
-      }
-      
-      // Update stylist record with image IDs
-      if (Object.keys(updates).length > 0) {
-        await directus.request(updateItem('stylists', stylistId, updates));
-        console.log('🖼️ Images uploaded and linked successfully');
-      }
-      
-    } catch (error: any) {
-      console.error('❌ Image upload failed:', error);
-      throw error;
-    }
-  }
-  
-  /**
-   * Update Clerk user metadata
-   */
-  private static async updateClerkMetadata(
-    clerkUser: any,
-    onboardingData: StylistOnboardingData
-  ): Promise<void> {
-    try {
-      await clerkUser.update({
-        publicMetadata: {
-          userType: 'stylist',
-          location: onboardingData.location,
-          experience: onboardingData.experience,
-          specialties: onboardingData.specialties,
-          profileComplete: true
-        }
-      });
-      console.log('👤 Clerk metadata updated successfully');
-    } catch (error: any) {
-      console.error('❌ Clerk metadata update failed:', error);
-      throw error;
-    }
-  }
-  
-  /**
-   * Verify stylist data is properly synced
-   */
-  static async verifyStylistSync(clerkUserId: string): Promise<{
-    profileExists: boolean;
-    stylistExists: boolean;
-    hasImages: boolean;
-    data: any;
-  }> {
-    try {
-      // Check profile
-      const profiles = await directus.request(
-        readItems('profiles', {
-          filter: { clerk_user_id: { _eq: clerkUserId } }
-        })
-      );
-      
-      const profileExists = profiles.length > 0;
-      let stylistExists = false;
-      let hasImages = false;
-      let data = null;
-      
-      if (profileExists) {
-        // Check stylist record
-        const stylists = await directus.request(
-          readItems('stylists', {
-            filter: { profile: { _eq: profiles[0].id } }
-          })
-        );
-        
-        stylistExists = stylists.length > 0;
-        
-        if (stylistExists) {
-          data = stylists[0];
-          hasImages = !!(data.cover_image || (data.portfolio && data.portfolio.length > 0));
-        }
-      }
-      
-      return {
-        profileExists,
-        stylistExists,
-        hasImages,
-        data
-      };
-      
-    } catch (error: any) {
-      console.error('❌ Stylist sync verification failed:', error);
-      return {
-        profileExists: false,
-        stylistExists: false,
-        hasImages: false,
-        data: null
-      };
     }
   }
 }

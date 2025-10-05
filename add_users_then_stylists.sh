@@ -1,7 +1,7 @@
 #!/bin/bash
 
 DIRECTUS_URL="https://strandly.onrender.com"
-DIRECTUS_TOKEN="roMpGoZoOCwObs13v0SDx1UcjEMsIo3u"
+DIRECTUS_TOKEN="BKfnY4Yl-kk6WED553IiGCH6rmwT6EA_"
 
 users=(
   '{

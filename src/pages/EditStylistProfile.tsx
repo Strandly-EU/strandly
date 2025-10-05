@@ -12,28 +12,16 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import directus, { readItems } from '@/lib/directus-client';
 import { Link } from 'react-router-dom';
 import { UserTypeBanner } from '@/components/ui/UserTypeBanner';
-import { 
-  useStylistProfile, 
-  useUpdateStylistProfile, 
-  useStylistServices, 
-  useCreateService, 
-  useUpdateService, 
-  useDeleteService,
-  useBusinessHours,
-  useUpdateBusinessHours,
-  usePortfolio,
-  useUploadPortfolioImage,
-  useDeletePortfolioImage
-} from '@/hooks/use-profile';
+import { simpleDirectusApi, type StylistWithProfileData } from '@/lib/simple-directus-api';
 
 const StylistSidebar = () => {
   const { user } = useAuth();
-  const { data: profile, isLoading } = useStylistProfile();
-  const updateProfile = useUpdateStylistProfile();
+  const [profile, setProfile] = useState<StylistWithProfileData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [formData, setFormData] = useState({
     business_name: '',
     business_address: '',
@@ -47,30 +35,58 @@ const StylistSidebar = () => {
     bio: ''
   });
 
+  // Fetch stylist profile data
+  useEffect(() => {
+    const fetchProfile = async () => {
+      if (!user) return;
+      
+      try {
+        setIsLoading(true);
+        const stylists = await simpleDirectusApi.getStylists();
+        const currentStylist = stylists.find(s => s.stylist.user_id === user.id);
+        setProfile(currentStylist || null);
+      } catch (error) {
+        console.error('Failed to fetch stylist profile:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProfile();
+  }, [user]);
+
   const handleEdit = () => {
     if (profile) {
       setFormData({
-        business_name: profile.business_name || '',
-        business_address: profile.business_address || '',
-        business_phone: profile.business_phone || '',
-        business_email: profile.business_email || '',
-        social_instagram: profile.social_instagram || '',
-        social_facebook: profile.social_facebook || '',
-        years_experience: profile.years_experience || 0,
-        specialties: profile.specialties || [],
-        achievements: profile.achievements || [],
-        bio: profile.bio || ''
+        business_name: profile.stylist.business_name || '',
+        business_address: profile.stylist.business_address || '',
+        business_phone: profile.stylist.business_phone || '',
+        business_email: profile.stylist.business_email || '',
+        social_instagram: profile.stylist.social_instagram || '',
+        social_facebook: profile.stylist.social_facebook || '',
+        years_experience: profile.stylist.years_experience || 0,
+        specialties: profile.stylist.specialties || [],
+        achievements: profile.stylist.achievements || [],
+        bio: profile.stylist.bio || ''
       });
     }
     setIsEditing(true);
   };
 
-  const handleSave = () => {
-    updateProfile.mutate(formData, {
-      onSuccess: () => {
-        setIsEditing(false);
-      }
-    });
+  const handleSave = async () => {
+    if (!profile || !user) return;
+    
+    try {
+      setIsSaving(true);
+      // TODO: Implement update API call
+      console.log('Saving profile data:', formData);
+      // For now, just close editing
+      setIsEditing(false);
+    } catch (error) {
+      console.error('Failed to save profile:', error);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleCancel = () => {
@@ -103,7 +119,7 @@ const StylistSidebar = () => {
               size="icon" 
               className="text-green-600 hover:text-green-700"
               onClick={handleSave}
-              disabled={updateProfile.isPending}
+              disabled={isSaving}
             >
               <Save className="h-5 w-5" />
             </Button>
@@ -126,11 +142,11 @@ const StylistSidebar = () => {
         <div className="relative">
       <Avatar className="w-28 h-28 md:w-32 md:h-32 border-4 border-white/50 shadow-lg mb-4">
             <AvatarImage 
-              src={profile?.profile_picture ? getDirectusAssetUrl(profile.profile_picture) : user?.avatar} 
-              alt={profile?.business_name || user?.firstName} 
+              src={profile?.stylist.stylist_profile_picture_url || profile?.profile.profile_picture || user?.avatar} 
+              alt={profile?.stylist.business_name || user?.firstName} 
             />
         <AvatarFallback className="text-4xl bg-[#e7cfb1] text-foreground">
-              {(profile?.business_name || user?.firstName)?.charAt(0)}
+              {(profile?.stylist.business_name || user?.firstName)?.charAt(0)}
         </AvatarFallback>
       </Avatar>
           <div className="absolute -bottom-2 -right-2 bg-[#6B3F1D] rounded-full p-1">
@@ -138,7 +154,7 @@ const StylistSidebar = () => {
           </div>
         </div>
       <h1 className="font-display text-3xl md:text-4xl text-foreground mb-1">
-          {profile?.business_name || 'Your Business'}
+          {profile?.stylist.business_name || 'Your Business'}
       </h1>
         <div className="text-left w-full mt-6 space-y-4">
           {isEditing ? (
@@ -195,7 +211,7 @@ const StylistSidebar = () => {
             <>
               <div>
                 <h3 className="font-display text-lg text-foreground mb-2">Address</h3>
-                <p className="text-foreground/80 text-sm">{profile?.business_address || 'Not provided'}</p>
+                <p className="text-foreground/80 text-sm">{profile?.stylist.business_address || 'Not provided'}</p>
               </div>
               
               <div>
@@ -203,19 +219,19 @@ const StylistSidebar = () => {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <Phone className="h-4 w-4 text-foreground/80" />
-                    <span className="text-foreground/80 text-sm">{profile?.business_phone || 'Not provided'}</span>
+                    <span className="text-foreground/80 text-sm">{profile?.stylist.business_phone || 'Not provided'}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Mail className="h-4 w-4 text-foreground/80" />
-                    <span className="text-foreground/80 text-sm">{profile?.business_email || 'Not provided'}</span>
+                    <span className="text-foreground/80 text-sm">{profile?.stylist.business_email || 'Not provided'}</span>
                   </div>
                   <div className="flex gap-2 mt-2">
-                    {profile?.social_facebook && (
+                    {profile?.stylist.social_facebook && (
                       <div className="w-8 h-8 bg-[#6B3F1D] rounded-full flex items-center justify-center">
                         <Facebook className="h-4 w-4 text-white" />
                       </div>
                     )}
-                    {profile?.social_instagram && (
+                    {profile?.stylist.social_instagram && (
                       <div className="w-8 h-8 bg-[#6B3F1D] rounded-full flex items-center justify-center">
                         <Instagram className="h-4 w-4 text-white" />
                       </div>
@@ -233,16 +249,16 @@ const StylistSidebar = () => {
                   </Avatar>
                   <div>
                     <p className="text-foreground text-sm font-medium">{user?.firstName} {user?.lastName}</p>
-                    <p className="text-foreground/80 text-xs">{profile?.years_experience || 0}+ years experience</p>
+                    <p className="text-foreground/80 text-xs">{profile?.stylist.years_experience || 0}+ years experience</p>
                   </div>
                 </div>
               </div>
               
-              {profile?.achievements && profile.achievements.length > 0 && (
+              {profile?.stylist.achievements && profile.stylist.achievements.length > 0 && (
                 <div>
         <h3 className="font-display text-lg text-foreground mb-2">Achievements</h3>
         <div className="flex flex-wrap gap-2">
-                    {profile.achievements.map((achievement, index) => (
+                    {profile.stylist.achievements.map((achievement, index) => (
                       <Badge key={index} variant="secondary" className="bg-[#6B3F1D]/10 text-[#6B3F1D]">
                         {achievement}
                       </Badge>
@@ -251,10 +267,10 @@ const StylistSidebar = () => {
                 </div>
               )}
               
-              {profile?.bio && (
+              {profile?.stylist.bio && (
                 <div>
                   <h3 className="font-display text-lg text-foreground mb-2">Bio</h3>
-                  <p className="text-foreground/80 text-sm">{profile.bio}</p>
+                  <p className="text-foreground/80 text-sm">{profile.stylist.bio}</p>
         </div>
               )}
             </>
@@ -266,10 +282,8 @@ const StylistSidebar = () => {
 };
 
 const ServicesTab = () => {
-  const { data: services, isLoading } = useStylistServices();
-  const createService = useCreateService();
-  const updateService = useUpdateService();
-  const deleteService = useDeleteService();
+  const [services, setServices] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [isAddingService, setIsAddingService] = useState(false);
   const [newService, setNewService] = useState({
     name: '',
@@ -280,20 +294,39 @@ const ServicesTab = () => {
     is_active: true
   });
 
-  const handleAddService = () => {
-    createService.mutate(newService, {
-      onSuccess: () => {
-        setNewService({
-          name: '',
-          description: '',
-          price: 0,
-          duration: 0,
-          category: '',
-          is_active: true
-        });
-        setIsAddingService(false);
+  // Fetch services data
+  useEffect(() => {
+    const fetchServices = async () => {
+      try {
+        setIsLoading(true);
+        // TODO: Implement services API call
+        setServices([]);
+      } catch (error) {
+        console.error('Failed to fetch services:', error);
+      } finally {
+        setIsLoading(false);
       }
-    });
+    };
+
+    fetchServices();
+  }, []);
+
+  const handleAddService = async () => {
+    try {
+      // TODO: Implement create service API call
+      console.log('Adding service:', newService);
+      setNewService({
+        name: '',
+        description: '',
+        price: 0,
+        duration: 0,
+        category: '',
+        is_active: true
+      });
+      setIsAddingService(false);
+    } catch (error) {
+      console.error('Failed to add service:', error);
+    }
   };
 
   if (isLoading) {
@@ -580,68 +613,21 @@ const GalleryTab = ({ galleryImages }: { galleryImages: any[] }) => (
 
 export default function EditStylistProfile() {
   const { user } = useAuth();
-  const [stylist, setStylist] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [galleryImages, setGalleryImages] = useState<string[]>([]);
 
+  // Fetch gallery images
   useEffect(() => {
-    const fetchStylistData = async () => {
-      if (!user) return;
-
+    const fetchGalleryImages = async () => {
       try {
-        setIsLoading(true);
-        const users = await directus.request(readItems('users', {
-          filter: { id: { _eq: user.directusId } },
-        }));
-
-        if (users.length === 0) {
-          throw new Error('Directus user not found');
-        }
-        const directusUser = users[0];
-
-        const stylists = await directus.request(readItems('stylists', {
-          filter: { user_id: { _eq: directusUser.id } },
-          deep: { profile: '*', portfolio: '*' } as any,
-        }));
-
-        if (stylists.length === 0) {
-          throw new Error('Stylist profile not found');
-        }
-        setStylist(stylists[0]);
-      } catch (err: any) {
-        setError(err.message);
-      } finally {
-        setIsLoading(false);
+        // TODO: Implement gallery images API call
+        setGalleryImages([]);
+      } catch (error) {
+        console.error('Failed to fetch gallery images:', error);
       }
     };
 
-    fetchStylistData();
-  }, [user]);
-
-  const stylistData = useMemo(() => {
-    if (!stylist) return null;
-    return {
-      ...stylist,
-      avatarUrl: stylist.profile?.avatar ? getDirectusAssetUrl(stylist.profile.avatar) : ''
-    };
-  }, [stylist]);
-
-  const galleryImages = useMemo(() => {
-    if (!stylist?.portfolio) return [];
-    return stylist.portfolio.map((item: any) => getDirectusAssetUrl(item.directus_files_id));
-  }, [stylist]);
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
-  }
-
-  if (error || !stylistData) {
-    return <div>Error: {error || 'Stylist data could not be loaded.'}</div>;
-  }
+    fetchGalleryImages();
+  }, []);
 
   return (
     <div className="bg-[#e7cfb1] min-h-screen text-[#1a0f0a] font-body">

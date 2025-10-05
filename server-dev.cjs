@@ -18,7 +18,7 @@ app.use(express.json());
 app.use(require('cookie-parser')());
 
 const DIRECTUS_URL = 'https://strandly.onrender.com';
-const DIRECTUS_TOKEN = 'roMpGoZoOCwObs13v0SDx1UcjEMsIo3u';
+const DIRECTUS_TOKEN = 'BKfnY4Yl-kk6WED553IiGCH6rmwT6EA_';
 
 // Handle authentication endpoints
 app.post('/api/auth/login', async (req, res) => {

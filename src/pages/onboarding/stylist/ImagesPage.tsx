@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import { useUser } from '@clerk/clerk-react';
-import { StylistSyncService } from '@/lib/stylist-sync';
+import { SimpleSignupService } from '@/lib/simple-signup-service';
 
 const ImagesPage = () => {
   const { user } = useUser();
@@ -35,10 +35,10 @@ const ImagesPage = () => {
             portfolio: [] // Will be set when user uploads
           };
           
-          const result = await StylistSyncService.syncStylistData(user, completeData);
+          const result = await SimpleSignupService.createStylistUser(user, completeData);
           
           if (result.success) {
-            console.log('✅ Stylist data synced successfully:', result.stylistId);
+            console.log('✅ Stylist data synced successfully');
             localStorage.setItem('stylistDataSynced', 'true');
           } else {
             throw new Error(result.error || 'Failed to sync stylist data');
@@ -54,6 +54,25 @@ const ImagesPage = () => {
 
     syncStylistData();
   }, [user]);
+
+  // Background retry mechanism for failed signups
+  useEffect(() => {
+    const retryFailedSignups = async () => {
+      try {
+        await SimpleSignupService.retryFailedSignups();
+      } catch (error) {
+        console.error('Background retry failed:', error);
+      }
+    };
+
+    // Retry immediately
+    retryFailedSignups();
+
+    // Retry every 30 seconds
+    const interval = setInterval(retryFailedSignups, 30000);
+    
+    return () => clearInterval(interval);
+  }, []);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
@@ -91,8 +110,8 @@ const ImagesPage = () => {
         portfolio: portfolio
       };
       
-      // Sync complete data including images
-      const result = await StylistSyncService.syncStylistData(user, completeData);
+      // Create stylist user and profile
+      const result = await SimpleSignupService.createStylistUser(user, completeData);
       
       if (result.success) {
         console.log('✅ Complete stylist data with images synced successfully');
@@ -104,7 +123,23 @@ const ImagesPage = () => {
         // Redirect to search page
         window.location.href = '/search';
       } else {
-        throw new Error(result.error || 'Failed to sync stylist data');
+        // Handle different types of failures
+        if (result.retryable) {
+          // Show user-friendly message for retryable errors (like Directus being down)
+          setSyncError(
+            'We\'re experiencing high traffic right now. Your account was created in Clerk, ' +
+            'but your profile will be synced to our database shortly. You can continue using the app ' +
+            'and your profile will be available soon.'
+          );
+          
+          // Still redirect to search page since Clerk account is created
+          setTimeout(() => {
+            window.location.href = '/search';
+          }, 3000);
+        } else {
+          // Show error for non-retryable failures
+          throw new Error(result.error || 'Failed to sync stylist data');
+        }
       }
 
     } catch (error: any) {

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { SearchFilters } from "@/components/search/SearchFilters";
-import { StylistGrid } from "@/components/search/StylistGrid";
+import { UnifiedStylistGrid } from "@/components/search/UnifiedStylistGrid";
 import { StylistMap } from "@/components/search/StylistMap";
 import { Button } from "@/components/ui/button";
 import { Grid, Map, Filter, Search as SearchIcon } from "lucide-react";
@@ -126,7 +126,7 @@ export default function Search() {
                   : "opacity-0 transform translate-x-4 pointer-events-none absolute inset-0"
                 }
               `}>
-                <StylistGrid 
+                <UnifiedStylistGrid 
                   columns={showFilters ? 3 : 4} 
                   query={searchQuery} 
                   location={searchLocation}

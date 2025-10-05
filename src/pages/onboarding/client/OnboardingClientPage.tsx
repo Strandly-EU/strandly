@@ -1,11 +1,9 @@
 import { useState } from 'react';
 import { useUser } from '@clerk/clerk-react';
-import { createItem } from '@directus/sdk';
 import { Sparkles, Heart, Check } from 'lucide-react';
 import PhoneInput from 'react-phone-number-input';
 import type { Value as E164Number } from 'react-phone-number-input';
-import { hybridAuth } from '@/lib/auth-hybrid';
-import directus from '@/lib/directus-client';
+import { SimpleSignupService } from '@/lib/simple-signup-service';
 
 const OnboardingClientPage = () => {
   const { user } = useUser();
@@ -29,31 +27,26 @@ const OnboardingClientPage = () => {
     if (!user) return;
 
     try {
-      // Create user in Directus
-      const { user: directusUser } = await hybridAuth.signUp(
-        user.primaryEmailAddress!.emailAddress,
-        'temp-password', // This is a placeholder since we're using Clerk
-        'client'
-      );
-
-      if (directusUser) {
-        // Create client profile in Directus
-        await directus.request(createItem('clients', {
-          // @ts-ignore
-          user: directusUser.id,
-          ...formData,
-          phone: phone,
-        }));
-      }
-
-      await user.update({ 
-        unsafeMetadata: { userType: 'client' } 
+      // Create client user and profile
+      const result = await SimpleSignupService.createClientUser(user, {
+        first_name: user.firstName || '',
+        last_name: user.lastName || '',
+        phone_number: phone || '',
+        ...formData
       });
 
-      window.location.href = '/search';
+      if (result.success) {
+        await user.update({ 
+          unsafeMetadata: { userType: 'client' } 
+        });
+
+        window.location.href = '/search';
+      } else {
+        console.error('Client creation failed:', result.error);
+      }
 
     } catch (err: any) {
-      // console.error(err);
+      console.error('Client onboarding failed:', err);
     }
   };
 

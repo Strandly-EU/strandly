@@ -1,7 +1,7 @@
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { HeroSection } from "@/components/sections/HeroSection";
-import { FeaturedStylists } from "@/components/sections/FeaturedStylists";
+import { UnifiedFeaturedStylists } from "@/components/sections/UnifiedFeaturedStylists";
 import { HowItWorks } from "@/components/sections/HowItWorks";
 import { Services } from "@/components/sections/Services";
 import { Testimonials } from "@/components/sections/Testimonials";
@@ -13,7 +13,7 @@ const Index = () => {
       <Header />
       <main>
         <HeroSection />
-        <FeaturedStylists />
+        <UnifiedFeaturedStylists />
         <HowItWorks />
         <Services />
         <Testimonials />

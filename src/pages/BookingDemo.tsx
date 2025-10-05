@@ -1,9 +1,28 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { StylistCard } from "@/components/ui/stylist-card";
 import BookingButton from "@/components/booking/BookingButton";
 import { Service } from "@/components/booking/BookingModal";
+import { simpleDirectusApi, type StylistWithProfileData } from "@/lib/simple-directus-api";
 
 const BookingDemo = () => {
+  const [stylists, setStylists] = useState<StylistWithProfileData[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStylists = async () => {
+      try {
+        const stylistsData = await simpleDirectusApi.getStylists();
+        setStylists(stylistsData);
+      } catch (error) {
+        console.error('Failed to fetch stylists:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchStylists();
+  }, []);
+
   // Sample services for demo
   const sampleServices: Service[] = [
     {
@@ -36,48 +55,23 @@ const BookingDemo = () => {
     }
   ];
 
-  // Sample stylists for demo
-  const sampleStylists = [
-    {
-      id: 1,
-      name: "Sarah Johnson",
-      location: "London, UK",
-      rating: 4.9,
-      image: "/api/placeholder/300/200",
+  // Transform API data to match StylistCard props
+  const transformStylistData = (stylistWithProfile: StylistWithProfileData) => {
+    const { stylist, profile } = stylistWithProfile;
+    return {
+      id: parseInt(stylist.id) || Math.random(),
+      name: stylist.business_name || stylist.stylist_name || `${profile.first_name || ''} ${profile.last_name || ''}`.trim(),
+      location: stylist.business_address || '',
+      rating: stylist.ratings || 0,
+      image: stylist.stylist_profile_picture_url || profile.profile_picture || "/api/placeholder/300/200",
       services: sampleServices,
-      experience: "5+ years",
-      priceRange: "€35-€140",
-      specialties: ["Braiding", "Hair Treatments", "Styling"],
-      tags: ["Top Rated", "Popular"],
-      bio: "Specialized in Afro hair care with over 5 years of experience in professional styling and treatments."
-    },
-    {
-      id: 2,
-      name: "Aisha Williams",
-      location: "Manchester, UK", 
-      rating: 4.8,
-      image: "/api/placeholder/300/200",
-      services: sampleServices,
-      experience: "3+ years",
-      priceRange: "€40-€120",
-      specialties: ["Natural Hair", "Protective Styles", "Color"],
-      tags: ["New"],
-      bio: "Passionate about natural hair care and creating beautiful protective styles that promote healthy hair growth."
-    },
-    {
-      id: 3,
-      name: "Keisha Brown",
-      location: "Birmingham, UK",
-      rating: 4.7,
-      image: "/api/placeholder/300/200", 
-      services: sampleServices,
-      experience: "7+ years",
-      priceRange: "€50-€160",
-      specialties: ["Locs", "Twists", "Hair Care"],
-      tags: ["Expert"],
-      bio: "Expert in loc maintenance and natural hair care with a focus on long-term hair health and beauty."
-    }
-  ];
+      experience: `${stylist.years_experience || 0}+ years`,
+      priceRange: "€30-€160",
+      specialties: stylist.badges || [],
+      tags: stylist.is_top_rated ? ["Top Rated"] : [],
+      bio: profile.bio || stylist.experience_description || "Professional hairstylist"
+    };
+  };
 
   return (
     <div className="min-h-screen bg-background py-8">
@@ -98,17 +92,53 @@ const BookingDemo = () => {
           </h2>
           <div className="flex justify-center gap-4">
             <BookingButton
-              stylist={sampleStylists[0]}
+              stylist={stylists.length > 0 ? transformStylistData(stylists[0]) : {
+                id: 0,
+                name: "No stylist available",
+                location: "",
+                rating: 0,
+                image: "/api/placeholder/300/200",
+                services: sampleServices,
+                experience: "0+ years",
+                priceRange: "€0-€0",
+                specialties: [],
+                tags: [],
+                bio: "No stylist available"
+              }}
               size="sm"
               showIcon={true}
             />
             <BookingButton
-              stylist={sampleStylists[0]}
+              stylist={stylists.length > 0 ? transformStylistData(stylists[0]) : {
+                id: 0,
+                name: "No stylist available",
+                location: "",
+                rating: 0,
+                image: "/api/placeholder/300/200",
+                services: sampleServices,
+                experience: "0+ years",
+                priceRange: "€0-€0",
+                specialties: [],
+                tags: [],
+                bio: "No stylist available"
+              }}
               size="md"
               showIcon={true}
             />
             <BookingButton
-              stylist={sampleStylists[0]}
+              stylist={stylists.length > 0 ? transformStylistData(stylists[0]) : {
+                id: 0,
+                name: "No stylist available",
+                location: "",
+                rating: 0,
+                image: "/api/placeholder/300/200",
+                services: sampleServices,
+                experience: "0+ years",
+                priceRange: "€0-€0",
+                specialties: [],
+                tags: [],
+                bio: "No stylist available"
+              }}
               size="lg"
               showIcon={true}
             />
@@ -121,14 +151,27 @@ const BookingDemo = () => {
             Stylist Cards with Booking
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {sampleStylists.map((stylist) => (
-              <StylistCard
-                key={stylist.id}
-                stylist={stylist}
-                showFavoriteButton={true}
-                showTopRatedBadge={true}
-              />
-            ))}
+            {isLoading ? (
+              <div className="text-center py-8">
+                <p className="text-muted-foreground">Loading stylists...</p>
+              </div>
+            ) : stylists.length > 0 ? (
+              stylists.map((stylistWithProfile) => {
+                const stylist = transformStylistData(stylistWithProfile);
+                return (
+                  <StylistCard
+                    key={stylist.id}
+                    stylist={stylist}
+                    showFavoriteButton={true}
+                    showTopRatedBadge={true}
+                  />
+                );
+              })
+            ) : (
+              <div className="text-center py-8">
+                <p className="text-muted-foreground">No stylists available at the moment.</p>
+              </div>
+            )}
           </div>
         </div>
 

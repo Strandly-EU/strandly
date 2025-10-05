@@ -1,7 +1,7 @@
 #!/bin/bash
 
 DIRECTUS_URL="https://strandly.onrender.com"
-DIRECTUS_TOKEN="roMpGoZoOCwObs13v0SDx1UcjEMsIo3u"
+DIRECTUS_TOKEN="BKfnY4Yl-kk6WED553IiGCH6rmwT6EA_"
 
 stylists=(
   '{ "ratings": 4.8, "bio": "A passionate hairstylist with over 10 years of experience in Afro hair care. I specialize in natural hair, braids, and extensions.", "cover_image": "/assets/stylist-1.jpg", "is_featured": true, "location_city": "London", "location_country": "UK", "social_instagram": "@strandly.stylist1", "availability": { "monday": {"start": "09:00", "end": "18:00"}, "tuesday": {"start": "09:00", "end": "18:00"}, "wednesday": {"start": "09:00", "end": "18:00"}, "thursday": "closed", "friday": {"start": "09:00", "end": "20:00"}, "saturday": {"start": "10:00", "end": "16:00"}, "sunday": "closed" }, "skills": [1, 2, 3, 4, 5], "profile": { "first_name": "Amina", "last_name": "Jones", "avatar": "/assets/avatar-1.jpg" } }'

@@ -9,7 +9,7 @@ const getBaseUrl = () => {
 };
 
 const directusUrl = getBaseUrl();
-const directusToken = process.env.VITE_DIRECTUS_TOKEN || 'roMpGoZoOCwObs13v0SDx1UcjEMsIo3u';
+const directusToken = process.env.VITE_DIRECTUS_TOKEN || 'BKfnY4Yl-kk6WED553IiGCH6rmwT6EA_';
 
 console.log('🔧 Testing Directus connection...');
 console.log('🔧 Directus URL:', directusUrl);

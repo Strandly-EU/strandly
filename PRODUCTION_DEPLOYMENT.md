@@ -41,7 +41,7 @@ services:
       - key: VITE_DIRECTUS_URL
         value: https://strandly.onrender.com
       - key: VITE_DIRECTUS_TOKEN
-        value: roMpGoZoOCwObs13v0SDx1UcjEMsIo3u
+        value: BKfnY4Yl-kk6WED553IiGCH6rmwT6EA_
       - key: VITE_GOOGLE_MAPS_API_KEY
         value: AIzaSyAKma4mB16ubJ0xlmcqfVLr_JLZE44PIu4
       - key: VITE_GOOGLE_CLIENT_ID
@@ -117,7 +117,7 @@ npm start       # Start production server
 ```bash
 NODE_ENV=production
 VITE_DIRECTUS_URL=https://strandly.onrender.com
-VITE_DIRECTUS_TOKEN=roMpGoZoOCwObs13v0SDx1UcjEMsIo3u
+VITE_DIRECTUS_TOKEN=BKfnY4Yl-kk6WED553IiGCH6rmwT6EA_
 VITE_GOOGLE_MAPS_API_KEY=AIzaSyAKma4mB16ubJ0xlmcqfVLr_JLZE44PIu4
 VITE_GOOGLE_CLIENT_ID=your_google_client_id_here
 PORT=8081

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -11,14 +11,15 @@ import { ArrowLeft, Edit, Star, Heart, MapPin, Calendar, ShoppingBag, Settings, 
 import { useAuth } from '@/contexts/FinalAuthContext';
 import { Link } from 'react-router-dom';
 import { UserTypeBanner } from '@/components/ui/UserTypeBanner';
-import { useClientProfile, useUpdateClientProfile, useClientAppointments } from '@/hooks/use-profile';
+import { simpleDirectusApi } from '@/lib/simple-directus-api';
 import { getDirectusAssetUrl } from '@/lib/directus-blog';
 
 const ClientSidebar = () => {
   const { user } = useAuth();
-  const { data: profile, isLoading } = useClientProfile();
-  const updateProfile = useUpdateClientProfile();
+  const [profile, setProfile] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [formData, setFormData] = useState({
     first_name: '',
     last_name: '',
@@ -28,6 +29,34 @@ const ClientSidebar = () => {
     gender: '',
     location: ''
   });
+
+  // Fetch client profile data
+  useEffect(() => {
+    const fetchProfile = async () => {
+      if (!user) return;
+      
+      try {
+        setIsLoading(true);
+        // TODO: Implement client profile API call
+        // For now, use user data as fallback
+        setProfile({
+          first_name: user.firstName || '',
+          last_name: user.lastName || '',
+          email: user.email || '',
+          phone_number: user.phone || '',
+          bio: '',
+          gender: '',
+          location: ''
+        });
+      } catch (error) {
+        console.error('Failed to fetch client profile:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProfile();
+  }, [user]);
 
   const handleEdit = () => {
     if (profile) {
@@ -44,12 +73,20 @@ const ClientSidebar = () => {
     setIsEditing(true);
   };
 
-  const handleSave = () => {
-    updateProfile.mutate(formData, {
-      onSuccess: () => {
-        setIsEditing(false);
-      }
-    });
+  const handleSave = async () => {
+    if (!profile || !user) return;
+    
+    try {
+      setIsSaving(true);
+      // TODO: Implement update API call
+      console.log('Saving client profile data:', formData);
+      // For now, just close editing
+      setIsEditing(false);
+    } catch (error) {
+      console.error('Failed to save client profile:', error);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleCancel = () => {
@@ -82,7 +119,7 @@ const ClientSidebar = () => {
               size="icon" 
               className="text-green-600 hover:text-green-700"
               onClick={handleSave}
-              disabled={updateProfile.isPending}
+              disabled={isSaving}
             >
               <Save className="h-5 w-5" />
             </Button>
@@ -271,15 +308,81 @@ const StylistCard = ({ name, specialty, location, rating, price, image, topRated
   </Card>
 );
 
-const FavoritesTab = () => (
-  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-    <StylistCard name="AfroChic Styles" specialty="Cut & Color Expert" location="Musterstraße 12, 10115 Berlin" rating={5.0} price={85} image="/src/assets/braiding-service.jpg" topRated />
-    <StylistCard name="Glow & Curl Studio" specialty="Braiding, Cornrows, Afro hair styling" location="Kaiserstraße 42, 60329 Frankfurt" rating={5.0} price={85} image="/src/assets/hair-dyeing.jpg" topRated />
-  </div>
-);
+const FavoritesTab = () => {
+  const [favoriteStylists, setFavoriteStylists] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchFavoriteStylists = async () => {
+      try {
+        // TODO: Implement actual favorites API call
+        // For now, show empty state
+        setFavoriteStylists([]);
+      } catch (error) {
+        console.error('Failed to fetch favorite stylists:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchFavoriteStylists();
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div className="text-center py-8">
+        <p className="text-muted-foreground">Loading favorites...</p>
+      </div>
+    );
+  }
+
+  if (favoriteStylists.length === 0) {
+    return (
+      <div className="text-center py-8">
+        <p className="text-muted-foreground">No favorite stylists yet.</p>
+        <p className="text-sm text-muted-foreground mt-2">Browse stylists and add them to your favorites!</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+      {favoriteStylists.map((stylist) => (
+        <StylistCard
+          key={stylist.id}
+          name={stylist.name}
+          specialty={stylist.specialty}
+          location={stylist.location}
+          rating={stylist.rating}
+          price={stylist.price}
+          image={stylist.image}
+          topRated={stylist.topRated}
+        />
+      ))}
+    </div>
+  );
+};
 
 const AppointmentsTab = () => {
-  const { data: appointments, isLoading } = useClientAppointments();
+  const [appointments, setAppointments] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Fetch appointments data
+  useEffect(() => {
+    const fetchAppointments = async () => {
+      try {
+        setIsLoading(true);
+        // TODO: Implement appointments API call
+        setAppointments([]);
+      } catch (error) {
+        console.error('Failed to fetch appointments:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchAppointments();
+  }, []);
   
   if (isLoading) {
     return (

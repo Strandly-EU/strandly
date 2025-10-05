@@ -7,7 +7,7 @@ Create a `.env.local` file in the root directory with the following variables:
 ```bash
 # Directus Configuration
 VITE_DIRECTUS_URL=https://strandly.onrender.com
-VITE_DIRECTUS_TOKEN=roMpGoZoOCwObs13v0SDx1UcjEMsIo3u
+VITE_DIRECTUS_TOKEN=BKfnY4Yl-kk6WED553IiGCH6rmwT6EA_
 
 # Google Maps API Key
 VITE_GOOGLE_MAPS_API_KEY=AIzaSyAKma4mB16ubJ0xlmcqfVLr_JLZE44PIu4

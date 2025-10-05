@@ -103,7 +103,8 @@ export default function StyleTest() {
             <StylistCard
               stylist={testStylist}
               onBookNow={(stylist) => stylist.name}
-// onToggleFavorite={(id) => id}            />
+              onToggleFavorite={(id) => id}
+            />
           </div>
         </div>
 
