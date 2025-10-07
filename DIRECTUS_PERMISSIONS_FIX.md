@@ -21,7 +21,7 @@ The Directus token is valid but lacks **write permissions** for the collections.
    ```
 
 2. **Go to Settings → Access Tokens:**
-   - Find your token: `BKfnY4Yl-kk6WED553IiGCH6rmwT6EA_`
+   - Find your token: `hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN`
    - Click "Edit" or "Configure"
 
 3. **Set Permissions for Each Collection:**

@@ -7,7 +7,7 @@
   NODE_OPTIONS = "--dns-result-order=ipv4first"
   ROLLUP_SKIP_NATIVE = "1"
   VITE_DIRECTUS_URL = "https://strandly.onrender.com"
-  VITE_DIRECTUS_TOKEN = "BKfnY4Yl-kk6WED553IiGCH6rmwT6EA_"
+  VITE_DIRECTUS_TOKEN = "hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN"
   VITE_GOOGLE_MAPS_API_KEY = "AIzaSyAKma4mB16ubJ0xlmcqfVLr_JLZE44PIu4"
   VITE_GOOGLE_CLIENT_ID = "your_google_client_id_here"
 

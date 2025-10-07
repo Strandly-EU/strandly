@@ -25,7 +25,7 @@ Your stylist profiles are not being created because the **Directus token has rea
 
 ### **Step 2: Fix Token Permissions**
 1. **Go to**: Settings → Access Tokens
-2. **Find**: Your token `BKfnY4Yl-kk6WED553IiGCH6rmwT6EA_`
+2. **Find**: Your token `hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN`
 3. **Click**: "Edit" or "Configure"
 4. **Set Permissions** for each collection:
    - `unified_users`: ✅ Read, ✅ Create, ✅ Update

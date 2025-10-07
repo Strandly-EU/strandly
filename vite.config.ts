@@ -12,7 +12,8 @@ export default defineConfig(() => ({
     },
     // Allow Render preview host to access the dev server
     allowedHosts: [
-      'strandly-app.onrender.com'
+      'strandly-app.onrender.com',
+      'paginal-semipsychologically-ciara.ngrok-free.dev'
     ],
     proxy: {
       '/api': {

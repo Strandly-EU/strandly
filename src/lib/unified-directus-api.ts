@@ -383,6 +383,33 @@ export const stylistProfilesApi = {
       handleApiError(error, 'deleteStylistProfile');
       throw error;
     }
+  },
+
+  /**
+   * Get a single stylist profile with user data
+   */
+  async getStylistWithUser(userId: string): Promise<StylistWithUser | null> {
+    try {
+      logApiCall('getStylistWithUser', { userId });
+
+      const profile = await this.getStylistProfile(userId);
+      if (!profile) {
+        return null;
+      }
+
+      const user = await unifiedUsersApi.getUser(userId);
+      if (!user) {
+        return null;
+      }
+
+      return {
+        ...profile,
+        user
+      };
+    } catch (error) {
+      handleApiError(error, 'getStylistWithUser');
+      return null;
+    }
   }
 };
 

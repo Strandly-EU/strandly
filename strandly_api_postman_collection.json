@@ -1,0 +1,223 @@
+{
+	"info": {
+		"_postman_id": "a8a0b4f0-7c1d-4f8f-8a8a-3c0c0d0e0f0a",
+		"name": "Strandly API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health Check",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://strandly.onrender.com/health",
+					"protocol": "https",
+					"host": [
+						"strandly",
+						"onrender",
+						"com"
+					],
+					"path": [
+						"health"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Validate Auth",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"clerkUserId\": \"user_...\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://strandly.onrender.com/api/auth/validate",
+					"protocol": "https",
+					"host": [
+						"strandly",
+						"onrender",
+						"com"
+					],
+					"path": [
+						"api",
+						"auth",
+						"validate"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Stylists",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{sessionToken}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://strandly.onrender.com/api/stylists",
+					"protocol": "https",
+					"host": [
+						"strandly",
+						"onrender",
+						"com"
+					],
+					"path": [
+						"api",
+						"stylists"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Stylist by ID",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{sessionToken}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://strandly.onrender.com/api/stylists/1",
+					"protocol": "https",
+					"host": [
+						"strandly",
+						"onrender",
+						"com"
+					],
+					"path": [
+						"api",
+						"stylists",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get User Profile",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{sessionToken}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://strandly.onrender.com/api/user/profile",
+					"protocol": "https",
+					"host": [
+						"strandly",
+						"onrender",
+						"com"
+					],
+					"path": [
+						"api",
+						"user",
+						"profile"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Update User Profile",
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{sessionToken}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"first_name\": \"New Name\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://strandly.onrender.com/api/user/profile",
+					"protocol": "https",
+					"host": [
+						"strandly",
+						"onrender",
+						"com"
+					],
+					"path": [
+						"api",
+						"user",
+						"profile"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Log Audit Event",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{sessionToken}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"action\": \"update\",\n    \"resource_type\": \"user\",\n    \"resource_id\": \"123\",\n    \"old_values\": {},\n    \"new_values\": {}\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://strandly.onrender.com/api/audit/log",
+					"protocol": "https",
+					"host": [
+						"strandly",
+						"onrender",
+						"com"
+					],
+					"path": [
+						"api",
+						"audit",
+						"log"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "sessionToken",
+			"value": ""
+		}
+	]
+}

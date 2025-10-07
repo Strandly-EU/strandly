@@ -6,7 +6,7 @@ The stylist profiles are not being created because the **Directus API token is i
 
 ### **Evidence:**
 - API returns `401 Invalid user credentials`
-- Token: `BKfnY4Yl-kk6WED553IiGCH6rmwT6EA_`
+- Token: `hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN`
 - All API calls fail with authentication error
 
 ## 🔧 **Immediate Fix Required**

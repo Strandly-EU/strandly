@@ -5,10 +5,21 @@
       "args": [
         "@directus/content-mcp@latest"
       ],
-      "env": {
-        "DIRECTUS_URL": "image.png",
-        "DIRECTUS_TOKEN": "BKfnY4Yl-kk6WED553IiGCH6rmwT6EA_"
+     "env": {
+        "DIRECTUS_URL": "https://strandly.onrender.com",
+        "DIRECTUS_TOKEN": "hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN"
       }
+    },
+    "context7": {
+      "httpUrl": "https://mcp.context7.com/mcp",
+      "headers": {
+        "CONTEXT7_API_KEY": "ctx7sk-e21e5ee2-69dc-4897-90e4-785b70c854a5",
+        "Accept": "application/json, text/event-stream"
+      }
+    },
+    "chrome-devtools": {
+      "command": "npx",
+      "args": ["chrome-devtools-mcp@latest"]
     },
     "puppeteer": {
       "command": "npx",
@@ -50,4 +61,5 @@
   "ui": {
     "theme": "Ayu"
   }
+  
 }

@@ -10,7 +10,7 @@
         ],
         "env": {
           "DIRECTUS_URL": "image.png",
-          "DIRECTUS_TOKEN": "BKfnY4Yl-kk6WED553IiGCH6rmwT6EA_"
+          "DIRECTUS_TOKEN": "hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN"
         }
       },
       "puppeteer": {

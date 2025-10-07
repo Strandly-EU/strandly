@@ -25,7 +25,7 @@ The stylist profiles are not being created because the **Directus token has limi
 
 2. **Configure Token Permissions:**
    - Go to Settings → Access Tokens
-   - Find your token: `BKfnY4Yl-kk6WED553IiGCH6rmwT6EA_`
+   - Find your token: `hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN`
    - Click "Edit" or "Configure"
    - Set permissions for each collection:
      - `unified_users`: ✅ Read, ✅ Create, ✅ Update

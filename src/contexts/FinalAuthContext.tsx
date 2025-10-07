@@ -2,7 +2,23 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { useToastSimple } from "@/hooks/use-toast-simple";
 import { hybridAuth, HybridUser } from "@/lib/auth-hybrid";
 import { useUser } from '@clerk/clerk-react';
-import directus, { readItems, createItem } from '@/lib/directus-client';
+import directus, { createItem } from '@/lib/directus-client';
+
+interface DirectusAPIError {
+  message?: string;
+  errors?: Array<{ message: string; extensions?: Record<string, any> }>;
+  response?: {
+    status: number;
+    statusText: string;
+    headers: Headers;
+    body: ReadableStream;
+    bodyUsed: boolean;
+    ok: boolean;
+    redirected: boolean;
+    type: string;
+    url: string;
+  };
+}
 
 // Helper for same-site cookie-based requests with timeout
 const apiFetch = async <T,>(input: RequestInfo | URL, init?: RequestInit): Promise<T> => {
@@ -282,20 +298,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         try {
           console.log("🔄 Syncing Clerk user with Directus...");
           
-          // Create user in Directus
-          const directusUserData = {
-            clerk_user_id: clerkUser.id,
-            email: clerkUser.emailAddresses[0]?.emailAddress || '',
-            first_name: clerkUser.firstName || '',
-            last_name: clerkUser.lastName || '',
-            avatar: clerkUser.imageUrl,
-            verified: clerkUser.emailAddresses.some(e => e.verification.status === 'verified'),
-            date_created: clerkUser.createdAt?.toISOString() || new Date().toISOString(),
-            role: 'client', // Default role
-          };
-
-          // Create user in Directus based on user type
-          let directusId: string | undefined;
+          // Create unified user in Directus
           const userType = clerkUser.unsafeMetadata?.userType || clerkUser.publicMetadata?.userType || 'client';
           
           console.log(`🔍 DEBUG: User Type Detection`);
@@ -307,29 +310,67 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           console.log(`  - Public Metadata:`, clerkUser.publicMetadata);
           console.log(`  - Detected User Type: ${userType}`);
           
-          console.log(`📝 DEBUG: Directus User Data`);
-          console.log(`  - Data to be sent:`, JSON.stringify(directusUserData, null, 2));
+          const unifiedUserData = {
+            id: clerkUser.id, // Use Clerk user ID as primary key
+            email: clerkUser.emailAddresses[0]?.emailAddress || '',
+            first_name: clerkUser.firstName || '',
+            last_name: clerkUser.lastName || '',
+            user_type: userType,
+            status: 'active',
+            avatar: clerkUser.imageUrl,
+            is_verified: clerkUser.emailAddresses.some(e => e.verification.status === 'verified'),
+            created_at: clerkUser.createdAt?.toISOString() || new Date().toISOString(),
+            last_login: new Date().toISOString(),
+            // Client-specific fields
+            gender: clerkUser.unsafeMetadata?.gender || null,
+            profile_picture_url: clerkUser.unsafeMetadata?.profile_picture_url || null,
+            favorite_stylists: [],
+            appointment_history: [],
+            product_orders: [],
+            notification_preferences: {
+              email: true,
+              sms: false,
+              push: true
+            },
+            language_preference: 'en',
+            privacy_settings: {
+              profile_visibility: 'public',
+              data_sharing: 'limited'
+            }
+          };
           
+          console.log(`📝 DEBUG: Unified User Data`);
+          console.log(`  - Data to be sent:`, JSON.stringify(unifiedUserData, null, 2));
+          
+          let directusId: string | undefined;
           try {
-            // Use stylists collection for both user types since it has working permissions
-            console.log(`🔄 Creating user in Directus stylists collection...`);
-            console.log(`  - Collection: stylists`);
-            console.log(`  - User Type: ${userType}`);
-            console.log(`  - Data:`, directusUserData);
+            console.log(`🔄 Creating unified user in Directus...`);
+console.log(`  - Collection: user_profiles`);
             
             const response = await directus.request(
-              createItem('stylists', directusUserData)
+              createItem('user_profiles', unifiedUserData)
             );
             directusId = response.id;
-            console.log(`✅ User created in Directus successfully!`);
+            console.log(`✅ Unified user created in Directus successfully!`);
             console.log(`  - Directus ID: ${directusId}`);
             console.log(`  - User Type: ${userType}`);
             console.log(`  - Response:`, response);
-          } catch (directusError) {
+            
+            // Create role-specific profile
+            if (userType === 'stylist') {
+              await createStylistProfile(clerkUser.id, clerkUser);
+            } else {
+              await createClientProfile(clerkUser.id, clerkUser);
+            }
+            
+          } catch (directusError: unknown) {
             console.error(`❌ Directus creation failed:`, directusError);
             console.error(`  - Error type:`, typeof directusError);
-            console.error(`  - Error message:`, directusError?.message);
-            console.error(`  - Error details:`, directusError?.errors);
+            if (typeof directusError === 'object' && directusError !== null) {
+                const errorObj = directusError as DirectusAPIError;
+                console.error(`  - Error message:`, errorObj.message);
+                console.error(`  - Error details:`, errorObj.errors);
+            }
             console.error(`  - Full error:`, JSON.stringify(directusError, null, 2));
           }
           
@@ -351,7 +392,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             email: clerkUser.emailAddresses[0]?.emailAddress || '',
             firstName: clerkUser.firstName || '',
             lastName: clerkUser.lastName || '',
-            userType: 'client', // Default to client, can be updated later
+            userType: userType as 'client' | 'stylist', // Use detected user type
             avatar: clerkUser.imageUrl,
             isVerified: clerkUser.emailAddresses.some(e => e.verification.status === 'verified'),
             createdAt: clerkUser.createdAt?.toISOString() || new Date().toISOString(),
@@ -626,6 +667,72 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       throw error;
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  // Helper functions for creating profiles
+  const createStylistProfile = async (userId: string, clerkUser: any) => {
+    try {
+      const stylistProfileData = {
+        unified_user_id: userId,
+        business_name: `${clerkUser.firstName} ${clerkUser.lastName} Studio`,
+        stylist_name: `${clerkUser.firstName} ${clerkUser.lastName}`,
+        business_address: '',
+        business_phone: '',
+        business_email: clerkUser.emailAddresses[0]?.emailAddress || '',
+        years_experience: 0,
+        experience_description: 'Professional stylist',
+        achievements: [],
+        total_bookings: 0,
+        is_top_rated: false,
+        is_featured: false,
+        is_verified: false,
+        status: 'pending',
+        ratings: 5.0,
+        badges: [],
+        bio: '',
+        head_line: '',
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+
+      await directus.request(createItem('stylist_profiles', stylistProfileData));
+      console.log(`✅ Stylist profile created for user: ${userId}`);
+    } catch (error) {
+      console.error('❌ Stylist profile creation failed:', error);
+      // Don't throw error - profile can be created later
+    }
+  };
+
+  const createClientProfile = async (userId: string, clerkUser: any) => {
+    try {
+      const clientProfileData = {
+        unified_user_id: userId,
+        preferences: {
+          preferred_services: [],
+          budget_range: 'medium',
+          location_preference: 'nearby',
+          hair_type: clerkUser.unsafeMetadata?.hair_type || '',
+          hair_concerns: clerkUser.unsafeMetadata?.hair_concerns || [],
+          favorite_styles: clerkUser.unsafeMetadata?.favorite_styles || []
+        },
+        booking_history: [],
+        favorite_stylists: [],
+        notification_settings: {
+          email: true,
+          sms: false,
+          push: true
+        },
+        status: 'active',
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+
+      await directus.request(createItem('client_profiles', clientProfileData));
+      console.log(`✅ Client profile created for user: ${userId}`);
+    } catch (error) {
+      console.error('❌ Client profile creation failed:', error);
+      // Don't throw error - profile can be created later
     }
   };
 

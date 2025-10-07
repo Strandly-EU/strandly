@@ -11,7 +11,7 @@ services:
       - key: VITE_DIRECTUS_URL
         value: https://strandly.onrender.com
       - key: VITE_DIRECTUS_TOKEN
-        value: BKfnY4Yl-kk6WED553IiGCH6rmwT6EA_
+        value: hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN
       - key: VITE_GOOGLE_MAPS_API_KEY
         value: AIzaSyAKma4mB16ubJ0xlmcqfVLr_JLZE44PIu4
       - key: VITE_GOOGLE_CLIENT_ID

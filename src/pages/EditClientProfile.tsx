@@ -525,18 +525,18 @@ export default function EditClientProfile() {
   return (
     <div className="bg-[#e7cfb1] min-h-screen text-[#1a0f0a] font-body">
       <UserTypeBanner userType="client" />
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="container mx-auto py-8">
         <Link to="/">
             <Button variant="ghost" className="mb-4 text-sm hover:bg-black/5">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back
             </Button>
         </Link>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-          <aside className="lg:col-span-1">
+        <div className="flex flex-col lg:flex-row gap-8 items-start">
+          <aside className="w-full lg:w-1/3">
             <ClientSidebar />
           </aside>
-          <main className="lg:col-span-2">
+          <main className="w-full lg:w-2/3">
             <Tabs defaultValue="favorites" className="w-full">
               <TabsList className="bg-transparent p-0 h-auto border-b border-[#6B3F1D]/20 mb-6 w-full justify-start">
                 <TabsTrigger value="appointments" className="text-lg font-display pb-2 rounded-none data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-foreground mr-6">Appointments</TabsTrigger>

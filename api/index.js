@@ -1,4 +1,5 @@
 // Production-ready secure API server
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -8,6 +9,10 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
 
 const app = express();
+
+// Trust the first proxy in front of the app (e.g., ngrok, Heroku, Vercel)
+// This is needed for express-rate-limit to work correctly behind a proxy
+app.set('trust proxy', 1);
 
 // Security middleware
 app.use(helmet({
@@ -21,8 +26,7 @@ app.use(helmet({
       fontSrc: ["'self'", "https://fonts.gstatic.com"],
       objectSrc: ["'none'"],
       baseUri: ["'self'"],
-      formAction: ["'self'"],
-      upgradeInsecureRequests: true,
+      formAction: ["'self'"]
     },
   },
   crossOriginEmbedderPolicy: false,
@@ -66,6 +70,18 @@ const limiter = rateLimit({
 });
 
 app.use(limiter);
+
+
+// The webhook needs the raw body, so we define it before the body parser
+app.post('/api/enhanced-clerk-webhook', async (req, res) => {
+  try {
+    const webhookHandler = require('./enhanced-clerk-webhook.js');
+    await webhookHandler(req, res);
+  } catch (error) {
+    console.error('Webhook handler error:', error);
+    res.status(500).json({ error: 'Failed to process webhook.' });
+  }
+});
 
 // Body parsing with limits
 app.use(express.json({ limit: '10mb' }));
@@ -497,7 +513,10 @@ app.post('/api/audit/log', authenticateToken, async (req, res) => {
   }
 });
 
+
+
 // Error handling middleware
+
 app.use((error, req, res, next) => {
   console.error('API Error:', error);
   

@@ -1,7 +1,7 @@
 #!/bin/bash
 
 DIRECTUS_URL="https://strandly.onrender.com"
-DIRECTUS_TOKEN="BKfnY4Yl-kk6WED553IiGCH6rmwT6EA_"
+DIRECTUS_TOKEN="hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN"
 
 users=(
   '{ "first_name": "Amina", "last_name": "Jones", "email": "amina.jones@example.com", "password": "password123" }'

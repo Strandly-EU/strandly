@@ -85,7 +85,7 @@ curl -X GET "https://strandly.onrender.com/server/ping"
 
 ### **Step 3: Configure Token Permissions**
 1. Go to Settings → Access Tokens
-2. Find your token: `BKfnY4Yl-kk6WED553IiGCH6rmwT6EA_`
+2. Find your token: `hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN`
 3. Click "Edit" or "Configure"
 4. Set permissions for each collection:
    - `unified_users`: ✅ Read, ✅ Create, ✅ Update

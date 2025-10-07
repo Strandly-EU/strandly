@@ -13,7 +13,7 @@
 
 -- Create unified_users table (single source of truth)
 CREATE TABLE IF NOT EXISTS unified_users (
-  id UUID PRIMARY KEY,                    -- Clerk user ID as primary key
+  id VARCHAR(255) PRIMARY KEY,                    -- Clerk user ID as primary key
   email VARCHAR(255) NOT NULL UNIQUE,
   first_name VARCHAR(100),
   last_name VARCHAR(100),
@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS unified_users (
 -- Create stylist_profiles table (stylist business data)
 CREATE TABLE IF NOT EXISTS stylist_profiles (
   id SERIAL PRIMARY KEY,
-  user_id UUID NOT NULL REFERENCES unified_users(id) ON DELETE CASCADE,
+  user_id VARCHAR(255) NOT NULL REFERENCES unified_users(id) ON DELETE CASCADE,
   business_name VARCHAR(255),
   business_address VARCHAR(255),
   business_phone VARCHAR(20),
@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS stylist_profiles (
 -- Create client_profiles table (client data)
 CREATE TABLE IF NOT EXISTS client_profiles (
   id SERIAL PRIMARY KEY,
-  user_id UUID NOT NULL REFERENCES unified_users(id) ON DELETE CASCADE,
+  user_id VARCHAR(255) NOT NULL REFERENCES unified_users(id) ON DELETE CASCADE,
   preferences JSONB,
   booking_history JSONB,
   created_at TIMESTAMP DEFAULT NOW(),

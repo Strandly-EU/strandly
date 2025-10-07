@@ -39,7 +39,7 @@ app.use((err, req, res, next) => {
 
 // Directus configuration
 const DIRECTUS_URL = process.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com';
-const DIRECTUS_TOKEN = process.env.VITE_DIRECTUS_TOKEN || 'BKfnY4Yl-kk6WED553IiGCH6rmwT6EA_';
+const DIRECTUS_TOKEN = process.env.VITE_DIRECTUS_TOKEN || 'hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN';
 
 // Auth endpoints
 // Registration - creates a Directus user and, if stylist, a stylists profile

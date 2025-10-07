@@ -1,6 +1,6 @@
 // Quick fix: Use admin credentials to create users
 const DIRECTUS_URL = 'https://strandly.onrender.com';
-const ADMIN_EMAIL = 'koechcreatives@gmail.com';
+const ADMIN_EMAIL = 'collins@koechcreatives.com';
 const ADMIN_PASSWORD = 'p@55word';
 
 console.log('🔧 Fixing Directus permissions with admin login...');
