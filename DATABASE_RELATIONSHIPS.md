@@ -4,7 +4,7 @@
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                        unified_users                            │
+│                        user_profiles                            │
 │  ┌─────────────────────────────────────────────────────────┐    │
 │  │ id (UUID, PRIMARY KEY)                                 │    │
 │  │ email (VARCHAR, UNIQUE)                               │    │
@@ -25,7 +25,7 @@
     │    stylist_profiles     │   │    client_profiles      │
     │  ┌─────────────────┐   │   │  ┌─────────────────┐   │
     │  │ id (UUID, PK)   │   │   │  │ id (UUID, PK)   │   │
-    │  │ unified_user_id │◄──┼───┼──┤ unified_user_id │   │
+    │  │ clerk_user_id │◄──┼───┼──┤ clerk_user_id │   │
     │  │ business_name   │   │   │  │ preferences     │   │
     │  │ stylist_name    │   │   │  │ booking_history │   │
     │  │ business_*      │   │   │  │ favorite_stylists│   │
@@ -40,8 +40,8 @@
 ## **Relationship Rules**
 
 ### **1. One-to-One Relationships**
-- **unified_users → stylist_profiles**: 1:0..1 (Optional)
-- **unified_users → client_profiles**: 1:0..1 (Optional)
+- **user_profiles → stylist_profiles**: 1:0..1 (Optional)
+- **user_profiles → client_profiles**: 1:0..1 (Optional)
 
 ### **2. Business Logic Constraints**
 ```sql
@@ -55,22 +55,22 @@ CHECK (
 
 ### **3. Foreign Key Relationships**
 ```sql
--- stylist_profiles.unified_user_id → unified_users.id
+-- stylist_profiles.clerk_user_id → user_profiles.id
 ALTER TABLE stylist_profiles 
 ADD CONSTRAINT fk_stylist_unified_user 
-FOREIGN KEY (unified_user_id) REFERENCES unified_users(id) ON DELETE CASCADE;
+FOREIGN KEY (clerk_user_id) REFERENCES user_profiles(id) ON DELETE CASCADE;
 
--- client_profiles.unified_user_id → unified_users.id  
+-- client_profiles.clerk_user_id → user_profiles.id  
 ALTER TABLE client_profiles 
 ADD CONSTRAINT fk_client_unified_user 
-FOREIGN KEY (unified_user_id) REFERENCES unified_users(id) ON DELETE CASCADE;
+FOREIGN KEY (clerk_user_id) REFERENCES user_profiles(id) ON DELETE CASCADE;
 ```
 
 ## **Data Flow Patterns**
 
 ### **User Registration Flow**
 ```
-1. Clerk Authentication → Create unified_users record
+1. Clerk Authentication → Create user_profiles record
 2. User Type Selection:
    - If 'stylist' → Create stylist_profiles record
    - If 'client' → Create client_profiles record
@@ -81,21 +81,21 @@ FOREIGN KEY (unified_user_id) REFERENCES unified_users(id) ON DELETE CASCADE;
 ```sql
 -- Get stylist with user data
 SELECT uu.*, sp.* 
-FROM unified_users uu
-LEFT JOIN stylist_profiles sp ON sp.unified_user_id = uu.id 
+FROM user_profiles uu
+LEFT JOIN stylist_profiles sp ON sp.clerk_user_id = uu.id 
 WHERE uu.user_type = 'stylist';
 
 -- Get client with user data  
 SELECT uu.*, cp.*
-FROM unified_users uu
-LEFT JOIN client_profiles cp ON cp.unified_user_id = uu.id
+FROM user_profiles uu
+LEFT JOIN client_profiles cp ON cp.clerk_user_id = uu.id
 WHERE uu.user_type = 'client';
 ```
 
 ## **Benefits of This Structure**
 
 ### **✅ Advantages**
-1. **Single Source of Truth**: All user data in `unified_users`
+1. **Single Source of Truth**: All user data in `user_profiles`
 2. **Role Separation**: Clean separation of business vs client data
 3. **Flexibility**: Easy to add new user types (admin, moderator, etc.)
 4. **Performance**: Optimized queries with proper indexing
@@ -103,9 +103,9 @@ WHERE uu.user_type = 'client';
 6. **Scalability**: Easy to extend with new profile types
 
 ### **🔧 Implementation Considerations**
-1. **Cascade Deletes**: Deleting unified_users removes related profiles
+1. **Cascade Deletes**: Deleting user_profiles removes related profiles
 2. **Unique Constraints**: Ensure one profile per user type
-3. **Indexing**: Index on `unified_user_id` and `user_type` for performance
+3. **Indexing**: Index on `clerk_user_id` and `user_type` for performance
 4. **Validation**: Application-level validation for business rules
 5. **Migration**: Gradual migration from old structure to new
 
@@ -113,7 +113,7 @@ WHERE uu.user_type = 'client';
 
 ### **Phase 1: Create New Structure**
 ```sql
--- Create unified_users table
+-- Create user_profiles table
 -- Create stylist_profiles table  
 -- Create client_profiles table
 -- Set up foreign key relationships
@@ -121,7 +121,7 @@ WHERE uu.user_type = 'client';
 
 ### **Phase 2: Data Migration**
 ```sql
--- Migrate existing users to unified_users
+-- Migrate existing users to user_profiles
 -- Migrate stylist data to stylist_profiles
 -- Migrate client data to client_profiles
 -- Update application code to use new structure
@@ -137,13 +137,13 @@ WHERE uu.user_type = 'client';
 ## **API Integration Points**
 
 ### **Frontend Components**
-- **Search Page**: Query `stylist_profiles` + `unified_users`
+- **Search Page**: Query `stylist_profiles` + `user_profiles`
 - **User Profile**: Query based on `user_type` + respective profile
-- **Authentication**: Create/update `unified_users` via Clerk webhooks
+- **Authentication**: Create/update `user_profiles` via Clerk webhooks
 - **Onboarding**: Create appropriate profile based on user type
 
 ### **Backend Services**
-- **User Service**: CRUD operations on `unified_users`
+- **User Service**: CRUD operations on `user_profiles`
 - **Profile Service**: CRUD operations on role-specific profiles
 - **Search Service**: Join queries across tables
 - **Analytics Service**: Aggregate data across user types

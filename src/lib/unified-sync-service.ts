@@ -59,7 +59,7 @@ export interface UnifiedUserData {
 }
 
 export interface StylistProfileData {
-  unified_user_id: string;
+  clerk_user_id: string;
   business_name: string;
   stylist_name: string;
   business_address?: string;
@@ -82,7 +82,7 @@ export interface StylistProfileData {
 }
 
 export interface ClientProfileData {
-  unified_user_id: string;
+  clerk_user_id: string;
   preferences?: {
     preferred_services?: string[];
     budget_range?: string;
@@ -149,7 +149,7 @@ export class UnifiedSyncService {
           metadata: clerkUser.unsafeMetadata || {}
         };
 
-        return await directus.request(createItem('unified_users', userData));
+        return await directus.request(createItem('user_profiles', userData));
       });
 
       console.log(`✅ Unified user created: ${unifiedUser.id}`);
@@ -186,7 +186,7 @@ export class UnifiedSyncService {
    */
   private static async createStylistProfile(userId: string, clerkUser: any): Promise<void> {
     const profileData: StylistProfileData = {
-      unified_user_id: userId,
+      clerk_user_id: userId,
       business_name: clerkUser.unsafeMetadata?.business_name || `${clerkUser.firstName} ${clerkUser.lastName} Studio`,
       stylist_name: `${clerkUser.firstName} ${clerkUser.lastName}`,
       business_address: clerkUser.unsafeMetadata?.business_address || '',
@@ -217,7 +217,7 @@ export class UnifiedSyncService {
    */
   private static async createClientProfile(userId: string, clerkUser: any): Promise<void> {
     const profileData: ClientProfileData = {
-      unified_user_id: userId,
+      clerk_user_id: userId,
       preferences: {
         preferred_services: [],
         budget_range: 'medium',
@@ -267,7 +267,7 @@ export class UnifiedSyncService {
         }
       };
 
-      await directus.request(createItem('unified_users', fallbackData));
+      await directus.request(createItem('user_profiles', fallbackData));
       console.log(`⚠️ Fallback user created for manual processing: ${clerkUser.emailAddresses[0]?.emailAddress}`);
     } catch (fallbackError) {
       console.error('❌ Even fallback user creation failed:', fallbackError);
@@ -284,7 +284,7 @@ export class UnifiedSyncService {
   ): Promise<{ success: boolean; error?: string }> {
     try {
       await withRetry(async () => {
-        await directus.request(updateItem('unified_users', userId, {
+        await directus.request(updateItem('user_profiles', userId, {
           ...updates,
           updated_at: new Date().toISOString()
         }));
@@ -303,7 +303,7 @@ export class UnifiedSyncService {
    */
   static async getUserByClerkId(clerkId: string): Promise<UnifiedUserData | null> {
     try {
-      const users = await directus.request(readItems('unified_users', {
+      const users = await directus.request(readItems('user_profiles', {
         filter: { id: { _eq: clerkId } }
       }));
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useAuth } from '@/contexts/FinalAuthContext';
+import { useUnifiedAuth } from '@/contexts/UnifiedAuthContext';
 import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
 
@@ -17,7 +17,7 @@ declare global {
 }
 
 const GoogleSignInButton = ({ onSuccess, onError, className = "" }: GoogleSignInButtonProps) => {
-  const { signInWithGoogle, isLoading } = useAuth();
+  const { signInWithGoogle, isLoading } = useUnifiedAuth();
 
   const handleGoogleSignIn = async () => {
     try {

@@ -2,7 +2,7 @@ import { useUser } from "@clerk/clerk-react";
 import { Navigate } from "react-router-dom";
 
 export const ProtectedRoute = ({ children, userType }: { children: JSX.Element; userType?: string }) => {
-  const { isSignedIn, user } = useUser();
+  const { isSignedIn, user, isLoaded } = useUser();
   const currentType = user?.publicMetadata?.userType as string | undefined;
 
   console.log('🔒 ProtectedRoute check:');
@@ -10,6 +10,10 @@ export const ProtectedRoute = ({ children, userType }: { children: JSX.Element; 
   console.log('  - currentType:', currentType);
   console.log('  - required userType:', userType);
   console.log('  - user object:', user);
+
+  if (!isLoaded) {
+    return <div>Loading...</div>;
+  }
 
   if (!isSignedIn) {
     console.log('❌ User not signed in, redirecting to login');

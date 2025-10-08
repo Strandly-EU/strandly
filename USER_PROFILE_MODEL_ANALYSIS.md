@@ -71,7 +71,7 @@
 
 #### **Single User Table**
 ```sql
-CREATE TABLE unified_users (
+CREATE TABLE user_profiles (
   id UUID PRIMARY KEY,                    -- Clerk user ID
   email VARCHAR NOT NULL UNIQUE,
   first_name VARCHAR,
@@ -98,7 +98,7 @@ CREATE TABLE unified_users (
 ```sql
 CREATE TABLE stylist_profiles (
   id SERIAL PRIMARY KEY,
-  user_id UUID REFERENCES unified_users(id),
+  user_id UUID REFERENCES user_profiles(id),
   business_name VARCHAR,
   business_address VARCHAR,
   business_phone VARCHAR,
@@ -121,7 +121,7 @@ CREATE TABLE stylist_profiles (
 ```sql
 CREATE TABLE client_profiles (
   id SERIAL PRIMARY KEY,
-  user_id UUID REFERENCES unified_users(id),
+  user_id UUID REFERENCES user_profiles(id),
   preferences JSONB,
   booking_history JSONB,
   created_at TIMESTAMP DEFAULT NOW(),
@@ -132,13 +132,13 @@ CREATE TABLE client_profiles (
 ## **🔄 Migration Strategy**
 
 ### **Phase 1: Create New Structure**
-1. **Create unified_users table**
+1. **Create user_profiles table**
 2. **Create stylist_profiles table**
 3. **Create client_profiles table**
 4. **Set up proper indexes and constraints**
 
 ### **Phase 2: Data Migration**
-1. **Migrate directus_users → unified_users**
+1. **Migrate directus_users → user_profiles**
 2. **Migrate stylists → stylist_profiles**
 3. **Migrate profiles → appropriate profile tables**
 4. **Clean up orphaned records**

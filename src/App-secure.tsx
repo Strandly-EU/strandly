@@ -25,6 +25,7 @@ import SpecialtiesPage from "./pages/onboarding/stylist/SpecialtiesPage";
 import BioPage from "./pages/onboarding/stylist/BioPage";
 import SignupPage from "./pages/onboarding/stylist/SignupPage";
 import ImagesPage from "./pages/onboarding/stylist/ImagesPage";
+import CompletePage from "./pages/onboarding/stylist/CompletePage";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { AuthProvider } from "./contexts/FinalAuthContext";
 import EditStylistProfile from "./pages/EditStylistProfile";
@@ -185,6 +186,14 @@ const App = () => (
                       <ProtectedRoute>
                         <SecureRoute requiredRole="stylist">
                           <ImagesPage />
+                        </SecureRoute>
+                      </ProtectedRoute>
+                    } />
+                    
+                    <Route path="/onboarding/stylist/complete" element={
+                      <ProtectedRoute>
+                        <SecureRoute requiredRole="stylist">
+                          <CompletePage />
                         </SecureRoute>
                       </ProtectedRoute>
                     } />

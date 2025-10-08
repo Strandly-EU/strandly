@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { StylistCard } from "@/components/ui/stylist-card";
 import BookingButton from "@/components/booking/BookingButton";
 import { Service } from "@/components/booking/BookingModal";
@@ -63,12 +63,12 @@ const BookingDemo = () => {
       name: stylist.business_name || stylist.stylist_name || `${profile.first_name || ''} ${profile.last_name || ''}`.trim(),
       location: stylist.business_address || '',
       rating: stylist.ratings || 0,
-      image: stylist.stylist_profile_picture_url || profile.profile_picture || "/api/placeholder/300/200",
+      image: stylist.stylist_profile_picture_url || profile.avatar || "/api/placeholder/300/200",
       services: sampleServices,
       experience: `${stylist.years_experience || 0}+ years`,
       priceRange: "€30-€160",
       specialties: stylist.badges || [],
-      tags: stylist.is_top_rated ? ["Top Rated"] : [],
+      tags: stylist.badges ? ["Top Rated"] : [],
       bio: profile.bio || stylist.experience_description || "Professional hairstylist"
     };
   };

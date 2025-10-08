@@ -139,7 +139,7 @@ if (result.retryable) {
 // api/clerk-webhook.js - Updated to use unified collections
 if (eventType === 'user.created') {
   // Create unified user in the new structure
-  const unifiedUser = await directus.request(createItem('unified_users', {
+  const unifiedUser = await directus.request(createItem('user_profiles', {
     id: id, // Use Clerk user ID as Directus user ID
     email: email,
     first_name: attributes.first_name,
@@ -153,7 +153,7 @@ if (eventType === 'user.created') {
   if (userType === 'stylist') {
     // Create stylist profile
     await directus.request(createItem('stylist_profiles', {
-      unified_user_id: id,
+      clerk_user_id: id,
       business_name: `${attributes.first_name} ${attributes.last_name}`,
       // ... other fields
     }));
@@ -166,7 +166,7 @@ if (eventType === 'user.created') {
 ```typescript
 // Fixed field name inconsistencies
 // OLD: user_id
-// NEW: unified_user_id
+// NEW: clerk_user_id
 
 // Updated in:
 // - simple-directus-api.ts
@@ -179,7 +179,7 @@ if (eventType === 'user.created') {
 ### **Normal Flow (Directus Available)**
 1. User completes stylist signup
 2. `SimpleSignupService.createStylistUser()` is called
-3. Creates user in `unified_users` collection
+3. Creates user in `user_profiles` collection
 4. Creates profile in `stylist_profiles` collection
 5. User is redirected to search page
 6. Stylist appears in search results
@@ -224,7 +224,7 @@ if (eventType === 'user.created') {
 curl -s "https://strandly.onrender.com/health"
 
 # 2. Complete stylist signup
-# 3. Check that user appears in unified_users
+# 3. Check that user appears in user_profiles
 # 4. Check that profile appears in stylist_profiles
 # 5. Verify stylist appears on search page
 ```

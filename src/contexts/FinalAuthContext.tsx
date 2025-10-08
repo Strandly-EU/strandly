@@ -674,7 +674,7 @@ console.log(`  - Collection: user_profiles`);
   const createStylistProfile = async (userId: string, clerkUser: any) => {
     try {
       const stylistProfileData = {
-        unified_user_id: userId,
+        clerk_user_id: userId,
         business_name: `${clerkUser.firstName} ${clerkUser.lastName} Studio`,
         stylist_name: `${clerkUser.firstName} ${clerkUser.lastName}`,
         business_address: '',
@@ -707,7 +707,7 @@ console.log(`  - Collection: user_profiles`);
   const createClientProfile = async (userId: string, clerkUser: any) => {
     try {
       const clientProfileData = {
-        unified_user_id: userId,
+        clerk_user_id: userId,
         preferences: {
           preferred_services: [],
           budget_range: 'medium',

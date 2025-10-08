@@ -3,7 +3,7 @@
 ## ✅ **ROOT CAUSE IDENTIFIED AND RESOLVED**
 
 ### **🔍 The Problem**
-The error `"parentItem[parentRelationField].push is not a function"` was caused by **incorrect Directus field configurations** in the `unified_users` collection.
+The error `"parentItem[parentRelationField].push is not a function"` was caused by **incorrect Directus field configurations** in the `user_profiles` collection.
 
 ### **🎯 Root Cause**
 The JSONB fields had `special: "cast-json"` configuration, which made Directus treat them as **relation fields** instead of **JSON fields**. This caused Directus to try using array methods like `.push()` on JSONB data.
@@ -13,7 +13,7 @@ The JSONB fields had `special: "cast-json"` configuration, which made Directus t
 #### **1. Database Level Fixes (✅ Completed)**
 ```sql
 -- Set proper default values for JSONB fields
-ALTER TABLE unified_users 
+ALTER TABLE user_profiles 
 ALTER COLUMN favorite_stylists SET DEFAULT '[]'::jsonb,
 ALTER COLUMN appointment_history SET DEFAULT '[]'::jsonb,
 ALTER COLUMN product_orders SET DEFAULT '[]'::jsonb,
@@ -22,7 +22,7 @@ ALTER COLUMN privacy_settings SET DEFAULT '{}'::jsonb,
 ALTER COLUMN metadata SET DEFAULT '{}'::jsonb;
 
 -- Added NOT NULL constraints
-ALTER TABLE unified_users 
+ALTER TABLE user_profiles 
 ALTER COLUMN favorite_stylists SET NOT NULL,
 ALTER COLUMN appointment_history SET NOT NULL,
 ALTER COLUMN product_orders SET NOT NULL,
@@ -41,7 +41,7 @@ SET
   display = 'raw',                  -- ✅ Set to raw display
   options = '{"language": "json", "lineNumber": true}'::json,
   note = 'JSON field for ' || field
-WHERE collection = 'unified_users'
+WHERE collection = 'user_profiles'
   AND field IN ('favorite_stylists', 'appointment_history', 'product_orders', 'notification_preferences', 'privacy_settings')
   AND special = 'cast-json';
 ```
@@ -112,7 +112,7 @@ The fix has been verified:
 
 ### **🚀 Next Steps**
 
-1. **Test in Directus Admin**: Go to your Directus admin and test the `unified_users` collection
+1. **Test in Directus Admin**: Go to your Directus admin and test the `user_profiles` collection
 2. **Create/Edit Users**: Try creating and editing users to ensure no errors
 3. **Verify JSON Fields**: Check that JSONB fields display as JSON editors
 4. **Frontend Testing**: Ensure the app continues to work with the simple API

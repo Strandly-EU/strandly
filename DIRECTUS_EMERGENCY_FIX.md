@@ -88,7 +88,7 @@ curl -X GET "https://strandly.onrender.com/server/ping"
 2. Find your token: `hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN`
 3. Click "Edit" or "Configure"
 4. Set permissions for each collection:
-   - `unified_users`: ✅ Read, ✅ Create, ✅ Update
+   - `user_profiles`: ✅ Read, ✅ Create, ✅ Update
    - `stylist_profiles`: ✅ Read, ✅ Create, ✅ Update
    - `client_profiles`: ✅ Read, ✅ Create, ✅ Update
 

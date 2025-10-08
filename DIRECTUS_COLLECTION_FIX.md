@@ -1,7 +1,7 @@
-# Fix for Directus unified_users Collection Error
+# Fix for Directus user_profiles Collection Error
 
 ## Problem
-The error `"parentItem[parentRelationField].push is not a function"` occurs in the Directus CMS when working with the `unified_users` collection. This happens when Directus tries to treat JSONB fields as array relations instead of JSON fields.
+The error `"parentItem[parentRelationField].push is not a function"` occurs in the Directus CMS when working with the `user_profiles` collection. This happens when Directus tries to treat JSONB fields as array relations instead of JSON fields.
 
 ## Root Cause
 Directus is misinterpreting JSONB fields (`favorite_stylists`, `appointment_history`, `product_orders`, etc.) as relation fields and trying to use array methods like `.push()` on them.
@@ -18,7 +18,7 @@ Directus is misinterpreting JSONB fields (`favorite_stylists`, `appointment_hist
 #### Step 1: Access Directus Admin
 1. Go to your Directus admin panel
 2. Navigate to **Settings** → **Data Model**
-3. Find and select the `unified_users` collection
+3. Find and select the `user_profiles` collection
 
 #### Step 2: Fix Field Configurations
 For each of these JSONB fields, update their configuration:
@@ -57,7 +57,7 @@ For each of these JSONB fields, update their configuration:
 ### 3. Verification Steps
 
 #### Test the Collection
-1. Try to create a new user in the `unified_users` collection
+1. Try to create a new user in the `user_profiles` collection
 2. Try to edit existing users
 3. Check if the JSONB fields work properly
 
@@ -72,8 +72,8 @@ If the above doesn't work, you can temporarily:
 
 1. **Rename the collection** in Directus admin:
    - Go to Settings → Data Model
-   - Rename `unified_users` to `unified_users_backup`
-   - Create a new collection called `unified_users`
+   - Rename `user_profiles` to `user_profiles_backup`
+   - Create a new collection called `user_profiles`
    - Reconfigure all fields properly
 
 2. **Or delete and recreate** the collection:

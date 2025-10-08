@@ -1,0 +1,23 @@
+{"level":"info","message":"Puppeteer MCP Server closing","service":"mcp-puppeteer","timestamp":"2025-10-08 00:51:40.847"}
+{"level":"info","message":"Starting MCP server","service":"mcp-puppeteer","timestamp":"2025-10-08 00:51:55.307"}
+{"level":"info","message":"MCP server started successfully","service":"mcp-puppeteer","timestamp":"2025-10-08 00:51:55.310"}
+{"arguments":{"debugPort":9222},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-08 01:14:00.761","tool":"puppeteer_connect_active_tab"}
+{"0":"n","1":"p","2":"x","level":"info","message":"Launching browser with config:","service":"mcp-puppeteer","timestamp":"2025-10-08 01:14:00.763"}
+{"level":"info","message":"Browser launched successfully","service":"mcp-puppeteer","timestamp":"2025-10-08 01:14:06.802"}
+{"arguments":{"debugPort":9222},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-08 01:15:44.094","tool":"puppeteer_connect_active_tab"}
+{"arguments":{"url":"http://localhost:8083/"},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-08 01:15:52.107","tool":"puppeteer_navigate"}
+{"level":"info","message":"Navigating to URL","service":"mcp-puppeteer","timestamp":"2025-10-08 01:15:52.108","url":"http://localhost:8083/"}
+{"level":"info","message":"Navigation successful","service":"mcp-puppeteer","status":200,"timestamp":"2025-10-08 01:15:54.965","url":"http://localhost:8083/"}
+{"arguments":{"url":"http://localhost:8083/"},"level":"debug","message":"Tool call received","service":"mcp-puppeteer","timestamp":"2025-10-08 01:16:59.729","tool":"puppeteer_navigate"}
+{"level":"info","message":"Navigating to URL","service":"mcp-puppeteer","timestamp":"2025-10-08 01:16:59.730","url":"http://localhost:8083/"}
+{"level":"info","message":"Navigation successful","service":"mcp-puppeteer","status":304,"timestamp":"2025-10-08 01:17:02.181","url":"http://localhost:8083/"}
+{"level":"info","message":"Puppeteer MCP Server closing","service":"mcp-puppeteer","timestamp":"2025-10-08 01:24:24.554"}
+{"level":"info","message":"Starting MCP server","service":"mcp-puppeteer","timestamp":"2025-10-08 05:21:20.348"}
+{"level":"info","message":"MCP server started successfully","service":"mcp-puppeteer","timestamp":"2025-10-08 05:21:20.350"}
+{"level":"info","message":"Puppeteer MCP Server closing","service":"mcp-puppeteer","timestamp":"2025-10-08 06:07:04.656"}
+{"level":"info","message":"Starting MCP server","service":"mcp-puppeteer","timestamp":"2025-10-08 06:07:25.434"}
+{"level":"info","message":"MCP server started successfully","service":"mcp-puppeteer","timestamp":"2025-10-08 06:07:25.435"}
+{"level":"info","message":"Starting MCP server","service":"mcp-puppeteer","timestamp":"2025-10-08 06:08:51.353"}
+{"level":"info","message":"MCP server started successfully","service":"mcp-puppeteer","timestamp":"2025-10-08 06:08:51.355"}
+{"level":"info","message":"Starting MCP server","service":"mcp-puppeteer","timestamp":"2025-10-08 06:48:06.059"}
+{"level":"info","message":"MCP server started successfully","service":"mcp-puppeteer","timestamp":"2025-10-08 06:48:06.061"}

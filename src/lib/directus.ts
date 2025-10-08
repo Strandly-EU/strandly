@@ -221,7 +221,7 @@ export const checkMigrationStatus = () => {
 ========================
 
 The app is being migrated to use the unified API structure:
-- unified_users (single source of truth)
+- user_profiles (single source of truth)
 - stylist_profiles (stylist business data)  
 - client_profiles (client data)
 

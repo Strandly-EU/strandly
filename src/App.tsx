@@ -24,8 +24,9 @@ import SpecialtiesPage from "./pages/onboarding/stylist/SpecialtiesPage";
 import BioPage from "./pages/onboarding/stylist/BioPage";
 import SignupPage from "./pages/onboarding/stylist/SignupPage";
 import ImagesPage from "./pages/onboarding/stylist/ImagesPage";
+import CompletePage from "./pages/onboarding/stylist/CompletePage";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
-import { AuthProvider } from "./contexts/FinalAuthContext";
+import { UnifiedAuthProvider } from "./contexts/UnifiedAuthContext";
 import EditStylistProfile from "./pages/EditStylistProfile";
 import EditClientProfile from "./pages/EditClientProfile";
 import { ClerkUserMetadataUpdater } from "./components/auth/ClerkUserMetadataUpdater";
@@ -48,7 +49,7 @@ const App = () => (
         }}
       >
         <ClerkProviderWithNavigate>
-          <AuthProvider>
+          <UnifiedAuthProvider>
             <ClerkUserMetadataUpdater>
               <TooltipProvider>
               <div className="prevent-flicker">
@@ -113,9 +114,13 @@ const App = () => (
                   path="/onboarding/stylist/signup/*"
                   element={<SignupPage />}
                 />
+                <Route
+                  path="/onboarding/stylist/images"
+                  element={<ImagesPage />}
+                />
                 <Route 
-                  path="/onboarding/stylist/images" 
-                  element={<ProtectedRoute><ImagesPage /></ProtectedRoute>}
+                  path="/onboarding/stylist/complete" 
+                  element={<ProtectedRoute><CompletePage /></ProtectedRoute>}
                 />
                 <Route 
                   path="/onboarding/client" 
@@ -163,7 +168,7 @@ const App = () => (
               </div>
             </TooltipProvider>
             </ClerkUserMetadataUpdater>
-          </AuthProvider>
+          </UnifiedAuthProvider>
         </ClerkProviderWithNavigate>
       </BrowserRouter>
     </QueryClientProvider>

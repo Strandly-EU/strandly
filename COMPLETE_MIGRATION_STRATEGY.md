@@ -11,7 +11,7 @@
 - **Broken relationships** and data integrity issues
 
 ### **Target Unified Structure:**
-- **unified_users** - Single source of truth
+- **user_profiles** - Single source of truth
 - **stylist_profiles** - Stylist business data
 - **client_profiles** - Client data
 - **Clean relationships** with proper foreign keys
@@ -67,8 +67,8 @@ FROM stylists;
 
 #### **2.1 Create New Tables**
 ```sql
--- Create unified_users table
-CREATE TABLE unified_users (
+-- Create user_profiles table
+CREATE TABLE user_profiles (
   id UUID PRIMARY KEY,                    -- Clerk user ID
   email VARCHAR NOT NULL UNIQUE,
   first_name VARCHAR,
@@ -93,7 +93,7 @@ CREATE TABLE unified_users (
 -- Create stylist_profiles table
 CREATE TABLE stylist_profiles (
   id SERIAL PRIMARY KEY,
-  user_id UUID REFERENCES unified_users(id),
+  user_id UUID REFERENCES user_profiles(id),
   business_name VARCHAR,
   business_address VARCHAR,
   business_phone VARCHAR,
@@ -112,7 +112,7 @@ CREATE TABLE stylist_profiles (
 -- Create client_profiles table
 CREATE TABLE client_profiles (
   id SERIAL PRIMARY KEY,
-  user_id UUID REFERENCES unified_users(id),
+  user_id UUID REFERENCES user_profiles(id),
   preferences JSONB,
   booking_history JSONB,
   created_at TIMESTAMP DEFAULT NOW(),
@@ -123,9 +123,9 @@ CREATE TABLE client_profiles (
 #### **2.2 Create Indexes**
 ```sql
 -- Performance indexes
-CREATE INDEX idx_unified_users_email ON unified_users(email);
-CREATE INDEX idx_unified_users_user_type ON unified_users(user_type);
-CREATE INDEX idx_unified_users_status ON unified_users(status);
+CREATE INDEX idx_user_profiles_email ON user_profiles(email);
+CREATE INDEX idx_user_profiles_user_type ON user_profiles(user_type);
+CREATE INDEX idx_user_profiles_status ON user_profiles(status);
 CREATE INDEX idx_stylist_profiles_user_id ON stylist_profiles(user_id);
 CREATE INDEX idx_client_profiles_user_id ON client_profiles(user_id);
 ```
@@ -133,10 +133,10 @@ CREATE INDEX idx_client_profiles_user_id ON client_profiles(user_id);
 #### **2.3 Create Constraints**
 ```sql
 -- Add constraints
-ALTER TABLE unified_users ADD CONSTRAINT check_user_type 
+ALTER TABLE user_profiles ADD CONSTRAINT check_user_type 
   CHECK (user_type IN ('stylist', 'client'));
 
-ALTER TABLE unified_users ADD CONSTRAINT check_status 
+ALTER TABLE user_profiles ADD CONSTRAINT check_status 
   CHECK (status IN ('active', 'inactive', 'suspended'));
 ```
 
@@ -144,10 +144,10 @@ ALTER TABLE unified_users ADD CONSTRAINT check_status
 
 ### **PHASE 3: DATA MIGRATION** ⏱️ *2-3 hours*
 
-#### **3.1 Migrate directus_users → unified_users**
+#### **3.1 Migrate directus_users → user_profiles**
 ```sql
 -- Migrate directus_users data
-INSERT INTO unified_users (
+INSERT INTO user_profiles (
   id, email, first_name, last_name, phone_number, avatar,
   user_type, status, bio, location_address, location_city, 
   location_country, location_latitude, location_longitude,
@@ -229,11 +229,11 @@ WHERE p.user_id IS NOT NULL;
 ```sql
 -- Validate migration success
 SELECT 
-  'unified_users' as table_name,
+  'user_profiles' as table_name,
   COUNT(*) as total_records,
   COUNT(CASE WHEN user_type = 'stylist' THEN 1 END) as stylists,
   COUNT(CASE WHEN user_type = 'client' THEN 1 END) as clients
-FROM unified_users
+FROM user_profiles
 UNION ALL
 SELECT 
   'stylist_profiles' as table_name,
@@ -309,9 +309,9 @@ export interface ClientProfile {
 // Unified API functions
 export const unifiedDirectusApi = {
   // User management
-  getUsers: (filters?: any) => get<UnifiedUser[]>('/items/unified_users', filters),
-  getUser: (id: string) => get<UnifiedUser[]>(`/items/unified_users`, { filter: { id: { _eq: id } } }),
-  updateUser: (id: string, data: Partial<UnifiedUser>) => updateItem('unified_users', id, data),
+  getUsers: (filters?: any) => get<UnifiedUser[]>('/items/user_profiles', filters),
+  getUser: (id: string) => get<UnifiedUser[]>(`/items/user_profiles`, { filter: { id: { _eq: id } } }),
+  updateUser: (id: string, data: Partial<UnifiedUser>) => updateItem('user_profiles', id, data),
   
   // Stylist management
   getStylistProfiles: (filters?: any) => get<StylistProfile[]>('/items/stylist_profiles', filters),
@@ -353,7 +353,7 @@ export default async function handler(req, res) {
       console.log(`Creating user: ${email}, type: ${userType}`);
 
       // Create unified user
-      const unifiedUser = await directus.request(createItem('unified_users', {
+      const unifiedUser = await directus.request(createItem('user_profiles', {
         id: id, // Use Clerk user ID as primary key
         email: email,
         first_name: attributes.first_name,
@@ -449,7 +449,7 @@ export class StylistSyncService {
         status: 'active'
       };
       
-      await directus.request(updateItem('unified_users', clerkUser.id, userData));
+      await directus.request(updateItem('user_profiles', clerkUser.id, userData));
       console.log('📝 Updated unified user:', clerkUser.id);
       
       return { success: true };
@@ -555,20 +555,20 @@ SELECT
   'orphaned_stylists' as test_name,
   COUNT(*) as count
 FROM stylist_profiles sp
-LEFT JOIN unified_users u ON sp.user_id = u.id
+LEFT JOIN user_profiles u ON sp.user_id = u.id
 WHERE u.id IS NULL
 UNION ALL
 SELECT 
   'orphaned_clients' as test_name,
   COUNT(*) as count
 FROM client_profiles cp
-LEFT JOIN unified_users u ON cp.user_id = u.id
+LEFT JOIN user_profiles u ON cp.user_id = u.id
 WHERE u.id IS NULL
 UNION ALL
 SELECT 
   'missing_stylist_profiles' as test_name,
   COUNT(*) as count
-FROM unified_users u
+FROM user_profiles u
 LEFT JOIN stylist_profiles sp ON u.id = sp.user_id
 WHERE u.user_type = 'stylist' AND sp.user_id IS NULL;
 ```
@@ -701,7 +701,7 @@ npm run restart
 ## **✅ SUCCESS CRITERIA**
 
 ### **Data Integrity:**
-- ✅ All users migrated to `unified_users`
+- ✅ All users migrated to `user_profiles`
 - ✅ All stylists migrated to `stylist_profiles`
 - ✅ All clients migrated to `client_profiles`
 - ✅ No orphaned records

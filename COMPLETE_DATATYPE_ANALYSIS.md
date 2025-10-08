@@ -8,7 +8,7 @@ Based on the UI images provided, I've analyzed all the datatypes needed for the 
 
 ## **📋 UNIFIED COLLECTIONS WITH DATATYPES**
 
-### **1. unified_users Collection (Enhanced)**
+### **1. user_profiles Collection (Enhanced)**
 
 **Purpose:** Single source of truth for all users (clients and stylists)
 
@@ -56,7 +56,7 @@ privacy_settings JSONB DEFAULT '{}'     -- Privacy and data sharing preferences
 **Core Fields:**
 ```sql
 id UUID PRIMARY KEY,                    -- Primary key
-user_id UUID NOT NULL,                  -- Reference to unified_users.id
+user_id UUID NOT NULL,                  -- Reference to user_profiles.id
 profile_id UUID NOT NULL,               -- Reference to user_profiles.id
 ratings INTEGER,                        -- Stylist rating (0-5)
 availability JSONB,                     -- Stylist availability schedule
@@ -98,7 +98,7 @@ gallery_images JSONB DEFAULT '[]'      -- Array of gallery image URLs
 **Fields:**
 ```sql
 id SERIAL PRIMARY KEY,                  -- Primary key
-user_id UUID NOT NULL,                  -- Reference to unified_users.id
+user_id UUID NOT NULL,                  -- Reference to user_profiles.id
 preferences JSONB,                      -- Client preferences and settings
 booking_history JSONB,                  -- Client booking history and statistics
 created_at TIMESTAMP DEFAULT NOW(),     -- Profile creation date
@@ -137,7 +137,7 @@ updated_at TIMESTAMP DEFAULT NOW()     -- Last update date
 **Fields:**
 ```sql
 id SERIAL PRIMARY KEY,                  -- Primary key
-client_id UUID NOT NULL,                -- Reference to unified_users.id
+client_id UUID NOT NULL,                -- Reference to user_profiles.id
 stylist_id UUID NOT NULL,               -- Reference to stylist_profiles.id
 appointment_date DATE NOT NULL,         -- '2025-08-25'
 appointment_time TIME NOT NULL,         -- '10:00:00'
@@ -162,7 +162,7 @@ updated_at TIMESTAMP DEFAULT NOW()     -- Last update date
 **Fields:**
 ```sql
 id SERIAL PRIMARY KEY,                  -- Primary key
-client_id UUID NOT NULL,                -- Reference to unified_users.id
+client_id UUID NOT NULL,                -- Reference to user_profiles.id
 stylist_id UUID NOT NULL,               -- Reference to stylist_profiles.id
 favorited_at TIMESTAMP DEFAULT NOW(),   -- When favorited
 UNIQUE(client_id, stylist_id)           -- Prevent duplicate favorites
@@ -194,20 +194,20 @@ updated_at TIMESTAMP DEFAULT NOW()     -- Last update date
 ## **🔗 RELATIONSHIPS ESTABLISHED**
 
 ### **Primary Relationships:**
-- **unified_users** ← **stylist_profiles** (One user can have one stylist profile)
-- **unified_users** ← **client_profiles** (One user can have one client profile)
+- **user_profiles** ← **stylist_profiles** (One user can have one stylist profile)
+- **user_profiles** ← **client_profiles** (One user can have one client profile)
 - **stylist_profiles** ← **stylist_services** (One stylist can have many services)
 - **stylist_profiles** ← **stylist_business_hours** (One stylist can have many business hours)
-- **unified_users** ← **appointments** (One client can have many appointments)
+- **user_profiles** ← **appointments** (One client can have many appointments)
 - **stylist_profiles** ← **appointments** (One stylist can have many appointments)
-- **unified_users** ← **client_favorites** (One client can favorite many stylists)
+- **user_profiles** ← **client_favorites** (One client can favorite many stylists)
 - **stylist_profiles** ← **client_favorites** (One stylist can be favorited by many clients)
 
 ---
 
 ## **📊 DATA VALIDATION CONSTRAINTS**
 
-### **unified_users Constraints:**
+### **user_profiles Constraints:**
 ```sql
 CHECK (user_type IN ('stylist', 'client'))
 CHECK (status IN ('active', 'inactive', 'suspended'))
@@ -246,7 +246,7 @@ CHECK (day_of_week IN ('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', '
 ## **🚀 PERFORMANCE OPTIMIZATION**
 
 ### **Indexes Created:**
-- **unified_users**: email, user_type, status, created_at, location
+- **user_profiles**: email, user_type, status, created_at, location
 - **stylist_profiles**: user_id, is_top_rated, ratings
 - **stylist_services**: stylist_id, category, is_available
 - **appointments**: client_id, stylist_id, appointment_date, status
@@ -258,7 +258,7 @@ CHECK (day_of_week IN ('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', '
 ## **✅ IMPLEMENTATION STATUS**
 
 ### **Completed:**
-- ✅ **unified_users** - Enhanced with client fields
+- ✅ **user_profiles** - Enhanced with client fields
 - ✅ **stylist_profiles** - Enhanced with business fields
 - ✅ **client_profiles** - Created with preferences
 - ✅ **stylist_services** - Created for service management

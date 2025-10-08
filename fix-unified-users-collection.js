@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Fix for unified_users collection Directus error
+ * Fix for user_profiles collection Directus error
  * The error "parentItem[parentRelationField].push is not a function" 
  * occurs when Directus tries to treat JSONB fields as array relations
  */
@@ -22,7 +22,7 @@ const directus = createDirectus(DIRECTUS_URL)
 
 async function fixUnifiedUsersCollection() {
   try {
-    console.log('🔧 Fixing unified_users collection...');
+    console.log('🔧 Fixing user_profiles collection...');
 
     // 1. Check if the collection exists and get its configuration
     console.log('📋 Checking collection configuration...');
@@ -30,7 +30,7 @@ async function fixUnifiedUsersCollection() {
     // 2. Update any problematic JSONB fields to ensure they're properly initialized
     console.log('🔄 Updating JSONB fields...');
     
-    const users = await readItems(directus, 'unified_users', {
+    const users = await readItems(directus, 'user_profiles', {
       fields: ['id', 'favorite_stylists', 'appointment_history', 'product_orders', 'notification_preferences', 'privacy_settings']
     });
 
@@ -59,7 +59,7 @@ async function fixUnifiedUsersCollection() {
 
         // Only update if there are changes needed
         if (Object.keys(updateData).length > 0) {
-          await updateItem(directus, 'unified_users', user.id, updateData);
+          await updateItem(directus, 'user_profiles', user.id, updateData);
           console.log(`✅ Updated user ${user.id}`);
         }
       } catch (error) {

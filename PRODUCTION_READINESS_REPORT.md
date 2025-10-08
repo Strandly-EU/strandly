@@ -14,7 +14,7 @@
 ### **✅ WHAT'S WORKING WELL**
 
 1. **Database Structure** ✅
-   - `unified_users` collection properly configured
+   - `user_profiles` collection properly configured
    - `stylist_profiles` and `client_profiles` correctly linked
    - Foreign key relationships established
    - All required fields present
@@ -35,7 +35,7 @@
 1. **Data Fragmentation** (CRITICAL)
    - **Problem**: 4 conflicting user systems exist
    - **Impact**: No single source of truth
-   - **Status**: `unified_users` is empty, legacy data scattered
+   - **Status**: `user_profiles` is empty, legacy data scattered
    - **Fix**: Migrate existing data to unified structure
 
 2. **Missing Data Migration** (CRITICAL)
@@ -92,9 +92,9 @@ node scripts/migrate-existing-data.js
 ```
 
 **What this does:**
-- Migrates existing stylists to `unified_users`
+- Migrates existing stylists to `user_profiles`
 - Creates corresponding `stylist_profiles`
-- Migrates existing profiles to `unified_users`
+- Migrates existing profiles to `user_profiles`
 - Creates corresponding `client_profiles`
 
 ### **STEP 2: Test the System** (15 minutes)
@@ -127,12 +127,12 @@ node scripts/test-unified-sync.js
 ## **📈 EXPECTED RESULTS AFTER FIXES**
 
 ### **User Creation Flow**
-1. **Client Signup** → `unified_users` (user_type: 'client') → `client_profiles`
-2. **Stylist Signup** → `unified_users` (user_type: 'stylist') → `stylist_profiles`
+1. **Client Signup** → `user_profiles` (user_type: 'client') → `client_profiles`
+2. **Stylist Signup** → `user_profiles` (user_type: 'stylist') → `stylist_profiles`
 3. **Dashboard Display** → Both dashboards show correct users with proper data
 
 ### **Data Consistency**
-- ✅ Single source of truth (`unified_users`)
+- ✅ Single source of truth (`user_profiles`)
 - ✅ Proper user type classification
 - ✅ Complete profile data
 - ✅ Working relationships
@@ -203,3 +203,4 @@ node scripts/test-unified-sync.js
 ---
 
 **The system is 95% ready for production. The remaining 5% requires running the migration script and testing the complete flow. Once these steps are completed, the system will be fully production-ready with reliable user creation and dashboard functionality.**
+

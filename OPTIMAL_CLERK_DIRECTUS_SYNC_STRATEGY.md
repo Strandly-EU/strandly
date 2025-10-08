@@ -26,7 +26,7 @@
 
 ```typescript
 // Unified User Flow
-Clerk User → unified_users → stylist_profiles/client_profiles
+Clerk User → user_profiles → stylist_profiles/client_profiles
 ```
 
 ### **2. COMPREHENSIVE WEBHOOK HANDLING**
@@ -82,7 +82,7 @@ export default async function handler(req, res) {
 
 ```typescript
 async function handleUserCreated(userData) {
-  // 1. Create unified_users record
+  // 1. Create user_profiles record
   const unifiedUser = await createUnifiedUser(userData);
   
   // 2. Create role-specific profile
@@ -188,7 +188,7 @@ async function handleUserCreated(userData) {
   const userType = unsafe_metadata?.userType || 'client';
   
   // Create unified user
-  const unifiedUser = await directus.request(createItem('unified_users', {
+  const unifiedUser = await directus.request(createItem('user_profiles', {
     id: id, // Use Clerk user ID as primary key
     email: email,
     first_name: first_name,
@@ -292,7 +292,7 @@ export class ClerkDirectusSync {
   static async syncUserUpdate(clerkUser: any) {
     try {
       // Update unified user
-      await directus.request(updateItem('unified_users', clerkUser.id, {
+      await directus.request(updateItem('user_profiles', clerkUser.id, {
         first_name: clerkUser.firstName,
         last_name: clerkUser.lastName,
         email: clerkUser.primaryEmailAddress?.emailAddress,

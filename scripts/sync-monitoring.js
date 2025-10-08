@@ -72,14 +72,14 @@ class SyncMonitor {
       console.log('🔗 Checking database connectivity...');
       
       // Test basic connectivity
-      const users = await this.directus.request(readItems('unified_users', {
+      const users = await this.directus.request(readItems('user_profiles', {
         limit: 1
       }));
       
       console.log('  ✅ Database connection successful');
       
       // Check table counts
-      const userCount = await this.directus.request(readItems('unified_users', {
+      const userCount = await this.directus.request(readItems('user_profiles', {
         filter: { status: { _eq: 'active' } }
       }));
       
@@ -129,7 +129,7 @@ class SyncMonitor {
       console.log('🔄 Checking recent sync operations...');
       
       // Check recent user creations
-      const recentUsers = await this.directus.request(readItems('unified_users', {
+      const recentUsers = await this.directus.request(readItems('user_profiles', {
         filter: {
           created_at: {
             _gte: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString() // Last 24 hours
@@ -182,7 +182,7 @@ class SyncMonitor {
       
       // Check database health
       try {
-        await this.directus.request(readItems('unified_users', { limit: 1 }));
+        await this.directus.request(readItems('user_profiles', { limit: 1 }));
         healthChecks.database = 'healthy';
       } catch (error) {
         healthChecks.database = 'unhealthy';

@@ -197,7 +197,7 @@ const syncUserData = async (clerkUser: any) => {
 curl -s "https://strandly.onrender.com/health" || echo "Directus is down"
 
 # Test API endpoints
-curl -s "https://strandly.onrender.com/items/unified_users" \
+curl -s "https://strandly.onrender.com/items/user_profiles" \
   -H "Authorization: Bearer $VITE_DIRECTUS_TOKEN"
 ```
 

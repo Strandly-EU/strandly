@@ -47,7 +47,7 @@ curl -X GET "https://strandly.onrender.com/items/stylist_profiles" \
 ### **Step 3: Verify Collections Exist**
 
 Check if these collections exist in Directus:
-- `unified_users`
+- `user_profiles`
 - `stylist_profiles` 
 - `client_profiles`
 
@@ -105,7 +105,7 @@ const adminToken = adminAuth.data.access_token;
 ### **1. Test API Access**
 ```bash
 # Test with new token
-curl -X GET "https://strandly.onrender.com/items/unified_users" \
+curl -X GET "https://strandly.onrender.com/items/user_profiles" \
   -H "Authorization: Bearer NEW_TOKEN" \
   -H "Content-Type: application/json"
 ```
@@ -124,7 +124,7 @@ node test-directus-api.js
 ## 📊 **Expected Results After Fix**
 
 ### **In Directus Admin:**
-- `unified_users` collection should show new users
+- `user_profiles` collection should show new users
 - `stylist_profiles` collection should show new profiles
 - `client_profiles` collection should show new profiles
 

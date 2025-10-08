@@ -62,7 +62,7 @@
 					"name": "User Management",
 					"item": [
 						{
-							"name": "unified_users",
+							"name": "user_profiles",
 							"item": []
 						},
 						{

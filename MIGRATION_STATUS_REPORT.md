@@ -2,7 +2,7 @@
 
 ## **✅ MIGRATION COMPLETED SUCCESSFULLY**
 
-I have successfully migrated the Strandly app to use the new unified backend structure with `unified_users`, `stylist_profiles`, and `client_profiles` tables.
+I have successfully migrated the Strandly app to use the new unified backend structure with `user_profiles`, `stylist_profiles`, and `client_profiles` tables.
 
 ---
 
@@ -41,7 +41,7 @@ users table → directus_users (separate system)
 
 ### **After (Unified Structure)**
 ```
-unified_users (single source of truth)
+user_profiles (single source of truth)
 ├── stylist_profiles (business data)
 └── client_profiles (client data)
 ```

@@ -11,11 +11,11 @@ The stylist creation is failing due to a **field mismatch between Directus confi
 ## 🔍 **Root Cause Analysis**
 
 ### **1. Database Schema (Actual)**
-- `stylist_profiles.unified_user_id` → `unified_users.id`
-- Field exists in database as `unified_user_id`
+- `stylist_profiles.clerk_user_id` → `user_profiles.id`
+- Field exists in database as `clerk_user_id`
 
 ### **2. Directus Configuration (Cached)**
-- `stylist_profiles.user_id` → `unified_users.id` 
+- `stylist_profiles.user_id` → `user_profiles.id` 
 - Field configuration points to non-existent `user_id`
 
 ### **3. The Conflict**
@@ -32,7 +32,7 @@ WHERE collection = 'stylist_profiles' AND field = 'user_id';
 ### **Fix 2: Updated Relation Configuration**
 ```sql
 UPDATE directus_relations 
-SET many_field = 'unified_user_id' 
+SET many_field = 'clerk_user_id' 
 WHERE many_collection = 'stylist_profiles' AND many_field = 'user_id';
 ```
 
@@ -54,7 +54,7 @@ WHERE collection = 'stylist_profiles' AND field = 'user_id';
 
 -- Ensure relation points to correct field
 UPDATE directus_relations 
-SET many_field = 'unified_user_id' 
+SET many_field = 'clerk_user_id' 
 WHERE many_collection = 'stylist_profiles' AND many_field = 'user_id';
 ```
 
@@ -67,7 +67,7 @@ The server needs to be restarted to clear cached schema configurations.
 SELECT * FROM directus_fields 
 WHERE collection = 'stylist_profiles' AND field LIKE '%user%';
 
--- Should only show: unified_user_id
+-- Should only show: clerk_user_id
 ```
 
 ### **Step 4: Test API Access**
@@ -78,9 +78,9 @@ node test-simple-user-creation.js
 ## 📊 **Expected Results After Fix**
 
 ### **✅ Successful API Calls**
-- `POST /items/unified_users` → 201 (created)
+- `POST /items/user_profiles` → 201 (created)
 - `POST /items/stylist_profiles` → 201 (created)
-- `GET /items/unified_users` → 200 (with data)
+- `GET /items/user_profiles` → 200 (with data)
 - `GET /items/stylist_profiles` → 200 (with data)
 
 ### **✅ Application Behavior**
@@ -91,7 +91,7 @@ node test-simple-user-creation.js
 
 ## 🎯 **Why This Happened**
 
-1. **Schema Evolution**: The database schema was updated to use `unified_user_id` but Directus configuration wasn't updated
+1. **Schema Evolution**: The database schema was updated to use `clerk_user_id` but Directus configuration wasn't updated
 2. **Cached Configuration**: Directus cached the old field configuration
 3. **Field Validation**: Directus tries to validate relationships using cached field names
 
@@ -105,7 +105,7 @@ node test-simple-user-creation.js
 ## 🚨 **Critical Actions Required**
 
 1. **IMMEDIATE**: Restart Directus server to clear cached schema
-2. **VERIFY**: Check that only `unified_user_id` field exists in configuration
+2. **VERIFY**: Check that only `clerk_user_id` field exists in configuration
 3. **TEST**: Verify API access works after restart
 4. **VALIDATE**: Test stylist creation end-to-end
 

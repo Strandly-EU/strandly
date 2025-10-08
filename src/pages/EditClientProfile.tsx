@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -7,19 +7,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Edit, Star, Heart, MapPin, Calendar, ShoppingBag, Settings, Save, X } from "lucide-react";
-import { useAuth } from '@/contexts/FinalAuthContext';
+import { ArrowLeft, Edit, Star, Heart, MapPin, Calendar, Save, X } from "lucide-react";
+import { useUnifiedAuth } from '@/contexts/UnifiedAuthContext';
 import { Link } from 'react-router-dom';
 import { UserTypeBanner } from '@/components/ui/UserTypeBanner';
-import { simpleDirectusApi } from '@/lib/simple-directus-api';
+
 import { getDirectusAssetUrl } from '@/lib/directus-blog';
 
 const ClientSidebar = () => {
-  const { user } = useAuth();
+  const { user } = useUnifiedAuth();
   const [profile, setProfile] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+
+  
   const [formData, setFormData] = useState({
     first_name: '',
     last_name: '',
@@ -43,7 +45,7 @@ const ClientSidebar = () => {
           first_name: user.firstName || '',
           last_name: user.lastName || '',
           email: user.email || '',
-          phone_number: user.phone || '',
+          phone_number: user.phone_number|| '',
           bio: '',
           gender: '',
           location: ''
@@ -246,7 +248,7 @@ const ClientSidebar = () => {
               </div>
               <div>
                 <p className="text-foreground/80 text-sm font-medium">Phone Number</p>
-                <p className="text-foreground text-sm">{profile?.phone_number || user?.phone || "Not provided"}</p>
+                <p className="text-foreground text-sm">{profile?.phone_number || user?.phone_number || "Not provided"}</p>
               </div>
               <div>
                 <p className="text-foreground/80 text-sm font-medium">Gender</p>
@@ -302,7 +304,7 @@ const StylistCard = ({ name, specialty, location, rating, price, image, topRated
       </div>
       <div className="flex justify-between items-center mt-4">
         <p className="text-sm text-foreground/80">From <span className="font-bold text-foreground">€{price}</span></p>
-        <Button variant="primary" size="sm" className="rounded-full">Book Now</Button>
+        <Button variant="default" size="sm" className="rounded-full">Book Now</Button>
       </div>
     </CardContent>
   </Card>
@@ -366,7 +368,6 @@ const FavoritesTab = () => {
 const AppointmentsTab = () => {
   const [appointments, setAppointments] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-
   // Fetch appointments data
   useEffect(() => {
     const fetchAppointments = async () => {
@@ -399,6 +400,7 @@ const AppointmentsTab = () => {
       </div>
     );
   }
+
 
   const upcomingAppointments = appointments?.filter(apt => 
     new Date(apt.appointment_date) > new Date() && apt.status === 'confirmed'
@@ -520,11 +522,15 @@ const SettingsTab = () => (
 );
 
 export default function EditClientProfile() {
-  const { user } = useAuth();
+  const { user } = useUnifiedAuth();
+  // Memoize userType to prevent unnecessary re-renders
+  const userType = useMemo(() => {
+    return user?.user_type;
+  }, [user?.user_type]);
   
   return (
     <div className="bg-[#e7cfb1] min-h-screen text-[#1a0f0a] font-body">
-      <UserTypeBanner userType="client" />
+       {userType && <UserTypeBanner userType={userType} />} 
       <main className="container mx-auto py-8">
         <Link to="/">
             <Button variant="ghost" className="mb-4 text-sm hover:bg-black/5">

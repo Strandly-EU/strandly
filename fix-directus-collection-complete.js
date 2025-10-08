@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Complete fix for Directus unified_users collection
+ * Complete fix for Directus user_profiles collection
  * This script addresses the "parentItem[parentRelationField].push is not a function" error
  */
 
@@ -22,11 +22,11 @@ const directus = createDirectus(DIRECTUS_URL)
 
 async function testUnifiedUsersCollection() {
   try {
-    console.log('🧪 Testing unified_users collection...');
+    console.log('🧪 Testing user_profiles collection...');
 
     // Test 1: Try to read from the collection
     console.log('📖 Testing collection read...');
-    const users = await readItems(directus, 'unified_users', {
+    const users = await readItems(directus, 'user_profiles', {
       limit: 5,
       fields: ['id', 'email', 'first_name', 'last_name', 'user_type']
     });
@@ -47,12 +47,12 @@ async function testUnifiedUsersCollection() {
       metadata: {}
     };
 
-    const createdUser = await createItem(directus, 'unified_users', testUser);
+    const createdUser = await createItem(directus, 'user_profiles', testUser);
     console.log(`✅ Successfully created test user: ${createdUser.id}`);
 
     // Test 3: Try to update the test user
     console.log('🔄 Testing collection update...');
-    const updatedUser = await updateItem(directus, 'unified_users', createdUser.id, {
+    const updatedUser = await updateItem(directus, 'user_profiles', createdUser.id, {
       favorite_stylists: ['stylist-1', 'stylist-2'],
       notification_preferences: { email: true, sms: false }
     });

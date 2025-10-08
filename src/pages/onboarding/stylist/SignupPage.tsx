@@ -39,7 +39,7 @@ const SignupPage = () => {
         <div className="flex justify-center">
           <SignUp
             unsafeMetadata={onboardingData}
-            redirectUrl="/onboarding/stylist/images"
+            redirectUrl="/onboarding/stylist/complete"
             signInUrl="/sign-in"
             path="/onboarding/stylist/signup"
             routing="path"
@@ -47,7 +47,7 @@ const SignupPage = () => {
         </div>
       </div>
       <div className="mt-8 flex justify-center">
-        <button type="button" onClick={() => navigate('/onboarding/stylist/bio')} className="p-3 bg-[#e7cfb1] border border-[#6B3F1D] text-[#6B3F1D] rounded-md hover:bg-[#e7cfb1]/80 transition-colors font-medium">Back</button>
+        <button type="button" onClick={() => navigate('/onboarding/stylist/images')} className="p-3 bg-[#e7cfb1] border border-[#6B3F1D] text-[#6B3F1D] rounded-md hover:bg-[#e7cfb1]/80 transition-colors font-medium">Back</button>
       </div>
     </div>
   );

@@ -5,11 +5,11 @@
 ### **🔍 What Was Done**
 
 1. **🗑️ Dropped Problematic Collections**:
-   - Completely removed `unified_users`, `stylist_profiles`, `client_profiles`, and `client_favorites` tables
+   - Completely removed `user_profiles`, `stylist_profiles`, `client_profiles`, and `client_favorites` tables
    - This eliminated all the problematic field configurations that were causing the `"parentItem[parentRelationField].push is not a function"` error
 
 2. **🔄 Recreated Collections with Correct Configurations**:
-   - **`unified_users`**: Recreated with proper JSONB field defaults and constraints
+   - **`user_profiles`**: Recreated with proper JSONB field defaults and constraints
    - **`stylist_profiles`**: Recreated with proper structure
    - **`client_profiles`**: Recreated with proper JSONB configurations
    - **`client_favorites`**: Recreated as a simple junction table
@@ -53,7 +53,7 @@
 
 ### **📊 Database Structure**
 
-#### **unified_users Table**
+#### **user_profiles Table**
 - ✅ **Primary Key**: `id` (UUID)
 - ✅ **User Fields**: `email`, `first_name`, `last_name`, `phone_number`
 - ✅ **Type & Status**: `user_type`, `status`, `is_verified`

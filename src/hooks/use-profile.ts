@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import directus, { readItems, createItem, updateItem, deleteItem } from "@/lib/directus-client";
 import { getDirectusAssetUrl } from "@/lib/directus-blog";
-import { useAuth } from "@/contexts/FinalAuthContext";
+import { useUnifiedAuth } from "@/contexts/UnifiedAuthContext";
 import { useToastSimple } from "./use-toast-simple";
 
 // Types for profile data
@@ -76,7 +76,7 @@ export interface PortfolioData {
 
 // Client Profile Hooks
 export const useClientProfile = () => {
-  const { user } = useAuth();
+  const { user } = useUnifiedAuth();
   
   return useQuery({
     queryKey: ['client-profile', user?.directusId],
@@ -102,7 +102,7 @@ export const useClientProfile = () => {
 
 export const useUpdateClientProfile = () => {
   const queryClient = useQueryClient();
-  const { user } = useAuth();
+  const { user } = useUnifiedAuth();
   const { toast } = useToastSimple();
   
   return useMutation({
@@ -146,7 +146,7 @@ export const useUpdateClientProfile = () => {
 
 // Stylist Profile Hooks
 export const useStylistProfile = () => {
-  const { user } = useAuth();
+  const { user } = useUnifiedAuth();
   
   return useQuery({
     queryKey: ['stylist-profile', user?.directusId],
@@ -172,7 +172,7 @@ export const useStylistProfile = () => {
 
 export const useUpdateStylistProfile = () => {
   const queryClient = useQueryClient();
-  const { user } = useAuth();
+  const { user } = useUnifiedAuth();
   const { toast } = useToastSimple();
   
   return useMutation({
@@ -216,7 +216,7 @@ export const useUpdateStylistProfile = () => {
 
 // Services Hooks
 export const useStylistServices = () => {
-  const { user } = useAuth();
+  const { user } = useUnifiedAuth();
   
   return useQuery({
     queryKey: ['stylist-services', user?.directusId],
@@ -238,7 +238,7 @@ export const useStylistServices = () => {
 
 export const useCreateService = () => {
   const queryClient = useQueryClient();
-  const { user } = useAuth();
+  const { user } = useUnifiedAuth();
   const { toast } = useToastSimple();
   
   return useMutation({
@@ -271,7 +271,7 @@ export const useCreateService = () => {
 
 export const useUpdateService = () => {
   const queryClient = useQueryClient();
-  const { user } = useAuth();
+  const { user } = useUnifiedAuth();
   const { toast } = useToastSimple();
   
   return useMutation({
@@ -298,7 +298,7 @@ export const useUpdateService = () => {
 
 export const useDeleteService = () => {
   const queryClient = useQueryClient();
-  const { user } = useAuth();
+  const { user } = useUnifiedAuth();
   const { toast } = useToastSimple();
   
   return useMutation({
@@ -325,7 +325,7 @@ export const useDeleteService = () => {
 
 // Business Hours Hooks
 export const useBusinessHours = () => {
-  const { user } = useAuth();
+  const { user } = useUnifiedAuth();
   
   return useQuery({
     queryKey: ['business-hours', user?.directusId],
@@ -347,7 +347,7 @@ export const useBusinessHours = () => {
 
 export const useUpdateBusinessHours = () => {
   const queryClient = useQueryClient();
-  const { user } = useAuth();
+  const { user } = useUnifiedAuth();
   const { toast } = useToastSimple();
   
   return useMutation({
@@ -402,7 +402,7 @@ export const useUpdateBusinessHours = () => {
 
 // Portfolio Hooks
 export const usePortfolio = () => {
-  const { user } = useAuth();
+  const { user } = useUnifiedAuth();
   
   return useQuery({
     queryKey: ['portfolio', user?.directusId],
@@ -424,7 +424,7 @@ export const usePortfolio = () => {
 
 export const useUploadPortfolioImage = () => {
   const queryClient = useQueryClient();
-  const { user } = useAuth();
+  const { user } = useUnifiedAuth();
   const { toast } = useToastSimple();
   
   return useMutation({
@@ -459,7 +459,7 @@ export const useUploadPortfolioImage = () => {
 
 export const useDeletePortfolioImage = () => {
   const queryClient = useQueryClient();
-  const { user } = useAuth();
+  const { user } = useUnifiedAuth();
   const { toast } = useToastSimple();
   
   return useMutation({
@@ -486,7 +486,7 @@ export const useDeletePortfolioImage = () => {
 
 // Appointments Hooks
 export const useClientAppointments = () => {
-  const { user } = useAuth();
+  const { user } = useUnifiedAuth();
   
   return useQuery({
     queryKey: ['client-appointments', user?.directusId],
@@ -507,7 +507,7 @@ export const useClientAppointments = () => {
 };
 
 export const useStylistAppointments = () => {
-  const { user } = useAuth();
+  const { user } = useUnifiedAuth();
   
   return useQuery({
     queryKey: ['stylist-appointments', user?.directusId],

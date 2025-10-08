@@ -3,7 +3,7 @@
 ## **🎯 Current vs Recommended Names**
 
 ### **❌ Current Confusing Names**
-- `unified_users` - Too generic
+- `user_profiles` - Too generic
 - `stylist_profiles` - Redundant with "profiles"
 - `client_profiles` - Redundant with "profiles"
 

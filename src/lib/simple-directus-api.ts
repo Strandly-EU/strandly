@@ -1,6 +1,3 @@
-// Simple Directus API client using fetch directly to avoid SDK version conflicts
-
-// Simple types for working with existing data
 export interface SimpleStylist {
   id: string;
   user_id: string;
@@ -19,10 +16,13 @@ export interface SimpleStylist {
   social_instagram?: string;
   social_facebook?: string;
   social_website?: string;
-  is_top_rated: boolean;
-  cover_image_url?: string;
-  gallery_images: any[];
-  unified_user_id?: string;
+  cover_image?: string;
+  portfolio: any[];
+  clerk_user_id?: string;
+  specialities?: string[];
+  achievements?: string[];
+  bio?: string;
+  headline?: string;
 }
 
 export interface SimpleProfile {
@@ -31,7 +31,7 @@ export interface SimpleProfile {
   first_name: string;
   last_name: string;
   phone_number?: string;
-  profile_picture?: string;
+  avatar?: string;
   bio?: string;
   date_created: string;
   date_updated?: string;
@@ -40,6 +40,31 @@ export interface SimpleProfile {
 export interface StylistWithProfile {
   stylist: SimpleStylist;
   profile: SimpleProfile;
+}
+
+export interface SimpleService {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  duration: number;
+  category: string;
+  is_active: boolean;
+  stylist_id: string;
+}
+
+export interface SimplePortfolioImage {
+  id: number; // This is the ID of the junction record
+  directus_files_id: string;
+  url: string;
+}
+
+export interface SimpleBusinessHours {
+  [key: string]: {
+    start: string;
+    end: string;
+    enabled: boolean;
+  };
 }
 
 // Type for real data only
@@ -75,58 +100,55 @@ async function directusRequest(endpoint: string, options: RequestInit = {}) {
 }
 
 export const simpleDirectusApi = {
-  /**
-   * Get all stylists with their profile data
-   */
   async getStylists(): Promise<StylistWithProfileData[]> {
     try {
       console.log('🔍 Fetching stylists...');
-
-      // Get all stylist profiles from the unified structure
-      const response = await directusRequest('/items/stylist_profiles');
+      const response = await directusRequest('/items/stylist_profiles?fields=*,user_id.*');
       const stylists = response.data || [];
-      console.log('📊 Found stylist profiles:', stylists.length);
+      if (stylists.length === 0) return [];
 
-      if (stylists.length === 0) {
-        console.log('📭 No stylist profiles found in database');
-        return [];
-      }
+      const result = stylists.map((stylist: any) => ({
+        stylist: stylist,
+        profile: stylist.user_id
+      })).filter((s: any) => s.profile);
 
-      const stylistsWithProfiles: StylistWithProfile[] = [];
-
-      for (const stylist of stylists) {
-        try {
-          // Get unified user for this stylist
-          const userResponse = await directusRequest(`/items/unified_users?filter[id][_eq]=${stylist.unified_user_id}`);
-          const users = userResponse.data || [];
-
-          if (users && users.length > 0) {
-            const user = users[0];
-            stylistsWithProfiles.push({
-              stylist: stylist as SimpleStylist,
-              profile: {
-                id: user.id,
-                user_id: user.id,
-                first_name: user.first_name || '',
-                last_name: user.last_name || '',
-                phone_number: user.phone_number || '',
-                profile_picture: user.avatar || '',
-                bio: user.bio || '',
-                date_created: user.created_at || new Date().toISOString(),
-                date_updated: user.updated_at || new Date().toISOString()
-              } as SimpleProfile
-            });
-          }
-        } catch (error) {
-          console.warn(`Failed to get user for stylist ${stylist.unified_user_id}:`, error);
-        }
-      }
-
-      console.log('✅ Stylists with profiles:', stylistsWithProfiles.length);
-      return stylistsWithProfiles;
+      console.log('✅ Fetched stylists with profiles:', result.length);
+      return result;
     } catch (error) {
       console.error('❌ Failed to fetch stylists:', error);
       return [];
+    }
+  },
+
+  async getStylistById(stylistId: string): Promise<StylistWithProfileData | null> {
+    try {
+      console.log('🔍 Fetching stylist by ID...', { stylistId });
+
+      const response = await directusRequest(`/items/stylist_profiles/${stylistId}?fields=*,user_id.*,cover_image,portfolio.directus_files_id`);
+      const stylistProfile = response.data;
+
+      if (!stylistProfile) {
+        console.log('📭 No stylist found with that ID');
+        return null;
+      }
+
+      const user = stylistProfile.user_id;
+
+      if (!user) {
+        console.error('❌ Stylist profile is missing a linked user:', stylistProfile.id);
+        return null;
+      }
+
+      const result: StylistWithProfileData = {
+        stylist: stylistProfile as SimpleStylist,
+        profile: user as SimpleProfile,
+      };
+
+      console.log('✅ Fetched single stylist with profile:', result);
+      return result;
+    } catch (error) {
+      console.error('❌ Failed to fetch stylist by ID:', error);
+      return null;
     }
   },
 
@@ -138,7 +160,7 @@ export const simpleDirectusApi = {
       console.log('⭐ Fetching featured stylists...');
 
       // Get stylist profiles with high ratings or is_featured
-      const response = await directusRequest(`/items/stylist_profiles?filter[_or][0][ratings][_gte]=4.5&filter[_or][1][is_featured][_eq]=true&limit=${limit}`);
+      const response = await directusRequest(`/items/stylist_profiles?filter[ratings][_gte]=4&limit=${limit}`);
       const stylists = response.data || [];
 
       if (stylists.length === 0) {
@@ -150,7 +172,7 @@ export const simpleDirectusApi = {
 
       for (const stylist of stylists) {
         try {
-          const userResponse = await directusRequest(`/items/unified_users?filter[id][_eq]=${stylist.unified_user_id}`);
+          const userResponse = await directusRequest(`/items/user_profiles?filter[id][_eq]=${stylist.clerk_user_id}`);
           const users = userResponse.data || [];
 
           if (users && users.length > 0) {
@@ -171,7 +193,7 @@ export const simpleDirectusApi = {
             });
           }
         } catch (error) {
-          console.warn(`Failed to get user for featured stylist ${stylist.unified_user_id}:`, error);
+          console.warn(`Failed to get user for featured stylist ${stylist.clerk_user_id}:`, error);
         }
       }
 
@@ -229,7 +251,7 @@ export const simpleDirectusApi = {
 
       for (const stylist of stylists) {
         try {
-          const userResponse = await directusRequest(`/items/unified_users?filter[id][_eq]=${stylist.unified_user_id}`);
+          const userResponse = await directusRequest(`/items/user_profiles?filter[id][_eq]=${stylist.clerk_user_id}`);
           const users = userResponse.data || [];
 
           if (users && users.length > 0) {
@@ -250,7 +272,7 @@ export const simpleDirectusApi = {
             });
           }
         } catch (error) {
-          console.warn(`Failed to get user for search result ${stylist.unified_user_id}:`, error);
+          console.warn(`Failed to get user for search result ${stylist.clerk_user_id}:`, error);
         }
       }
 
@@ -263,9 +285,9 @@ export const simpleDirectusApi = {
   },
 
   /**
-   * Create a unified user
+   * Create a user profile
    */
-  async createUnifiedUser(userData: {
+  async createUserProfile(userData: {
     id: string;
     email: string;
     first_name: string;
@@ -276,10 +298,11 @@ export const simpleDirectusApi = {
     bio?: string;
   }): Promise<any> {
     try {
-      console.log('🔧 Creating unified user...', { email: userData.email, user_type: userData.user_type });
+      console.log('🔧 Creating user profile with data:', userData);
       
       const userRecord = {
-        id: userData.id,
+        // id: userData.id,
+        clerk_user_id: userData.id,
         email: userData.email,
         first_name: userData.first_name,
         last_name: userData.last_name,
@@ -287,21 +310,44 @@ export const simpleDirectusApi = {
         user_type: userData.user_type,
         status: userData.status,
         bio: userData.bio || '',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
+        // created_at: new Date().toISOString(),
+        // updated_at: new Date().toISOString()
       };
 
+      console.log('📦 Sending user record to Directus:', userRecord);
+
       // Make actual API call to Directus
-      const response = await directusRequest('/items/unified_users', {
+      const response = await directusRequest('/items/user_profiles', {
         method: 'POST',
         body: JSON.stringify(userRecord)
       });
 
-      console.log('✅ Unified user created in Directus:', response);
+      console.log('✅ User profile created in Directus, response:', response);
       return response.data;
       
     } catch (error) {
-      console.error('❌ Failed to create unified user:', error);
+      console.error('❌ Failed to create user profile:', error);
+      return null;
+    }
+  },
+
+  /**
+   * Update a user profile
+   */
+  async updateUserProfile(userId: string, userData: Partial<SimpleProfile>): Promise<any> {
+    try {
+      console.log('🔧 Updating user profile...', { userId });
+      
+      const response = await directusRequest(`/items/user_profiles/${userId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(userData)
+      });
+
+      console.log('✅ User profile updated in Directus:', response);
+      return response.data;
+      
+    } catch (error) {
+      console.error('❌ Failed to update user profile:', error);
       return null;
     }
   },
@@ -310,7 +356,7 @@ export const simpleDirectusApi = {
    * Create a stylist profile
    */
   async createStylistProfile(profileData: {
-    unified_user_id: string;
+    clerk_user_id: string;
     business_name: string;
     stylist_name: string;
     business_address: string;
@@ -325,10 +371,10 @@ export const simpleDirectusApi = {
     status: string;
   }): Promise<any> {
     try {
-      console.log('🔧 Creating stylist profile...', { unified_user_id: profileData.unified_user_id, business_name: profileData.business_name });
+      console.log('🔧 Creating stylist profile...', { clerk_user_id: profileData.clerk_user_id, business_name: profileData.business_name });
       
       const profileRecord = {
-        unified_user_id: profileData.unified_user_id,
+        clerk_user_id: profileData.clerk_user_id,
         business_name: profileData.business_name,
         stylist_name: profileData.stylist_name,
         business_address: profileData.business_address,
@@ -364,7 +410,7 @@ export const simpleDirectusApi = {
    * Create a client profile
    */
   async createClientProfile(profileData: {
-    unified_user_id: string;
+    clerk_user_id: string;
     preferences: {
       hair_type?: string;
       hair_concerns?: string;
@@ -372,10 +418,10 @@ export const simpleDirectusApi = {
     };
   }): Promise<any> {
     try {
-      console.log('🔧 Creating client profile...', { unified_user_id: profileData.unified_user_id });
+      console.log('🔧 Creating client profile...', { clerk_user_id: profileData.clerk_user_id });
       
       const profileRecord = {
-        unified_user_id: profileData.unified_user_id,
+        clerk_user_id: profileData.clerk_user_id,
         preferences: profileData.preferences,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString()
@@ -392,6 +438,212 @@ export const simpleDirectusApi = {
       
     } catch (error) {
       console.error('❌ Failed to create client profile:', error);
+      return null;
+    }
+  },
+
+  /**
+   * Update a stylist profile
+   */
+  async updateStylistProfile(profileId: string, profileData: Partial<SimpleStylist>): Promise<any> {
+    try {
+      console.log('🔧 Updating stylist profile...', { profileId });
+      
+      const response = await directusRequest(`/items/stylist_profiles/${profileId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(profileData)
+      });
+
+      console.log('✅ Stylist profile updated in Directus:', response);
+      return response.data;
+      
+    } catch (error) {
+      console.error('❌ Failed to update stylist profile:', error);
+      return null;
+    }
+  },
+
+  async getReviewsForStylist(stylistId: string): Promise<any[]> {
+    try {
+      console.log('📝 Fetching reviews for stylist...', { stylistId });
+      const response = await directusRequest(`/items/reviews?filter[stylist][_eq]=${stylistId}`);
+      console.log('✅ Fetched reviews:', response.data.length);
+      return response.data || [];
+    } catch (error) {
+      console.error('❌ Failed to fetch reviews:', error);
+      return [];
+    }
+  },
+
+  /**
+   * Get services for a stylist
+   */
+  async getServices(stylistId: string): Promise<SimpleService[]> {
+    try {
+      console.log('🔍 Fetching services for stylist...', { stylistId });
+      const response = await directusRequest(`/items/stylist_profiles/${stylistId}?fields=services.services_id.*`);
+      const services = response.data.services.map((s: any) => s.services_id);
+      console.log('✅ Fetched services:', services.length);
+      return services || [];
+    } catch (error) {
+      console.error('❌ Failed to fetch services:', error);
+      return [];
+    }
+  },
+
+  /**
+   * Create a new service
+   */
+  async createService(serviceData: Omit<SimpleService, 'id'>): Promise<any> {
+    try {
+      console.log('🔧 Creating service...', { name: serviceData.name });
+      const response = await directusRequest('/items/services', {
+        method: 'POST',
+        body: JSON.stringify(serviceData)
+      });
+      console.log('✅ Service created:', response.data);
+      return response.data;
+    } catch (error) {
+      console.error('❌ Failed to create service:', error);
+      return null;
+    }
+  },
+
+  /**
+   * Delete a service
+   */
+  async deleteService(serviceId: string): Promise<void> {
+    try {
+      console.log('🗑️ Deleting service...', { serviceId });
+      await directusRequest(`/items/services/${serviceId}`, {
+        method: 'DELETE'
+      });
+      console.log('✅ Service deleted');
+    } catch (error) {
+      console.error('❌ Failed to delete service:', error);
+    }
+  },
+
+  /**
+   * Update a service
+   */
+  async updateService(serviceId: string, serviceData: Partial<SimpleService>): Promise<any> {
+    try {
+      console.log('🔧 Updating service...', { serviceId });
+      const response = await directusRequest(`/items/services/${serviceId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(serviceData)
+      });
+      console.log('✅ Service updated:', response.data);
+      return response.data;
+    } catch (error) {
+      console.error('❌ Failed to update service:', error);
+      return null;
+    }
+  },
+
+  /**
+   * Get portfolio images for a stylist
+   */
+  async getPortfolioImages(stylistId: string): Promise<SimplePortfolioImage[]> {
+    try {
+      console.log('🖼️ Fetching portfolio images for stylist...', { stylistId });
+      const response = await directusRequest(`/items/stylist_profiles/${stylistId}?fields=portfolio.*,portfolio.directus_files_id.id`);
+      const images = response.data.portfolio.map((img: any) => ({
+        id: img.id, // This is the junction record ID
+        directus_files_id: img.directus_files_id.id,
+        url: `${DIRECTUS_URL}/assets/${img.directus_files_id.id}`
+      }));
+      console.log('✅ Fetched portfolio images:', images.length);
+      return images || [];
+    } catch (error) {
+      console.error('❌ Failed to fetch portfolio images:', error);
+      return [];
+    }
+  },
+
+  /**
+   * Upload a portfolio image
+   */
+  async uploadPortfolioImage(stylistId: string, image: File): Promise<any> {
+    try {
+      console.log('📤 Uploading portfolio image...', { stylistId, imageName: image.name });
+      const formData = new FormData();
+      formData.append('file', image);
+
+      const fileResponse = await fetch(`${DIRECTUS_URL}/files`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
+        },
+        body: formData,
+      });
+
+      if (!fileResponse.ok) {
+        throw new Error('Failed to upload file');
+      }
+
+      const fileData = await fileResponse.json();
+
+      const response = await directusRequest(`/items/stylist_profiles/${stylistId}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({
+          portfolio: {
+            create: [
+              {
+                directus_files_id: fileData.data.id
+              }
+            ],
+            update: [],
+            delete: []
+          }
+        })
+      });
+
+      console.log('✅ Image uploaded and linked to stylist profile');
+      return response.data;
+    } catch (error) {
+      console.error('❌ Failed to upload portfolio image:', error);
+      return null;
+    }
+  },
+
+  /**
+   * Unlink a portfolio image from a stylist
+   */
+  async unlinkPortfolioImage(stylistId: string, portfolioImageId: number): Promise<void> {
+    try {
+      console.log('🗑️ Unlinking portfolio image...', { stylistId, portfolioImageId });
+      await directusRequest(`/items/stylist_profiles/${stylistId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          portfolio: {
+            delete: [portfolioImageId]
+          }
+        })
+      });
+      console.log('✅ Portfolio image unlinked');
+    } catch (error) {
+      console.error('❌ Failed to unlink portfolio image:', error);
+    }
+  },
+
+  /**
+   * Update business hours for a stylist
+   */
+  async updateBusinessHours(stylistId: string, businessHours: SimpleBusinessHours): Promise<any> {
+    try {
+      console.log('🏢 Updating business hours for stylist...', { stylistId });
+      const response = await directusRequest(`/items/stylist_profiles/${stylistId}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ availability: businessHours })
+      });
+      console.log('✅ Business hours updated');
+      return response.data;
+    } catch (error) {
+      console.error('❌ Failed to update business hours:', error);
       return null;
     }
   }

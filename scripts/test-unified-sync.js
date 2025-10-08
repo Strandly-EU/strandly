@@ -41,12 +41,12 @@ async function testUnifiedSync() {
       }
     };
 
-    const clientUser = await directus.request(createItem('unified_users', testClientData));
+    const clientUser = await directus.request(createItem('user_profiles', testClientData));
     console.log(`✅ Created test client: ${clientUser.id}`);
 
     // Create client profile
     const clientProfileData = {
-      unified_user_id: clientUser.id,
+      clerk_user_id: clientUser.id,
       preferences: {
         hair_type: 'curly',
         hair_concerns: ['dryness', 'frizz'],
@@ -89,12 +89,12 @@ async function testUnifiedSync() {
       }
     };
 
-    const stylistUser = await directus.request(createItem('unified_users', testStylistData));
+    const stylistUser = await directus.request(createItem('user_profiles', testStylistData));
     console.log(`✅ Created test stylist: ${stylistUser.id}`);
 
     // Create stylist profile
     const stylistProfileData = {
-      unified_user_id: stylistUser.id,
+      clerk_user_id: stylistUser.id,
       business_name: 'Test Stylist Studio',
       stylist_name: 'Test Stylist',
       business_address: '123 Test Street, Test City',
@@ -126,23 +126,23 @@ async function testUnifiedSync() {
     // Test 3: Verify data integrity
     console.log('\n📋 Test 3: Verifying data integrity...');
     
-    // Check unified_users
-    const allUsers = await directus.request(readItems('unified_users', {
+    // Check user_profiles
+    const allUsers = await directus.request(readItems('user_profiles', {
       filter: { id: { _in: [clientUser.id, stylistUser.id] } }
     }));
     
-    console.log(`✅ Found ${allUsers.length} users in unified_users`);
+    console.log(`✅ Found ${allUsers.length} users in user_profiles`);
     
     // Check client_profiles
     const clientProfiles = await directus.request(readItems('client_profiles', {
-      filter: { unified_user_id: { _eq: clientUser.id } }
+      filter: { clerk_user_id: { _eq: clientUser.id } }
     }));
     
     console.log(`✅ Found ${clientProfiles.length} client profiles`);
     
     // Check stylist_profiles
     const stylistProfiles = await directus.request(readItems('stylist_profiles', {
-      filter: { unified_user_id: { _eq: stylistUser.id } }
+      filter: { clerk_user_id: { _eq: stylistUser.id } }
     }));
     
     console.log(`✅ Found ${stylistProfiles.length} stylist profiles`);
@@ -150,12 +150,12 @@ async function testUnifiedSync() {
     // Test 4: Verify relationships
     console.log('\n📋 Test 4: Verifying relationships...');
     
-    const clientWithProfile = await directus.request(readItems('unified_users', {
+    const clientWithProfile = await directus.request(readItems('user_profiles', {
       filter: { id: { _eq: clientUser.id } },
       fields: ['*', 'client_profiles.*']
     }));
     
-    const stylistWithProfile = await directus.request(readItems('unified_users', {
+    const stylistWithProfile = await directus.request(readItems('user_profiles', {
       filter: { id: { _eq: stylistUser.id } },
       fields: ['*', 'stylist_profiles.*']
     }));
@@ -166,11 +166,11 @@ async function testUnifiedSync() {
     // Test 5: Test user type filtering
     console.log('\n📋 Test 5: Testing user type filtering...');
     
-    const clients = await directus.request(readItems('unified_users', {
+    const clients = await directus.request(readItems('user_profiles', {
       filter: { user_type: { _eq: 'client' } }
     }));
     
-    const stylists = await directus.request(readItems('unified_users', {
+    const stylists = await directus.request(readItems('user_profiles', {
       filter: { user_type: { _eq: 'stylist' } }
     }));
     
@@ -181,8 +181,8 @@ async function testUnifiedSync() {
     
     // Cleanup test data
     console.log('\n🧹 Cleaning up test data...');
-    await directus.request(deleteItem('unified_users', clientUser.id));
-    await directus.request(deleteItem('unified_users', stylistUser.id));
+    await directus.request(deleteItem('user_profiles', clientUser.id));
+    await directus.request(deleteItem('user_profiles', stylistUser.id));
     console.log('✅ Test data cleaned up');
 
   } catch (error) {
@@ -193,3 +193,4 @@ async function testUnifiedSync() {
 
 // Run tests
 testUnifiedSync();
+

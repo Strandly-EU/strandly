@@ -7,7 +7,7 @@ Successfully migrated Collins and other stylist data from the old `stylists` tab
 
 ### 1. Collins Koech (Client)
 - **Source**: `stylists` table (ID: 24)
-- **Unified User**: Created in `unified_users` with `user_type: 'client'`
+- **Unified User**: Created in `user_profiles` with `user_type: 'client'`
 - **Client Profile**: Created in `client_profiles` with hair preferences and settings
 - **Email**: collinsvictor1010@gmail.com
 - **Status**: Active client with complete profile
@@ -69,8 +69,8 @@ Successfully migrated Collins and other stylist data from the old `stylists` tab
 ## Migration Details
 
 ### Data Mapping
-- **Old `stylists` table** → **New `unified_users` + `stylist_profiles`**
-- **Collins client data** → **`unified_users` + `client_profiles`**
+- **Old `stylists` table** → **New `user_profiles` + `stylist_profiles`**
+- **Collins client data** → **`user_profiles` + `client_profiles`**
 - **Social media links** → **Preserved in stylist profiles**
 - **Availability schedules** → **JSONB format in stylist profiles**
 - **Ratings and badges** → **Properly structured in new format**
@@ -84,7 +84,7 @@ Successfully migrated Collins and other stylist data from the old `stylists` tab
 ## Verification Results
 
 ### Database Queries Successful
-- ✅ All unified_users records created
+- ✅ All user_profiles records created
 - ✅ All stylist_profiles records created  
 - ✅ All client_profiles records created
 - ✅ Data integrity maintained

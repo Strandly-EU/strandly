@@ -13,14 +13,14 @@
 ## **📈 MIGRATION RESULTS**
 
 ### **Data Migration Statistics:**
-- **✅ 21 users** migrated to `unified_users`
+- **✅ 21 users** migrated to `user_profiles`
 - **✅ 7 stylists** migrated to `stylist_profiles` 
 - **✅ 14 clients** migrated to `client_profiles`
 - **✅ 0 orphaned records** - All data integrity maintained
 - **✅ 100% data preservation** - No data loss
 
 ### **Table Structure Created:**
-1. **`unified_users`** - Single source of truth for all users
+1. **`user_profiles`** - Single source of truth for all users
 2. **`stylist_profiles`** - Stylist business data and services  
 3. **`client_profiles`** - Client preferences and booking history
 
@@ -29,13 +29,13 @@
 ## **🔧 MIGRATION PHASES COMPLETED**
 
 ### **✅ Phase 1: New Structure Creation**
-- Created `unified_users` table with proper constraints
+- Created `user_profiles` table with proper constraints
 - Created `client_profiles` table with JSONB fields
 - Added performance indexes and data integrity constraints
 - Set up foreign key relationships
 
 ### **✅ Phase 2: Data Migration**
-- Migrated `directus_users` → `unified_users` (21 records)
+- Migrated `directus_users` → `user_profiles` (21 records)
 - Migrated `stylists` → `stylist_profiles` (7 records)
 - Migrated `profiles` → `client_profiles` (2 records)
 - Created missing `user_profiles` for stylists
@@ -62,7 +62,7 @@
 
 ### **3. Clerk Integration**
 - **Before:** 0% Clerk integration (clerk_user_id was null)
-- **After:** 100% Clerk integration ready (unified_users.id = Clerk user ID)
+- **After:** 100% Clerk integration ready (user_profiles.id = Clerk user ID)
 
 ### **4. Performance Optimization**
 - **Before:** No indexes, slow queries
@@ -78,8 +78,8 @@
 
 ### **Tables Created:**
 ```sql
--- unified_users (21 records)
-CREATE TABLE unified_users (
+-- user_profiles (21 records)
+CREATE TABLE user_profiles (
   id UUID PRIMARY KEY,                    -- Clerk user ID
   email VARCHAR(255) NOT NULL UNIQUE,
   first_name VARCHAR(100),
@@ -104,7 +104,7 @@ CREATE TABLE unified_users (
 -- client_profiles (14 records)
 CREATE TABLE client_profiles (
   id SERIAL PRIMARY KEY,
-  user_id UUID NOT NULL REFERENCES unified_users(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
   preferences JSONB,
   booking_history JSONB,
   created_at TIMESTAMP DEFAULT NOW(),
@@ -113,7 +113,7 @@ CREATE TABLE client_profiles (
 ```
 
 ### **Data Migrated:**
-- **directus_users** → **unified_users**: 21 records
+- **directus_users** → **user_profiles**: 21 records
 - **stylists** → **stylist_profiles**: 7 records  
 - **profiles** → **client_profiles**: 2 records
 - **Created missing client_profiles**: 12 additional records
@@ -131,7 +131,7 @@ CREATE TABLE client_profiles (
 ```
 
 ### **Final Counts:**
-- **unified_users**: 21 total (7 stylists, 14 clients)
+- **user_profiles**: 21 total (7 stylists, 14 clients)
 - **stylist_profiles**: 7 total (all linked to users)
 - **client_profiles**: 14 total (all linked to users)
 
@@ -156,7 +156,7 @@ CREATE TABLE client_profiles (
 ## **✅ SUCCESS CRITERIA MET**
 
 ### **Data Integrity:**
-- ✅ All users migrated to `unified_users`
+- ✅ All users migrated to `user_profiles`
 - ✅ All stylists migrated to `stylist_profiles`
 - ✅ All clients migrated to `client_profiles`
 - ✅ No orphaned records

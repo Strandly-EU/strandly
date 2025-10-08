@@ -14,6 +14,11 @@
             "date": 1759819332508,
             "name": "/Users/user/Dev/strandly/logs/mcp-puppeteer-2025-10-07.log",
             "hash": "2c0daa68b94d60222dd935f7aea810a9d2717843ee82b557b5d2987d29a01d47"
+        },
+        {
+            "date": 1759873900849,
+            "name": "/Users/user/Dev/strandly/logs/mcp-puppeteer-2025-10-08.log",
+            "hash": "f6a9ba8c1e054469e64d5b766d2bc416990bca86ab00c39bf908ec364b220943"
         }
     ],
     "hashType": "sha256"

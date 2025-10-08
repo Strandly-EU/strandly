@@ -1,12 +1,12 @@
-import { useUser } from '@clerk/clerk-react';
+import { useUnifiedAuth } from '@/contexts/UnifiedAuthContext';
 import { Navigate } from 'react-router-dom';
 import EditClientProfile from '@/pages/EditClientProfile';
 import EditStylistProfile from '@/pages/EditStylistProfile';
 
 export const DynamicProfileRoute = () => {
-  const { user, isLoaded } = useUser();
+  const { user, isLoading } = useUnifiedAuth();
 
-  if (!isLoaded) {
+  if (isLoading) {
     return <div>Loading...</div>;
   }
 
@@ -14,8 +14,8 @@ export const DynamicProfileRoute = () => {
     return <Navigate to="/login" replace />;
   }
 
-  // Get user type from metadata
-  const userType = user.unsafeMetadata?.userType || user.publicMetadata?.userType;
+  // Get user type from the unified user object
+  const userType = user.user_type;
 
   // Route to appropriate profile based on user type
   if (userType === 'stylist') {

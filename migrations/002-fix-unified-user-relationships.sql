@@ -8,11 +8,11 @@
 -- =====================================================
 
 -- =====================================================
--- STEP 1: ENSURE UNIFIED_USERS TABLE EXISTS
+-- STEP 1: ENSURE user_profiles TABLE EXISTS
 -- =====================================================
 
--- Create unified_users table if it doesn't exist
-CREATE TABLE IF NOT EXISTS unified_users (
+-- Create user_profiles table if it doesn't exist
+CREATE TABLE IF NOT EXISTS user_profiles (
   id UUID PRIMARY KEY,                    -- Clerk user ID as primary key
   email VARCHAR(255) NOT NULL UNIQUE,
   first_name VARCHAR(100),
@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS unified_users (
 -- Ensure stylist_profiles has correct structure
 CREATE TABLE IF NOT EXISTS stylist_profiles (
   id SERIAL PRIMARY KEY,
-  unified_user_id UUID NOT NULL REFERENCES unified_users(id) ON DELETE CASCADE,
+  clerk_user_id UUID NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
   business_name VARCHAR(255),
   stylist_name VARCHAR(255),
   business_address VARCHAR(255),
@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS stylist_profiles (
 -- Ensure client_profiles has correct structure
 CREATE TABLE IF NOT EXISTS client_profiles (
   id SERIAL PRIMARY KEY,
-  unified_user_id UUID NOT NULL REFERENCES unified_users(id) ON DELETE CASCADE,
+  clerk_user_id UUID NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
   preferences JSONB DEFAULT '{}',
   booking_history JSONB DEFAULT '[]',
   favorite_stylists JSONB DEFAULT '[]',
@@ -92,8 +92,8 @@ CREATE TABLE IF NOT EXISTS client_profiles (
 -- STEP 4: MIGRATE EXISTING DATA
 -- =====================================================
 
--- Migrate existing directus_users to unified_users
-INSERT INTO unified_users (
+-- Migrate existing directus_users to user_profiles
+INSERT INTO user_profiles (
   id, email, first_name, last_name, user_type, status, 
   created_at, updated_at, is_verified
 )
@@ -109,17 +109,17 @@ SELECT
   COALESCE(verified, false) as is_verified
 FROM directus_users
 WHERE NOT EXISTS (
-  SELECT 1 FROM unified_users WHERE unified_users.id = COALESCE(directus_users.clerk_user_id::UUID, gen_random_uuid())
+  SELECT 1 FROM user_profiles WHERE user_profiles.id = COALESCE(directus_users.clerk_user_id::UUID, gen_random_uuid())
 )
 ON CONFLICT (id) DO NOTHING;
 
 -- Migrate existing stylists to stylist_profiles
 INSERT INTO stylist_profiles (
-  unified_user_id, business_name, stylist_name, business_address, 
+  clerk_user_id, business_name, stylist_name, business_address, 
   business_phone, business_email, ratings, status, created_at, updated_at
 )
 SELECT 
-  u.id as unified_user_id,
+  u.id as clerk_user_id,
   COALESCE(s.business_name, CONCAT(s.first_name, ' ', s.last_name, ' Studio')) as business_name,
   CONCAT(s.first_name, ' ', s.last_name) as stylist_name,
   COALESCE(s.business_address, '') as business_address,
@@ -130,22 +130,22 @@ SELECT
   COALESCE(s.created_at, NOW()) as created_at,
   NOW() as updated_at
 FROM stylists s
-JOIN unified_users u ON u.id = s.profile
+JOIN user_profiles u ON u.id = s.profile
 WHERE NOT EXISTS (
-  SELECT 1 FROM stylist_profiles sp WHERE sp.unified_user_id = u.id
+  SELECT 1 FROM stylist_profiles sp WHERE sp.clerk_user_id = u.id
 )
-ON CONFLICT (unified_user_id) DO NOTHING;
+ON CONFLICT (clerk_user_id) DO NOTHING;
 
 -- =====================================================
 -- STEP 5: CREATE INDEXES FOR PERFORMANCE
 -- =====================================================
 
 -- Create indexes for better performance
-CREATE INDEX IF NOT EXISTS idx_unified_users_email ON unified_users(email);
-CREATE INDEX IF NOT EXISTS idx_unified_users_user_type ON unified_users(user_type);
-CREATE INDEX IF NOT EXISTS idx_unified_users_status ON unified_users(status);
-CREATE INDEX IF NOT EXISTS idx_stylist_profiles_unified_user_id ON stylist_profiles(unified_user_id);
-CREATE INDEX IF NOT EXISTS idx_client_profiles_unified_user_id ON client_profiles(unified_user_id);
+CREATE INDEX IF NOT EXISTS idx_user_profiles_email ON user_profiles(email);
+CREATE INDEX IF NOT EXISTS idx_user_profiles_user_type ON user_profiles(user_type);
+CREATE INDEX IF NOT EXISTS idx_user_profiles_status ON user_profiles(status);
+CREATE INDEX IF NOT EXISTS idx_stylist_profiles_clerk_user_id ON stylist_profiles(clerk_user_id);
+CREATE INDEX IF NOT EXISTS idx_client_profiles_clerk_user_id ON client_profiles(clerk_user_id);
 
 -- =====================================================
 -- STEP 6: CLEAN UP OLD TABLES (OPTIONAL)
@@ -161,3 +161,4 @@ CREATE INDEX IF NOT EXISTS idx_client_profiles_unified_user_id ON client_profile
 -- =====================================================
 -- MIGRATION COMPLETE
 -- =====================================================
+

@@ -58,13 +58,13 @@ graph TB
         end
         
         subgraph "Unified User System"
-            UU[unified_users<br/>🔑 UUID = Clerk ID<br/>📧 email, name, phone<br/>👤 user_type: stylist|client<br/>📍 location data<br/>🔒 status, verification]
+            UU[user_profiles<br/>🔑 UUID = Clerk ID<br/>📧 email, name, phone<br/>👤 user_type: stylist|client<br/>📍 location data<br/>🔒 status, verification]
         end
         
         subgraph "Role-Specific Data"
-            SP[stylist_profiles<br/>🔑 user_id → unified_users<br/>💼 business_name, address<br/>⭐ specialties, ratings<br/>📸 portfolio, social_links<br/>⏰ availability]
+            SP[stylist_profiles<br/>🔑 user_id → user_profiles<br/>💼 business_name, address<br/>⭐ specialties, ratings<br/>📸 portfolio, social_links<br/>⏰ availability]
             
-            CP[client_profiles<br/>🔑 user_id → unified_users<br/>❤️ preferences<br/>📅 booking_history<br/>💳 payment_info]
+            CP[client_profiles<br/>🔑 user_id → user_profiles<br/>❤️ preferences<br/>📅 booking_history<br/>💳 payment_info]
         end
         
         subgraph "Supporting Tables"
@@ -114,7 +114,7 @@ graph LR
     end
     
     subgraph "✅ NEW STRUCTURE"
-        UU_NEW[unified_users<br/>Clean, integrated data]
+        UU_NEW[user_profiles<br/>Clean, integrated data]
         SP_NEW[stylist_profiles<br/>Business data only]
         CP_NEW[client_profiles<br/>Client data only]
     end
@@ -154,12 +154,12 @@ graph LR
 ## **🎯 KEY BENEFITS OF UNIFIED STRUCTURE**
 
 ### **1. Single Source of Truth**
-- ✅ One `unified_users` table for all user data
+- ✅ One `user_profiles` table for all user data
 - ✅ Clerk user ID as primary key
 - ✅ No data duplication
 
 ### **2. Clean Separation of Concerns**
-- ✅ User data in `unified_users`
+- ✅ User data in `user_profiles`
 - ✅ Business data in `stylist_profiles`
 - ✅ Client data in `client_profiles`
 

@@ -11,8 +11,8 @@
 -- STEP 1: CREATE NEW UNIFIED TABLES
 -- =====================================================
 
--- Create unified_users table (single source of truth)
-CREATE TABLE IF NOT EXISTS unified_users (
+-- Create user_profiles table (single source of truth)
+CREATE TABLE IF NOT EXISTS user_profiles (
   id VARCHAR(255) PRIMARY KEY,                    -- Clerk user ID as primary key
   email VARCHAR(255) NOT NULL UNIQUE,
   first_name VARCHAR(100),
@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS unified_users (
 -- Create stylist_profiles table (stylist business data)
 CREATE TABLE IF NOT EXISTS stylist_profiles (
   id SERIAL PRIMARY KEY,
-  user_id VARCHAR(255) NOT NULL REFERENCES unified_users(id) ON DELETE CASCADE,
+  user_id VARCHAR(255) NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
   business_name VARCHAR(255),
   business_address VARCHAR(255),
   business_phone VARCHAR(20),
@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS stylist_profiles (
 -- Create client_profiles table (client data)
 CREATE TABLE IF NOT EXISTS client_profiles (
   id SERIAL PRIMARY KEY,
-  user_id VARCHAR(255) NOT NULL REFERENCES unified_users(id) ON DELETE CASCADE,
+  user_id VARCHAR(255) NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
   preferences JSONB,
   booking_history JSONB,
   created_at TIMESTAMP DEFAULT NOW(),
@@ -68,11 +68,11 @@ CREATE TABLE IF NOT EXISTS client_profiles (
 -- =====================================================
 
 -- Unified users indexes
-CREATE INDEX IF NOT EXISTS idx_unified_users_email ON unified_users(email);
-CREATE INDEX IF NOT EXISTS idx_unified_users_user_type ON unified_users(user_type);
-CREATE INDEX IF NOT EXISTS idx_unified_users_status ON unified_users(status);
-CREATE INDEX IF NOT EXISTS idx_unified_users_created_at ON unified_users(created_at);
-CREATE INDEX IF NOT EXISTS idx_unified_users_location ON unified_users(location_city, location_country);
+CREATE INDEX IF NOT EXISTS idx_user_profiles_email ON user_profiles(email);
+CREATE INDEX IF NOT EXISTS idx_user_profiles_user_type ON user_profiles(user_type);
+CREATE INDEX IF NOT EXISTS idx_user_profiles_status ON user_profiles(status);
+CREATE INDEX IF NOT EXISTS idx_user_profiles_created_at ON user_profiles(created_at);
+CREATE INDEX IF NOT EXISTS idx_user_profiles_location ON user_profiles(location_city, location_country);
 
 -- Stylist profiles indexes
 CREATE INDEX IF NOT EXISTS idx_stylist_profiles_user_id ON stylist_profiles(user_id);
@@ -90,11 +90,11 @@ CREATE INDEX IF NOT EXISTS idx_client_profiles_created_at ON client_profiles(cre
 -- =====================================================
 
 -- User type constraint
-ALTER TABLE unified_users ADD CONSTRAINT check_user_type 
+ALTER TABLE user_profiles ADD CONSTRAINT check_user_type 
   CHECK (user_type IN ('stylist', 'client'));
 
 -- Status constraint
-ALTER TABLE unified_users ADD CONSTRAINT check_status 
+ALTER TABLE user_profiles ADD CONSTRAINT check_status 
   CHECK (status IN ('active', 'inactive', 'suspended'));
 
 -- Ratings constraint
@@ -109,8 +109,8 @@ ALTER TABLE stylist_profiles ADD CONSTRAINT check_years_experience
 -- STEP 4: CREATE TRIGGERS FOR AUTOMATIC UPDATES
 -- =====================================================
 
--- Update updated_at timestamp for unified_users
-CREATE OR REPLACE FUNCTION update_unified_users_updated_at()
+-- Update updated_at timestamp for user_profiles
+CREATE OR REPLACE FUNCTION update_user_profiles_updated_at()
 RETURNS TRIGGER AS $$
 BEGIN
   NEW.updated_at = NOW();
@@ -118,10 +118,10 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TRIGGER trigger_update_unified_users_updated_at
-  BEFORE UPDATE ON unified_users
+CREATE TRIGGER trigger_update_user_profiles_updated_at
+  BEFORE UPDATE ON user_profiles
   FOR EACH ROW
-  EXECUTE FUNCTION update_unified_users_updated_at();
+  EXECUTE FUNCTION update_user_profiles_updated_at();
 
 -- Update updated_at timestamp for stylist_profiles
 CREATE OR REPLACE FUNCTION update_stylist_profiles_updated_at()
@@ -185,7 +185,7 @@ SELECT
   sp.created_at,
   sp.updated_at
 FROM stylist_profiles sp
-JOIN unified_users u ON sp.user_id = u.id
+JOIN user_profiles u ON sp.user_id = u.id
 WHERE u.user_type = 'stylist' AND u.status = 'active';
 
 -- View for clients with user data
@@ -207,7 +207,7 @@ SELECT
   cp.created_at,
   cp.updated_at
 FROM client_profiles cp
-JOIN unified_users u ON cp.user_id = u.id
+JOIN user_profiles u ON cp.user_id = u.id
 WHERE u.user_type = 'client' AND u.status = 'active';
 
 -- =====================================================
@@ -215,7 +215,7 @@ WHERE u.user_type = 'client' AND u.status = 'active';
 -- =====================================================
 
 -- Insert sample unified users
-INSERT INTO unified_users (id, email, first_name, last_name, user_type, status, is_verified) VALUES
+INSERT INTO user_profiles (id, email, first_name, last_name, user_type, status, is_verified) VALUES
 ('550e8400-e29b-41d4-a716-446655440001', 'stylist1@example.com', 'Amina', 'Diallo', 'stylist', 'active', true),
 ('550e8400-e29b-41d4-a716-446655440002', 'stylist2@example.com', 'Keisha', 'Johnson', 'stylist', 'active', true),
 ('550e8400-e29b-41d4-a716-446655440003', 'client1@example.com', 'Fatou', 'Traoré', 'client', 'active', true),
@@ -263,7 +263,7 @@ BEGIN
     sp.business_name,
     sp.ratings,
     sp.total_reviews
-  FROM unified_users u
+  FROM user_profiles u
   LEFT JOIN stylist_profiles sp ON u.id = sp.user_id
   WHERE u.id = user_uuid;
 END;
@@ -297,7 +297,7 @@ BEGIN
     sp.specialties,
     u.location_city
   FROM stylist_profiles sp
-  JOIN unified_users u ON sp.user_id = u.id
+  JOIN user_profiles u ON sp.user_id = u.id
   WHERE u.user_type = 'stylist' 
     AND u.status = 'active'
     AND (search_query = '' OR sp.business_name ILIKE '%' || search_query || '%')
@@ -325,7 +325,7 @@ SELECT
   table_type
 FROM information_schema.tables 
 WHERE table_schema = 'public' 
-  AND table_name IN ('unified_users', 'stylist_profiles', 'client_profiles')
+  AND table_name IN ('user_profiles', 'stylist_profiles', 'client_profiles')
 ORDER BY table_name;
 
 -- Verify indexes were created
@@ -334,7 +334,7 @@ SELECT
   tablename,
   indexdef
 FROM pg_indexes 
-WHERE tablename IN ('unified_users', 'stylist_profiles', 'client_profiles')
+WHERE tablename IN ('user_profiles', 'stylist_profiles', 'client_profiles')
 ORDER BY tablename, indexname;
 
 -- Verify constraints were created
@@ -345,15 +345,15 @@ SELECT
 FROM pg_constraint 
 WHERE conrelid IN (
   SELECT oid FROM pg_class 
-  WHERE relname IN ('unified_users', 'stylist_profiles', 'client_profiles')
+  WHERE relname IN ('user_profiles', 'stylist_profiles', 'client_profiles')
 )
 ORDER BY conname;
 
 -- Verify sample data was inserted
 SELECT 
-  'unified_users' as table_name,
+  'user_profiles' as table_name,
   COUNT(*) as record_count
-FROM unified_users
+FROM user_profiles
 UNION ALL
 SELECT 
   'stylist_profiles' as table_name,

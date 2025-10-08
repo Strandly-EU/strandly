@@ -23,11 +23,11 @@ ALTER TABLE stylist_profiles DROP COLUMN user_id;
 
 ### **Step 2: Configure Directus Collections**
 
-#### **A. unified_users Collection**
+#### **A. user_profiles Collection**
 
 **Fields to configure:**
 ```yaml
-Collection: unified_users
+Collection: user_profiles
 Fields:
   - id: UUID (Primary Key)
   - email: String (Required, Unique)
@@ -67,7 +67,7 @@ Fields:
 Collection: stylist_profiles
 Fields:
   - id: UUID (Primary Key)
-  - unified_user_id: UUID (M2O to unified_users) ⭐ KEY RELATIONSHIP
+  - clerk_user_id: UUID (M2O to user_profiles) ⭐ KEY RELATIONSHIP
   - business_name: String
   - stylist_name: String
   - business_address: Text
@@ -101,7 +101,7 @@ Fields:
 Collection: client_profiles
 Fields:
   - id: UUID (Primary Key)
-  - unified_user_id: UUID (M2O to unified_users) ⭐ KEY RELATIONSHIP
+  - clerk_user_id: UUID (M2O to user_profiles) ⭐ KEY RELATIONSHIP
   - preferences: JSON (Default: {})
   - booking_history: JSON (Default: [])
   - favorite_stylists: JSON (Default: [])
@@ -114,51 +114,51 @@ Fields:
 
 #### **A. Create M2O Relationships**
 
-**1. stylist_profiles → unified_users**
+**1. stylist_profiles → user_profiles**
 ```yaml
 Relationship Type: Many-to-One (M2O)
 Collection: stylist_profiles
-Field: unified_user_id
-Related Collection: unified_users
+Field: clerk_user_id
+Related Collection: user_profiles
 Related Field: id
 Display Template: "{{first_name}} {{last_name}} ({{user_type}})"
 ```
 
-**2. client_profiles → unified_users**
+**2. client_profiles → user_profiles**
 ```yaml
 Relationship Type: Many-to-One (M2O)
 Collection: client_profiles  
-Field: unified_user_id
-Related Collection: unified_users
+Field: clerk_user_id
+Related Collection: user_profiles
 Related Field: id
 Display Template: "{{first_name}} {{last_name}} ({{user_type}})"
 ```
 
 #### **B. Create O2M Relationships (Optional)**
 
-**1. unified_users → stylist_profiles**
+**1. user_profiles → stylist_profiles**
 ```yaml
 Relationship Type: One-to-Many (O2M)
-Collection: unified_users
+Collection: user_profiles
 Field: stylist_profile
 Related Collection: stylist_profiles
-Related Field: unified_user_id
+Related Field: clerk_user_id
 ```
 
-**2. unified_users → client_profiles**
+**2. user_profiles → client_profiles**
 ```yaml
 Relationship Type: One-to-Many (O2M)
-Collection: unified_users
+Collection: user_profiles
 Field: client_profile
 Related Collection: client_profiles
-Related Field: unified_user_id
+Related Field: clerk_user_id
 ```
 
 ### **Step 4: Configure Directus Permissions**
 
 #### **A. Public Role Permissions**
 
-**unified_users:**
+**user_profiles:**
 ```yaml
 Read: ✅ (for public profile viewing)
 Create: ❌ (only via API)
@@ -184,7 +184,7 @@ Delete: ❌ (only via API)
 
 #### **B. Authenticated User Permissions**
 
-**unified_users:**
+**user_profiles:**
 ```yaml
 Read: ✅ (own record only)
 Update: ✅ (own record only)
@@ -206,7 +206,7 @@ Update: ✅ (own record only)
 
 #### **A. Collection Display Settings**
 
-**unified_users:**
+**user_profiles:**
 ```yaml
 Display Template: "{{first_name}} {{last_name}} ({{user_type}})"
 Sort Field: created_at
@@ -222,14 +222,14 @@ Sort Direction: desc
 
 **client_profiles:**
 ```yaml
-Display Template: "Client Profile for {{unified_user_id.first_name}} {{unified_user_id.last_name}}"
+Display Template: "Client Profile for {{clerk_user_id.first_name}} {{clerk_user_id.last_name}}"
 Sort Field: created_at
 Sort Direction: desc
 ```
 
 ### **Step 6: Configure Directus Layouts**
 
-#### **A. unified_users Layout**
+#### **A. user_profiles Layout**
 ```yaml
 Tabs:
   - Basic Info: [first_name, last_name, email, phone_number, user_type, status]
@@ -261,26 +261,26 @@ Tabs:
 #### **A. Before Create Hook**
 ```javascript
 // Ensure user_type consistency
-if (collection === 'stylist_profiles' && !payload.unified_user_id) {
-  throw new Error('stylist_profiles must have a unified_user_id');
+if (collection === 'stylist_profiles' && !payload.clerk_user_id) {
+  throw new Error('stylist_profiles must have a clerk_user_id');
 }
 
-if (collection === 'client_profiles' && !payload.unified_user_id) {
-  throw new Error('client_profiles must have a unified_user_id');
+if (collection === 'client_profiles' && !payload.clerk_user_id) {
+  throw new Error('client_profiles must have a clerk_user_id');
 }
 ```
 
 #### **B. After Create Hook**
 ```javascript
-// Update user_type in unified_users when profile is created
+// Update user_type in user_profiles when profile is created
 if (collection === 'stylist_profiles') {
-  await directus.items('unified_users').updateOne(payload.unified_user_id, {
+  await directus.items('user_profiles').updateOne(payload.clerk_user_id, {
     user_type: 'stylist'
   });
 }
 
 if (collection === 'client_profiles') {
-  await directus.items('unified_users').updateOne(payload.unified_user_id, {
+  await directus.items('user_profiles').updateOne(payload.clerk_user_id, {
     user_type: 'client'
   });
 }
@@ -290,7 +290,7 @@ if (collection === 'client_profiles') {
 
 After configuration, you should have:
 
-1. **Clean 1:0..1 relationships** between unified_users and profile tables
+1. **Clean 1:0..1 relationships** between user_profiles and profile tables
 2. **Proper foreign key constraints** in the database
 3. **Intuitive Directus CMS interface** for managing users and profiles
 4. **Consistent data integrity** with proper validation

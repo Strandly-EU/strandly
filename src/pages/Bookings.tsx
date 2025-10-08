@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useAuth } from "@/contexts/FinalAuthContext";
+import { useUnifiedAuth } from "@/contexts/UnifiedAuthContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -127,7 +127,7 @@ const getStatusIcon = (status: string) => {
 };
 
 export default function Bookings() {
-  const { user } = useAuth();
+  const { user } = useUnifiedAuth();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
 

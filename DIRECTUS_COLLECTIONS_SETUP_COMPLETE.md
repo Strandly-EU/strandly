@@ -12,7 +12,7 @@
 
 ## **🎯 COLLECTIONS CREATED**
 
-### **1. unified_users Collection**
+### **1. user_profiles Collection**
 - **Icon:** 👤 person
 - **Description:** Unified users table - single source of truth for all users
 - **Display Template:** `{{first_name}} {{last_name}}`
@@ -38,18 +38,18 @@
 ## **🔧 SETUP COMPONENTS**
 
 ### **✅ Collections Created**
-- ✅ **unified_users** - Single source of truth for all users
+- ✅ **user_profiles** - Single source of truth for all users
 - ✅ **stylist_profiles** - Stylist business data and services
 - ✅ **client_profiles** - Client preferences and booking history
 
 ### **✅ Fields Created**
-- ✅ **unified_users**: 19 fields with proper interfaces and validation
+- ✅ **user_profiles**: 19 fields with proper interfaces and validation
 - ✅ **stylist_profiles**: 11 fields with proper interfaces and validation  
 - ✅ **client_profiles**: 6 fields with proper interfaces and validation
 
 ### **✅ Relationships Created**
-- ✅ **stylist_profiles.user_id** → **unified_users.id**
-- ✅ **client_profiles.user_id** → **unified_users.id**
+- ✅ **stylist_profiles.user_id** → **user_profiles.id**
+- ✅ **client_profiles.user_id** → **user_profiles.id**
 - ✅ **stylist_profiles.profile_id** → **user_profiles.id**
 
 ### **✅ Permissions Created**
@@ -61,7 +61,7 @@
 
 ## **📋 FIELD DETAILS**
 
-### **unified_users Fields:**
+### **user_profiles Fields:**
 ```sql
 id (UUID, Primary Key) - Clerk user ID
 email (String, Required) - User email address
@@ -87,7 +87,7 @@ metadata (JSON) - Additional user metadata
 ### **stylist_profiles Fields:**
 ```sql
 id (Integer, Primary Key) - Primary key
-user_id (UUID, M2O) - Reference to unified_users
+user_id (UUID, M2O) - Reference to user_profiles
 profile_id (UUID, M2O) - Reference to user_profiles
 ratings (Decimal) - Stylist rating (0-5)
 availability (JSON) - Stylist availability schedule
@@ -102,7 +102,7 @@ updated_at (DateTime) - Last update date
 ### **client_profiles Fields:**
 ```sql
 id (Integer, Primary Key) - Primary key
-user_id (UUID, M2O) - Reference to unified_users
+user_id (UUID, M2O) - Reference to user_profiles
 preferences (JSON) - Client preferences and settings
 booking_history (JSON) - Client booking history and statistics
 created_at (DateTime) - Profile creation date
@@ -114,8 +114,8 @@ updated_at (DateTime) - Last update date
 ## **🔗 RELATIONSHIPS ESTABLISHED**
 
 ### **Many-to-One Relationships:**
-- **stylist_profiles.user_id** → **unified_users.id** (Many stylists to one user)
-- **client_profiles.user_id** → **unified_users.id** (Many clients to one user)
+- **stylist_profiles.user_id** → **user_profiles.id** (Many stylists to one user)
+- **client_profiles.user_id** → **user_profiles.id** (Many clients to one user)
 - **stylist_profiles.profile_id** → **user_profiles.id** (Many stylists to one profile)
 
 ### **Relationship Benefits:**
@@ -136,7 +136,7 @@ updated_at (DateTime) - Last update date
 - **App Access:** ✅ true
 
 ### **Permissions Granted:**
-- ✅ **unified_users**: Create, Read, Update, Delete
+- ✅ **user_profiles**: Create, Read, Update, Delete
 - ✅ **stylist_profiles**: Create, Read, Update, Delete
 - ✅ **client_profiles**: Create, Read, Update, Delete
 - ✅ **All fields accessible** (*)

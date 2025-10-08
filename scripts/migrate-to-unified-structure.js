@@ -5,7 +5,7 @@
  * ======================================
  * 
  * This script migrates the fragmented user structure to a unified system:
- * - directus_users, stylists, profiles, users → unified_users, stylist_profiles, client_profiles
+ * - directus_users, stylists, profiles, users → user_profiles, stylist_profiles, client_profiles
  * 
  * Usage: node scripts/migrate-to-unified-structure.js [--dry-run] [--force]
  * 
@@ -151,7 +151,7 @@ const analyzeCurrentData = async () => {
 };
 
 const migrateDirectusUsers = async (dryRun = false) => {
-  log('Migrating directus_users to unified_users...', 'info');
+  log('Migrating directus_users to user_profiles...', 'info');
   
   try {
     const directusUsers = await directus.request(directus.items('directus_users').readByQuery({ limit: -1 }));
@@ -188,7 +188,7 @@ const migrateDirectusUsers = async (dryRun = false) => {
           }
         };
         
-        await directus.request(directus.items('unified_users').createOne(unifiedUserData));
+        await directus.request(directus.items('user_profiles').createOne(unifiedUserData));
         migrationState.stats.usersMigrated++;
         log(`Migrated user: ${user.email}`, 'success');
       } catch (error) {
@@ -315,16 +315,16 @@ const validateMigration = async () => {
   
   try {
     const validation = {
-      unified_users: 0,
+      user_profiles: 0,
       stylist_profiles: 0,
       client_profiles: 0,
       orphaned_stylists: 0,
       orphaned_clients: 0
     };
     
-    // Check unified_users
-    const unifiedUsers = await directus.request(directus.items('unified_users').readByQuery({ limit: -1 }));
-    validation.unified_users = unifiedUsers.data.length;
+    // Check user_profiles
+    const unifiedUsers = await directus.request(directus.items('user_profiles').readByQuery({ limit: -1 }));
+    validation.user_profiles = unifiedUsers.data.length;
     
     // Check stylist_profiles
     const stylistProfiles = await directus.request(directus.items('stylist_profiles').readByQuery({ limit: -1 }));

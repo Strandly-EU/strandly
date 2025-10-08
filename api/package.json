@@ -19,7 +19,8 @@
     "@supabase/supabase-js": "^2.38.4",
     "jsonwebtoken": "^9.0.2",
     "bcrypt": "^5.1.1",
-    "dotenv": "^16.3.1"
+    "dotenv": "^16.3.1",
+    "@clerk/express": "^1.7.0"
   },
   "devDependencies": {
     "nodemon": "^3.0.2",

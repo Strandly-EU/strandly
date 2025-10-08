@@ -5,6 +5,7 @@ export interface SimpleStylistOnboardingData {
   last_name: string;
   phone_number: string;
   location: string;
+  user_type: 'stylist';
   location_details?: {
     address: string;
     city: string;
@@ -45,7 +46,7 @@ export class SimpleSignupService {
         console.log(`🔄 Creating stylist user and profile... (Attempt ${attempt}/${maxRetries})`);
         
         // 1. Create Unified User
-        const unifiedUser = await simpleDirectusApi.createUnifiedUser({
+        const unifiedUser = await simpleDirectusApi.createUserProfile({
           id: clerkUser.id,
           email: clerkUser.primaryEmailAddress?.emailAddress,
           first_name: onboardingData.first_name,
@@ -57,12 +58,12 @@ export class SimpleSignupService {
         });
 
         if (!unifiedUser) {
-          throw new Error('Failed to create unified user.');
+          throw new Error('Failed to create user profile in Directus.');
         }
 
         // 2. Create Stylist Profile
         const stylistProfile = await simpleDirectusApi.createStylistProfile({
-          unified_user_id: unifiedUser.id,
+          clerk_user_id: unifiedUser.id,
           business_name: `${onboardingData.first_name} ${onboardingData.last_name}`,
           stylist_name: `${onboardingData.first_name} ${onboardingData.last_name}`,
           business_address: onboardingData.location_details?.address || onboardingData.location,
@@ -192,7 +193,7 @@ export class SimpleSignupService {
     clientData: {
       first_name: string;
       last_name: string;
-      phone_number: string;
+      phone_number:string;
       hair_type?: string;
       hair_concerns?: string;
       favorite_styles?: string;
@@ -202,7 +203,7 @@ export class SimpleSignupService {
       console.log('🔄 Creating client user and profile...');
       
       // 1. Create Unified User
-      const unifiedUser = await simpleDirectusApi.createUnifiedUser({
+      const unifiedUser = await simpleDirectusApi.createUserProfile({
         id: clerkUser.id,
         email: clerkUser.primaryEmailAddress?.emailAddress,
         first_name: clientData.first_name,
@@ -213,12 +214,12 @@ export class SimpleSignupService {
       });
 
       if (!unifiedUser) {
-        throw new Error('Failed to create unified user.');
+        throw new Error('Failed to create user profile in Directus.');
       }
 
       // 2. Create Client Profile
       const clientProfile = await simpleDirectusApi.createClientProfile({
-        unified_user_id: unifiedUser.id,
+        clerk_user_id: unifiedUser.id,
         preferences: {
           hair_type: clientData.hair_type,
           hair_concerns: clientData.hair_concerns,

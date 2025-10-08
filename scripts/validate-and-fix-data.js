@@ -27,7 +27,7 @@ async function validateAndFixData() {
   console.log('🔍 Starting data validation and fix process...\n');
 
   try {
-    // 1. Check unified_users table
+    // 1. Check user_profiles table
     await validateUnifiedUsers();
     
     // 2. Check stylist_profiles table
@@ -49,15 +49,15 @@ async function validateAndFixData() {
 }
 
 async function validateUnifiedUsers() {
-  console.log('📊 Validating unified_users table...');
+  console.log('📊 Validating user_profiles table...');
   
   try {
-    const users = await directus.request(readItems('unified_users', {
+    const users = await directus.request(readItems('user_profiles', {
       limit: -1
     }));
     
     stats.totalUsers = users.length;
-    console.log(`   Found ${users.length} users in unified_users`);
+    console.log(`   Found ${users.length} users in user_profiles`);
     
     // Check for missing required fields
     for (const user of users) {
@@ -80,7 +80,7 @@ async function validateUnifiedUsers() {
         if (!user.status) updates.status = 'active';
         
         try {
-          await directus.request(updateItem('unified_users', user.id, updates));
+          await directus.request(updateItem('user_profiles', user.id, updates));
           stats.fixedUsers++;
           console.log(`   ✅ Fixed user ${user.id}`);
         } catch (error) {
@@ -91,7 +91,7 @@ async function validateUnifiedUsers() {
     }
     
   } catch (error) {
-    console.error('❌ Failed to validate unified_users:', error);
+    console.error('❌ Failed to validate user_profiles:', error);
     stats.errors++;
   }
 }
@@ -108,20 +108,20 @@ async function validateStylistProfiles() {
     
     // Check for orphaned profiles
     for (const profile of profiles) {
-      if (!profile.unified_user_id) {
-        console.log(`   ⚠️  Orphaned stylist profile ${profile.id} - no unified_user_id`);
+      if (!profile.clerk_user_id) {
+        console.log(`   ⚠️  Orphaned stylist profile ${profile.id} - no clerk_user_id`);
         stats.orphanedRecords++;
         continue;
       }
       
       // Check if referenced user exists
       try {
-        const user = await directus.request(readItems('unified_users', {
-          filter: { id: { _eq: profile.unified_user_id } }
+        const user = await directus.request(readItems('user_profiles', {
+          filter: { id: { _eq: profile.clerk_user_id } }
         }));
         
         if (user.length === 0) {
-          console.log(`   ⚠️  Orphaned stylist profile ${profile.id} - referenced user ${profile.unified_user_id} not found`);
+          console.log(`   ⚠️  Orphaned stylist profile ${profile.id} - referenced user ${profile.clerk_user_id} not found`);
           stats.orphanedRecords++;
         }
       } catch (error) {
@@ -148,20 +148,20 @@ async function validateClientProfiles() {
     
     // Check for orphaned profiles
     for (const profile of profiles) {
-      if (!profile.unified_user_id) {
-        console.log(`   ⚠️  Orphaned client profile ${profile.id} - no unified_user_id`);
+      if (!profile.clerk_user_id) {
+        console.log(`   ⚠️  Orphaned client profile ${profile.id} - no clerk_user_id`);
         stats.orphanedRecords++;
         continue;
       }
       
       // Check if referenced user exists
       try {
-        const user = await directus.request(readItems('unified_users', {
-          filter: { id: { _eq: profile.unified_user_id } }
+        const user = await directus.request(readItems('user_profiles', {
+          filter: { id: { _eq: profile.clerk_user_id } }
         }));
         
         if (user.length === 0) {
-          console.log(`   ⚠️  Orphaned client profile ${profile.id} - referenced user ${profile.unified_user_id} not found`);
+          console.log(`   ⚠️  Orphaned client profile ${profile.id} - referenced user ${profile.clerk_user_id} not found`);
           stats.orphanedRecords++;
         }
       } catch (error) {
@@ -181,7 +181,7 @@ async function fixOrphanedRecords() {
   
   try {
     // Get all users without profiles
-    const users = await directus.request(readItems('unified_users', {
+    const users = await directus.request(readItems('user_profiles', {
       limit: -1
     }));
     
@@ -189,7 +189,7 @@ async function fixOrphanedRecords() {
       // Check if user has stylist profile
       if (user.user_type === 'stylist') {
         const stylistProfiles = await directus.request(readItems('stylist_profiles', {
-          filter: { unified_user_id: { _eq: user.id } }
+          filter: { clerk_user_id: { _eq: user.id } }
         }));
         
         if (stylistProfiles.length === 0) {
@@ -197,7 +197,7 @@ async function fixOrphanedRecords() {
           
           try {
             await directus.request(createItem('stylist_profiles', {
-              unified_user_id: user.id,
+              clerk_user_id: user.id,
               business_name: `${user.first_name} ${user.last_name} Studio`,
               stylist_name: `${user.first_name} ${user.last_name}`,
               business_address: '',
@@ -228,7 +228,7 @@ async function fixOrphanedRecords() {
         }
       } else if (user.user_type === 'client') {
         const clientProfiles = await directus.request(readItems('client_profiles', {
-          filter: { unified_user_id: { _eq: user.id } }
+          filter: { clerk_user_id: { _eq: user.id } }
         }));
         
         if (clientProfiles.length === 0) {
@@ -236,7 +236,7 @@ async function fixOrphanedRecords() {
           
           try {
             await directus.request(createItem('client_profiles', {
-              unified_user_id: user.id,
+              clerk_user_id: user.id,
               preferences: {
                 preferred_services: [],
                 budget_range: 'medium',
@@ -291,3 +291,4 @@ if (require.main === module) {
 }
 
 module.exports = { validateAndFixData };
+

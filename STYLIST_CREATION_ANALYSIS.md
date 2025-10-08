@@ -42,7 +42,7 @@
 #### **`src/lib/simple-directus-api.ts`**
 - **Purpose**: Direct API calls to Directus backend
 - **Key Functions**:
-  - `createUnifiedUser()` - Creates user in `unified_users` collection
+  - `createUnifiedUser()` - Creates user in `user_profiles` collection
   - `createStylistProfile()` - Creates profile in `stylist_profiles` collection
   - `createClientProfile()` - Creates profile in `client_profiles` collection
 - **Data Flow**:
@@ -59,7 +59,7 @@
   - Handles `user.created` events
 - **Data Flow**:
   1. Receives webhook from Clerk when user is created
-  2. Creates unified user in `unified_users` collection
+  2. Creates unified user in `user_profiles` collection
   3. Creates stylist profile in `stylist_profiles` collection
   4. Creates client profile in `client_profiles` collection
 
@@ -88,7 +88,7 @@
    ↓
 5. SimpleSignupService.createStylistUser() called
    ↓
-6. simpleDirectusApi.createUnifiedUser() - Creates in unified_users
+6. simpleDirectusApi.createUnifiedUser() - Creates in user_profiles
    ↓
 7. simpleDirectusApi.createStylistProfile() - Creates in stylist_profiles
    ↓
@@ -102,7 +102,7 @@
    ↓
 2. api/clerk-webhook.js handler() called
    ↓
-3. Creates unified user in unified_users
+3. Creates unified user in user_profiles
    ↓
 4. Creates stylist profile in stylist_profiles
    ↓
@@ -111,7 +111,7 @@
 
 ## **🗂️ Database Collections Used**
 
-### **`unified_users` Collection**
+### **`user_profiles` Collection**
 - **Purpose**: Central user table for all user types
 - **Key Fields**:
   - `id` (UUID) - Primary key, matches Clerk user ID
@@ -127,7 +127,7 @@
 - **Purpose**: Stylist-specific business information
 - **Key Fields**:
   - `id` (UUID) - Primary key
-  - `unified_user_id` (UUID) - Foreign key to unified_users
+  - `clerk_user_id` (UUID) - Foreign key to user_profiles
   - `business_name` - Stylist business name
   - `stylist_name` - Stylist display name
   - `business_address` - Business location
@@ -142,7 +142,7 @@
 - **Purpose**: Client-specific preferences and data
 - **Key Fields**:
   - `id` (UUID) - Primary key
-  - `unified_user_id` (UUID) - Foreign key to unified_users
+  - `clerk_user_id` (UUID) - Foreign key to user_profiles
   - `preferences` - JSON object with client preferences
   - `booking_history` - Array of past bookings
   - `favorite_stylists` - Array of favorite stylist IDs
@@ -188,7 +188,7 @@ static async createStylistUserWithRetry(
 
 ### **simpleDirectusApi.createUnifiedUser()**
 ```typescript
-// Creates user in unified_users collection
+// Creates user in user_profiles collection
 async createUnifiedUser(userData: {
   id: string;
   email: string;
@@ -199,7 +199,7 @@ async createUnifiedUser(userData: {
   status: string;
   bio?: string;
 }): Promise<any> {
-  const response = await fetch(`${DIRECTUS_URL}/items/unified_users`, {
+  const response = await fetch(`${DIRECTUS_URL}/items/user_profiles`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -215,7 +215,7 @@ async createUnifiedUser(userData: {
 ```typescript
 // Creates profile in stylist_profiles collection
 async createStylistProfile(profileData: {
-  unified_user_id: string;
+  clerk_user_id: string;
   business_name: string;
   stylist_name: string;
   business_address: string;
@@ -272,7 +272,7 @@ async createStylistProfile(profileData: {
 3. **Form Data** - From ImagesPage form (cover image, portfolio)
 
 ### **Output Data Destinations**
-1. **unified_users** - Central user record
+1. **user_profiles** - Central user record
 2. **stylist_profiles** - Stylist business information
 3. **client_profiles** - Client preferences (if client)
 
@@ -297,7 +297,7 @@ Clerk User + Preferences → Client Profile Record (if client)
 - `failedSignups` - Queued failed signups for retry
 
 ### **API Endpoints Used**
-- `POST /items/unified_users` - Create unified user
+- `POST /items/user_profiles` - Create unified user
 - `POST /items/stylist_profiles` - Create stylist profile
 - `POST /items/client_profiles` - Create client profile
 
@@ -316,7 +316,7 @@ The stylist creation process involves **5 main files** and **2 primary flows**:
 - `clerk-webhook.js handler()` - Webhook handler
 
 **Database Collections**:
-- `unified_users` - Central user data
+- `user_profiles` - Central user data
 - `stylist_profiles` - Stylist business information  
 - `client_profiles` - Client preferences
 

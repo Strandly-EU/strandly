@@ -54,7 +54,7 @@ export class ClerkDirectusSync {
         updated_at: new Date().toISOString()
       };
 
-      await directusRequest('/items/unified_users', {
+      await directusRequest('/items/user_profiles', {
         method: 'POST',
         body: JSON.stringify(unifiedUser)
       });
@@ -85,7 +85,7 @@ export class ClerkDirectusSync {
       console.log('🔄 Syncing user update from Clerk to Directus...');
       
       // Update unified user
-      await directusRequest(`/items/unified_users/${clerkUser.id}`, {
+      await directusRequest(`/items/user_profiles/${clerkUser.id}`, {
         method: 'PATCH',
         body: JSON.stringify({
           first_name: clerkUser.firstName,
@@ -121,7 +121,7 @@ export class ClerkDirectusSync {
       console.log('🔄 Syncing user deletion from Clerk to Directus...');
       
       // Delete unified user (this will cascade to related profiles)
-      await directusRequest(`/items/unified_users/${clerkUserId}`, {
+      await directusRequest(`/items/user_profiles/${clerkUserId}`, {
         method: 'DELETE'
       });
 
@@ -140,7 +140,7 @@ export class ClerkDirectusSync {
   private static async createStylistProfile(clerkUser: any): Promise<void> {
     try {
       const stylistProfile = {
-        unified_user_id: clerkUser.id,
+        clerk_user_id: clerkUser.id,
         business_name: `${clerkUser.firstName} ${clerkUser.lastName}`,
         stylist_name: `${clerkUser.firstName} ${clerkUser.lastName}`,
         business_address: '',
@@ -176,7 +176,7 @@ export class ClerkDirectusSync {
   private static async createClientProfile(clerkUser: any): Promise<void> {
     try {
       const clientProfile = {
-        unified_user_id: clerkUser.id,
+        clerk_user_id: clerkUser.id,
         preferences: {
           hair_type: '',
           hair_concerns: '',
@@ -210,8 +210,8 @@ export class ClerkDirectusSync {
    */
   private static async updateStylistProfile(clerkUser: any): Promise<void> {
     try {
-      // Find stylist profile by unified_user_id
-      const response = await directusRequest(`/items/stylist_profiles?filter[unified_user_id][_eq]=${clerkUser.id}`);
+      // Find stylist profile by clerk_user_id
+      const response = await directusRequest(`/items/stylist_profiles?filter[clerk_user_id][_eq]=${clerkUser.id}`);
       const profiles = response.data || [];
 
       if (profiles.length > 0) {
@@ -239,8 +239,8 @@ export class ClerkDirectusSync {
    */
   private static async updateClientProfile(clerkUser: any): Promise<void> {
     try {
-      // Find client profile by unified_user_id
-      const response = await directusRequest(`/items/client_profiles?filter[unified_user_id][_eq]=${clerkUser.id}`);
+      // Find client profile by clerk_user_id
+      const response = await directusRequest(`/items/client_profiles?filter[clerk_user_id][_eq]=${clerkUser.id}`);
       const profiles = response.data || [];
 
       if (profiles.length > 0) {
@@ -264,7 +264,7 @@ export class ClerkDirectusSync {
    */
   static async getUserProfile(clerkUserId: string): Promise<any> {
     try {
-      const response = await directusRequest(`/items/unified_users/${clerkUserId}`);
+      const response = await directusRequest(`/items/user_profiles/${clerkUserId}`);
       return response.data;
     } catch (error: any) {
       console.error('❌ Failed to get user profile:', error);
@@ -277,7 +277,7 @@ export class ClerkDirectusSync {
    */
   static async getStylistProfile(clerkUserId: string): Promise<any> {
     try {
-      const response = await directusRequest(`/items/stylist_profiles?filter[unified_user_id][_eq]=${clerkUserId}`);
+      const response = await directusRequest(`/items/stylist_profiles?filter[clerk_user_id][_eq]=${clerkUserId}`);
       const profiles = response.data || [];
       return profiles.length > 0 ? profiles[0] : null;
     } catch (error: any) {
@@ -291,7 +291,7 @@ export class ClerkDirectusSync {
    */
   static async getClientProfile(clerkUserId: string): Promise<any> {
     try {
-      const response = await directusRequest(`/items/client_profiles?filter[unified_user_id][_eq]=${clerkUserId}`);
+      const response = await directusRequest(`/items/client_profiles?filter[clerk_user_id][_eq]=${clerkUserId}`);
       const profiles = response.data || [];
       return profiles.length > 0 ? profiles[0] : null;
     } catch (error: any) {

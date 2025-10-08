@@ -74,7 +74,7 @@ class CompleteSyncTester {
       this.recordTest('Unified User Creation', userResult.success, userResult.error);
       
       // Verify user exists
-      const users = await directus.request(readItems('unified_users', {
+      const users = await directus.request(readItems('user_profiles', {
         filter: { id: { _eq: TEST_USER_ID } }
       }));
       this.recordTest('User Database Verification', users.length === 1, null);
@@ -130,12 +130,12 @@ class CompleteSyncTester {
     try {
       // Test 2.1: Login Tracking
       console.log('  📝 Testing login tracking...');
-      await directus.request(updateItem('unified_users', TEST_USER_ID, {
+      await directus.request(updateItem('user_profiles', TEST_USER_ID, {
         last_login: new Date().toISOString(),
         updated_at: new Date().toISOString()
       }));
       
-      const user = await directus.request(readItems('unified_users', {
+      const user = await directus.request(readItems('user_profiles', {
         filter: { id: { _eq: TEST_USER_ID } }
       }));
       this.recordTest('Login Tracking', user[0].last_login !== null, null);
@@ -157,7 +157,7 @@ class CompleteSyncTester {
       this.recordTest('Profile Update Sync', updateResult.success, updateResult.error);
       
       // Verify updates
-      const updatedUserData = await directus.request(readItems('unified_users', {
+      const updatedUserData = await directus.request(readItems('user_profiles', {
         filter: { id: { _eq: TEST_USER_ID } }
       }));
       this.recordTest('Profile Update Verification', 
@@ -187,7 +187,7 @@ class CompleteSyncTester {
       };
       
       // Create client user
-      await directus.request(createItem('unified_users', {
+      await directus.request(createItem('user_profiles', {
         id: clientUserId,
         email: clientUser.primaryEmailAddress.emailAddress,
         first_name: clientUser.firstName,
@@ -217,7 +217,7 @@ class CompleteSyncTester {
       this.recordTest('Client Profile Creation', clientProfiles.length === 1, null);
       
       // Clean up client
-      await directus.request(updateItem('unified_users', clientUserId, {
+      await directus.request(updateItem('user_profiles', clientUserId, {
         status: 'inactive'
       }));
       
@@ -315,7 +315,7 @@ class CompleteSyncTester {
       
       // Test 5.2: Data Consistency
       console.log('  📝 Testing data consistency...');
-      const users = await directus.request(readItems('unified_users', {
+      const users = await directus.request(readItems('user_profiles', {
         filter: { id: { _eq: TEST_USER_ID } }
       }));
       
@@ -343,7 +343,7 @@ class CompleteSyncTester {
     
     try {
       // Soft delete test user
-      await directus.request(updateItem('unified_users', TEST_USER_ID, {
+      await directus.request(updateItem('user_profiles', TEST_USER_ID, {
         status: 'inactive'
       }));
       

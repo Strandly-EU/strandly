@@ -51,7 +51,7 @@ INSERT INTO directus_roles (id, name, icon, description, parent) VALUES
 **Permissions:**
 
 #### **Own Data Management:**
-- ✅ **unified_users**: Read/Update own profile
+- ✅ **user_profiles**: Read/Update own profile
 - ✅ **stylist_profiles**: Full CRUD on own profile
 - ✅ **stylist_services**: Full CRUD on own services
 - ✅ **stylist_portfolio**: Full CRUD on own portfolio
@@ -86,7 +86,7 @@ INSERT INTO directus_roles (id, name, icon, description, parent) VALUES
 **Permissions:**
 
 #### **Own Data Management:**
-- ✅ **unified_users**: Read/Update own profile
+- ✅ **user_profiles**: Read/Update own profile
 - ✅ **client_profiles**: Full CRUD on own profile
 - ✅ **appointments**: Read own appointments
 - ✅ **appointment_services**: Read own appointment services
@@ -125,7 +125,7 @@ INSERT INTO directus_roles (id, name, icon, description, parent) VALUES
 - ✅ **appointments**: Read all appointments
 
 #### **User Support:**
-- ✅ **unified_users**: Read user profiles
+- ✅ **user_profiles**: Read user profiles
 - ✅ **clients**: Read client profiles
 - ✅ **stylists**: Read stylist profiles
 
@@ -174,7 +174,7 @@ INSERT INTO directus_roles (id, name, icon, description, parent) VALUES
 
 | Collection | Admin | Stylist | Client | Moderator | Public |
 |------------|-------|---------|--------|-----------|--------|
-| **unified_users** | CRUD | R/U (own) | R/U (own) | R | R (limited) |
+| **user_profiles** | CRUD | R/U (own) | R/U (own) | R | R (limited) |
 | **stylist_profiles** | CRUD | CRUD (own) | R | R/U | R (limited) |
 | **client_profiles** | CRUD | R (appointments) | CRUD (own) | R | - |
 | **stylist_services** | CRUD | CRUD (own) | R | R | R |
@@ -189,7 +189,7 @@ INSERT INTO directus_roles (id, name, icon, description, parent) VALUES
 #### **Stylist Role Field Access:**
 ```json
 {
-  "unified_users": {
+  "user_profiles": {
     "fields": ["id", "email", "first_name", "last_name", "phone_number", "avatar", "bio", "location_*"],
     "restrictions": ["password", "admin_notes", "internal_flags"]
   },
@@ -203,7 +203,7 @@ INSERT INTO directus_roles (id, name, icon, description, parent) VALUES
 #### **Client Role Field Access:**
 ```json
 {
-  "unified_users": {
+  "user_profiles": {
     "fields": ["id", "email", "first_name", "last_name", "phone_number", "avatar"],
     "restrictions": ["bio", "location_*", "admin_notes"]
   },
@@ -233,22 +233,22 @@ INSERT INTO directus_roles (id, name, icon, description, parent) VALUES
 ```sql
 -- Administrator permissions (all collections, all actions)
 INSERT INTO directus_permissions (collection, action, permissions, validation, presets, fields) VALUES
-('unified_users', 'create', '{}', '{}', '{}', '*'),
-('unified_users', 'read', '{}', '{}', '{}', '*'),
-('unified_users', 'update', '{}', '{}', '{}', '*'),
-('unified_users', 'delete', '{}', '{}', '{}', '*'),
+('user_profiles', 'create', '{}', '{}', '{}', '*'),
+('user_profiles', 'read', '{}', '{}', '{}', '*'),
+('user_profiles', 'update', '{}', '{}', '{}', '*'),
+('user_profiles', 'delete', '{}', '{}', '{}', '*'),
 -- ... (repeat for all collections)
 
 -- Stylist permissions (own data only)
 INSERT INTO directus_permissions (collection, action, permissions, validation, presets, fields) VALUES
-('unified_users', 'read', '{"user": {"_eq": "$CURRENT_USER"}}', '{}', '{}', 'id,email,first_name,last_name,phone_number,avatar,bio,location_*'),
-('unified_users', 'update', '{"user": {"_eq": "$CURRENT_USER"}}', '{}', '{}', 'first_name,last_name,phone_number,avatar,bio,location_*'),
+('user_profiles', 'read', '{"user": {"_eq": "$CURRENT_USER"}}', '{}', '{}', 'id,email,first_name,last_name,phone_number,avatar,bio,location_*'),
+('user_profiles', 'update', '{"user": {"_eq": "$CURRENT_USER"}}', '{}', '{}', 'first_name,last_name,phone_number,avatar,bio,location_*'),
 -- ... (continue for all stylist permissions)
 
 -- Client permissions (own data + public stylist data)
 INSERT INTO directus_permissions (collection, action, permissions, validation, presets, fields) VALUES
-('unified_users', 'read', '{"user": {"_eq": "$CURRENT_USER"}}', '{}', '{}', 'id,email,first_name,last_name,phone_number,avatar'),
-('unified_users', 'update', '{"user": {"_eq": "$CURRENT_USER"}}', '{}', '{}', 'first_name,last_name,phone_number,avatar'),
+('user_profiles', 'read', '{"user": {"_eq": "$CURRENT_USER"}}', '{}', '{}', 'id,email,first_name,last_name,phone_number,avatar'),
+('user_profiles', 'update', '{"user": {"_eq": "$CURRENT_USER"}}', '{}', '{}', 'first_name,last_name,phone_number,avatar'),
 -- ... (continue for all client permissions)
 
 -- Public permissions (read-only, limited fields)

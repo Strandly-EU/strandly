@@ -29,8 +29,8 @@ node scripts/validate-and-fix-data.js
 
 Expected output:
 ```
-📊 Validating unified_users table...
-   Found X users in unified_users
+📊 Validating user_profiles table...
+   Found X users in user_profiles
 ✅ All data is valid and properly synchronized!
 ```
 
@@ -157,8 +157,8 @@ node scripts/validate-and-fix-data.js
 # Check for missing relationships
 node scripts/validate-and-fix-data.js
 
-# Verify unified_users table exists
-psql -h your-db-host -U your-username -d your-database -c "SELECT COUNT(*) FROM unified_users;"
+# Verify user_profiles table exists
+psql -h your-db-host -U your-username -d your-database -c "SELECT COUNT(*) FROM user_profiles;"
 ```
 
 ### **Debug Commands**
@@ -255,3 +255,4 @@ For issues or questions:
 ---
 
 **🎉 Congratulations! Your Clerk-Directus sync system is now deployed and ready to handle user synchronization reliably.**
+

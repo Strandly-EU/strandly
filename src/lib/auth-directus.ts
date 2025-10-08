@@ -15,6 +15,8 @@ export interface DirectusUser {
   status?: string
   date_created?: string
   last_access?: string
+  phone_number?: string
+  user_type?: 'client' | 'stylist'
 }
 
 export interface DirectusAuthResponse {

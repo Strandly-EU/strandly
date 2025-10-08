@@ -1,7 +1,7 @@
-import { useState, useMemo, useEffect } from 'react';
-import { useAuth } from '@/contexts/FinalAuthContext';
-import { getDirectusAssetUrl } from '@/lib/directus-blog';
-import { Loader2, ArrowLeft, Edit, Upload, Trash2, Star, Briefcase, Clock, PlusCircle, MapPin, Phone, Mail, Facebook, Instagram, Award, CheckCircle, Save, X } from "lucide-react";
+import { useState, useEffect, useRef } from 'react';
+import { useUnifiedAuth } from '@/contexts/UnifiedAuthContext';
+
+import { ArrowLeft, Edit, Upload, Trash2, Briefcase, PlusCircle, Phone, Mail, Instagram, Save, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -14,73 +14,66 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Link } from 'react-router-dom';
 import { UserTypeBanner } from '@/components/ui/UserTypeBanner';
-import { simpleDirectusApi, type StylistWithProfileData } from '@/lib/simple-directus-api';
+import { simpleDirectusApi, type StylistWithProfileData, SimpleService } from '@/lib/simple-directus-api';
+
+const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com';
+const getAssetURL = (id: string | undefined) => id ? `${DIRECTUS_URL}/assets/${id}` : undefined;
+
+type FormData = Partial<StylistWithProfileData['stylist'] & StylistWithProfileData['profile']>;
 
 const StylistSidebar = () => {
-  const { user } = useAuth();
-  const [profile, setProfile] = useState<StylistWithProfileData | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { user, isLoading: isAuthLoading, refetchUser } = useUnifiedAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [formData, setFormData] = useState({
-    business_name: '',
-    business_address: '',
-    business_phone: '',
-    business_email: '',
-    social_instagram: '',
-    social_facebook: '',
-    years_experience: 0,
-    specialties: [] as string[],
-    achievements: [] as string[],
-    bio: ''
-  });
+  const [formData, setFormData] = useState<FormData>({});
 
-  // Fetch stylist profile data
   useEffect(() => {
-    const fetchProfile = async () => {
-      if (!user) return;
-      
-      try {
-        setIsLoading(true);
-        const stylists = await simpleDirectusApi.getStylists();
-        const currentStylist = stylists.find(s => s.stylist.user_id === user.id);
-        setProfile(currentStylist || null);
-      } catch (error) {
-        console.error('Failed to fetch stylist profile:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchProfile();
+    if (user) {
+      setFormData({
+        ...user.stylistProfile,
+        ...user.profile,
+      });
+    }
   }, [user]);
 
   const handleEdit = () => {
-    if (profile) {
+    if (user) {
       setFormData({
-        business_name: profile.stylist.business_name || '',
-        business_address: profile.stylist.business_address || '',
-        business_phone: profile.stylist.business_phone || '',
-        business_email: profile.stylist.business_email || '',
-        social_instagram: profile.stylist.social_instagram || '',
-        social_facebook: profile.stylist.social_facebook || '',
-        years_experience: profile.stylist.years_experience || 0,
-        specialties: profile.stylist.specialties || [],
-        achievements: profile.stylist.achievements || [],
-        bio: profile.stylist.bio || ''
+        ...user.stylistProfile,
+        ...user.profile,
       });
     }
     setIsEditing(true);
   };
 
   const handleSave = async () => {
-    if (!profile || !user) return;
-    
+    if (!user?.stylistProfile || !user?.profile) return;
+
     try {
       setIsSaving(true);
-      // TODO: Implement update API call
-      console.log('Saving profile data:', formData);
-      // For now, just close editing
+      
+      const stylistData: Partial<StylistWithProfileData['stylist']> = {
+        business_name: formData.business_name,
+        bio: formData.bio,
+        social_instagram: formData.social_instagram,
+        social_website: formData.social_website,
+        specialities: formData.specialities,
+        years_experience: formData.years_experience,
+        headline: formData.headline,
+      };
+
+      const userData: Partial<StylistWithProfileData['profile']> = {
+        first_name: formData.first_name,
+        last_name: formData.last_name,
+        phone_number: formData.phone_number,
+      };
+
+      await Promise.all([
+        simpleDirectusApi.updateStylistProfile(user.stylistProfile.id, stylistData),
+        simpleDirectusApi.updateUserProfile(user.profile.id, userData),
+      ]);
+
+      refetchUser?.();
       setIsEditing(false);
     } catch (error) {
       console.error('Failed to save profile:', error);
@@ -93,7 +86,7 @@ const StylistSidebar = () => {
     setIsEditing(false);
   };
 
-  if (isLoading) {
+  if (isAuthLoading) {
     return (
       <Card className="bg-[#d9b994] border-[#6B3F1D]/20 shadow-elegant rounded-2xl p-6 md:p-8">
         <div className="animate-pulse">
@@ -108,6 +101,9 @@ const StylistSidebar = () => {
       </Card>
     );
   }
+
+  const coverImageUrl = getAssetURL(user?.stylistProfile?.cover_image);
+  const avatarUrl = getAssetURL(user?.profile?.avatar);
 
   return (
   <Card className="bg-[#d9b994] border-[#6B3F1D]/20 shadow-elegant rounded-2xl p-6 md:p-8">
@@ -142,11 +138,11 @@ const StylistSidebar = () => {
         <div className="relative">
       <Avatar className="w-28 h-28 md:w-32 md:h-32 border-4 border-white/50 shadow-lg mb-4">
             <AvatarImage 
-              src={profile?.stylist.stylist_profile_picture_url || profile?.profile.profile_picture || user?.avatar} 
-              alt={profile?.stylist.business_name || user?.firstName} 
+              src={coverImageUrl || avatarUrl}
+              alt={user?.stylistProfile?.business_name || user?.firstName} 
             />
         <AvatarFallback className="text-4xl bg-[#e7cfb1] text-foreground">
-              {(profile?.stylist.business_name || user?.firstName)?.charAt(0)}
+              {(user?.stylistProfile?.business_name || user?.firstName)?.charAt(0)}
         </AvatarFallback>
       </Avatar>
           <div className="absolute -bottom-2 -right-2 bg-[#6B3F1D] rounded-full p-1">
@@ -154,45 +150,53 @@ const StylistSidebar = () => {
           </div>
         </div>
       <h1 className="font-display text-3xl md:text-4xl text-foreground mb-1">
-          {profile?.stylist.business_name || 'Your Business'}
+          {user?.stylistProfile?.business_name || 'Your Business'}
       </h1>
         <div className="text-left w-full mt-6 space-y-4">
           {isEditing ? (
             <>
               <div>
+                <Label htmlFor="first_name" className="text-foreground/80 text-sm font-medium">First Name</Label>
+                <Input
+                  id="first_name"
+                  value={formData.first_name}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, first_name: e.target.value }))}
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="last_name" className="text-foreground/80 text-sm font-medium">Last Name</Label>
+                <Input
+                  id="last_name"
+                  value={formData.last_name}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, last_name: e.target.value }))}
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="phone_number" className="text-foreground/80 text-sm font-medium">Phone Number</Label>
+                <Input
+                  id="phone_number"
+                  value={formData.phone_number}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, phone_number: e.target.value }))}
+                  className="mt-1"
+                />
+              </div>
+              <div>
                 <Label htmlFor="business_name" className="text-foreground/80 text-sm font-medium">Business Name</Label>
                 <Input
                   id="business_name"
                   value={formData.business_name}
-                  onChange={(e) => setFormData(prev => ({ ...prev, business_name: e.target.value }))}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, business_name: e.target.value }))}
                   className="mt-1"
                 />
               </div>
               <div>
-                <Label htmlFor="business_address" className="text-foreground/80 text-sm font-medium">Address</Label>
+                <Label htmlFor="headline" className="text-foreground/80 text-sm font-medium">Headline</Label>
                 <Input
-                  id="business_address"
-                  value={formData.business_address}
-                  onChange={(e) => setFormData(prev => ({ ...prev, business_address: e.target.value }))}
-                  className="mt-1"
-                />
-              </div>
-              <div>
-                <Label htmlFor="business_phone" className="text-foreground/80 text-sm font-medium">Phone</Label>
-                <Input
-                  id="business_phone"
-                  value={formData.business_phone}
-                  onChange={(e) => setFormData(prev => ({ ...prev, business_phone: e.target.value }))}
-                  className="mt-1"
-                />
-              </div>
-              <div>
-                <Label htmlFor="business_email" className="text-foreground/80 text-sm font-medium">Email</Label>
-                <Input
-                  id="business_email"
-                  type="email"
-                  value={formData.business_email}
-                  onChange={(e) => setFormData(prev => ({ ...prev, business_email: e.target.value }))}
+                  id="headline"
+                  value={formData.headline}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, headline: e.target.value }))}
                   className="mt-1"
                 />
               </div>
@@ -201,17 +205,54 @@ const StylistSidebar = () => {
                 <Textarea
                   id="bio"
                   value={formData.bio}
-                  onChange={(e) => setFormData(prev => ({ ...prev, bio: e.target.value }))}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, bio: e.target.value }))}
                   className="mt-1"
                   rows={3}
+                />
+              </div>
+              <div>
+                <Label htmlFor="years_experience" className="text-foreground/80 text-sm font-medium">Years of Experience</Label>
+                <Input
+                  id="years_experience"
+                  type="number"
+                  value={formData.years_experience}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, years_experience: parseInt(e.target.value, 10) || 0 }))}
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="specialities" className="text-foreground/80 text-sm font-medium">Specialities (comma-separated)</Label>
+                <Input
+                  id="specialities"
+                  value={formData.specialities?.join(', ')}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, specialities: e.target.value.split(',').map(s => s.trim()) }))}
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="social_instagram" className="text-foreground/80 text-sm font-medium">Instagram</Label>
+                <Input
+                  id="social_instagram"
+                  value={formData.social_instagram}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, social_instagram: e.target.value }))}
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="social_website" className="text-foreground/80 text-sm font-medium">Website</Label>
+                <Input
+                  id="social_website"
+                  value={formData.social_website}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, social_website: e.target.value }))}
+                  className="mt-1"
                 />
               </div>
             </>
           ) : (
             <>
               <div>
-                <h3 className="font-display text-lg text-foreground mb-2">Address</h3>
-                <p className="text-foreground/80 text-sm">{profile?.stylist.business_address || 'Not provided'}</p>
+                <h3 className="font-display text-lg text-foreground mb-2">Headline</h3>
+                <p className="text-foreground/80 text-sm">{user?.stylistProfile?.headline || 'Not provided'}</p>
               </div>
               
               <div>
@@ -219,22 +260,22 @@ const StylistSidebar = () => {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <Phone className="h-4 w-4 text-foreground/80" />
-                    <span className="text-foreground/80 text-sm">{profile?.stylist.business_phone || 'Not provided'}</span>
+                    <span className="text-foreground/80 text-sm">{user?.phone_number || 'Not provided'}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Mail className="h-4 w-4 text-foreground/80" />
-                    <span className="text-foreground/80 text-sm">{profile?.stylist.business_email || 'Not provided'}</span>
+                    <span className="text-foreground/80 text-sm">{user?.email || 'Not provided'}</span>
                   </div>
                   <div className="flex gap-2 mt-2">
-                    {profile?.stylist.social_facebook && (
-                      <div className="w-8 h-8 bg-[#6B3F1D] rounded-full flex items-center justify-center">
-                        <Facebook className="h-4 w-4 text-white" />
-                      </div>
+                    {user?.stylistProfile?.social_website && (
+                      <a href={user.stylistProfile.social_website} target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-[#6B3F1D] rounded-full flex items-center justify-center">
+                        <Briefcase className="h-4 w-4 text-white" />
+                      </a>
                     )}
-                    {profile?.stylist.social_instagram && (
-                      <div className="w-8 h-8 bg-[#6B3F1D] rounded-full flex items-center justify-center">
+                    {user?.stylistProfile?.social_instagram && (
+                      <a href={`https://instagram.com/${user.stylistProfile.social_instagram}`} target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-[#6B3F1D] rounded-full flex items-center justify-center">
                         <Instagram className="h-4 w-4 text-white" />
-                      </div>
+                      </a>
                     )}
                   </div>
                 </div>
@@ -244,34 +285,34 @@ const StylistSidebar = () => {
                 <h3 className="font-display text-lg text-foreground mb-2">Stylist</h3>
                 <div className="flex items-center gap-3">
                   <Avatar className="w-12 h-12">
-                    <AvatarImage src={user?.avatar} alt={user?.firstName} />
+                    <AvatarImage src={avatarUrl} alt={user?.firstName} />
                     <AvatarFallback className="text-sm">{user?.firstName?.charAt(0)}</AvatarFallback>
                   </Avatar>
                   <div>
                     <p className="text-foreground text-sm font-medium">{user?.firstName} {user?.lastName}</p>
-                    <p className="text-foreground/80 text-xs">{profile?.stylist.years_experience || 0}+ years experience</p>
+                    <p className="text-foreground/80 text-xs">{user?.stylistProfile?.years_experience || 0}+ years experience</p>
                   </div>
                 </div>
               </div>
               
-              {profile?.stylist.achievements && profile.stylist.achievements.length > 0 && (
+              {user?.stylistProfile?.specialities && user.stylistProfile.specialities.length > 0 && (
                 <div>
-        <h3 className="font-display text-lg text-foreground mb-2">Achievements</h3>
-        <div className="flex flex-wrap gap-2">
-                    {profile.stylist.achievements.map((achievement, index) => (
+                  <h3 className="font-display text-lg text-foreground mb-2">Specialities</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {user.stylistProfile.specialities.map((specialty: string, index: number) => (
                       <Badge key={index} variant="secondary" className="bg-[#6B3F1D]/10 text-[#6B3F1D]">
-                        {achievement}
+                        {specialty}
                       </Badge>
                     ))}
                   </div>
                 </div>
               )}
               
-              {profile?.stylist.bio && (
+              {user?.stylistProfile?.bio && (
                 <div>
                   <h3 className="font-display text-lg text-foreground mb-2">Bio</h3>
-                  <p className="text-foreground/80 text-sm">{profile.stylist.bio}</p>
-        </div>
+                  <p className="text-foreground/80 text-sm">{user.stylistProfile.bio}</p>
+                </div>
               )}
             </>
           )}
@@ -281,10 +322,16 @@ const StylistSidebar = () => {
 );
 };
 
-const ServicesTab = () => {
-  const [services, setServices] = useState<any[]>([]);
+interface TabPanelProps {
+  stylistId: string;
+}
+
+const ServicesTab = ({ stylistId }: TabPanelProps) => {
+  const [services, setServices] = useState<SimpleService[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isAddingService, setIsAddingService] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [editingService, setEditingService] = useState<any | null>(null);
   const [newService, setNewService] = useState({
     name: '',
     description: '',
@@ -294,27 +341,27 @@ const ServicesTab = () => {
     is_active: true
   });
 
-  // Fetch services data
-  useEffect(() => {
-    const fetchServices = async () => {
-      try {
-        setIsLoading(true);
-        // TODO: Implement services API call
-        setServices([]);
-      } catch (error) {
-        console.error('Failed to fetch services:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+  const fetchServices = async () => {
+    if (!stylistId) return;
+    try {
+      setIsLoading(true);
+      const fetchedServices = await simpleDirectusApi.getServices(stylistId);
+      setServices(fetchedServices);
+    } catch (error) {
+      console.error('Failed to fetch services:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
+  useEffect(() => {
     fetchServices();
-  }, []);
+  }, [stylistId]);
 
   const handleAddService = async () => {
     try {
-      // TODO: Implement create service API call
-      console.log('Adding service:', newService);
+      setIsSaving(true);
+      await simpleDirectusApi.createService({ ...newService, stylist_id: stylistId });
       setNewService({
         name: '',
         description: '',
@@ -324,8 +371,34 @@ const ServicesTab = () => {
         is_active: true
       });
       setIsAddingService(false);
+      fetchServices(); // Refetch services
     } catch (error) {
       console.error('Failed to add service:', error);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleUpdateService = async () => {
+    if (!editingService) return;
+    try {
+      setIsSaving(true);
+      await simpleDirectusApi.updateService(editingService.id, editingService);
+      setEditingService(null);
+      fetchServices(); // Refetch services
+    } catch (error) {
+      console.error('Failed to update service:', error);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDeleteService = async (serviceId: string) => {
+    try {
+      await simpleDirectusApi.deleteService(serviceId);
+      fetchServices(); // Refetch services
+    } catch (error) {
+      console.error('Failed to delete service:', error);
     }
   };
 
@@ -334,19 +407,7 @@ const ServicesTab = () => {
       <div className="space-y-6">
         <div className="animate-pulse">
           <div className="h-8 bg-foreground/20 rounded mb-4"></div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="space-y-4">
-              <div className="h-10 bg-foreground/20 rounded"></div>
-              <div className="space-y-2">
-                <div className="h-6 bg-foreground/20 rounded"></div>
-                <div className="h-6 bg-foreground/20 rounded"></div>
-              </div>
-            </div>
-            <div className="space-y-4">
-              <div className="h-6 bg-foreground/20 rounded"></div>
-              <div className="h-24 bg-foreground/20 rounded"></div>
-            </div>
-          </div>
+          <div className="h-24 bg-foreground/20 rounded"></div>
         </div>
       </div>
     );
@@ -366,213 +427,138 @@ const ServicesTab = () => {
         </Button>
       </div>
       
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Add/Edit Service Forms Here */}
+
+      <div>
+        <h4 className="font-display text-lg text-foreground mb-4">Your Services</h4>
         <div className="space-y-4">
-          {isAddingService && (
-            <Card className="bg-white/60 rounded-2xl p-4">
-              <h4 className="font-display text-lg text-foreground mb-4">Add New Service</h4>
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="service_name" className="text-sm font-medium text-foreground">Service Name</Label>
-                  <Input
-                    id="service_name"
-                    value={newService.name}
-                    onChange={(e) => setNewService(prev => ({ ...prev, name: e.target.value }))}
-                    placeholder="e.g., Knotless Braids"
-                    className="mt-1"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="service_description" className="text-sm font-medium text-foreground">Description</Label>
-                  <Textarea
-                    id="service_description"
-                    value={newService.description}
-                    onChange={(e) => setNewService(prev => ({ ...prev, description: e.target.value }))}
-                    placeholder="Describe your service..."
-                    className="mt-1"
-                    rows={3}
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label htmlFor="service_price" className="text-sm font-medium text-foreground">Price (€)</Label>
-                    <Input
-                      id="service_price"
-                      type="number"
-                      value={newService.price}
-                      onChange={(e) => setNewService(prev => ({ ...prev, price: parseFloat(e.target.value) || 0 }))}
-                      className="mt-1"
-                    />
+          {services && services.length > 0 ? (
+            services.map((service) => (
+              <Card key={service.id} className="bg-white/60 rounded-2xl p-4">
+                <div className="flex justify-between items-start">
+                  <div className="flex-1">
+                    <h5 className="font-display text-lg text-foreground">{service.name}</h5>
+                    <p className="text-sm text-foreground/80">{service.description}</p>
                   </div>
-                  <div>
-                    <Label htmlFor="service_duration" className="text-sm font-medium text-foreground">Duration (hours)</Label>
-                    <Input
-                      id="service_duration"
-                      type="number"
-                      value={newService.duration}
-                      onChange={(e) => setNewService(prev => ({ ...prev, duration: parseFloat(e.target.value) || 0 }))}
-                      className="mt-1"
-                    />
+                  <div className="text-right">
+                    <p className="text-sm font-medium text-foreground">€{service.price}</p>
+                    <p className="text-xs text-foreground/60">{service.duration} hrs</p>
                   </div>
                 </div>
-                <div>
-                  <Label htmlFor="service_category" className="text-sm font-medium text-foreground">Category</Label>
-                  <Select value={newService.category} onValueChange={(value) => setNewService(prev => ({ ...prev, category: value }))}>
-                    <SelectTrigger className="mt-1">
-                      <SelectValue placeholder="Select category" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="braids">Braids & Protective Styles</SelectItem>
-                      <SelectItem value="wigs">Wig & Weave Installation</SelectItem>
-                      <SelectItem value="natural">Natural Hair Care & Styling</SelectItem>
-                      <SelectItem value="locs">Locs</SelectItem>
-                      <SelectItem value="coloring">Coloring & Treatments</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="flex gap-2">
-                  <Button 
-                    onClick={handleAddService}
-                    disabled={createService.isPending}
-                    className="bg-[#6B3F1D] text-white hover:bg-[#6B3F1D]/90"
-                  >
-                    {createService.isPending ? 'Adding...' : 'Add Service'}
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    onClick={() => setIsAddingService(false)}
-                  >
-                    Cancel
-                  </Button>
-                </div>
-              </div>
+              </Card>
+            ))
+          ) : (
+            <Card className="bg-white/60 rounded-2xl p-6 text-center py-8">
+              <Briefcase className="h-12 w-12 text-foreground/40 mx-auto mb-4" />
+              <p className="text-foreground/60">No services added yet</p>
             </Card>
           )}
-        </div>
-        
-        <div>
-          <h4 className="font-display text-lg text-foreground mb-4">Your Services</h4>
-          <div className="space-y-4">
-            {services && services.length > 0 ? (
-              services.map((service) => (
-                <Card key={service.id} className="bg-white/60 rounded-2xl">
-                  <CardContent className="p-4">
-                    <div className="flex justify-between items-start">
-                      <div className="flex-1">
-                        <h5 className="font-display text-lg text-foreground">{service.name}</h5>
-                        <p className="text-sm text-foreground/80">{service.description}</p>
-                        <div className="flex gap-2 mt-2">
-                          <Button 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => {
-                              // TODO: Implement edit functionality
-                            }}
-                          >
-                            Edit
-                          </Button>
-                          <Button 
-                            variant="outline" 
-                            size="sm" 
-                            className="text-red-600"
-                            onClick={() => deleteService.mutate(service.id)}
-                          >
-                            Delete
-                          </Button>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-sm font-medium text-foreground">€{service.price}</p>
-                        <p className="text-xs text-foreground/60">{service.duration} hrs</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))
-            ) : (
-              <Card className="bg-white/60 rounded-2xl">
-                <CardContent className="p-6">
-                  <div className="text-center py-8">
-                    <Briefcase className="h-12 w-12 text-foreground/40 mx-auto mb-4" />
-                    <p className="text-foreground/60">No services added yet</p>
-                    <p className="text-foreground/60 text-sm">Add your first service to get started</p>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </div>
         </div>
       </div>
     </div>
   );
 };
-const BusinessHoursTab = () => (
-  <div className="space-y-6">
-    <h3 className="font-display text-2xl text-foreground">Business Hours</h3>
-    
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <Card className="bg-white/60 rounded-2xl">
-        <CardContent className="p-6">
-          <h4 className="font-display text-lg text-foreground mb-4">Business Hours</h4>
-          <div className="space-y-4">
-            {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].map((day) => (
-              <div key={day} className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <Switch defaultChecked className="data-[state=checked]:bg-[#6B3F1D]" />
-                  <span className="text-sm text-foreground">{day}</span>
-                </div>
+const BusinessHoursTab = ({ stylistId }: TabPanelProps) => {
+  const { user } = useUnifiedAuth(); // user might not be needed here if stylistId is sufficient
+  const [businessHours, setBusinessHours] = useState<any>({});
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const fetchBusinessHours = async () => {
+    if (!stylistId) return;
+    try {
+      setIsLoading(true);
+      // This assumes getStylistById returns the availability
+      const stylist = await simpleDirectusApi.getStylistById(stylistId);
+      if (stylist && stylist.stylist.availability) {
+        setBusinessHours(stylist.stylist.availability);
+      }
+    } catch (error) {
+      console.error('Failed to fetch business hours:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchBusinessHours();
+  }, [stylistId]);
+
+  const handleBusinessHoursChange = (day: string, field: string, value: any) => {
+    setBusinessHours((prev: any) => ({
+      ...prev,
+      [day]: {
+        ...prev[day],
+        [field]: value
+      }
+    }));
+  };
+
+  const handleSaveBusinessHours = async () => {
+    if (!stylistId) return;
+    try {
+      setIsSaving(true);
+      await simpleDirectusApi.updateBusinessHours(stylistId, businessHours);
+    } catch (error) {
+      console.error('Failed to save business hours:', error);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h3 className="font-display text-2xl text-foreground">Business Hours</h3>
+        <Button onClick={handleSaveBusinessHours} disabled={isSaving}>
+          {isSaving ? 'Saving...' : 'Save'}
+        </Button>
+      </div>
+      <Card className="bg-white/60 rounded-2xl p-6">
+        <div className="space-y-4">
+          {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => (
+            <div key={day} className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Switch 
+                  checked={businessHours[day]?.enabled || false} 
+                  onCheckedChange={(checked) => handleBusinessHoursChange(day, 'enabled', checked)}
+                  className="data-[state=checked]:bg-[#6B3F1D]" 
+                />
+                <span className="text-sm text-foreground">{day}</span>
+              </div>
+              {businessHours[day]?.enabled ? (
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-foreground/80">From</span>
-                  <Input value="10:00am" className="w-24 h-8 text-xs" />
+                  <Input 
+                    value={businessHours[day]?.start || ''} 
+                    onChange={(e) => handleBusinessHoursChange(day, 'start', e.target.value)}
+                    className="w-24 h-8 text-xs" 
+                  />
                   <span className="text-sm text-foreground/80">To</span>
-                  <Input value="7:00pm" className="w-24 h-8 text-xs" />
+                  <Input 
+                    value={businessHours[day]?.end || ''} 
+                    onChange={(e) => handleBusinessHoursChange(day, 'end', e.target.value)}
+                    className="w-24 h-8 text-xs" 
+                  />
                 </div>
-              </div>
-            ))}
-            {['Saturday', 'Sunday'].map((day) => (
-              <div key={day} className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <Switch className="data-[state=checked]:bg-[#6B3F1D]" />
-                  <span className="text-sm text-foreground">{day}</span>
-                </div>
+              ) : (
                 <span className="text-sm text-foreground/60">Closed</span>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-      
-      <Card className="bg-white/60 rounded-2xl">
-        <CardContent className="p-6">
-          <h4 className="font-display text-lg text-foreground mb-4">Business Hours</h4>
-          <div className="space-y-2 text-sm">
-            <p className="text-foreground">Monday: 10:00 AM – 7:00 PM</p>
-            <p className="text-foreground">Tuesday: 10:00 AM – 7:00 PM</p>
-            <p className="text-foreground">Wednesday: 10:00 AM – 7:00 PM</p>
-            <p className="text-foreground">Thursday: 10:00 AM – 7:00 PM</p>
-            <p className="text-foreground">Friday: 10:00 AM – 7:00 PM</p>
-            <p className="text-foreground/60">Saturday: Closed</p>
-            <p className="text-foreground/60">Sunday: Closed</p>
-          </div>
-        </CardContent>
+              )}
+            </div>
+          ))}
+        </div>
       </Card>
     </div>
-    
-    <div className="space-y-4">
-      <h4 className="font-display text-lg text-foreground">Outside business hours</h4>
-      <p className="text-sm text-foreground/80">
-        Set your availability for times outside regular business hours. This lets clients request appointments earlier in the morning, later in the evening, or on special days when you're not usually open.
-      </p>
-      <Button variant="outline" className="bg-[#6B3F1D]/10 text-[#6B3F1D] border-[#6B3F1D]/30 hover:bg-[#6B3F1D]/20">
-        Set Up
-      </Button>
-    </div>
-  </div>
-);
+  );
+};
 
-const GalleryImage = ({ src, onRemove }: { src: string, onRemove: () => void }) => (
+const PortfolioImage = ({ src, onRemove }: { src: string, onRemove: () => void }) => (
     <div className="relative group aspect-square">
-        <img src={src} alt="gallery image" className="w-full h-full rounded-lg object-cover" />
+        <img src={src} alt="portfolio image" className="w-full h-full rounded-lg object-cover" />
         <div className="absolute top-2 right-2">
             <Button size="icon" variant="destructive" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity" onClick={onRemove}>
                 <Trash2 className="h-4 w-4" />
@@ -581,53 +567,101 @@ const GalleryImage = ({ src, onRemove }: { src: string, onRemove: () => void }) 
     </div>
 );
 
-const GalleryTab = ({ galleryImages }: { galleryImages: any[] }) => (
-  <div className="space-y-6">
-    <div className="flex justify-between items-center">
-      <h3 className="font-display text-2xl text-foreground">Gallery</h3>
-      <Button variant="outline" className="bg-[#6B3F1D]/10 text-[#6B3F1D] border-[#6B3F1D]/30 hover:bg-[#6B3F1D]/20">
-                <Upload className="mr-2 h-4 w-4" />
-                Upload a photo
-            </Button>
-        </div>
-    
-    <Card className="bg-white/60 rounded-2xl shadow-soft">
-      <CardContent className="p-6">
-        <h4 className="font-display text-lg text-foreground mb-4">Your Gallery</h4>
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-          {galleryImages.length > 0 ? (
-            galleryImages.map((image, index) => (
-          <GalleryImage key={index} src={image} onRemove={() => console.log('remove image')} />
-            ))
-          ) : (
-            <div className="col-span-2 md:col-span-3 text-center py-12">
-              <Upload className="h-12 w-12 text-foreground/40 mx-auto mb-4" />
-              <p className="text-foreground/60">No images uploaded yet</p>
-            </div>
-          )}
+const PortfolioTab = ({ stylistId }: TabPanelProps) => {
+  const [portfolioImages, setPortfolioImages] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const fetchPortfolioImages = async () => {
+    if (!stylistId) return;
+    try {
+      setIsLoading(true);
+      const images = await simpleDirectusApi.getPortfolioImages(stylistId);
+      setPortfolioImages(images);
+    } catch (error) {
+      console.error('Failed to fetch portfolio images:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPortfolioImages();
+  }, [stylistId]);
+
+  const handlePortfolioImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (!stylistId || !event.target.files) return;
+    const file = event.target.files[0];
+    try {
+      await simpleDirectusApi.uploadPortfolioImage(stylistId, file);
+      fetchPortfolioImages();
+    } catch (error) {
+      console.error('Failed to upload image:', error);
+    }
+  };
+
+  const handlePortfolioImageRemove = async (portfolioImageId: number) => {
+    if (!stylistId) return;
+    try {
+      await simpleDirectusApi.unlinkPortfolioImage(stylistId, portfolioImageId);
+      fetchPortfolioImages();
+    } catch (error) {
+      console.error('Failed to delete image:', error);
+    }
+  };
+
+  const handleUploadButtonClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h3 className="font-display text-2xl text-foreground">Portfolio</h3>
+        <Button variant="outline" className="bg-[#6B3F1D]/10 text-[#6B3F1D] border-[#6B3F1D]/30 hover:bg-[#6B3F1D]/20" onClick={handleUploadButtonClick}>
+          <Upload className="mr-2 h-4 w-4" />
+          Upload a photo
+        </Button>
+        <input type="file" ref={fileInputRef} onChange={handlePortfolioImageUpload} className="hidden" accept="image/*" />
       </div>
-    </CardContent>
-  </Card>
-  </div>
-);
+    
+      <Card className="bg-white/60 rounded-2xl shadow-soft">
+        <CardContent className="p-6">
+          <h4 className="font-display text-lg text-foreground mb-4">Your Portfolio</h4>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            {portfolioImages.length > 0 ? (
+              portfolioImages.map((image) => (
+                <PortfolioImage key={image.id} src={image.url} onRemove={() => handlePortfolioImageRemove(image.id)} />
+              ))
+            ) : (
+              <div className="col-span-2 md:col-span-3 text-center py-12">
+                <Upload className="h-12 w-12 text-foreground/40 mx-auto mb-4" />
+                <p className="text-foreground/60">No images uploaded yet</p>
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
 
 export default function EditStylistProfile() {
-  const { user } = useAuth();
-  const [galleryImages, setGalleryImages] = useState<string[]>([]);
+  const { user, isLoading } = useUnifiedAuth();
 
-  // Fetch gallery images
-  useEffect(() => {
-    const fetchGalleryImages = async () => {
-      try {
-        // TODO: Implement gallery images API call
-        setGalleryImages([]);
-      } catch (error) {
-        console.error('Failed to fetch gallery images:', error);
-      }
-    };
+  if (isLoading || !user?.stylistProfile) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <p>Loading Profile...</p>
+      </div>
+    );
+  }
 
-    fetchGalleryImages();
-  }, []);
+  const stylistId = user.stylistProfile.id;
 
   return (
     <div className="bg-[#e7cfb1] min-h-screen text-[#1a0f0a] font-body">
@@ -645,21 +679,21 @@ export default function EditStylistProfile() {
           </aside>
 
           <main className="lg:col-span-2">
-            <Tabs defaultValue="gallery" className="w-full">
+            <Tabs defaultValue="services" className="w-full">
               <TabsList className="bg-transparent p-0 h-auto border-b border-[#6B3F1D]/20 mb-6 w-full justify-start">
                 <TabsTrigger value="services" className="text-lg font-display pb-2 rounded-none data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-foreground mr-6">Services</TabsTrigger>
                 <TabsTrigger value="hours" className="text-lg font-display pb-2 rounded-none data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-foreground mr-6">Business Hours</TabsTrigger>
-                <TabsTrigger value="gallery" className="text-lg font-display pb-2 rounded-none data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-foreground">Gallery</TabsTrigger>
+                <TabsTrigger value="portfolio" className="text-lg font-display pb-2 rounded-none data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-foreground">Portfolio</TabsTrigger>
               </TabsList>
 
               <TabsContent value="services">
-                <ServicesTab />
+                <ServicesTab stylistId={stylistId} />
               </TabsContent>
               <TabsContent value="hours">
-                <BusinessHoursTab />
+                <BusinessHoursTab stylistId={stylistId} />
               </TabsContent>
-              <TabsContent value="gallery">
-                <GalleryTab galleryImages={galleryImages} />
+              <TabsContent value="portfolio">
+                <PortfolioTab stylistId={stylistId} />
               </TabsContent>
             </Tabs>
           </main>

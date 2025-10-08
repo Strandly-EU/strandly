@@ -201,21 +201,21 @@
 			"name": "Directus Collections",
 			"item": [
 				{
-					"name": "unified_users",
+					"name": "user_profiles",
 					"item": [
 						{
-							"name": "List unified_users",
+							"name": "List user_profiles",
 							"request": {
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{baseUrl}}/items/unified_users",
+									"raw": "{{baseUrl}}/items/user_profiles",
 									"host": [
 										"{{baseUrl}}"
 									],
 									"path": [
 										"items",
-										"unified_users"
+										"user_profiles"
 									]
 								}
 							},
@@ -227,13 +227,13 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{baseUrl}}/items/unified_users/1",
+									"raw": "{{baseUrl}}/items/user_profiles/1",
 									"host": [
 										"{{baseUrl}}"
 									],
 									"path": [
 										"items",
-										"unified_users",
+										"user_profiles",
 										"1"
 									]
 								}

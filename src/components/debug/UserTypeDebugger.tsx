@@ -1,5 +1,5 @@
 import { useUser } from "@clerk/clerk-react";
-import { useAuth } from "@/contexts/FinalAuthContext";
+import { useUnifiedAuth } from "@/contexts/UnifiedAuthContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -7,7 +7,7 @@ import { RefreshCw, User, Settings } from "lucide-react";
 
 const UserTypeDebugger = () => {
   const { user: clerkUser, isSignedIn: clerkSignedIn } = useUser();
-  const { user: appUser } = useAuth();
+  const { user: appUser } = useUnifiedAuth();
 
   const handleRefresh = () => {
     window.location.reload();

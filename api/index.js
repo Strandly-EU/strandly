@@ -4,11 +4,13 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const Clerk = require('@clerk/express');
 const { createClient } = require('@supabase/supabase-js');
-const jwt = require('jsonwebtoken');
-const bcrypt = require('bcrypt');
 
 const app = express();
+
+// Initialize Clerk
+
 
 // Trust the first proxy in front of the app (e.g., ngrok, Heroku, Vercel)
 // This is needed for express-rate-limit to work correctly behind a proxy

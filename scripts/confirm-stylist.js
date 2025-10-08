@@ -42,7 +42,7 @@ async function confirmStylist(email) {
   }
 
   try {
-    const users = await directus.request(readItems('unified_users', {
+    const users = await directus.request(readItems('user_profiles', {
       filter: { email: { _eq: email } }
     }));
 

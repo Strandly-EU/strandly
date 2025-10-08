@@ -110,7 +110,7 @@ async function cleanupTestData() {
       try {
         // Delete stylist profiles
         const stylistProfiles = await directus.request(readItems('stylist_profiles', {
-          filter: { unified_user_id: { _eq: userId } }
+          filter: { clerk_user_id: { _eq: userId } }
         }));
         
         for (const profile of stylistProfiles) {
@@ -119,7 +119,7 @@ async function cleanupTestData() {
         
         // Delete client profiles
         const clientProfiles = await directus.request(readItems('client_profiles', {
-          filter: { unified_user_id: { _eq: userId } }
+          filter: { clerk_user_id: { _eq: userId } }
         }));
         
         for (const profile of clientProfiles) {
@@ -127,7 +127,7 @@ async function cleanupTestData() {
         }
         
         // Delete unified users
-        await directus.request(deleteItem('unified_users', userId));
+        await directus.request(deleteItem('user_profiles', userId));
         
         // Delete sync status
         const syncStatuses = await directus.request(readItems('sync_status', {
@@ -161,14 +161,14 @@ async function testClientUserCreation() {
     
     if (result.success) {
       // Verify user was created
-      const user = await directus.request(readItems('unified_users', {
+      const user = await directus.request(readItems('user_profiles', {
         filter: { id: { _eq: clientUser.id } }
       }));
       
       if (user.length > 0) {
         // Verify client profile was created
         const profile = await directus.request(readItems('client_profiles', {
-          filter: { unified_user_id: { _eq: clientUser.id } }
+          filter: { clerk_user_id: { _eq: clientUser.id } }
         }));
         
         if (profile.length > 0) {
@@ -202,14 +202,14 @@ async function testStylistUserCreation() {
     
     if (result.success) {
       // Verify user was created
-      const user = await directus.request(readItems('unified_users', {
+      const user = await directus.request(readItems('user_profiles', {
         filter: { id: { _eq: stylistUser.id } }
       }));
       
       if (user.length > 0) {
         // Verify stylist profile was created
         const profile = await directus.request(readItems('stylist_profiles', {
-          filter: { unified_user_id: { _eq: stylistUser.id } }
+          filter: { clerk_user_id: { _eq: stylistUser.id } }
         }));
         
         if (profile.length > 0) {
@@ -239,7 +239,7 @@ async function testDataValidation() {
   
   try {
     // Test client data
-    const clientUser = await directus.request(readItems('unified_users', {
+    const clientUser = await directus.request(readItems('user_profiles', {
       filter: { id: { _eq: testUsers[0].id } }
     }));
     
@@ -253,12 +253,12 @@ async function testDataValidation() {
       
       // Validate client profile
       const clientProfile = await directus.request(readItems('client_profiles', {
-        filter: { unified_user_id: { _eq: testUsers[0].id } }
+        filter: { clerk_user_id: { _eq: testUsers[0].id } }
       }));
       
       if (clientProfile.length > 0) {
         const profile = clientProfile[0];
-        if (!profile.unified_user_id || !profile.preferences) {
+        if (!profile.clerk_user_id || !profile.preferences) {
           throw new Error('Invalid client profile structure');
         }
       } else {
@@ -269,7 +269,7 @@ async function testDataValidation() {
     }
     
     // Test stylist data
-    const stylistUser = await directus.request(readItems('unified_users', {
+    const stylistUser = await directus.request(readItems('user_profiles', {
       filter: { id: { _eq: testUsers[1].id } }
     }));
     
@@ -283,12 +283,12 @@ async function testDataValidation() {
       
       // Validate stylist profile
       const stylistProfile = await directus.request(readItems('stylist_profiles', {
-        filter: { unified_user_id: { _eq: testUsers[1].id } }
+        filter: { clerk_user_id: { _eq: testUsers[1].id } }
       }));
       
       if (stylistProfile.length > 0) {
         const profile = stylistProfile[0];
-        if (!profile.unified_user_id || !profile.business_name) {
+        if (!profile.clerk_user_id || !profile.business_name) {
           throw new Error('Invalid stylist profile structure');
         }
       } else {
@@ -414,3 +414,4 @@ if (require.main === module) {
 }
 
 module.exports = { runSyncSystemTests };
+

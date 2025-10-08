@@ -16,6 +16,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
 export interface SupabaseUser {
   id: string
   email?: string
+  phone?: string
   user_metadata?: {
     first_name?: string
     last_name?: string

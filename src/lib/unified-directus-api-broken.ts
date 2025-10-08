@@ -3,7 +3,7 @@
  * ==========================
  * 
  * This module provides a unified API client for the new user structure:
- * - unified_users (single source of truth)
+ * - user_profiles (single source of truth)
  * - stylist_profiles (stylist business data)
  * - client_profiles (client data)
  * 
@@ -40,7 +40,7 @@ export interface UnifiedUser {
 
 export interface StylistProfile {
   id: number;
-  user_id: string;               // References unified_users.id
+  user_id: string;               // References user_profiles.id
   business_name?: string;
   business_address?: string;
   business_phone?: string;
@@ -64,7 +64,7 @@ export interface StylistProfile {
 
 export interface ClientProfile {
   id: number;
-  user_id: string;               // References unified_users.id
+  user_id: string;               // References user_profiles.id
   preferences?: {
     phone_number?: string;
     profile_picture?: string;

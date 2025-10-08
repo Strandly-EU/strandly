@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Fix Directus collection configuration for unified_users
+ * Fix Directus collection configuration for user_profiles
  * This addresses the "parentItem[parentRelationField].push is not a function" error
  */
 
@@ -25,7 +25,7 @@ async function fixDirectusCollectionConfig() {
     console.log('🔧 Fixing Directus collection configuration...');
 
     // 1. Check current collection configuration
-    console.log('📋 Checking unified_users collection...');
+    console.log('📋 Checking user_profiles collection...');
     
     // 2. Fix JSONB field configurations
     console.log('🔄 Fixing JSONB field configurations...');
@@ -34,9 +34,9 @@ async function fixDirectusCollectionConfig() {
     // We need to ensure they're properly configured as JSON fields, not relations
     
     const collectionConfig = {
-      collection: 'unified_users',
+      collection: 'user_profiles',
       meta: {
-        collection: 'unified_users',
+        collection: 'user_profiles',
         icon: 'person',
         note: 'Unified user accounts for both clients and stylists',
         display_template: '{{first_name}} {{last_name}}',
@@ -50,7 +50,7 @@ async function fixDirectusCollectionConfig() {
         sort_field: 'created_at'
       },
       schema: {
-        name: 'unified_users'
+        name: 'user_profiles'
       }
     };
 
@@ -70,11 +70,11 @@ async function fixDirectusCollectionConfig() {
         
         // Update field configuration to ensure it's treated as JSON, not a relation
         const fieldConfig = {
-          collection: 'unified_users',
+          collection: 'user_profiles',
           field: fieldName,
           type: 'json',
           meta: {
-            collection: 'unified_users',
+            collection: 'user_profiles',
             field: fieldName,
             special: null, // Remove any special relation configuration
             interface: 'input-code',
@@ -93,7 +93,7 @@ async function fixDirectusCollectionConfig() {
           },
           schema: {
             name: fieldName,
-            table: 'unified_users',
+            table: 'user_profiles',
             data_type: 'jsonb',
             default_value: fieldName.includes('_preferences') || fieldName.includes('_settings') || fieldName === 'metadata' ? '{}' : '[]',
             max_length: null,
@@ -122,7 +122,7 @@ async function fixDirectusCollectionConfig() {
     console.log('');
     console.log('📝 Manual steps required:');
     console.log('1. Go to Directus Admin → Settings → Data Model');
-    console.log('2. Select unified_users collection');
+    console.log('2. Select user_profiles collection');
     console.log('3. For each JSONB field (favorite_stylists, appointment_history, etc.):');
     console.log('   - Set Interface to "Code" or "JSON"');
     console.log('   - Remove any relation configurations');

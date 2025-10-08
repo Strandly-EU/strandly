@@ -87,29 +87,14 @@ async function handleUserCreated(userData) {
 
   try {
     const unifiedUser = await directus.request(createItem('user_profiles', {
-      clerk_user_id: id,
+      id: id,
       email: email,
       first_name: first_name,
       last_name: last_name,
       user_type: userType,
-      // status: 'active',
+      status: 'active',
       created_at: new Date().toISOString(),
       last_login: new Date().toISOString(),
-      // gender: unsafe_metadata?.gender || null,
-      // profile_picture_url: unsafe_metadata?.profile_picture_url || null,
-      // favorite_stylists: [],
-      // appointment_history: [],
-      // product_orders: [],
-      // notification_preferences: {
-      //   email: true,
-      //   sms: false,
-      //   push: true
-      // },
-      // language_preference: 'en',
-      // privacy_settings: {
-      //   profile_visibility: 'public',
-      //   data_sharing: 'limited'
-      // }
     }));
 
     if (userType === 'stylist') {
@@ -149,7 +134,7 @@ async function createStylistProfile(userId, userData) {
 async function createClientProfile(userId, userData) {
   try {
     await directus.request(createItem('client_profiles', {
-      user_id: userId,
+      clerk_user_id: userId,
       preferences: {
         preferred_services: [],
         budget_range: 'medium',
@@ -232,15 +217,25 @@ async function updateStylistProfile(userId, userData) {
   const { first_name, last_name, unsafe_metadata } = userData;
   
   try {
-    await directus.request(updateItem('stylist_profiles', userId, {
-      stylist_name: `${first_name} ${last_name}`,
-      business_name: unsafe_metadata?.business_name,
-      years_experience: unsafe_metadata?.years_experience,
-      experience_description: unsafe_metadata?.experience_description,
-      updated_at: new Date().toISOString()
+    const items = await directus.request(readItems('stylist_profiles', {
+        filter: {
+            clerk_user_id: { _eq: userId }
+        }
     }));
-    
-    console.log(`✅ Stylist profile updated for user: ${userId}`);
+
+    if (items.length > 0) {
+        const profileId = items[0].id;
+        await directus.request(updateItem('stylist_profiles', profileId, {
+          stylist_name: `${first_name} ${last_name}`,
+          business_name: unsafe_metadata?.business_name,
+          years_experience: unsafe_metadata?.years_experience,
+          experience_description: unsafe_metadata?.experience_description,
+          updated_at: new Date().toISOString()
+        }));
+        console.log(`✅ Stylist profile updated for user: ${userId}`);
+    } else {
+        await createStylistProfile(userId, userData);
+    }
   } catch (error) {
     console.error('❌ Stylist profile update failed:', error);
     throw error;
@@ -251,21 +246,29 @@ async function updateClientProfile(userId, userData) {
   const { unsafe_metadata } = userData;
   
   try {
-    await directus.request(createItem('client_profiles', {
-      user_id: userId,
-      preferences: {
-        preferred_services: [],
-        budget_range: 'medium',
-        location_preference: 'nearby'
-      },
-      status: 'active',
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
+    const items = await directus.request(readItems('client_profiles', {
+        filter: {
+            clerk_user_id: { _eq: userId }
+        }
     }));
-    
-    console.log(`✅ Client profile created for user: ${userId}`);
+
+    if (items.length > 0) {
+        const profileId = items[0].id;
+        await directus.request(updateItem('client_profiles', profileId, {
+          preferences: {
+            preferred_services: [],
+            budget_range: 'medium',
+            location_preference: 'nearby'
+          },
+          status: 'active',
+          updated_at: new Date().toISOString()
+        }));
+        console.log(`✅ Client profile updated for user: ${userId}`);
+    } else {
+        await createClientProfile(userId, userData);
+    }
   } catch (error) {
-    console.error('❌ Client profile creation failed:', error);
+    console.error('❌ Client profile update failed:', error);
     throw error;
   }
 }

@@ -26,7 +26,7 @@ The Directus token is valid but lacks **write permissions** for the collections.
 
 3. **Set Permissions for Each Collection:**
 
-   **For `unified_users` collection:**
+   **For `user_profiles` collection:**
    - ✅ **Read**: Allow
    - ✅ **Create**: Allow  
    - ✅ **Update**: Allow
@@ -125,15 +125,15 @@ node test-directus-api.js
 3. Check Directus admin for new records
 
 ### **3. Verify Collections**
-- `unified_users` should show new users
+- `user_profiles` should show new users
 - `stylist_profiles` should show new profiles
 - `client_profiles` should show new profiles
 
 ## 🎯 **Expected Results After Fix**
 
 ### **API Responses:**
-- ✅ `GET /items/unified_users` → 200 (with data)
-- ✅ `POST /items/unified_users` → 201 (created)
+- ✅ `GET /items/user_profiles` → 200 (with data)
+- ✅ `POST /items/user_profiles` → 201 (created)
 - ✅ `POST /items/stylist_profiles` → 201 (created)
 
 ### **Application Behavior:**

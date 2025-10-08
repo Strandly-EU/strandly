@@ -36,8 +36,8 @@ async function migrateExistingData() {
     
     console.log(`Found ${existingProfiles.length} existing profiles`);
 
-    // Step 3: Migrate stylists to unified_users
-    console.log('🔄 Step 3: Migrating stylists to unified_users...');
+    // Step 3: Migrate stylists to user_profiles
+    console.log('🔄 Step 3: Migrating stylists to user_profiles...');
     for (const stylist of existingStylists) {
       try {
         // Find corresponding profile
@@ -74,12 +74,12 @@ async function migrateExistingData() {
           }
         };
 
-        const unifiedUser = await directus.request(createItem('unified_users', unifiedUserData));
+        const unifiedUser = await directus.request(createItem('user_profiles', unifiedUserData));
         console.log(`✅ Created unified user: ${unifiedUser.id}`);
 
         // Create stylist profile
         const stylistProfileData = {
-          unified_user_id: unifiedUser.id,
+          clerk_user_id: unifiedUser.id,
           business_name: stylist.business_name || `${stylist.first_name} ${stylist.last_name} Studio`,
           stylist_name: `${stylist.first_name} ${stylist.last_name}`,
           business_address: stylist.business_address || '',
@@ -114,8 +114,8 @@ async function migrateExistingData() {
       }
     }
 
-    // Step 4: Migrate profiles (clients) to unified_users
-    console.log('🔄 Step 4: Migrating profiles to unified_users...');
+    // Step 4: Migrate profiles (clients) to user_profiles
+    console.log('🔄 Step 4: Migrating profiles to user_profiles...');
     for (const profile of existingProfiles) {
       try {
         // Skip if already migrated as stylist
@@ -145,12 +145,12 @@ async function migrateExistingData() {
           }
         };
 
-        const unifiedUser = await directus.request(createItem('unified_users', unifiedUserData));
+        const unifiedUser = await directus.request(createItem('user_profiles', unifiedUserData));
         console.log(`✅ Created unified user: ${unifiedUser.id}`);
 
         // Create client profile
         const clientProfileData = {
-          unified_user_id: unifiedUser.id,
+          clerk_user_id: unifiedUser.id,
           preferences: {
             hair_type: profile.hair_type || '',
             hair_concerns: profile.hair_concerns || [],
@@ -191,3 +191,4 @@ async function migrateExistingData() {
 
 // Run migration
 migrateExistingData();
+

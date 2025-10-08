@@ -46,7 +46,7 @@ async function fixDirectusPermissions() {
     };
 
     console.log('Creating test user with admin token...');
-    const userResponse = await fetch(`${DIRECTUS_URL}/items/unified_users`, {
+    const userResponse = await fetch(`${DIRECTUS_URL}/items/user_profiles`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${adminToken}`,
@@ -65,7 +65,7 @@ async function fixDirectusPermissions() {
       // Step 3: Create stylist profile
       console.log('\n3. Creating stylist profile...');
       const profileData = {
-        unified_user_id: testUserId,
+        clerk_user_id: testUserId,
         business_name: 'Admin Test Business',
         stylist_name: 'Admin Test Stylist',
         business_address: '123 Admin Street',

@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/contexts/FinalAuthContext';
+import { useUnifiedAuth } from '@/contexts/UnifiedAuthContext';
 import { hybridAuth } from '@/lib/auth-hybrid';
 import { FullScreenLoader } from '@/components/ui/FullScreenLoader';
 import { GoogleSignupFlow } from '@/components/auth/GoogleSignupFlow';
 
 const AuthCallback = () => {
   const navigate = useNavigate();
-  const { signInWithGoogleIdToken, createGoogleUser } = useAuth();
+  const { signInWithGoogleIdToken, createGoogleUser } = useUnifiedAuth();
   const [isNewUser, setIsNewUser] = useState(false);
   const [userInfo, setUserInfo] = useState<{
     email: string;

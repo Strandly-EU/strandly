@@ -2,7 +2,7 @@ import { createDirectus, rest, staticToken, readItems, createItem, updateItem, d
 
 // Define schema types for our collections
 interface Schema {
-  unified_users: any;
+  user_profiles: any;
   stylist_profiles: any;
   client_profiles: any;
   client_favorites: any;
@@ -194,7 +194,7 @@ export const unifiedUsersApi = {
         };
       }
 
-      const response = await readItems(directus, 'unified_users', query);
+      const response = await readItems(directus, 'user_profiles', query);
       return response || [];
     } catch (error) {
       handleApiError(error, 'getUsers');
@@ -209,7 +209,7 @@ export const unifiedUsersApi = {
     try {
       logApiCall('getUser', { userId });
 
-      const response = await readItems(directus, 'unified_users', {
+      const response = await readItems(directus, 'user_profiles', {
         filter: { id: { _eq: userId } },
         limit: 1
       });
@@ -228,7 +228,7 @@ export const unifiedUsersApi = {
     try {
       logApiCall('createUser', { email: userData.email, user_type: userData.user_type });
       
-      const response = await createItem(directus, 'unified_users', userData);
+      const response = await createItem(directus, 'user_profiles', userData);
       return response;
     } catch (error) {
       handleApiError(error, 'createUser');
@@ -243,7 +243,7 @@ export const unifiedUsersApi = {
     try {
       logApiCall('updateUser', { userId, fields: Object.keys(userData) });
       
-      const response = await updateItem(directus, 'unified_users', userId, userData);
+      const response = await updateItem(directus, 'user_profiles', userId, userData);
       return response;
     } catch (error) {
       handleApiError(error, 'updateUser');
@@ -258,7 +258,7 @@ export const unifiedUsersApi = {
     try {
       logApiCall('deleteUser', { userId });
       
-      await deleteItem(directus, 'unified_users', userId);
+      await deleteItem(directus, 'user_profiles', userId);
     } catch (error) {
       handleApiError(error, 'deleteUser');
       throw error;

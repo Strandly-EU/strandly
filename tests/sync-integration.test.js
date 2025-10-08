@@ -54,7 +54,7 @@ describe('Complete Sync Integration Tests', () => {
         console.log('✅ Unified user creation successful');
         
         // Verify user exists in database
-        const users = await directus.request(readItems('unified_users', {
+        const users = await directus.request(readItems('user_profiles', {
           filter: { id: { _eq: TEST_USER_ID } }
         }));
         
@@ -157,13 +157,13 @@ describe('Complete Sync Integration Tests', () => {
         };
         
         // Update last login time
-        await directus.request(updateItem('unified_users', TEST_USER_ID, {
+        await directus.request(updateItem('user_profiles', TEST_USER_ID, {
           last_login: new Date().toISOString(),
           updated_at: new Date().toISOString()
         }));
         
         // Verify last login was updated
-        const user = await directus.request(readItems('unified_users', {
+        const user = await directus.request(readItems('user_profiles', {
           filter: { id: { _eq: TEST_USER_ID } }
         }));
         
@@ -197,7 +197,7 @@ describe('Complete Sync Integration Tests', () => {
         console.log('✅ Profile update sync successful');
         
         // Verify updates in database
-        const user = await directus.request(readItems('unified_users', {
+        const user = await directus.request(readItems('user_profiles', {
           filter: { id: { _eq: TEST_USER_ID } }
         }));
         
@@ -229,7 +229,7 @@ describe('Complete Sync Integration Tests', () => {
         };
         
         // Create client user
-        await directus.request(createItem('unified_users', {
+        await directus.request(createItem('user_profiles', {
           id: clientUserId,
           email: clientUser.primaryEmailAddress.emailAddress,
           first_name: clientUser.firstName,
@@ -263,7 +263,7 @@ describe('Complete Sync Integration Tests', () => {
         console.log('✅ Client profile creation successful');
         
         // Clean up client test data
-        await directus.request(updateItem('unified_users', clientUserId, {
+        await directus.request(updateItem('user_profiles', clientUserId, {
           status: 'inactive'
         }));
         
@@ -458,7 +458,7 @@ describe('Complete Sync Integration Tests', () => {
       
       try {
         // Check unified user exists
-        const users = await directus.request(readItems('unified_users', {
+        const users = await directus.request(readItems('user_profiles', {
           filter: { id: { _eq: TEST_USER_ID } }
         }));
         
@@ -491,7 +491,7 @@ describe('Complete Sync Integration Tests', () => {
   async function cleanupTestData() {
     try {
       // Clean up test user data
-      await directus.request(updateItem('unified_users', TEST_USER_ID, {
+      await directus.request(updateItem('user_profiles', TEST_USER_ID, {
         status: 'inactive'
       }));
       

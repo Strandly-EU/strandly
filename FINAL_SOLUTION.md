@@ -28,7 +28,7 @@ Your stylist profiles are not being created because the **Directus token has rea
 2. **Find**: Your token `hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN`
 3. **Click**: "Edit" or "Configure"
 4. **Set Permissions** for each collection:
-   - `unified_users`: ✅ Read, ✅ Create, ✅ Update
+   - `user_profiles`: ✅ Read, ✅ Create, ✅ Update
    - `stylist_profiles`: ✅ Read, ✅ Create, ✅ Update
    - `client_profiles`: ✅ Read, ✅ Create, ✅ Update
 
@@ -79,8 +79,8 @@ node test-directus-api.js
 ## 🎯 **Expected Results After Fix**
 
 ### **API Responses:**
-- ✅ `GET /items/unified_users` → 200 (with data)
-- ✅ `POST /items/unified_users` → 201 (created)
+- ✅ `GET /items/user_profiles` → 200 (with data)
+- ✅ `POST /items/user_profiles` → 201 (created)
 - ✅ `POST /items/stylist_profiles` → 201 (created)
 
 ### **Application Behavior:**

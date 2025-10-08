@@ -8,11 +8,11 @@
 -- =====================================================
 
 -- =====================================================
--- STEP 1: MIGRATE DIRECTUS_USERS TO UNIFIED_USERS
+-- STEP 1: MIGRATE DIRECTUS_USERS TO user_profiles
 -- =====================================================
 
--- Migrate directus_users data to unified_users
-INSERT INTO unified_users (
+-- Migrate directus_users data to user_profiles
+INSERT INTO user_profiles (
   id, email, first_name, last_name, phone_number, avatar,
   user_type, status, bio, location_address, location_city, 
   location_country, location_latitude, location_longitude,
@@ -131,7 +131,7 @@ SELECT
 FROM profiles p
 WHERE p.user_id IS NOT NULL
   AND p.user_id::uuid IN (
-    SELECT id FROM unified_users WHERE user_type = 'client'
+    SELECT id FROM user_profiles WHERE user_type = 'client'
   )
 ON CONFLICT (user_id) DO UPDATE SET
   preferences = EXCLUDED.preferences,
@@ -143,7 +143,7 @@ ON CONFLICT (user_id) DO UPDATE SET
 -- =====================================================
 
 -- Update user_type to 'stylist' for users who have stylist profiles
-UPDATE unified_users 
+UPDATE user_profiles 
 SET user_type = 'stylist',
     updated_at = NOW()
 WHERE id IN (
@@ -157,13 +157,13 @@ WHERE id IN (
 -- Remove stylist profiles without valid user references
 DELETE FROM stylist_profiles 
 WHERE user_id NOT IN (
-  SELECT id FROM unified_users
+  SELECT id FROM user_profiles
 );
 
 -- Remove client profiles without valid user references
 DELETE FROM client_profiles 
 WHERE user_id NOT IN (
-  SELECT id FROM unified_users
+  SELECT id FROM user_profiles
 );
 
 -- =====================================================
@@ -175,14 +175,14 @@ INSERT INTO client_profiles (user_id, preferences, booking_history)
 SELECT 
   u.id,
   jsonb_build_object(
-    'migrated_from', 'unified_users',
+    'migrated_from', 'user_profiles',
     'created_during_migration', true
   ) as preferences,
   jsonb_build_object(
     'total_bookings', 0,
-    'migrated_from', 'unified_users'
+    'migrated_from', 'user_profiles'
   ) as booking_history
-FROM unified_users u
+FROM user_profiles u
 WHERE u.user_type = 'client'
   AND u.id NOT IN (
     SELECT user_id FROM client_profiles
@@ -194,12 +194,12 @@ WHERE u.user_type = 'client'
 
 -- Check migration results
 SELECT 
-  'unified_users' as table_name,
+  'user_profiles' as table_name,
   COUNT(*) as total_records,
   COUNT(CASE WHEN user_type = 'stylist' THEN 1 END) as stylists,
   COUNT(CASE WHEN user_type = 'client' THEN 1 END) as clients,
   COUNT(CASE WHEN metadata->>'migrated_from' = 'directus_users' THEN 1 END) as migrated_from_directus
-FROM unified_users
+FROM user_profiles
 UNION ALL
 SELECT 
   'stylist_profiles' as table_name,
@@ -235,7 +235,7 @@ CREATE TABLE IF NOT EXISTS migration_audit_log (
 -- Log migration steps
 INSERT INTO migration_audit_log (migration_name, step_name, records_affected, success) VALUES
 ('002-data-migration', 'migrate-directus-users', 
- (SELECT COUNT(*) FROM unified_users WHERE metadata->>'migrated_from' = 'directus_users'), 
+ (SELECT COUNT(*) FROM user_profiles WHERE metadata->>'migrated_from' = 'directus_users'), 
  true),
 ('002-data-migration', 'migrate-stylists', 
  (SELECT COUNT(*) FROM stylist_profiles), 
@@ -253,27 +253,27 @@ SELECT
   'orphaned_stylist_profiles' as issue,
   COUNT(*) as count
 FROM stylist_profiles sp
-LEFT JOIN unified_users u ON sp.user_id = u.id
+LEFT JOIN user_profiles u ON sp.user_id = u.id
 WHERE u.id IS NULL
 UNION ALL
 SELECT 
   'orphaned_client_profiles' as issue,
   COUNT(*) as count
 FROM client_profiles cp
-LEFT JOIN unified_users u ON cp.user_id = u.id
+LEFT JOIN user_profiles u ON cp.user_id = u.id
 WHERE u.id IS NULL
 UNION ALL
 SELECT 
   'missing_stylist_profiles' as issue,
   COUNT(*) as count
-FROM unified_users u
+FROM user_profiles u
 LEFT JOIN stylist_profiles sp ON u.id = sp.user_id
 WHERE u.user_type = 'stylist' AND sp.user_id IS NULL
 UNION ALL
 SELECT 
   'missing_client_profiles' as issue,
   COUNT(*) as count
-FROM unified_users u
+FROM user_profiles u
 LEFT JOIN client_profiles cp ON u.id = cp.user_id
 WHERE u.user_type = 'client' AND cp.user_id IS NULL;
 
@@ -282,7 +282,7 @@ WHERE u.user_type = 'client' AND cp.user_id IS NULL;
 -- =====================================================
 
 -- Update table statistics
-ANALYZE unified_users;
+ANALYZE user_profiles;
 ANALYZE stylist_profiles;
 ANALYZE client_profiles;
 
@@ -306,8 +306,8 @@ ON CONFLICT (name) DO NOTHING;
 -- Final data summary
 SELECT 
   'MIGRATION SUMMARY' as summary,
-  (SELECT COUNT(*) FROM unified_users) as total_users,
+  (SELECT COUNT(*) FROM user_profiles) as total_users,
   (SELECT COUNT(*) FROM stylist_profiles) as total_stylists,
   (SELECT COUNT(*) FROM client_profiles) as total_clients,
-  (SELECT COUNT(*) FROM unified_users WHERE user_type = 'stylist') as stylist_users,
-  (SELECT COUNT(*) FROM unified_users WHERE user_type = 'client') as client_users;
+  (SELECT COUNT(*) FROM user_profiles WHERE user_type = 'stylist') as stylist_users,
+  (SELECT COUNT(*) FROM user_profiles WHERE user_type = 'client') as client_users;

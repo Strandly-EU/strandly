@@ -2,39 +2,27 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Scissors, Menu, X, User } from "lucide-react";
-import { SignedIn, SignedOut, UserButton, useUser } from "@clerk/clerk-react";
+import { SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
+import { useUnifiedAuth } from "@/contexts/UnifiedAuthContext";
+import { UserTypeBanner } from '@/components/ui/UserTypeBanner';
 
 export const Header = () => {
   const navigate = useNavigate();
-  const { user } = useUser();
+  const { user } = useUnifiedAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
   // Memoize userType to prevent unnecessary re-renders
   const userType = useMemo(() => {
-    const detectedUserType = user?.publicMetadata?.userType as string | undefined;
-    console.log('🔍 Header - User Type Detection:');
-    console.log('  - User object:', user);
-    console.log('  - Public metadata:', user?.publicMetadata);
-    console.log('  - Detected userType:', detectedUserType);
-    console.log('  - User ID:', user?.id);
-    return detectedUserType;
-  }, [user?.publicMetadata?.userType, user]);
+    return user?.user_type;
+  }, [user?.user_type]);
 
-  // Memoize profileLink to prevent unnecessary re-renders
   const profileLink = useMemo(() => {
-    console.log('🔗 Header - Profile Link Generation:');
-    console.log('  - userType:', userType);
-    console.log('  - userType type:', typeof userType);
-    console.log('  - userType === "stylist":', userType === "stylist");
-    
     // If userType is explicitly "stylist", go to stylist profile
     if (userType === "stylist") {
-      console.log('✅ Profile link generated: /edit-stylist-profile for stylist user');
       return "/edit-stylist-profile";
     }
     
     // For all other cases (client, undefined, null), go to client profile
-    console.log('✅ Profile link generated: /edit-client-profile for userType:', userType);
     return "/edit-client-profile";
   }, [userType]);
 
@@ -43,20 +31,11 @@ export const Header = () => {
     e.preventDefault();
     e.stopPropagation();
     
-    console.log('✂️ Scissors button clicked!');
-    console.log('User type:', userType);
-    console.log('Profile link:', profileLink);
-    console.log('User object:', user);
-    console.log('User publicMetadata:', user?.publicMetadata);
-    
     try {
       if (!profileLink) {
         console.error('❌ No profile link available');
         return;
       }
-      
-      console.log('🚀 Navigating to:', profileLink);
-      console.log('🔍 Current user type from metadata:', user?.publicMetadata?.userType);
       
       // Add a small delay to ensure the navigation happens
       setTimeout(() => {
@@ -91,37 +70,39 @@ export const Header = () => {
           {/* Desktop Auth Section */}
           <div className="hidden md:flex items-center space-x-4">
             <SignedIn>
-              {userType && (
-                <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#e7cfb1] border border-[#6B3F1D]/30 shadow-sm">
-                  {userType === 'stylist' ? (
-                    <Scissors className="h-4 w-4 text-[#6B3F1D]" />
-                  ) : (
-                    <User className="h-4 w-4 text-[#6B3F1D]" />
-                  )}
-                  <span className="text-sm font-medium text-[#6B3F1D] capitalize">
-                    {userType}
-                  </span>
-                </div>
-              )}
-              
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                onClick={handleScissorsClick}
-                className="hover:bg-[#6B3F1D]/10 hover:text-[#6B3F1D] transition-colors cursor-pointer relative z-10"
-                title={`Edit ${userType || 'user'} profile`}
-                data-testid="scissors-profile-button"
-                style={{ 
-                  minWidth: '48px', 
-                  minHeight: '48px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}
-              >
-                <Scissors className="h-5 w-5 pointer-events-none" />
-              </Button>
-              <UserButton afterSignOutUrl="/" userProfileUrl={profileLink} userProfileMode="navigation" />
+              <div className="flex items-center gap-2">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={handleScissorsClick}
+                  className="hover:bg-[#6B3F1D]/10 hover:text-[#6B3F1D] transition-colors cursor-pointer relative z-10"
+                  title={`Edit ${userType || 'user'} profile`}
+                  data-testid="scissors-profile-button"
+                  style={{ 
+                    minWidth: '48px', 
+                    minHeight: '48px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                >
+                  <Scissors className="h-5 w-5 pointer-events-none" />
+                </Button>
+                {userType && <UserTypeBanner userType={userType} />}
+                {userType && (
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#e7cfb1] border border-[#6B3F1D]/30 shadow-sm">
+                    {userType === 'stylist' ? (
+                      <Scissors className="h-4 w-4 text-[#6B3F1D]" />
+                    ) : (
+                      <User className="h-4 w-4 text-[#6B3F1D]" />
+                    )}
+                    <span className="text-sm font-medium text-[#6B3F1D] capitalize">
+                      {userType}
+                    </span>
+                  </div>
+                )}
+                <UserButton afterSignOutUrl="/" userProfileUrl={profileLink} userProfileMode="navigation" />
+              </div>
             </SignedIn>
             <SignedOut>
               <Button asChild>
@@ -180,6 +161,17 @@ export const Header = () => {
               {/* Mobile Auth Section */}
               <div className="pt-4 border-t border-border">
                 <SignedIn>
+                  <div className="flex items-center gap-2 mb-4">
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={handleScissorsClick}
+                      className="flex items-center space-x-2 hover:bg-[#6B3F1D]/10 hover:text-[#6B3F1D] transition-colors"
+                    >
+                      <Scissors className="h-4 w-4" />
+                    </Button>
+                    {userType && <UserTypeBanner userType={userType} />}
+                  </div>
                   {userType && (
                     <div className="mb-4">
                       <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#e7cfb1] border border-[#6B3F1D]/30 shadow-sm">
@@ -194,7 +186,6 @@ export const Header = () => {
                       </div>
                     </div>
                   )}
-                  
                   <div className="flex items-center justify-between">
                     <Button 
                       variant="ghost" 
