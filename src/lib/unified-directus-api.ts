@@ -137,6 +137,13 @@ export interface ClientWithUser {
 // Error handling
 const handleApiError = (error: any, operation: string) => {
   console.error(`❌ ${operation} failed:`, error);
+  // Extra debug
+  if (error?.response) {
+    console.error(`[${operation}] response`, {
+      status: error.response.status,
+      statusText: error.response.statusText
+    });
+  }
 
   // Check for authentication errors
   if (error?.message?.includes('Invalid user credentials') || error?.response?.status === 401) {
@@ -315,7 +322,9 @@ export const stylistProfilesApi = {
       }
 
       const response = await readItems(directus, 'stylist_profiles', query);
-      return response || [];
+      const profiles = Array.isArray(response) ? response : (response?.data || []);
+      console.debug('[getStylistProfiles] query/result', { query, count: Array.isArray(profiles) ? profiles.length : 0 });
+      return Array.isArray(profiles) ? profiles : [];
     } catch (error) {
       console.error('❌ getStylistProfiles failed:', error);
       return [];
@@ -329,8 +338,18 @@ export const stylistProfilesApi = {
     try {
       logApiCall('getStylistProfile', { userId });
 
+      // Accept multiple identifier types to improve robustness during migration:
+      // - user_profiles.id (stored in stylist_profiles.user_id)
+      // - stylist_profiles.id (direct stylist profile id)
+      // - clerk_user_id (string that may equal user_profiles.id)
       const response = await readItems(directus, 'stylist_profiles', {
-        filter: { user_id: { _eq: userId } },
+        filter: {
+          _or: [
+            { user_id: { _eq: userId } },
+            { id: { _eq: userId } },
+            { clerk_user_id: { _eq: userId } }
+          ]
+        },
         limit: 1
       });
 
@@ -397,7 +416,16 @@ export const stylistProfilesApi = {
         return null;
       }
 
-      const user = await unifiedUsersApi.getUser(userId);
+      // Resolve the canonical user id
+      const resolvedUserId = (profile as any).user_id
+        || (profile as any).userId
+        || (typeof (profile as any).clerk_user_id === 'string' ? (profile as any).clerk_user_id : undefined)
+        || userId;
+
+      // eslint-disable-next-line no-console
+      console.debug('[unifiedDirectusApi.getStylistWithUser] resolved ids', { paramUserId: userId, profileUserId: (profile as any).user_id, clerk_user_id: (profile as any).clerk_user_id, resolvedUserId });
+
+      const user = await unifiedUsersApi.getUser(String(resolvedUserId));
       if (!user) {
         return null;
       }
@@ -547,7 +575,7 @@ export const searchApi = {
       // Get user data for each stylist
       const stylistsWithUsers: StylistWithUser[] = [];
 
-      if (stylistProfiles) {
+      if (Array.isArray(stylistProfiles)) {
         for (const profile of stylistProfiles) {
           try {
             const user = await unifiedUsersApi.getUser(profile.user_id);
@@ -561,6 +589,8 @@ export const searchApi = {
             console.warn(`Failed to get user for stylist ${profile.user_id}:`, error);
           }
         }
+      } else {
+        console.warn('[searchStylists] stylistProfiles was not an array', { stylistProfiles });
       }
 
       return stylistsWithUsers;

@@ -1,0 +1,746 @@
+{
+  "info": {
+    "_postman_id": "YOUR_POSTMAN_COLLECTION_ID",
+    "name": "Strandly Directus API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "User Profiles",
+      "item": [
+        {
+          "name": "Create User Profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{DIRECTUS_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+"raw": "{\n  \"clerk_user_id\": \"user_test_clerk_id_123\",\n  \"email\": \"test.user@example.com\",\n  \"first_name\": \"Test\",\n  \"last_name\": \"User\",\n  \"phone_number\": \"+1234567890\",\n  \"user_type\": \"stylist\",\n  \"status\": \"active\",\n  \"bio\": \"A test user profile.\"\n}"
+            },
+            "url": {
+              "raw": "{{DIRECTUS_URL}}/items/user_profiles",
+              "host": [
+                "{{DIRECTUS_URL}}"
+              ],
+              "path": [
+                "items",
+                "user_profiles"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update User Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{DIRECTUS_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone_number\": \"+1122334455\"\n}"
+            },
+            "url": {
+              "raw": "{{DIRECTUS_URL}}/items/user_profiles/{{userId}}",
+              "host": [
+                "{{DIRECTUS_URL}}"
+              ],
+              "path": [
+                "items",
+                "user_profiles",
+                "{{userId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Stylist Profiles",
+      "item": [
+        {
+          "name": "Get All Stylists",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{DIRECTUS_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{DIRECTUS_URL}}/items/stylist_profiles?fields=*,user_id.*",
+              "host": [
+                "{{DIRECTUS_URL}}"
+              ],
+              "path": [
+                "items",
+                "stylist_profiles"
+              ],
+              "query": [
+                {
+                  "key": "fields",
+                  "value": "*,user_id.*"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Stylist By ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{DIRECTUS_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{DIRECTUS_URL}}/items/stylist_profiles/{{stylistId}}?fields=*,user_id.*,cover_image,portfolio.directus_files_id",
+              "host": [
+                "{{DIRECTUS_URL}}"
+              ],
+              "path": [
+                "items",
+                "stylist_profiles",
+                "{{stylistId}}"
+              ],
+              "query": [
+                {
+                  "key": "fields",
+                  "value": "*,user_id.*,cover_image,portfolio.directus_files_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Featured Stylists",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{DIRECTUS_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{DIRECTUS_URL}}/items/stylist_profiles?filter[ratings][_gte]=4&limit={{limit}}",
+              "host": [
+                "{{DIRECTUS_URL}}"
+              ],
+              "path": [
+                "items",
+                "stylist_profiles"
+              ],
+              "query": [
+                {
+                  "key": "filter[ratings][_gte]",
+                  "value": "4"
+                },
+                {
+                  "key": "limit",
+                  "value": "{{limit}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search Stylists",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{DIRECTUS_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{DIRECTUS_URL}}/items/stylist_profiles?filter[_or][0][business_name][_icontains]={{query}}&filter[_or][1][stylist_name][_icontains]={{query}}&filter[_or][2][bio][_icontains]={{query}}&filter[business_address][_icontains]={{location}}&limit={{limit}}",
+              "host": [
+                "{{DIRECTUS_URL}}"
+              ],
+              "path": [
+                "items",
+                "stylist_profiles"
+              ],
+              "query": [
+                {
+                  "key": "filter[_or][0][business_name][_icontains]",
+                  "value": "{{query}}"
+                },
+                {
+                  "key": "filter[_or][1][stylist_name][_icontains]",
+                  "value": "{{query}}"
+                }
+                ,
+                {
+                  "key": "filter[_or][2][bio][_icontains]",
+                  "value": "{{query}}"
+                },
+                {
+                  "key": "filter[business_address][_icontains]",
+                  "value": "{{location}}"
+                },
+                {
+                  "key": "limit",
+                  "value": "{{limit}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Stylist Profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{DIRECTUS_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{
+  "user_id": {{userId}}, 
+  "business_name": "Test Salon",
+  "headline": "Expert Stylist",
+  "bio": "Experienced stylist specializing in Afro hair.",
+  "specialities": ["Braids", "Twists"],
+  "years_experience": 5,
+  "social_instagram": "test_stylist",
+  "social_website": "https://test.com",
+  "ratings": 5,
+  "status": "active"
+}"
+            },
+            "url": {
+              "raw": "{{DIRECTUS_URL}}/items/stylist_profiles",
+              "host": [
+                "{{DIRECTUS_URL}}"
+              ],
+              "path": [
+                "items",
+                "stylist_profiles"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Stylist Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{DIRECTUS_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{
+  "business_name": "Updated Salon Name",
+  "headline": "Master Stylist"
+}"
+            },
+            "url": {
+              "raw": "{{DIRECTUS_URL}}/items/stylist_profiles/{{profileId}}",
+              "host": [
+                "{{DIRECTUS_URL}}"
+              ],
+              "path": [
+                "items",
+                "stylist_profiles",
+                "{{profileId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Business Hours",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{DIRECTUS_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{
+  "availability": {
+    "monday": { "start": "09:00", "end": "17:00", "enabled": true },
+    "tuesday": { "start": "09:00", "end": "17:00", "enabled": true }
+  }
+}"
+            },
+            "url": {
+              "raw": "{{DIRECTUS_URL}}/items/stylist_profiles/{{stylistId}}",
+              "host": [
+                "{{DIRECTUS_URL}}"
+              ],
+              "path": [
+                "items",
+                "stylist_profiles",
+                "{{stylistId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Client Profiles",
+      "item": [
+        {
+          "name": "Create Client Profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{DIRECTUS_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{
+  "user_id": {{userId}},
+  "preferences": {
+    "hair_type": "4C",
+    "hair_concerns": ["Dryness"],
+    "favorite_styles": ["Bantu Knots"]
+  }
+}"
+            },
+            "url": {
+              "raw": "{{DIRECTUS_URL}}/items/client_profiles",
+              "host": [
+                "{{DIRECTUS_URL}}"
+              ],
+              "path": [
+                "items",
+                "client_profiles"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Services",
+      "item": [
+        {
+          "name": "Get Services for Stylist",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{DIRECTUS_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{DIRECTUS_URL}}/items/stylist_profiles/{{stylistId}}?fields=services.services_id.*",
+              "host": [
+                "{{DIRECTUS_URL}}"
+              ],
+              "path": [
+                "items",
+                "stylist_profiles",
+                "{{stylistId}}"
+              ],
+              "query": [
+                {
+                  "key": "fields",
+                  "value": "services.services_id.*"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Service",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{DIRECTUS_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{
+  "name": "New Test Service",
+  "description": "A service for testing.",
+  "price": 100.00,
+  "duration": 60,
+  "category": "braids",
+  "is_active": true,
+  "stylist": {{stylistId}}
+}"
+            },
+            "url": {
+              "raw": "{{DIRECTUS_URL}}/items/services",
+              "host": [
+                "{{DIRECTUS_URL}}"
+              ],
+              "path": [
+                "items",
+                "services"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Service",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{DIRECTUS_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{
+  "price": 120.00
+}"
+            },
+            "url": {
+              "raw": "{{DIRECTUS_URL}}/items/services/{{serviceId}}",
+              "host": [
+                "{{DIRECTUS_URL}}"
+              ],
+              "path": [
+                "items",
+                "services",
+                "{{serviceId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Service",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{DIRECTUS_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{DIRECTUS_URL}}/items/services/{{serviceId}}",
+              "host": [
+                "{{DIRECTUS_URL}}"
+              ],
+              "path": [
+                "items",
+                "services",
+                "{{serviceId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "item": [
+        {
+          "name": "Get Reviews for Stylist",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{DIRECTUS_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{DIRECTUS_URL}}/items/reviews?filter[stylist][_eq]={{stylistId}}",
+              "host": [
+                "{{DIRECTUS_URL}}"
+              ],
+              "path": [
+                "items",
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "filter[stylist][_eq]",
+                  "value": "{{stylistId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Portfolio",
+      "item": [
+        {
+          "name": "Get Portfolio Images for Stylist",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{DIRECTUS_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{DIRECTUS_URL}}/items/stylist_profiles/{{stylistId}}?fields=portfolio.*,portfolio.directus_files_id.id",
+              "host": [
+                "{{DIRECTUS_URL}}"
+              ],
+              "path": [
+                "items",
+                "stylist_profiles",
+                "{{stylistId}}"
+              ],
+              "query": [
+                {
+                  "key": "fields",
+                  "value": "portfolio.*,portfolio.directus_files_id.id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Upload Portfolio Image (Step 1: Upload File)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{DIRECTUS_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "/path/to/your/image.jpg"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{DIRECTUS_URL}}/files",
+              "host": [
+                "{{DIRECTUS_URL}}"
+              ],
+              "path": [
+                "files"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Upload Portfolio Image (Step 2: Link to Stylist)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{DIRECTUS_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{
+  "portfolio": {
+    "create": [
+      {
+        "directus_files_id": "{{fileId}}"
+      }
+    ]
+  }
+}"
+            },
+            "url": {
+              "raw": "{{DIRECTUS_URL}}/items/stylist_profiles/{{stylistId}}",
+              "host": [
+                "{{DIRECTUS_URL}}"
+              ],
+              "path": [
+                "items",
+                "stylist_profiles",
+                "{{stylistId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unlink Portfolio Image",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{DIRECTUS_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{
+  "portfolio": {
+    "delete": ["{{portfolioImageId}}"]
+  }
+}"
+            },
+            "url": {
+              "raw": "{{DIRECTUS_URL}}/items/stylist_profiles/{{stylistId}}",
+              "host": [
+                "{{DIRECTUS_URL}}"
+              ],
+              "path": [
+                "items",
+                "stylist_profiles",
+                "{{stylistId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "DIRECTUS_URL",
+      "value": "https://strandly.onrender.com",
+      "type": "string"
+    },
+    {
+      "key": "DIRECTUS_TOKEN",
+      "value": "hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "35",
+      "type": "string",
+      "description": "Example: ID of a user from user_profiles"
+    },
+    {
+      "key": "stylistId",
+      "value": "21",
+      "type": "string",
+      "description": "Example: ID of a stylist from stylist_profiles"
+    },
+    {
+      "key": "serviceId",
+      "value": "1",
+      "type": "string",
+      "description": "Example: ID of a service"
+    },
+    {
+      "key": "fileId",
+      "value": "YOUR_UPLOADED_FILE_ID",
+      "type": "string",
+      "description": "ID of a file uploaded to Directus (from Upload File response)"
+    },
+    {
+      "key": "portfolioImageId",
+      "value": "YOUR_PORTFOLIO_JUNCTION_ID",
+      "type": "string",
+      "description": "ID of the junction record in the portfolio relationship (from Get Portfolio Images response)"
+    },
+    {
+      "key": "limit",
+      "value": "6",
+      "type": "string",
+      "description": "Limit for featured stylists or search results"
+    },
+    {
+      "key": "query",
+      "value": "braids",
+      "type": "string",
+      "description": "Search query for stylists"
+    },
+    {
+      "key": "location",
+      "value": "London",
+      "type": "string",
+      "description": "Location query for stylists"
+    }
+  ]
+}

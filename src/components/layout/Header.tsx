@@ -69,40 +69,39 @@ export const Header = () => {
 
           {/* Desktop Auth Section */}
           <div className="hidden md:flex items-center space-x-4">
+    
             <SignedIn>
-              <div className="flex items-center gap-2">
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  onClick={handleScissorsClick}
-                  className="hover:bg-[#6B3F1D]/10 hover:text-[#6B3F1D] transition-colors cursor-pointer relative z-10"
-                  title={`Edit ${userType || 'user'} profile`}
-                  data-testid="scissors-profile-button"
-                  style={{ 
-                    minWidth: '48px', 
-                    minHeight: '48px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}
-                >
-                  <Scissors className="h-5 w-5 pointer-events-none" />
-                </Button>
-                {userType && <UserTypeBanner userType={userType} />}
-                {userType && (
-                  <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#e7cfb1] border border-[#6B3F1D]/30 shadow-sm">
-                    {userType === 'stylist' ? (
-                      <Scissors className="h-4 w-4 text-[#6B3F1D]" />
-                    ) : (
-                      <User className="h-4 w-4 text-[#6B3F1D]" />
-                    )}
-                    <span className="text-sm font-medium text-[#6B3F1D] capitalize">
-                      {userType}
-                    </span>
-                  </div>
-                )}
-                <UserButton afterSignOutUrl="/" userProfileUrl={profileLink} userProfileMode="navigation" />
-              </div>
+              {userType && (
+                <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#e7cfb1] border border-[#6B3F1D]/30 shadow-sm">
+                  {userType === 'stylist' ? (
+                    <Scissors className="h-4 w-4 text-[#6B3F1D]" />
+                  ) : (
+                    <User className="h-4 w-4 text-[#6B3F1D]" />
+                  )}
+                  <span className="text-sm font-medium text-[#6B3F1D] capitalize">
+                    {userType}
+                  </span>
+                </div>
+              )}
+              
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                onClick={handleScissorsClick}
+                className="hover:bg-[#6B3F1D]/10 hover:text-[#6B3F1D] transition-colors cursor-pointer relative z-10"
+                title={`Edit ${userType || 'user'} profile`}
+                data-testid="scissors-profile-button"
+                style={{ 
+                  minWidth: '48px', 
+                  minHeight: '48px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                <Scissors className="h-5 w-5 pointer-events-none" />
+              </Button>
+              <UserButton afterSignOutUrl="/" userProfileUrl={profileLink} userProfileMode="navigation" />
             </SignedIn>
             <SignedOut>
               <Button asChild>
@@ -161,17 +160,6 @@ export const Header = () => {
               {/* Mobile Auth Section */}
               <div className="pt-4 border-t border-border">
                 <SignedIn>
-                  <div className="flex items-center gap-2 mb-4">
-                    <Button 
-                      variant="ghost" 
-                      size="sm"
-                      onClick={handleScissorsClick}
-                      className="flex items-center space-x-2 hover:bg-[#6B3F1D]/10 hover:text-[#6B3F1D] transition-colors"
-                    >
-                      <Scissors className="h-4 w-4" />
-                    </Button>
-                    {userType && <UserTypeBanner userType={userType} />}
-                  </div>
                   {userType && (
                     <div className="mb-4">
                       <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#e7cfb1] border border-[#6B3F1D]/30 shadow-sm">
@@ -186,6 +174,7 @@ export const Header = () => {
                       </div>
                     </div>
                   )}
+                  
                   <div className="flex items-center justify-between">
                     <Button 
                       variant="ghost" 

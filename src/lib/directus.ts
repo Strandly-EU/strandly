@@ -79,7 +79,8 @@ export const directusApi = {
   async fetchStylist(id: string): Promise<PwaStylist | undefined> {
     console.log(`🔄 Migrating fetchStylist(${id}) to unified API...`);
     try {
-      const stylist = await unifiedDirectusApi.stylists.getStylistWithUser(id);
+      // Accept multiple identifier types; unified API handles resolution
+      const stylist = await unifiedDirectusApi.stylists.getStylistWithUser(String(id));
       if (stylist) {
         console.log(`✅ Fetched stylist ${id} from unified API`);
         return stylist;

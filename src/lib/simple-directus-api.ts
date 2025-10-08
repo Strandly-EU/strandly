@@ -82,6 +82,18 @@ console.log('🔧 Simple Directus Config:', {
 // Helper function to make API calls
 async function directusRequest(endpoint: string, options: RequestInit = {}) {
   const url = `${DIRECTUS_URL}${endpoint}`;
+  // Debug outgoing request (mask token)
+  // eslint-disable-next-line no-console
+  console.debug('[simpleDirectusApi] request', {
+    url,
+    method: options.method || 'GET',
+    headers: {
+      ...(options.headers || {}),
+      Authorization: DIRECTUS_TOKEN ? `Bearer ${DIRECTUS_TOKEN.substring(0, 6)}…` : 'MISSING'
+    },
+    body: options.body && typeof options.body === 'string' ? options.body.slice(0, 200) : undefined
+  });
+
   const response = await fetch(url, {
     ...options,
     headers: {
@@ -92,8 +104,17 @@ async function directusRequest(endpoint: string, options: RequestInit = {}) {
   });
 
   if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(`Directus API error: ${response.status} - ${errorData.errors?.[0]?.message || response.statusText}`);
+    const text = await response.text().catch(() => '');
+    let parsed: any = {};
+    try { parsed = text ? JSON.parse(text) : {}; } catch {}
+    // eslint-disable-next-line no-console
+    console.error('[simpleDirectusApi] response error', {
+      url,
+      status: response.status,
+      statusText: response.statusText,
+      body: text?.slice(0, 500)
+    });
+    throw new Error(`Directus API error: ${response.status} - ${parsed.errors?.[0]?.message || response.statusText}`);
   }
 
   return response.json();

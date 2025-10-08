@@ -62,19 +62,22 @@ export const ClerkUserMetadataUpdater = ({ children }: { children: React.ReactNo
       // Update user type if we determined it
       if (userType) {
         try {
-          console.log(`🔧 Setting user type to: ${userType} based on route/data analysis`);
+          // eslint-disable-next-line no-console
+          console.debug('[ClerkUserMetadataUpdater] Setting userType', { userType, path: location.pathname });
           await user.update({
             unsafeMetadata: {
               ...user.unsafeMetadata,
               userType: userType
             }
           });
-          console.log(`✅ Successfully set user type to: ${userType}`);
+          // eslint-disable-next-line no-console
+          console.debug('[ClerkUserMetadataUpdater] userType set successfully');
         } catch (error) {
           console.error('❌ Error setting user type:', error);
         }
       } else {
-        console.log('⚠️ Could not determine user type. User may need to complete onboarding.');
+        // eslint-disable-next-line no-console
+        console.debug('[ClerkUserMetadataUpdater] Could not determine user type');
       }
     };
 

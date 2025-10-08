@@ -82,9 +82,12 @@ const SSOCallback = () => {
   };
 
   const handleGoToProfile = () => {
-    if (user?.unsafeMetadata?.userType === 'stylist') {
+    const derivedType = user?.unsafeMetadata?.userType as 'stylist' | 'client' | undefined;
+    // eslint-disable-next-line no-console
+    console.debug('[SSOCallback] Go to Profile decision', { unsafeMetadata: user?.unsafeMetadata, derivedType });
+    if (derivedType === 'stylist') {
       navigate('/edit-stylist-profile', { replace: true });
-    } else if (user?.unsafeMetadata?.userType === 'client') {
+    } else if (derivedType === 'client') {
       navigate('/edit-client-profile', { replace: true });
     } else {
       navigate('/', { replace: true });
