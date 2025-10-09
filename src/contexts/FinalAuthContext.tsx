@@ -675,7 +675,7 @@ console.log(`  - Collection: user_profiles`);
     try {
       const stylistProfileData = {
         clerk_user_id: userId,
-        business_name: `${clerkUser.firstName} ${clerkUser.lastName} Studio`,
+        business_name: `${clerkUser.firstName} ${clerkUser.lastName}`,
         stylist_name: `${clerkUser.firstName} ${clerkUser.lastName}`,
         business_address: '',
         business_phone: '',
@@ -738,18 +738,18 @@ console.log(`  - Collection: user_profiles`);
 
   const value: AuthContextType = {
     user,
-    isLoading,
-    isAuthenticated: !!user,
     login,
-    register,
     logout,
+    register,
+    isLoading,
     updateUser,
     refreshUser,
     forgotPassword,
     resetPassword,
     signInWithGoogle,
-    signInWithGoogleIdToken,
     createGoogleUser,
+    isAuthenticated: !!user,
+    signInWithGoogleIdToken,
   };
 
   return (

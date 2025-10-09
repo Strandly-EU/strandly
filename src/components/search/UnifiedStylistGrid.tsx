@@ -74,7 +74,7 @@ export const UnifiedStylistGrid = ({
     const { stylist, profile } = stylistWithProfile;
     
     return {
-      id: parseInt(stylist.id) || Math.random(),
+      id: stylist.id,
       name: stylist.business_name || stylist.stylist_name || `${profile.first_name || ''} ${profile.last_name || ''}`.trim(),
       first_name: profile.first_name,
       last_name: profile.last_name,

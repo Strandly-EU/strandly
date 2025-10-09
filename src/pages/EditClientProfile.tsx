@@ -11,13 +11,10 @@ import { ArrowLeft, Edit, Star, Heart, MapPin, Calendar, Save, X } from "lucide-
 import { useUnifiedAuth } from '@/contexts/UnifiedAuthContext';
 import { Link } from 'react-router-dom';
 import { UserTypeBanner } from '@/components/ui/UserTypeBanner';
-
-import { getDirectusAssetUrl } from '@/lib/directus-blog';
+import { simpleDirectusApi } from '@/lib/simple-directus-api';
 
 const ClientSidebar = () => {
-  const { user } = useUnifiedAuth();
-  const [profile, setProfile] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { user, isLoading, refetchUser } = useUnifiedAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -32,57 +29,42 @@ const ClientSidebar = () => {
     location: ''
   });
 
-  // Fetch client profile data
   useEffect(() => {
-    const fetchProfile = async () => {
-      if (!user) return;
-      
-      try {
-        setIsLoading(true);
-        // TODO: Implement client profile API call
-        // For now, use user data as fallback
-        setProfile({
-          first_name: user.firstName || '',
-          last_name: user.lastName || '',
-          email: user.email || '',
-          phone_number: user.phone_number|| '',
-          bio: '',
-          gender: '',
-          location: ''
-        });
-      } catch (error) {
-        console.error('Failed to fetch client profile:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchProfile();
+    if (user?.profile) {
+      setFormData({
+        first_name: user.profile.first_name || '',
+        last_name: user.profile.last_name || '',
+        email: user.email || '',
+        phone_number: user.profile.phone_number || '',
+        bio: user.profile.bio || '',
+        gender: (user.profile as any).gender || '',
+        location: (user.profile as any).location || ''
+      });
+    }
   }, [user]);
 
   const handleEdit = () => {
-    if (profile) {
+    if (user?.profile) {
       setFormData({
-        first_name: profile.first_name || '',
-        last_name: profile.last_name || '',
-        email: profile.email || user?.email || '',
-        phone_number: profile.phone_number || '',
-        bio: profile.bio || '',
-        gender: profile.gender || '',
-        location: profile.location || ''
+        first_name: user.profile.first_name || '',
+        last_name: user.profile.last_name || '',
+        email: user.email || '',
+        phone_number: user.profile.phone_number || '',
+        bio: user.profile.bio || '',
+        gender: (user.profile as any).gender || '',
+        location: (user.profile as any).location || ''
       });
     }
     setIsEditing(true);
   };
 
   const handleSave = async () => {
-    if (!profile || !user) return;
+    if (!user?.profile) return;
     
     try {
       setIsSaving(true);
-      // TODO: Implement update API call
-      console.log('Saving client profile data:', formData);
-      // For now, just close editing
+      await simpleDirectusApi.updateUserProfile(user.profile.id, formData);
+      refetchUser();
       setIsEditing(false);
     } catch (error) {
       console.error('Failed to save client profile:', error);
@@ -144,11 +126,11 @@ const ClientSidebar = () => {
         <div className="relative">
           <Avatar className="w-28 h-28 md:w-32 md:h-32 border-4 border-white/50 shadow-lg mb-4">
             <AvatarImage 
-              src={profile?.profile_picture ? getDirectusAssetUrl(profile.profile_picture) : user?.avatar} 
-              alt={profile?.first_name || user?.firstName} 
+              src={user?.avatar} 
+              alt={user?.firstName} 
             />
             <AvatarFallback className="text-4xl bg-[#e7cfb1] text-foreground">
-              {(profile?.first_name || user?.firstName)?.charAt(0)}
+              {user?.firstName?.charAt(0)}
             </AvatarFallback>
           </Avatar>
           <div className="absolute -bottom-2 -right-2 bg-[#6B3F1D] rounded-full p-1">
@@ -156,7 +138,7 @@ const ClientSidebar = () => {
           </div>
         </div>
         <h1 className="font-display text-3xl md:text-4xl text-foreground mb-1">
-          {profile?.first_name || user?.firstName} {profile?.last_name || user?.lastName}
+          {user?.firstName} {user?.lastName}
         </h1>
         <div className="text-left w-full mt-6 space-y-3">
           {isEditing ? (
@@ -236,34 +218,34 @@ const ClientSidebar = () => {
             <>
               <div>
                 <p className="text-foreground/80 text-sm font-medium">First Name</p>
-                <p className="text-foreground text-sm">{profile?.first_name || user?.firstName}</p>
+                <p className="text-foreground text-sm">{user?.firstName}</p>
               </div>
               <div>
                 <p className="text-foreground/80 text-sm font-medium">Last Name</p>
-                <p className="text-foreground text-sm">{profile?.last_name || user?.lastName}</p>
+                <p className="text-foreground text-sm">{user?.lastName}</p>
               </div>
               <div>
                 <p className="text-foreground/80 text-sm font-medium">Email</p>
-                <p className="text-foreground text-sm">{profile?.email || user?.email}</p>
+                <p className="text-foreground text-sm">{user?.email}</p>
               </div>
               <div>
                 <p className="text-foreground/80 text-sm font-medium">Phone Number</p>
-                <p className="text-foreground text-sm">{profile?.phone_number || user?.phone_number || "Not provided"}</p>
+                <p className="text-foreground text-sm">{user?.phone_number || "Not provided"}</p>
               </div>
               <div>
                 <p className="text-foreground/80 text-sm font-medium">Gender</p>
-                <p className="text-foreground text-sm">{profile?.gender || "Not specified"}</p>
+                <p className="text-foreground text-sm">{(user?.profile as any)?.gender || "Not specified"}</p>
               </div>
-              {profile?.location && (
+              {(user?.profile as any)?.location && (
                 <div>
                   <p className="text-foreground/80 text-sm font-medium">Location</p>
-                  <p className="text-foreground text-sm">{profile.location}</p>
+                  <p className="text-foreground text-sm">{(user?.profile as any)?.location}</p>
                 </div>
               )}
-              {profile?.bio && (
+              {(user?.profile as any)?.bio && (
                 <div>
                   <p className="text-foreground/80 text-sm font-medium">Bio</p>
-                  <p className="text-foreground text-sm">{profile.bio}</p>
+                  <p className="text-foreground text-sm">{(user?.profile as any)?.bio}</p>
                 </div>
               )}
             </>

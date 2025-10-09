@@ -1,21 +1,61 @@
 
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { createDirectus, rest, readItems } from '@directus/sdk';
 import { MultiSelect } from '@/components/ui/MultiSelect';
-
-const directus = createDirectus(import.meta.env.VITE_DIRECTUS_URL).with(rest());
+import { ProgressBar } from '@/components/onboarding/ProgressBar';
+import { Loader2, AlertCircle } from 'lucide-react';
+import { simpleDirectusApi } from '@/lib/simple-directus-api';
 
 const SpecialtiesPage = () => {
   const navigate = useNavigate();
   const [specialties, setSpecialties] = useState<string[]>([]);
   const [services, setServices] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchServices = async () => {
-      const response = await directus.request(readItems('services'));
-      setServices(response as any[]);
+      try {
+        setIsLoading(true);
+        setError(null);
+        console.log('🔍 Fetching services from Directus...');
+        
+        // Try to fetch services from Directus
+        const response = await fetch(`${import.meta.env.VITE_DIRECTUS_URL}/items/services`, {
+          headers: {
+            'Authorization': `Bearer ${import.meta.env.VITE_DIRECTUS_TOKEN}`,
+            'Content-Type': 'application/json',
+          },
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          console.log('✅ Services fetched from Directus:', data);
+          setServices(data.data || []);
+        } else {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+      } catch (err) {
+        console.error('❌ Failed to fetch services from Directus:', err);
+        setError('Using default specialties. You can add custom ones later.');
+        // Fallback to hardcoded services if API fails
+        setServices([
+          { id: 1, name: 'Hair Styling' },
+          { id: 2, name: 'Hair Cutting' },
+          { id: 3, name: 'Hair Coloring' },
+          { id: 4, name: 'Hair Braiding' },
+          { id: 5, name: 'Hair Extensions' },
+          { id: 6, name: 'Hair Treatment' },
+          { id: 7, name: 'Makeup' },
+          { id: 8, name: 'Nail Art' },
+          { id: 9, name: 'Eyebrow Shaping' },
+          { id: 10, name: 'Hair Consultation' }
+        ]);
+      } finally {
+        setIsLoading(false);
+      }
     };
+
     fetchServices();
 
     const savedData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
@@ -39,17 +79,35 @@ const SpecialtiesPage = () => {
       <div className="w-full max-w-md">
         <h1 className="font-display text-4xl text-center mb-8 text-brown-700">Strandly Account Setup</h1>
         <div className="p-8 border border-brown-200 rounded-lg bg-cream-100 shadow-lg">
-          <h2 className="font-display text-2xl mb-4 text-center">Specialties (3/5)</h2>
+          <h2 className="font-display text-2xl mb-4 text-center">Specialties</h2>
+          <ProgressBar currentStep={3} totalSteps={6} className="mb-6" />
+          
+          {error && (
+            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 text-red-600" />
+              <p className="text-red-600 text-sm">{error}</p>
+            </div>
+          )}
+          
           <form onSubmit={handleSubmit} className="space-y-4">
-            <MultiSelect
-              options={serviceOptions}
-              selected={specialties}
-              onChange={setSpecialties}
-              className="w-full"
-            />
+            {isLoading ? (
+              <div className="flex items-center justify-center p-8">
+                <div className="flex items-center gap-2 text-[#6B3F1D]">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Loading specialties...</span>
+                </div>
+              </div>
+            ) : (
+              <MultiSelect
+                options={serviceOptions}
+                selected={specialties}
+                onChange={setSpecialties}
+                className="w-full"
+              />
+            )}
             <div className="flex justify-between">
               <button type="button" onClick={() => navigate('/onboarding/stylist/professional')} className="p-3 bg-[#e7cfb1] border border-[#6B3F1D] text-[#6B3F1D] rounded-md hover:bg-[#e7cfb1]/80 transition-colors font-medium">Back</button>
-              <button type="submit" className="p-3 bg-[#6B3F1D] text-white rounded-md hover:bg-[#6B3F1D]/90 transition-colors font-medium">Next</button>
+              <button type="submit" disabled={isLoading} className="p-3 bg-[#6B3F1D] text-white rounded-md hover:bg-[#6B3F1D]/90 transition-colors font-medium disabled:bg-gray-400 disabled:cursor-not-allowed">Next</button>
             </div>
           </form>
         </div>

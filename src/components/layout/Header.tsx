@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Scissors, Menu, X, User } from "lucide-react";
 import { SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
 import { useUnifiedAuth } from "@/contexts/UnifiedAuthContext";
-import { UserTypeBanner } from '@/components/ui/UserTypeBanner';
+import { UserTypeBanner } from "@/components/ui/UserTypeBanner";
 
 export const Header = () => {
   const navigate = useNavigate();
@@ -13,6 +13,8 @@ export const Header = () => {
   
   // Memoize userType to prevent unnecessary re-renders
   const userType = useMemo(() => {
+    console.log('🔍 Header - user from useUnifiedAuth:', user);
+    console.log('🔍 Header - userType:', user?.user_type);
     return user?.user_type;
   }, [user?.user_type]);
 
@@ -47,7 +49,8 @@ export const Header = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur border-b border-border">
+    <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur border-b border-border relative">
+      {userType && <UserTypeBanner userType={userType} />}
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           <Link
@@ -104,8 +107,11 @@ export const Header = () => {
               <UserButton afterSignOutUrl="/" userProfileUrl={profileLink} userProfileMode="navigation" />
             </SignedIn>
             <SignedOut>
+              <Button asChild variant="ghost">
+                <Link to="/sign-in">Sign in</Link>
+              </Button>
               <Button asChild>
-                <Link to="/login">Sign in</Link>
+                <Link to="/sign-up">Sign up</Link>
               </Button>
             </SignedOut>
           </div>
@@ -204,9 +210,14 @@ export const Header = () => {
                   </div>
                 </SignedIn>
                 <SignedOut>
-                  <Button asChild className="w-full">
-                    <Link to="/login">Sign in</Link>
-                  </Button>
+                  <div className="flex flex-col gap-3">
+                    <Button asChild className="w-full">
+                      <Link to="/sign-in">Sign in</Link>
+                    </Button>
+                    <Button asChild variant="outline" className="w-full">
+                      <Link to="/sign-up">Sign up</Link>
+                    </Button>
+                  </div>
                 </SignedOut>
               </div>
             </div>

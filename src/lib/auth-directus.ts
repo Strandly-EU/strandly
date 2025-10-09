@@ -72,12 +72,12 @@ export const directusAuth = {
   },
 
   // Get current user
-  async getCurrentUser() {
+  async getCurrentUser(clerkUserId: string) {
     try {
-      const user = await directus.request(readMe())
-      return { user, error: null }
+      const user = await unifiedDirectusApi.users.getCurrentUser(clerkUserId);
+      return { user, error: null };
     } catch (error: any) {
-      return { user: null, error: error.message }
+      return { user: null, error: error.message };
     }
   },
 

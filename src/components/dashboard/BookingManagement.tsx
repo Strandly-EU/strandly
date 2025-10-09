@@ -1,0 +1,325 @@
+import React, { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { 
+  Calendar, 
+  Clock, 
+  User, 
+  Phone, 
+  Mail, 
+  MapPin,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+  Filter,
+  Search,
+  MoreVertical
+} from 'lucide-react';
+import { useStylistData } from '@/hooks/useStylistData';
+import { useBookings } from '@/hooks/useBookings';
+import { useToastSimple } from '@/hooks/use-toast-simple';
+
+interface Booking {
+  id: string;
+  client_name: string;
+  client_email: string;
+  client_phone: string;
+  service_name: string;
+  service_duration: number;
+  service_price: string;
+  booking_date: string;
+  booking_time: string;
+  status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
+  notes?: string;
+  location?: string;
+  created_at: string;
+}
+
+const BookingManagement: React.FC = () => {
+  const { stylistData } = useStylistData();
+  const [filter, setFilter] = useState<'all' | 'pending' | 'confirmed' | 'completed' | 'cancelled'>('all');
+  const [searchTerm, setSearchTerm] = useState('');
+
+  // Use the custom hook for real data
+  const {
+    bookings = [],
+    loading,
+    error,
+    updateBookingStatus,
+    stats,
+    isUpdating
+  } = useBookings(stylistData?.stylist.id || 0);
+
+  const filteredBookings = bookings.filter(booking => {
+    const matchesFilter = filter === 'all' || booking.status === filter;
+    const matchesSearch = booking.client_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         booking.service_name.toLowerCase().includes(searchTerm.toLowerCase());
+    return matchesFilter && matchesSearch;
+  });
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'pending': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      case 'confirmed': return 'bg-blue-100 text-blue-800 border-blue-200';
+      case 'completed': return 'bg-green-100 text-green-800 border-green-200';
+      case 'cancelled': return 'bg-red-100 text-red-800 border-red-200';
+      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+    }
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'pending': return <AlertCircle className="w-4 h-4" />;
+      case 'confirmed': return <CheckCircle className="w-4 h-4" />;
+      case 'completed': return <CheckCircle className="w-4 h-4" />;
+      case 'cancelled': return <XCircle className="w-4 h-4" />;
+      default: return <AlertCircle className="w-4 h-4" />;
+    }
+  };
+
+  const handleStatusUpdate = async (bookingId: string, newStatus: string) => {
+    await updateBookingStatus(bookingId, newStatus);
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
+  const formatTime = (timeString: string) => {
+    return new Date(`2000-01-01T${timeString}`).toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true
+    });
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="text-center">
+          <div className="w-8 h-8 border-4 border-[#6B3F1D] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading bookings...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-display font-bold text-foreground">Booking Management</h2>
+          <p className="text-muted-foreground">Manage your client appointments and bookings</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm">
+            <Calendar className="w-4 h-4 mr-2" />
+            Calendar View
+          </Button>
+        </div>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Total Bookings</p>
+                <p className="text-2xl font-bold text-foreground">{stats.total}</p>
+              </div>
+              <Calendar className="w-8 h-8 text-[#6B3F1D]" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Pending</p>
+                <p className="text-2xl font-bold text-yellow-600">{stats.pending}</p>
+              </div>
+              <AlertCircle className="w-8 h-8 text-yellow-500" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Confirmed</p>
+                <p className="text-2xl font-bold text-blue-600">{stats.confirmed}</p>
+              </div>
+              <CheckCircle className="w-8 h-8 text-blue-500" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Completed</p>
+                <p className="text-2xl font-bold text-green-600">{stats.completed}</p>
+              </div>
+              <CheckCircle className="w-8 h-8 text-green-500" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Filters and Search */}
+      <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+        <CardContent className="p-4">
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex-1">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                <input
+                  type="text"
+                  placeholder="Search bookings..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 border border-[#6B3F1D]/30 rounded-lg focus:ring-2 focus:ring-[#6B3F1D] focus:border-transparent"
+                />
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Tabs value={filter} onValueChange={(value) => setFilter(value as any)}>
+                <TabsList className="bg-[#6B3F1D]/10">
+                  <TabsTrigger value="all">All</TabsTrigger>
+                  <TabsTrigger value="pending">Pending</TabsTrigger>
+                  <TabsTrigger value="confirmed">Confirmed</TabsTrigger>
+                  <TabsTrigger value="completed">Completed</TabsTrigger>
+                  <TabsTrigger value="cancelled">Cancelled</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Bookings List */}
+      <div className="space-y-4">
+        {filteredBookings.length === 0 ? (
+          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+            <CardContent className="py-12">
+              <div className="text-center">
+                <Calendar className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+                <h3 className="text-lg font-display text-foreground mb-2">No Bookings Found</h3>
+                <p className="text-muted-foreground">
+                  {searchTerm || filter !== 'all' 
+                    ? 'No bookings match your current filters.' 
+                    : 'You don\'t have any bookings yet. Share your profile to start getting clients!'}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        ) : (
+          filteredBookings.map((booking) => (
+            <Card key={booking.id} className="bg-background border-[#6B3F1D]/30 shadow-warm">
+              <CardContent className="p-6">
+                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                  <div className="flex-1">
+                    <div className="flex items-start justify-between mb-3">
+                      <div>
+                        <h3 className="text-lg font-display font-semibold text-foreground">
+                          {booking.client_name}
+                        </h3>
+                        <p className="text-muted-foreground">{booking.service_name}</p>
+                      </div>
+                      <Badge className={`${getStatusColor(booking.status)} flex items-center gap-1`}>
+                        {getStatusIcon(booking.status)}
+                        {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
+                      </Badge>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                      <div className="flex items-center gap-2">
+                        <Calendar className="w-4 h-4 text-[#6B3F1D]" />
+                        <span className="text-muted-foreground">
+                          {formatDate(booking.booking_date || booking.appointment_date)}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Clock className="w-4 h-4 text-[#6B3F1D]" />
+                        <span className="text-muted-foreground">
+                          {formatTime(booking.booking_time || booking.appointment_time)}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Clock className="w-4 h-4 text-[#6B3F1D]" />
+                        <span className="text-muted-foreground">
+                          {booking.service_duration || booking.duration || booking.service_id?.duration_minutes || 0} minutes
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-muted-foreground">
+                          {booking.service_price || booking.price || booking.service_id?.price || '0.00'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {booking.notes && (
+                      <div className="mt-3 p-3 bg-[#6B3F1D]/5 rounded-lg">
+                        <p className="text-sm text-muted-foreground">
+                          <strong>Notes:</strong> {booking.notes}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    {booking.status === 'pending' && (
+                      <>
+                        <Button
+                          onClick={() => handleStatusUpdate(booking.id, 'confirmed')}
+                          size="sm"
+                          className="bg-green-600 hover:bg-green-700 text-white"
+                        >
+                          Confirm
+                        </Button>
+                        <Button
+                          onClick={() => handleStatusUpdate(booking.id, 'cancelled')}
+                          size="sm"
+                          variant="outline"
+                          className="border-red-300 text-red-600 hover:bg-red-50"
+                        >
+                          Cancel
+                        </Button>
+                      </>
+                    )}
+                    {booking.status === 'confirmed' && (
+                      <Button
+                        onClick={() => handleStatusUpdate(booking.id, 'completed')}
+                        size="sm"
+                        className="bg-blue-600 hover:bg-blue-700 text-white"
+                      >
+                        Mark Complete
+                      </Button>
+                    )}
+                    <Button size="sm" variant="outline">
+                      <MoreVertical className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default BookingManagement;

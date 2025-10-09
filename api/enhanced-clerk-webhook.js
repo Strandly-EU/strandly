@@ -76,65 +76,92 @@ async function handler(req, res) {
 }
 
 async function handleUserCreated(userData) {
-  const { id, email_addresses, first_name, last_name, unsafe_metadata } = userData;
+  const { id: clerkId, email_addresses, first_name, last_name, unsafe_metadata } = userData;
   if (!email_addresses || email_addresses.length === 0) {
-    throw new Error(`User created event for user ${id} has no email addresses.`);
+    throw new Error(`User created event for user ${clerkId} has no email addresses.`);
   }
   const email = email_addresses[0].email_address;
   const userType = unsafe_metadata?.userType || 'client';
-  
-  console.log(`🔄 Creating user: ${email}, type: ${userType}`);
+
+  console.log(`🔄 Handling user.created event for: ${email}, type: ${userType}`);
 
   try {
-    const unifiedUser = await directus.request(createItem('user_profiles', {
-      id: id,
-      email: email,
-      first_name: first_name,
-      last_name: last_name,
-      user_type: userType,
-      status: 'active',
-      created_at: new Date().toISOString(),
-      last_login: new Date().toISOString(),
+    // Upsert logic: Check if user already exists
+    const existingUsers = await directus.request(readItems('user_profiles', {
+      filter: { clerk_user_id: { _eq: clerkId } }
     }));
 
-    if (userType === 'stylist') {
-      await createStylistProfile(id, userData);
+    let user = existingUsers[0];
+
+    if (user) {
+      console.log(`Found existing user with ID: ${user.id}. Continuing setup if pending.`);
+      if (user.status !== 'pending_setup') {
+        console.log(`User is already active. No action needed.`);
+        return;
+      }
     } else {
-      await createClientProfile(id, userData);
+      console.log(`No existing user found. Creating new user profile...`);
+      user = await directus.request(createItem('user_profiles', {
+        clerk_user_id: clerkId,
+        email: email,
+        first_name: first_name,
+        last_name: last_name,
+        user_type: userType,
+        status: 'pending_setup',
+        created_at: new Date().toISOString(),
+        last_login: new Date().toISOString(),
+      }));
+      if (!user || !user.id) {
+        throw new Error('User profile was created, but no ID was returned.');
+      }
+      console.log(`✅ Unified user record created with ID: ${user.id}, pending profile setup.`);
     }
 
-    console.log(`✅ Successfully created ${userType} user: ${email}`);
+    // Create the specific profile (stylist or client)
+    if (userType === 'stylist') {
+      await createStylistProfile(user.id, clerkId, userData);
+    } else {
+      await createClientProfile(user.id, clerkId, userData);
+    }
+
+    // Update status to active
+    await directus.request(updateItem('user_profiles', user.id, {
+      status: 'active'
+    }));
+
+    console.log(`✅ Successfully created and activated ${userType} user: ${email}`);
+
   } catch (error) {
-    console.error('❌ User creation failed:', error);
+    console.error(`❌ User creation process failed for ${email}:`, error);
     throw error;
   }
 }
 
-async function createStylistProfile(userId, userData) {
+async function createStylistProfile(numericUserId, clerkId, userData) {
   const { first_name, last_name, unsafe_metadata } = userData;
   
   try {
     await directus.request(createItem('stylist_profiles', {
-      clerk_user_id: userId,
+      user_id: numericUserId,
+      clerk_user_id: clerkId,
       business_name: unsafe_metadata?.business_name || `${first_name} ${last_name} Studio`,
       years_experience: unsafe_metadata?.years_experience || 0,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
     }));
     
-    await setupDefaultBusinessHours(userId);
-    
-    console.log(`✅ Stylist profile created for user: ${userId}`);
+    console.log(`✅ Stylist profile created for user: ${clerkId}`);
   } catch (error) {
     console.error('❌ Stylist profile creation failed:', error);
     throw error;
   }
 }
 
-async function createClientProfile(userId, userData) {
+async function createClientProfile(numericUserId, clerkId, userData) {
   try {
     await directus.request(createItem('client_profiles', {
-      clerk_user_id: userId,
+      user_id: numericUserId,
+      clerk_user_id: clerkId,
       preferences: {
         preferred_services: [],
         budget_range: 'medium',
@@ -145,20 +172,20 @@ async function createClientProfile(userId, userData) {
       updated_at: new Date().toISOString()
     }));
     
-    console.log(`✅ Client profile created for user: ${userId}`);
+    console.log(`✅ Client profile created for user: ${clerkId}`);
   } catch (error) {
     console.error('❌ Client profile creation failed:', error);
     throw error;
   }
 }
 
-async function setupDefaultBusinessHours(userId) {
+async function setupDefaultBusinessHours(clerkId) {
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   
   try {
     for (const day of days) {
       await directus.request(createItem('stylist_business_hours', {
-        stylist_id: userId,
+        stylist_id: clerkId,
         day_of_week: day,
         is_open: day !== 'Sunday',
         opening_time: '09:00:00',
@@ -171,7 +198,7 @@ async function setupDefaultBusinessHours(userId) {
       }));
     }
     
-    console.log(`✅ Default business hours set up for stylist: ${userId}`);
+    console.log(`✅ Default business hours set up for stylist: ${clerkId}`);
   } catch (error) {
     console.error('❌ Business hours setup failed:', error);
     throw error;
@@ -179,34 +206,40 @@ async function setupDefaultBusinessHours(userId) {
 }
 
 async function handleUserUpdated(userData) {
-  const { id, email_addresses, first_name, last_name, unsafe_metadata } = userData;
+  const { id: clerkId, email_addresses, first_name, last_name, unsafe_metadata } = userData;
   
-  console.log(`🔄 Updating user: ${id}`);
+  console.log(`🔄 Updating user: ${clerkId}`);
 
   try {
+    // Find the user by clerk_user_id to get the numeric Directus ID
+    const users = await directus.request(readItems('user_profiles', {
+      filter: { clerk_user_id: { _eq: clerkId } }
+    }));
+
+    if (!users || users.length === 0) {
+      console.warn(`🤷 User with Clerk ID ${clerkId} not found in Directus for update.`);
+      return; // Or handle as an error
+    }
+    const directusId = users[0].id;
+
     const updatePayload = {
       first_name: first_name,
       last_name: last_name,
       last_login: new Date().toISOString(),
-      updated_at: new Date().toISOString()
+      updated_at: new Date().toISOString(),
+      email: email_addresses && email_addresses.length > 0 ? email_addresses[0].email_address : undefined
     };
 
-    let userIdentifier = id;
-    if (email_addresses && email_addresses.length > 0) {
-      updatePayload.email = email_addresses[0].email_address;
-      userIdentifier = updatePayload.email;
-    }
-
-    await directus.request(updateItem('user_profiles', id, updatePayload));
+    await directus.request(updateItem('user_profiles', directusId, updatePayload));
 
     const userType = unsafe_metadata?.userType;
     if (userType === 'stylist') {
-      await updateStylistProfile(id, userData);
+      await updateStylistProfile(clerkId, userData);
     } else if (userType === 'client') {
-      await updateClientProfile(id, userData);
+      await updateClientProfile(clerkId, userData);
     }
 
-    console.log(`✅ Successfully updated user: ${userIdentifier}`);
+    console.log(`✅ Successfully updated user: ${clerkId}`);
   } catch (error) {
     console.error('❌ User update failed:', error);
     throw error;
@@ -275,18 +308,52 @@ async function updateClientProfile(userId, userData) {
 
 async function handleUserDeleted(userData) {
   const { id } = userData;
-  
-  console.log(`🔄 Soft deleting user: ${id}`);
+  if (!id) {
+    console.error('❌ User deletion failed: No user ID provided.');
+    return;
+  }
+
+  console.log(`🔄 Soft deleting user and associated profiles: ${id}`);
 
   try {
+    // Find the user to determine their type
+    const users = await directus.request(readItems('user_profiles', {
+      filter: { id: { _eq: id } }
+    }));
+
+    if (!users || users.length === 0) {
+      console.warn(`🤷 User with ID ${id} not found in Directus for deletion.`);
+      return; // Nothing to do
+    }
+
+    const userToDelete = users[0];
+    const userType = userToDelete.user_type;
+
+    // 1. Soft-delete the main user profile
     await directus.request(updateItem('user_profiles', id, {
       status: 'inactive',
       updated_at: new Date().toISOString()
     }));
+    console.log(`✅ Successfully soft-deleted user: ${id}`);
 
-    console.log(`✅ Successfully soft deleted user: ${id}`);
+    // 2. Soft-delete the associated stylist or client profile
+    const profileCollection = userType === 'stylist' ? 'stylist_profiles' : 'client_profiles';
+    
+    const profiles = await directus.request(readItems(profileCollection, {
+      filter: { clerk_user_id: { _eq: id } }
+    }));
+
+    if (profiles && profiles.length > 0) {
+      const profileId = profiles[0].id;
+      await directus.request(updateItem(profileCollection, profileId, {
+        status: 'inactive'
+      }));
+      console.log(`✅ Successfully soft-deleted ${userType} profile for user: ${id}`);
+    } else {
+      console.warn(`🤷 No ${userType} profile found for user ${id} to deactivate.`);
+    }
   } catch (error) {
-    console.error('❌ User deletion failed:', error);
+    console.error('❌ User deletion process failed:', error);
     throw error;
   }
 }

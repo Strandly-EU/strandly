@@ -76,19 +76,19 @@ export const directusApi = {
   /**
    * Fetch single stylist - now uses unified API
    */
-  async fetchStylist(id: string): Promise<PwaStylist | undefined> {
+  async fetchStylist(id: string): Promise<PwaStylist | null> {
     console.log(`🔄 Migrating fetchStylist(${id}) to unified API...`);
     try {
       // Accept multiple identifier types; unified API handles resolution
-      const stylist = await unifiedDirectusApi.stylists.getStylistWithUser(String(id));
+      const stylist = await unifiedDirectusApi.stylists.getPublicStylistProfile(String(id));
       if (stylist) {
         console.log(`✅ Fetched stylist ${id} from unified API`);
         return stylist;
       }
-      return undefined;
+      return null;
     } catch (error) {
       console.error(`❌ Failed to fetch stylist ${id} from unified API:`, error);
-      return undefined;
+      return null;
     }
   },
 

@@ -1,0 +1,264 @@
+import React, { useState, useRef } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { 
+  User, 
+  Camera, 
+  Upload, 
+  X, 
+  Loader2,
+  Check
+} from 'lucide-react';
+import { useToastSimple } from '@/hooks/use-toast-simple';
+
+interface ProfilePhotoUploadProps {
+  currentImage?: string;
+  onImageUpdate: (imageUrl: string | null) => void;
+  isOnline?: boolean;
+  onOnlineToggle?: (isOnline: boolean) => void;
+  isUpdating?: boolean;
+}
+
+export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
+  currentImage,
+  onImageUpdate,
+  isOnline = false,
+  onOnlineToggle,
+  isUpdating = false
+}) => {
+  const [isUploading, setIsUploading] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { showSuccess, showError } = useToastSimple();
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      showError('Please select a valid image file');
+      return;
+    }
+
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      showError('Image size must be less than 5MB');
+      return;
+    }
+
+    // Create preview
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setPreviewUrl(e.target?.result as string);
+    };
+    reader.readAsDataURL(file);
+
+    // Upload to Directus
+    uploadImage(file);
+  };
+
+  const uploadImage = async (file: File) => {
+    setIsUploading(true);
+    
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await fetch(`${import.meta.env.VITE_DIRECTUS_URL}/files`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${import.meta.env.VITE_DIRECTUS_TOKEN}`,
+        },
+        body: formData,
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        console.log('✅ Image uploaded successfully:', data);
+        
+        // Update the stylist profile with the new cover image
+        await updateStylistCoverImage(data.data.id);
+        
+        onImageUpdate(data.data.id);
+        showSuccess('Profile photo updated successfully!');
+      } else {
+        throw new Error('Failed to upload image');
+      }
+    } catch (error) {
+      console.error('❌ Failed to upload image:', error);
+      showError('Failed to upload profile photo. Please try again.');
+      setPreviewUrl(null);
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const updateStylistCoverImage = async (imageId: string | null) => {
+    try {
+      // Get current user ID from Clerk
+      const { user } = await import('@clerk/clerk-react');
+      const currentUser = user();
+      
+      if (!currentUser) {
+        throw new Error('User not found');
+      }
+
+      // Find the stylist profile
+      const stylistResponse = await fetch(`${import.meta.env.VITE_DIRECTUS_URL}/items/stylist_profiles?filter[clerk_user_id][_eq]=${currentUser.id}`, {
+        headers: {
+          'Authorization': `Bearer ${import.meta.env.VITE_DIRECTUS_TOKEN}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!stylistResponse.ok) {
+        throw new Error('Failed to find stylist profile');
+      }
+
+      const stylistData = await stylistResponse.json();
+      if (!stylistData.data || stylistData.data.length === 0) {
+        throw new Error('Stylist profile not found');
+      }
+
+      const stylistId = stylistData.data[0].id;
+
+      // Update the stylist profile
+      const response = await fetch(`${import.meta.env.VITE_DIRECTUS_URL}/items/stylist_profiles/${stylistId}`, {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `Bearer ${import.meta.env.VITE_DIRECTUS_TOKEN}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          cover_image: imageId
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to update profile');
+      }
+    } catch (error) {
+      console.error('❌ Failed to update stylist profile:', error);
+      throw error;
+    }
+  };
+
+  const handleRemoveImage = async () => {
+    try {
+      // Update the stylist profile to remove cover image
+      await updateStylistCoverImage(null);
+      onImageUpdate(null);
+      setPreviewUrl(null);
+      showSuccess('Profile photo removed successfully!');
+    } catch (error) {
+      console.error('❌ Failed to remove image:', error);
+      showError('Failed to remove profile photo. Please try again.');
+    }
+  };
+
+  const handleOnlineToggle = () => {
+    if (onOnlineToggle) {
+      onOnlineToggle(!isOnline);
+    }
+  };
+
+  const displayImage = previewUrl || currentImage;
+
+  return (
+    <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+      <CardContent className="p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+          {/* Profile Photo */}
+          <div className="flex-shrink-0">
+            <div className="relative">
+              <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-[#6B3F1D]/10 border-4 border-[#6B3F1D]/20 flex items-center justify-center overflow-hidden">
+                {displayImage ? (
+                  <img
+                    src={previewUrl || `${import.meta.env.VITE_DIRECTUS_URL}/assets/${displayImage}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`}
+                    alt="Profile"
+                    className="w-full h-full object-cover rounded-full"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                ) : (
+                  <div className="w-full h-full bg-[#6B3F1D]/20 rounded-full flex items-center justify-center">
+                    <User className="w-12 h-12 sm:w-16 sm:h-16 text-[#6B3F1D]/60" />
+                  </div>
+                )}
+              </div>
+              
+              {/* Online Status Indicator */}
+              <div 
+                className={`absolute -bottom-1 -right-1 w-6 h-6 border-2 border-background rounded-full flex items-center justify-center cursor-pointer transition-colors ${
+                  isOnline ? 'bg-green-500 hover:bg-green-600' : 'bg-gray-400 hover:bg-gray-500'
+                }`}
+                onClick={handleOnlineToggle}
+                title={isOnline ? 'Click to go offline' : 'Click to go online'}
+              >
+                <div className="w-2 h-2 bg-white rounded-full"></div>
+              </div>
+            </div>
+          </div>
+
+          {/* Profile Actions */}
+          <div className="flex-1 min-w-0">
+            <div className="space-y-4">
+              {/* Upload Actions */}
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isUploading || isUpdating}
+                  className="bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white flex items-center gap-2"
+                >
+                  {isUploading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Camera className="w-4 h-4" />
+                  )}
+                  {isUploading ? 'Uploading...' : 'Change Photo'}
+                </Button>
+
+                {displayImage && (
+                  <Button
+                    onClick={handleRemoveImage}
+                    disabled={isUploading || isUpdating}
+                    variant="outline"
+                    className="border-red-300 text-red-600 hover:bg-red-50 flex items-center gap-2"
+                  >
+                    <X className="w-4 h-4" />
+                    Remove
+                  </Button>
+                )}
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileSelect}
+                  className="hidden"
+                />
+              </div>
+
+              {/* Online Status */}
+              <div className="flex items-center gap-2">
+                <div className={`w-3 h-3 rounded-full ${isOnline ? 'bg-green-500' : 'bg-gray-400'}`}></div>
+                <span className="text-sm text-muted-foreground">
+                  {isOnline ? 'Online - Available for bookings' : 'Offline - Not available'}
+                </span>
+              </div>
+
+              {/* Upload Guidelines */}
+              <div className="text-xs text-muted-foreground">
+                <p>• Supported formats: JPG, PNG, GIF</p>
+                <p>• Maximum file size: 5MB</p>
+                <p>• Recommended size: 400x400px or larger</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};

@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
-import { useUnifiedAuth } from '@/contexts/UnifiedAuthContext';
-import { hybridAuth } from '@/lib/auth-hybrid';
 import { FullScreenLoader } from '@/components/ui/FullScreenLoader';
-import { GoogleSignupFlow } from '@/components/auth/GoogleSignupFlow';
+import { GoogleSignupFlow, LocationData } from '@/components/auth/GoogleSignupFlow';
+import { simpleDirectusApi } from '@/lib/simple-directus-api';
+import { hybridAuth } from '@/lib/auth-hybrid';
 
 const AuthCallback = () => {
   const navigate = useNavigate();
-  const { signInWithGoogleIdToken, createGoogleUser } = useUnifiedAuth();
   const [isNewUser, setIsNewUser] = useState(false);
   const [userInfo, setUserInfo] = useState<{
+    id: string;
     email: string;
     firstName: string;
     lastName: string;
@@ -20,51 +20,39 @@ const AuthCallback = () => {
   useEffect(() => {
     const handleAuthCallback = async () => {
       try {
-        
-        // Get the session from the URL hash
         const { data, error } = await supabase.auth.getSession();
-        
         if (error) {
-
           navigate('/login?error=auth_callback_failed');
           return;
         }
 
         if (data.session && data.session.user) {
+          const { user } = data.session;
           
-          // Check if this is a new user by checking if they exist in our system
+          // Check if user exists in our DB
           try {
-            
             const { user: existingUser, error: getUserError } = await hybridAuth.getCurrentUser();
-            
             if (existingUser && !getUserError) {
-              // Existing user - redirect to home
-              
               navigate('/');
               return;
             }
-          } catch (getUserError) {
-            
-          }
-          
-          // This is a new user - show signup flow
-          const user = data.session.user;
+          } catch (e) { /* Expected error for new user */ }
+
+          // New user flow
           const fullName = user.user_metadata?.full_name || user.user_metadata?.name || '';
           const nameParts = fullName.split(' ');
           const firstName = nameParts[0] || '';
           const lastName = nameParts.slice(1).join(' ') || '';
-          
-          
+
           setUserInfo({
+            id: user.id,
             email: user.email || '',
             firstName,
-            lastName
+            lastName,
           });
           setIsNewUser(true);
           setIsLoading(false);
         } else {
-          // No session, redirect to login
-          
           navigate('/login');
         }
       } catch (error) {
@@ -73,55 +61,53 @@ const AuthCallback = () => {
       }
     };
 
-    // Add timeout to prevent hanging
-    const timeout = setTimeout(() => {
-      
-      navigate('/login?error=callback_timeout');
-    }, 10000); // 10 second timeout
+    const timeout = setTimeout(() => navigate('/login?error=callback_timeout'), 10000);
+    handleAuthCallback().finally(() => clearTimeout(timeout));
 
-    handleAuthCallback().finally(() => {
-      clearTimeout(timeout);
-    });
   }, [navigate]);
 
-  const handleSignupComplete = async (userType: 'stylist' | 'client') => {
+  const handleSignupComplete = async (userType: 'stylist' | 'client', location?: LocationData) => {
     if (!userInfo) {
       console.error('❌ No user info available for signup');
       navigate('/login?error=no_user_info');
       return;
     }
-    
+
     try {
-      
-      // Create user profile in Directus
-      await createGoogleUser({
+      // Step 1: Create the user profile in Directus
+      const userProfile = await simpleDirectusApi.createUserProfile({
+        id: userInfo.id,
         email: userInfo.email,
-        firstName: userInfo.firstName,
-        lastName: userInfo.lastName,
-        userType
+        first_name: userInfo.firstName,
+        last_name: userInfo.lastName,
+        user_type: userType,
+        status: 'active',
       });
-      
-      
+
+      if (!userProfile) {
+        throw new Error('Failed to create user profile in Directus.');
+      }
+
+      // Step 2: If stylist, update their location
+      if (userType === 'stylist' && location) {
+        await simpleDirectusApi.updateStylistLocation(userInfo.id, location);
+      }
+
+      // Navigate to home on success
       navigate('/');
+
     } catch (error) {
-      console.error('❌ Error creating Google user profile:', error);
+      console.error('❌ Error during final signup steps:', error);
       navigate('/login?error=signup_failed');
     }
   };
 
   const handleSignupCancel = () => {
-    
-
     navigate('/login');
   };
 
   if (isLoading) {
-    return (
-      <FullScreenLoader 
-        message="Completing sign-in..." 
-        showProgress={false}
-      />
-    );
+    return <FullScreenLoader message="Completing sign-in..." />;
   }
 
   if (isNewUser && userInfo) {
@@ -136,12 +122,7 @@ const AuthCallback = () => {
     );
   }
 
-  return (
-    <FullScreenLoader 
-      message="Redirecting..." 
-      showProgress={false}
-    />
-  );
+  return <FullScreenLoader message="Redirecting..." />;
 };
 
 export default AuthCallback;

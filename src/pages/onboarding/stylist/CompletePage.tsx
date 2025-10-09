@@ -10,42 +10,108 @@ const CompletePage = () => {
 
   useEffect(() => {
     const syncStylistData = async () => {
-      if (user && !localStorage.getItem('stylistDataSynced')) {
+      // If user is already synced, redirect immediately
+      if (localStorage.getItem('stylistDataSynced')) {
+        console.log('✅ Stylist data already synced, redirecting to dashboard');
+        setSyncSuccess(true);
+        setTimeout(() => {
+          window.location.href = '/dashboard';
+        }, 500);
+        return;
+      }
+
+      if (user) {
         setIsSyncing(true);
         setSyncError(null);
         
         try {
           const stylistOnboardingData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
+          console.log('🔍 CompletePage: Raw onboarding data from localStorage:', stylistOnboardingData);
+          console.log('🔍 CompletePage: Clerk user data:', {
+            id: user.id,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            email: user.primaryEmailAddress?.emailAddress
+          });
           
-          // Prepare complete onboarding data with images
-          const completeData = {
-            first_name: stylistOnboardingData.first_name || user.firstName || '',
-            last_name: stylistOnboardingData.last_name || user.lastName || '',
-            phone_number: stylistOnboardingData.phone_number || '',
-            avatar: stylistOnboardingData.avatar || null,
-            location: stylistOnboardingData.location || '',
-            location_details: stylistOnboardingData.location_details || null,
-            experience: stylistOnboardingData.experience || '',
-            head_line: stylistOnboardingData.head_line || '',
-            specialties: stylistOnboardingData.specialties || [],
-            bio: stylistOnboardingData.bio || '',
-            cover_image: stylistOnboardingData.cover_image || null,
-            portfolio: stylistOnboardingData.portfolio || []
-          };
+            // Convert base64 images back to File objects
+            const convertBase64ToFile = (base64: string, filename: string): File => {
+              const arr = base64.split(',');
+              const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
+              const bstr = atob(arr[1]);
+              let n = bstr.length;
+              const u8arr = new Uint8Array(n);
+              while (n--) {
+                u8arr[n] = bstr.charCodeAt(n);
+              }
+              return new File([u8arr], filename, { type: mime });
+            };
+
+            let coverImageFile = null;
+            let portfolioFiles = [];
+
+            if (stylistOnboardingData.cover_image && stylistOnboardingData.cover_image_name) {
+              console.log('🔄 Converting cover image from base64 to File...');
+              coverImageFile = convertBase64ToFile(stylistOnboardingData.cover_image, stylistOnboardingData.cover_image_name);
+            }
+
+            if (stylistOnboardingData.portfolio && stylistOnboardingData.portfolio_names) {
+              console.log('🔄 Converting portfolio images from base64 to Files...');
+              portfolioFiles = stylistOnboardingData.portfolio.map((base64: string, index: number) => 
+                convertBase64ToFile(base64, stylistOnboardingData.portfolio_names[index])
+              );
+            }
+
+            // Prepare complete onboarding data with images
+            const completeData = {
+              first_name: stylistOnboardingData.first_name || user.firstName || '',
+              last_name: stylistOnboardingData.last_name || user.lastName || '',
+              phone_number: stylistOnboardingData.phone_number || '',
+              avatar: stylistOnboardingData.avatar || null,
+              location: stylistOnboardingData.location || '',
+              location_details: stylistOnboardingData.location_details || null,
+              experience: stylistOnboardingData.experience || '',
+              head_line: stylistOnboardingData.head_line || '',
+              specialties: stylistOnboardingData.specialties || [],
+              bio: stylistOnboardingData.bio || '',
+              cover_image: coverImageFile,
+              portfolio: portfolioFiles,
+              user_type: 'stylist' as const
+            };
+          
+          console.log('🔍 CompletePage: Prepared complete data for sync:', completeData);
           
           const result = await SimpleSignupService.createStylistUser(user, completeData);
+          console.log('🔍 CompletePage: Sync result:', result);
           
           if (result.success) {
             console.log('✅ Complete stylist data with images synced successfully');
             localStorage.setItem('stylistDataSynced', 'true');
             setSyncSuccess(true);
             
+            // Set user type in Clerk metadata before redirecting
+            try {
+              await user.update({
+                unsafeMetadata: {
+                  ...user.unsafeMetadata,
+                  userType: 'stylist'
+                },
+                publicMetadata: {
+                  ...user.publicMetadata,
+                  userType: 'stylist'
+                }
+              });
+              console.log('✅ User type set to stylist in Clerk metadata');
+            } catch (error) {
+              console.error('❌ Failed to set user type in Clerk metadata:', error);
+            }
+            
             // Clear onboarding data
             localStorage.removeItem('stylistOnboardingData');
             
-            // Redirect to search page after a short delay
+            // Redirect to dashboard after a short delay
             setTimeout(() => {
-              window.location.href = '/search';
+              window.location.href = '/dashboard';
             }, 2000);
           } else {
             throw new Error(result.error || 'Failed to sync stylist data');
@@ -56,36 +122,13 @@ const CompletePage = () => {
         } finally {
           setIsSyncing(false);
         }
-      } else if (localStorage.getItem('stylistDataSynced')) {
-        // Already synced, redirect immediately
-        setSyncSuccess(true);
-        setTimeout(() => {
-          window.location.href = '/search';
-        }, 1000);
       }
     };
 
     syncStylistData();
   }, [user]);
 
-  // Background retry mechanism for failed signups
-  useEffect(() => {
-    const retryFailedSignups = async () => {
-      try {
-        await SimpleSignupService.retryFailedSignups();
-      } catch (error) {
-        console.error('Background retry failed:', error);
-      }
-    };
-
-    // Retry immediately
-    retryFailedSignups();
-
-    // Retry every 30 seconds
-    const interval = setInterval(retryFailedSignups, 30000);
-    
-    return () => clearInterval(interval);
-  }, []);
+  // Note: Background retry mechanism removed as it was causing errors
 
   return (
     <div className="min-h-screen bg-cream flex flex-col items-center justify-center p-8 font-body text-foreground">
@@ -117,12 +160,61 @@ const CompletePage = () => {
           
           {syncError && (
             <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-md">
-              <p className="text-red-600 font-body text-sm">{syncError}</p>
-              <p className="text-red-500 font-body text-xs mt-2">
+              <p className="text-red-600 font-body text-sm font-semibold mb-2">Sync Failed</p>
+              <p className="text-red-600 font-body text-sm mb-3">{syncError}</p>
+              <p className="text-red-500 font-body text-xs mb-4">
                 We're experiencing high traffic right now. Your account was created in Clerk, 
                 but your profile will be synced to our database shortly. You can continue using the app 
                 and your profile will be available soon.
               </p>
+              <button
+                onClick={() => {
+                  setSyncError(null);
+                  setIsSyncing(true);
+                  // Retry the sync
+                  const retrySync = async () => {
+                    try {
+                      const stylistOnboardingData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
+                      const completeData = {
+                        first_name: stylistOnboardingData.first_name || user?.firstName || '',
+                        last_name: stylistOnboardingData.last_name || user?.lastName || '',
+                        phone_number: stylistOnboardingData.phone_number || '',
+                        avatar: stylistOnboardingData.avatar || null,
+                        location: stylistOnboardingData.location || '',
+                        location_details: stylistOnboardingData.location_details || null,
+                        experience: stylistOnboardingData.experience || '',
+                        head_line: stylistOnboardingData.head_line || '',
+                        specialties: stylistOnboardingData.specialties || [],
+                        bio: stylistOnboardingData.bio || '',
+                        cover_image: stylistOnboardingData.cover_image || null,
+                        portfolio: stylistOnboardingData.portfolio || [],
+                        user_type: 'stylist' as const
+                      };
+                      
+                      const result = await SimpleSignupService.createStylistUser(user, completeData);
+                      
+                      if (result.success) {
+                        localStorage.setItem('stylistDataSynced', 'true');
+                        setSyncSuccess(true);
+                        setTimeout(() => {
+                          window.location.href = '/dashboard';
+                        }, 2000);
+                      } else {
+                        throw new Error(result.error || 'Failed to sync stylist data');
+                      }
+                    } catch (error: any) {
+                      console.error('❌ Retry sync failed:', error);
+                      setSyncError(error.message);
+                    } finally {
+                      setIsSyncing(false);
+                    }
+                  };
+                  retrySync();
+                }}
+                className="w-full p-3 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors font-medium"
+              >
+                Retry Sync
+              </button>
             </div>
           )}
           

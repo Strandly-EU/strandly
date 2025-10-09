@@ -1,0 +1,942 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { 
+  User, 
+  Calendar, 
+  Star, 
+  Settings, 
+  Eye,
+  Phone,
+  Clock,
+  Globe,
+  Edit,
+  Save,
+  X,
+  DollarSign
+} from 'lucide-react';
+import { useStylistData } from '@/hooks/useStylistData';
+import { useToastSimple } from '@/hooks/use-toast-simple';
+// import { ProfileManagement } from '@/components/dashboard/ProfileManagement';
+import ServiceManagement from '@/components/dashboard/ServiceManagement';
+import BookingManagement from '@/components/dashboard/BookingManagement';
+import ReviewsManagement from '@/components/dashboard/ReviewsManagement';
+import AccountSettings from '@/components/dashboard/AccountSettings';
+import { ProfilePhotoUpload } from '@/components/dashboard/ProfilePhotoUpload';
+
+
+const StylistDashboard: React.FC = () => {
+  const navigate = useNavigate();
+  const { stylistData, loading, updateStylistData } = useStylistData();
+  const { showSuccess, showError } = useToastSimple();
+  const [activeTab, setActiveTab] = useState('business');
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [editData, setEditData] = useState({
+    business_name: '',
+    headline: '',
+    bio: '',
+    phone_number: '',
+    social_instagram: '',
+    social_website: '',
+    business_hours: {
+      monday: { open: '08:00', close: '17:00', closed: false },
+      tuesday: { open: '08:00', close: '17:00', closed: false },
+      wednesday: { open: '08:00', close: '17:00', closed: false },
+      thursday: { open: '08:00', close: '17:00', closed: false },
+      friday: { open: '08:00', close: '17:00', closed: false },
+      saturday: { open: '08:00', close: '17:00', closed: true },
+      sunday: { open: '08:00', close: '17:00', closed: true }
+    }
+  });
+  const [isUpdatingPhoto, setIsUpdatingPhoto] = useState(false);
+  const [isUpdatingOnline, setIsUpdatingOnline] = useState(false);
+
+
+  const handleExplore = () => {
+    navigate('/search');
+  };
+
+  const handlePhotoUpdate = async (imageUrl: string | null) => {
+    setIsUpdatingPhoto(true);
+    try {
+      if (updateStylistData) {
+        await updateStylistData({
+          stylist: {
+            cover_image: imageUrl
+          }
+        });
+      }
+      showSuccess('Profile photo updated successfully!');
+    } catch (error) {
+      console.error('Failed to update profile photo:', error);
+      showError('Failed to update profile photo. Please try again.');
+    } finally {
+      setIsUpdatingPhoto(false);
+    }
+  };
+
+  const handleOnlineToggle = async (isOnline: boolean) => {
+    setIsUpdatingOnline(true);
+    try {
+      if (updateStylistData) {
+        await updateStylistData({
+          stylist: {
+            is_online: isOnline
+          }
+        });
+      }
+      showSuccess(`You are now ${isOnline ? 'online' : 'offline'}!`);
+    } catch (error) {
+      console.error('Failed to update online status:', error);
+      showError('Failed to update online status. Please try again.');
+    } finally {
+      setIsUpdatingOnline(false);
+    }
+  };
+
+  const handleEdit = () => {
+    if (stylistData?.stylist) {
+      // Parse existing business hours or use defaults
+      let businessHours = {
+        monday: { open: '08:00', close: '17:00', closed: false },
+        tuesday: { open: '08:00', close: '17:00', closed: false },
+        wednesday: { open: '08:00', close: '17:00', closed: false },
+        thursday: { open: '08:00', close: '17:00', closed: false },
+        friday: { open: '08:00', close: '17:00', closed: false },
+        saturday: { open: '08:00', close: '17:00', closed: true },
+        sunday: { open: '08:00', close: '17:00', closed: true }
+      };
+
+      if (stylistData.stylist.availability) {
+        try {
+          const parsed = typeof stylistData.stylist.availability === 'string' 
+            ? JSON.parse(stylistData.stylist.availability) 
+            : stylistData.stylist.availability;
+          businessHours = { ...businessHours, ...parsed };
+        } catch (e) {
+          console.log('Using default business hours');
+        }
+      }
+
+          setEditData({
+            business_name: stylistData.stylist.business_name || '',
+            headline: stylistData.stylist.headline || '',
+            bio: stylistData.stylist.bio || '',
+            phone_number: stylistData.profile.phone_number || '',
+            social_instagram: stylistData.stylist.social_instagram || '',
+            social_website: stylistData.stylist.social_website || '',
+            business_hours: businessHours
+          });
+    }
+    setIsEditing(true);
+  };
+
+  const handleSave = async () => {
+    if (stylistData?.stylist) {
+      try {
+        setIsSaving(true);
+            console.log('💾 Saving stylist data...', {
+              business_name: editData.business_name,
+              headline: editData.headline,
+              bio: editData.bio,
+              phone_number: editData.phone_number,
+              social_instagram: editData.social_instagram,
+              social_website: editData.social_website,
+              availability: editData.business_hours
+            });
+            
+            // Update the stylist data
+            await updateStylistData({
+              business_name: editData.business_name,
+              headline: editData.headline,
+              bio: editData.bio,
+              social_instagram: editData.social_instagram,
+              social_website: editData.social_website,
+              availability: editData.business_hours
+            });
+
+            // Update the profile data (phone_number)
+            if (editData.phone_number !== stylistData.profile.phone_number) {
+              await fetch(`${import.meta.env.VITE_DIRECTUS_URL}/items/profiles/${stylistData.profile.id}`, {
+                method: 'PATCH',
+                headers: {
+                  'Authorization': `Bearer ${import.meta.env.VITE_DIRECTUS_TOKEN}`,
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                  phone_number: editData.phone_number
+                }),
+              });
+            }
+        
+        console.log('✅ Stylist data saved successfully');
+        showSuccess('Business information updated successfully!');
+        setIsEditing(false);
+      } catch (error) {
+        console.error('❌ Failed to update stylist data:', error);
+        showError('Failed to save changes. Please try again.');
+      } finally {
+        setIsSaving(false);
+      }
+    }
+  };
+
+  const handleCancel = () => {
+    setIsEditing(false);
+  };
+
+
+  const handleBusinessHoursChange = (day: string, field: string, value: any) => {
+    setEditData(prev => ({
+      ...prev,
+      business_hours: {
+        ...prev.business_hours,
+        [day]: {
+          ...prev.business_hours[day as keyof typeof prev.business_hours],
+          [field]: value
+        }
+      }
+    }));
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+          <p className="text-muted-foreground">Loading your dashboard...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!stylistData) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Card className="w-full max-w-md mx-4">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl font-display text-foreground">
+              Profile Not Found
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-center space-y-4">
+            <p className="text-muted-foreground">
+              We couldn't find your stylist profile. Please complete your onboarding.
+            </p>
+            <Button 
+              onClick={() => navigate('/onboarding/stylist/personal')}
+              variant="hero"
+              size="lg"
+              className="w-full"
+            >
+              Complete Setup
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="bg-background border-b border-[#6B3F1D]/30 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            {/* Logo/Brand */}
+            <div className="flex items-center space-x-4">
+              <h1 className="text-2xl font-display font-bold text-foreground">
+                Strandly
+              </h1>
+              <div className="rounded-full border border-primary/30 px-3 py-1 hidden sm:inline-flex items-center">
+                <Badge variant="secondary" className="bg-transparent border-0 px-0 py-0 shadow-none">
+                  Dashboard
+                </Badge>
+              </div>
+            </div>
+
+            {/* Navigation */}
+            <div className="flex items-center space-x-4">
+              <Button
+                onClick={handleExplore}
+                variant="hero-outline"
+                size="sm"
+                className="hidden sm:inline-flex"
+              >
+                <Eye className="w-4 h-4 mr-2" />
+                Explore
+              </Button>
+              
+              {/* Mobile Menu Button */}
+              <Button
+                onClick={handleExplore}
+                variant="hero-outline"
+                size="sm"
+                className="sm:hidden"
+              >
+                <Eye className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Profile Summary Section */}
+        <div className="mb-8">
+          <ProfilePhotoUpload
+            currentImage={stylistData.stylist.cover_image}
+            onImageUpdate={handlePhotoUpdate}
+            isOnline={stylistData.stylist.is_online}
+            onOnlineToggle={handleOnlineToggle}
+            isUpdating={isUpdatingPhoto || isUpdatingOnline}
+          />
+        </div>
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-8">
+          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-primary/10 rounded-lg">
+                  <Star className="w-5 h-5 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Rating</p>
+                  <p className="text-2xl font-bold text-foreground">
+                    {(stylistData.stylist.ratings || 0).toFixed(1)}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-primary/10 rounded-lg">
+                  <DollarSign className="w-5 h-5 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Total Revenue</p>
+                  <p className="text-2xl font-bold text-foreground">
+                    €{stylistData.stylist.total_revenue || 0}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-primary/10 rounded-lg">
+                  <Calendar className="w-5 h-5 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Number of Bookings</p>
+                  <p className="text-2xl font-bold text-foreground">
+                    {stylistData.stylist.total_bookings || 0}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+
+        {/* Dashboard Tabs */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5 bg-[#6B3F1D] border border-[#6B3F1D]">
+            <TabsTrigger value="business" className="flex items-center space-x-2 data-[state=active]:bg-[#6B3F1D] data-[state=active]:text-white text-white hover:text-white">
+              <User className="w-4 h-4" />
+              <span className="hidden sm:inline">Business Info</span>
+            </TabsTrigger>
+            <TabsTrigger value="services" className="flex items-center space-x-2 data-[state=active]:bg-[#6B3F1D] data-[state=active]:text-white text-white hover:text-white">
+              <Settings className="w-4 h-4" />
+              <span className="hidden sm:inline">Services</span>
+            </TabsTrigger>
+            <TabsTrigger value="bookings" className="flex items-center space-x-2 data-[state=active]:bg-[#6B3F1D] data-[state=active]:text-white text-white hover:text-white">
+              <Calendar className="w-4 h-4" />
+              <span className="hidden sm:inline">Bookings</span>
+            </TabsTrigger>
+            <TabsTrigger value="reviews" className="flex items-center space-x-2 data-[state=active]:bg-[#6B3F1D] data-[state=active]:text-white text-white hover:text-white">
+              <Star className="w-4 h-4" />
+              <span className="hidden sm:inline">Reviews</span>
+            </TabsTrigger>
+            <TabsTrigger value="account" className="flex items-center space-x-2 data-[state=active]:bg-[#6B3F1D] data-[state=active]:text-white text-white hover:text-white">
+              <Settings className="w-4 h-4" />
+              <span className="hidden sm:inline">Settings</span>
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="business" className="space-y-6">
+            {/* Business Overview */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <CardTitle className="text-xl font-display text-foreground">Business Information</CardTitle>
+                  {!isEditing ? (
+                    <Button variant="outline" size="sm" onClick={handleEdit} className="flex items-center gap-2">
+                      <Edit className="w-4 h-4" />
+                      Edit
+                    </Button>
+                  ) : (
+                    <div className="flex gap-2">
+                      <Button variant="outline" size="sm" onClick={handleSave} disabled={isSaving} className="flex items-center gap-2">
+                        {isSaving ? (
+                          <>
+                            <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                            Saving...
+                          </>
+                        ) : (
+                          <>
+                            <Save className="w-4 h-4" />
+                            Save
+                          </>
+                        )}
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={handleCancel} className="flex items-center gap-2">
+                        <X className="w-4 h-4" />
+                        Cancel
+                      </Button>
+                    </div>
+                  )}
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">Business Name</label>
+                    {isEditing ? (
+                      <Input
+                        value={editData.business_name}
+                        onChange={(e) => setEditData({...editData, business_name: e.target.value})}
+                        placeholder="Enter your business name"
+                        className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                      />
+                    ) : (
+                      <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                        <p className="text-foreground font-medium">
+                          {stylistData.stylist.business_name || (
+                            <span className="text-muted-foreground italic">Add your business name</span>
+                          )}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">Headline</label>
+                    {isEditing ? (
+                      <Input
+                        value={editData.headline}
+                        onChange={(e) => setEditData({...editData, headline: e.target.value})}
+                        placeholder="e.g., Professional Hair Stylist"
+                        className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                      />
+                    ) : (
+                      <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                        <p className="text-foreground font-medium">
+                          {stylistData.stylist.headline || (
+                            <span className="text-muted-foreground italic">Add a catchy headline</span>
+                          )}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">Bio</label>
+                    {isEditing ? (
+                      <Textarea
+                        value={editData.bio}
+                        onChange={(e) => setEditData({...editData, bio: e.target.value})}
+                        placeholder="Tell us about yourself and your experience..."
+                        className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D] min-h-[100px]"
+                      />
+                    ) : (
+                      <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20 min-h-[100px]">
+                        <p className="text-foreground font-medium">
+                          {stylistData.stylist.bio || (
+                            <span className="text-muted-foreground italic">Write a brief description about yourself</span>
+                          )}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">Status</label>
+                    <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                      <Badge variant={stylistData.stylist.status === 'published' ? 'default' : 'secondary'} className="text-sm">
+                        {stylistData.stylist.status || 'draft'}
+                      </Badge>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+                <CardHeader>
+                  <CardTitle className="text-xl font-display text-foreground">Profile Status</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">Verification Status</label>
+                    <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                      <div className="flex items-center justify-between">
+                        <span className="text-foreground">Verified</span>
+                        <Badge variant={stylistData.stylist.is_verified ? 'default' : 'secondary'}>
+                          {stylistData.stylist.is_verified ? 'Yes' : 'No'}
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">Featured Status</label>
+                    <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                      <div className="flex items-center justify-between">
+                        <span className="text-foreground">Featured</span>
+                        <Badge variant={stylistData.stylist.is_featured ? 'default' : 'secondary'}>
+                          {stylistData.stylist.is_featured ? 'Yes' : 'No'}
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">Experience</label>
+                    <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                      <div className="flex items-center justify-between">
+                        <span className="text-foreground">Years Experience</span>
+                        <Badge variant="outline" className="text-sm">
+                          {stylistData.stylist.years_experience || 0} years
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">Specialties</label>
+                    <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                      <div className="flex flex-wrap gap-2">
+                        {stylistData.stylist.specialities && stylistData.stylist.specialities.length > 0 ? (
+                          stylistData.stylist.specialities.map((specialty, index) => (
+                            <Badge key={index} variant="outline" className="bg-accent/20 text-accent-foreground border-accent text-sm">
+                              {specialty}
+                            </Badge>
+                          ))
+                        ) : (
+                          <span className="text-muted-foreground italic text-sm">Add your specialties</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">Badges</label>
+                    <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                      <div className="flex flex-wrap gap-2">
+                        {stylistData.stylist.badges && stylistData.stylist.badges.length > 0 ? (
+                          stylistData.stylist.badges.map((badge, index) => (
+                            <Badge key={index} variant="outline" className="bg-primary/20 text-primary-foreground border-primary text-sm">
+                              {badge}
+                            </Badge>
+                          ))
+                        ) : (
+                          <span className="text-muted-foreground italic text-sm">Earn badges by completing tasks</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Contact Information */}
+            <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle className="text-xl font-display text-foreground">Contact Information</CardTitle>
+                {!isEditing ? (
+                  <Button variant="outline" size="sm" onClick={handleEdit} className="flex items-center gap-2">
+                    <Edit className="w-4 h-4" />
+                    Edit
+                  </Button>
+                ) : (
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" onClick={handleSave} disabled={isSaving} className="flex items-center gap-2">
+                      {isSaving ? (
+                        <>
+                          <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                          Saving...
+                        </>
+                      ) : (
+                        <>
+                          <Save className="w-4 h-4" />
+                          Save
+                        </>
+                      )}
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={handleCancel} className="flex items-center gap-2">
+                      <X className="w-4 h-4" />
+                      Cancel
+                    </Button>
+                  </div>
+                )}
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-foreground flex items-center gap-2">
+                    <Phone className="w-4 h-4" />
+                    Phone Number
+                  </label>
+                  {isEditing ? (
+                    <div className="space-y-2">
+                      <Input
+                        value={editData.phone_number}
+                        onChange={(e) => setEditData({...editData, phone_number: e.target.value})}
+                        placeholder="Enter your phone number"
+                        className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        This will be linked to WhatsApp Business for client communication
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="p-4 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                      {stylistData.profile.phone_number ? (
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-foreground font-medium">{stylistData.profile.phone_number}</span>
+                            <a 
+                              href={`https://wa.me/${stylistData.profile.phone_number.replace(/[^0-9]/g, '')}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-2 px-3 py-1 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700 transition-colors"
+                            >
+                              <Phone className="w-4 h-4" />
+                              WhatsApp
+                            </a>
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            Click WhatsApp button to open business chat
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="text-center py-4">
+                          <Phone className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+                          <p className="text-muted-foreground italic">Add your phone number to enable WhatsApp Business</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Business Hours */}
+            <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle className="text-xl font-display text-foreground">Business Hours</CardTitle>
+                {!isEditing ? (
+                  <Button variant="outline" size="sm" onClick={handleEdit} className="flex items-center gap-2">
+                    <Edit className="w-4 h-4" />
+                    Edit
+                  </Button>
+                ) : (
+                  <div className="flex gap-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={handleSave} 
+                      disabled={isSaving}
+                      className="flex items-center gap-2"
+                    >
+                      {isSaving ? (
+                        <>
+                          <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                          Saving...
+                        </>
+                      ) : (
+                        <>
+                          <Save className="w-4 h-4" />
+                          Save
+                        </>
+                      )}
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={handleCancel} className="flex items-center gap-2">
+                      <X className="w-4 h-4" />
+                      Cancel
+                    </Button>
+                  </div>
+                )}
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-foreground flex items-center gap-2">
+                    <Clock className="w-4 h-4" />
+                    Weekly Schedule
+                  </label>
+                  {isEditing ? (
+                    <div className="space-y-3">
+                      {Object.entries(editData.business_hours).map(([day, hours]) => (
+                        <div key={day} className="flex items-center space-x-4 p-4 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                          <div className="w-24">
+                            <label className="block text-sm font-medium text-foreground capitalize">
+                              {day}
+                            </label>
+                          </div>
+                          <div className="flex items-center space-x-3">
+                            <label className="flex items-center space-x-2">
+                              <input
+                                type="checkbox"
+                                checked={!hours.closed}
+                                onChange={(e) => handleBusinessHoursChange(day, 'closed', !e.target.checked)}
+                                className="rounded border-[#6B3F1D]/30"
+                              />
+                              <span className="text-sm text-foreground">Open</span>
+                            </label>
+                            {!hours.closed && (
+                              <div className="flex items-center space-x-2">
+                                <input
+                                  type="time"
+                                  value={hours.open}
+                                  onChange={(e) => handleBusinessHoursChange(day, 'open', e.target.value)}
+                                  className="px-3 py-2 border border-[#6B3F1D]/30 rounded bg-[#e7cfb1] focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none text-sm"
+                                />
+                                <span className="text-sm text-muted-foreground">to</span>
+                                <input
+                                  type="time"
+                                  value={hours.close}
+                                  onChange={(e) => handleBusinessHoursChange(day, 'close', e.target.value)}
+                                  className="px-3 py-2 border border-[#6B3F1D]/30 rounded bg-[#e7cfb1] focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none text-sm"
+                                />
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="p-4 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                      {stylistData.stylist.availability ? (
+                        <div className="space-y-3">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {Object.entries(
+                              typeof stylistData.stylist.availability === 'string' 
+                                ? JSON.parse(stylistData.stylist.availability) 
+                                : stylistData.stylist.availability
+                            ).map(([day, hours]: [string, any]) => (
+                              <div key={day} className="flex items-center justify-between p-3 bg-background rounded-lg border border-[#6B3F1D]/10">
+                                <span className="text-sm font-medium text-foreground capitalize">{day}</span>
+                                <span className="text-sm text-muted-foreground">
+                                  {hours.closed ? 'Closed' : `${hours.open} - ${hours.close}`}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="text-center py-4">
+                          <Clock className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+                          <p className="text-muted-foreground italic">Set your business hours to let clients know when you're available</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Social Media */}
+            <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle className="text-xl font-display text-foreground">Social Media</CardTitle>
+                {!isEditing ? (
+                  <Button variant="outline" size="sm" onClick={handleEdit} className="flex items-center gap-2">
+                    <Edit className="w-4 h-4" />
+                    Edit
+                  </Button>
+                ) : (
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" onClick={handleSave} disabled={isSaving} className="flex items-center gap-2">
+                      {isSaving ? (
+                        <>
+                          <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                          Saving...
+                        </>
+                      ) : (
+                        <>
+                          <Save className="w-4 h-4" />
+                          Save
+                        </>
+                      )}
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={handleCancel} className="flex items-center gap-2">
+                      <X className="w-4 h-4" />
+                      Cancel
+                    </Button>
+                  </div>
+                )}
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-foreground flex items-center gap-2">
+                    <Globe className="w-4 h-4" />
+                    Social Media Links
+                  </label>
+                  {isEditing ? (
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <label className="block text-sm font-medium text-foreground">Instagram</label>
+                        <Input
+                          value={editData.social_instagram}
+                          onChange={(e) => setEditData({...editData, social_instagram: e.target.value})}
+                          placeholder="Instagram handle or URL"
+                          className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="block text-sm font-medium text-foreground">Website</label>
+                        <Input
+                          value={editData.social_website}
+                          onChange={(e) => setEditData({...editData, social_website: e.target.value})}
+                          placeholder="Website URL"
+                          className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="p-4 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                      {stylistData.stylist.social_instagram || stylistData.stylist.social_website ? (
+                        <div className="space-y-3">
+                          {stylistData.stylist.social_instagram && (
+                            <div className="flex items-center justify-between p-3 bg-background rounded-lg border border-[#6B3F1D]/10">
+                              <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+                                  <span className="text-white text-sm font-bold">IG</span>
+                                </div>
+                                <span className="text-foreground font-medium">Instagram</span>
+                              </div>
+                              <a 
+                                href={stylistData.stylist.social_instagram.startsWith('http') ? stylistData.stylist.social_instagram : `https://instagram.com/${stylistData.stylist.social_instagram}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-primary hover:underline text-sm"
+                              >
+                                {stylistData.stylist.social_instagram}
+                              </a>
+                            </div>
+                          )}
+                          {stylistData.stylist.social_website && (
+                            <div className="flex items-center justify-between p-3 bg-background rounded-lg border border-[#6B3F1D]/10">
+                              <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                                  <Globe className="w-4 h-4 text-white" />
+                                </div>
+                                <span className="text-foreground font-medium">Website</span>
+                              </div>
+                              <a 
+                                href={stylistData.stylist.social_website}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-primary hover:underline text-sm"
+                              >
+                                {stylistData.stylist.social_website}
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="text-center py-4">
+                          <Globe className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+                          <p className="text-muted-foreground italic">Add your social media links to connect with clients</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Portfolio Images */}
+            {stylistData.stylist.portfolio && stylistData.stylist.portfolio.length > 0 && (
+              <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+                <CardHeader>
+                  <CardTitle className="text-xl font-display text-foreground">Portfolio Images</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {stylistData.stylist.portfolio.map((image: any, index: number) => (
+                      <div key={index} className="relative group">
+                        <img
+                          src={`${import.meta.env.VITE_DIRECTUS_URL}/assets/${image.directus_files_id || image.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`}
+                          alt={`Portfolio image ${index + 1}`}
+                          className="w-full h-48 object-cover rounded-lg border border-[#6B3F1D]/20 hover:shadow-lg transition-shadow"
+                          onError={(e) => {
+                            console.error('Failed to load image:', image);
+                            e.currentTarget.style.display = 'none';
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Cover Image */}
+            {stylistData.stylist.cover_image && (
+              <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+                <CardHeader>
+                  <CardTitle className="text-xl font-display text-foreground">Cover Image</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex justify-center">
+                    <img
+                      src={`${import.meta.env.VITE_DIRECTUS_URL}/assets/${typeof stylistData.stylist.cover_image === 'string' ? stylistData.stylist.cover_image : (stylistData.stylist.cover_image as any)?.directus_files_id || (stylistData.stylist.cover_image as any)?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`}
+                      alt="Cover image"
+                      className="max-w-full h-64 object-cover rounded-lg border border-[#6B3F1D]/20 hover:shadow-lg transition-shadow"
+                      onError={(e) => {
+                        console.error('Failed to load cover image:', stylistData.stylist.cover_image);
+                        e.currentTarget.style.display = 'none';
+                      }}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+
+          <TabsContent value="services" className="space-y-6">
+            <ServiceManagement 
+              stylistData={stylistData} 
+              onUpdate={() => window.location.reload()} 
+            />
+          </TabsContent>
+
+          <TabsContent value="bookings" className="space-y-6">
+            <BookingManagement />
+          </TabsContent>
+
+          <TabsContent value="reviews" className="space-y-6">
+            <ReviewsManagement />
+          </TabsContent>
+
+          <TabsContent value="account" className="space-y-6">
+            <AccountSettings />
+          </TabsContent>
+        </Tabs>
+      </main>
+    </div>
+  );
+};
+
+export default StylistDashboard;

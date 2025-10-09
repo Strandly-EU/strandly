@@ -127,7 +127,7 @@ export class UnifiedSyncService {
           user_type: userType,
           status: 'active',
           avatar: clerkUser.imageUrl,
-          is_verified: clerkUser.emailAddresses.some(e => e.verification.status === 'verified'),
+          is_verified: clerkUser.emailAddresses.some((e: any) => e.verification.status === 'verified'),
           created_at: clerkUser.createdAt?.toISOString() || new Date().toISOString(),
           last_login: new Date().toISOString(),
           // Client-specific fields
@@ -307,7 +307,7 @@ export class UnifiedSyncService {
         filter: { id: { _eq: clerkId } }
       }));
 
-      return users.length > 0 ? users[0] : null;
+      return users.length > 0 ? (users[0] as UnifiedUserData) : null;
     } catch (error) {
       console.error('❌ Failed to get user by Clerk ID:', error);
       return null;

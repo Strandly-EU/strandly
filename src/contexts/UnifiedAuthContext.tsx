@@ -54,7 +54,7 @@ export const UnifiedAuthProvider: React.FC<{ children: ReactNode }> = ({ childre
   const [isLoading, setIsLoading] = useState(true)
   const [provider, setProvider] = useState<'supabase' | 'directus' | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const { isSignedIn } = useAuth(); // Use Clerk's useAuth hook
+  const { userId, user: clerkUser } = useAuth(); // Use Clerk's useAuth hook
 
   // Helper function to convert Supabase user to unified format
   const convertSupabaseUser = (supabaseUser: SupabaseUser): UnifiedUser => ({
@@ -92,34 +92,51 @@ export const UnifiedAuthProvider: React.FC<{ children: ReactNode }> = ({ childre
     setError(null)
 
     try {
-      // Try Supabase first
-      const { user: supabaseUser, error: supabaseError } = await supabaseAuth.getCurrentUser()
-      if (supabaseUser && !supabaseError) {
-        setUser(convertSupabaseUser(supabaseUser))
-        setProvider('supabase')
-        setIsLoading(false)
-        return
-      }
-
-      // Try Directus if Supabase fails
-      const { user: directusUser, error: directusError } = await directusAuth.getCurrentUser()
-      if (directusUser && !directusError) {
-        if (directusUser.user_type === 'stylist') {
-          const stylists = await simpleDirectusApi.getStylists();
-          const currentStylist = stylists.find(s => s.stylist.user_id === directusUser.id);
-          setUser(convertDirectusUser(directusUser, currentStylist));
+      if (userId) {
+        console.log('🔍 Checking auth for userId:', userId);
+        console.log('🔍 Clerk user metadata:', clerkUser?.unsafeMetadata, clerkUser?.publicMetadata);
+        
+        // Get user data from Directus
+        const { user: directusUser, error: directusError } = await directusAuth.getCurrentUser(userId)
+        if (directusUser && !directusError) {
+          // Get user type from Clerk's metadata
+          const userType = clerkUser?.unsafeMetadata?.userType || clerkUser?.publicMetadata?.userType || directusUser.user_type;
+          
+          console.log('🔍 User type determined:', userType);
+          console.log('🔍 Directus user data:', directusUser);
+          
+          // Update the directusUser with the user type from Clerk
+          const userWithType = {
+            ...directusUser,
+            user_type: userType
+          };
+          
+          if (userType === 'stylist') {
+            const stylists = await simpleDirectusApi.getStylists();
+            const currentStylist = stylists.find(s => s.stylist.user_id === directusUser.id);
+            const unifiedUser = convertDirectusUser(userWithType, currentStylist);
+            console.log('✅ Setting stylist user:', unifiedUser);
+            setUser(unifiedUser);
+          } else {
+            const unifiedUser = convertDirectusUser(userWithType);
+            console.log('✅ Setting client user:', unifiedUser);
+            setUser(unifiedUser);
+          }
+          setProvider('directus')
+          setIsLoading(false)
+          return
         } else {
-          setUser(convertDirectusUser(directusUser));
+          console.log('❌ No Directus user found or error:', directusError);
         }
-        setProvider('directus')
-        setIsLoading(false)
-        return
+      } else {
+        console.log('❌ No userId from Clerk');
       }
 
       // No authenticated user found
       setUser(null)
       setProvider(null)
     } catch (err) {
+      console.error('❌ Auth check failed:', err);
       setError('Failed to check authentication status')
       setUser(null)
       setProvider(null)
@@ -157,10 +174,10 @@ export const UnifiedAuthProvider: React.FC<{ children: ReactNode }> = ({ childre
 
   // Listen for Clerk auth state changes
   useEffect(() => {
-    // Trigger checkAuth when Clerk's isSignedIn state changes
+    // Trigger checkAuth when Clerk's userId or user state changes
     // This ensures our UnifiedAuthContext reacts to Clerk's login/logout events
     checkAuth();
-  }, [isSignedIn]); // Depend on isSignedIn to re-run when Clerk's auth state changes
+  }, [userId, clerkUser]); // Depend on userId and clerkUser to re-run when Clerk's auth state changes
 
   // Auth methods
   const signUp = async (email: string, password: string, userData?: { firstName?: string; lastName?: string }) => {

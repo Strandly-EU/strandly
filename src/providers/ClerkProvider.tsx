@@ -1,5 +1,6 @@
 import { ClerkProvider } from '@clerk/clerk-react';
 import { useNavigate } from 'react-router-dom';
+import { Appearance } from '@clerk/types';
 
 const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
@@ -7,14 +8,14 @@ if (!PUBLISHABLE_KEY) {
   throw new Error('Missing Clerk publishable key.');
 }
 
-const strandlyTheme = {
+const strandlyTheme: Appearance = {
   variables: {
     colorPrimary: '#6B3F1D',
     colorBackground: '#e7cfb1',
     colorText: '#1a0f0a',
     colorInputBackground: '#e7cfb1',
     colorInputText: '#1a0f0a',
-    colorInputBorder: 'rgba(107, 63, 29, 0.3)',
+    colorBorder: 'rgba(107, 63, 29, 0.3)',
     fontFamily: "'Open Sans', sans-serif",
     fontFamilyButtons: "'Open Sans', sans-serif",
   },
@@ -36,7 +37,7 @@ const strandlyTheme = {
       borderColor: 'rgba(107, 63, 29, 0.3)',
       '&:focus': {
         borderColor: '#6B3F1D',
-        boxShadow: '0 0 0 1px #6B3F1D',
+        boxShadow: 'rgba(107, 63, 29, 0.3)',
       },
     },
     headerTitle: {
@@ -58,10 +59,16 @@ export const ClerkProviderWithNavigate = ({ children }: { children: React.ReactN
   return (
     <ClerkProvider
       publishableKey={PUBLISHABLE_KEY}
-      navigate={(to) => navigate(to)}
+      routerPush={(to: string) => navigate(to)}
+      routerReplace={(to: string) => navigate(to, { replace: true })}
       appearance={strandlyTheme}
-      signInUrl="/login"
+      redirectUrl="/onboarding/stylist/complete"
+      afterSignUpUrl="/onboarding/stylist/complete"                                                                                                                     
+      afterSignInUrl="/"  
+      signInUrl="/sign-in"
       signUpUrl="/sign-up"
+      signUpForceRedirectUrl="/onboarding/stylist/complete"
+      signInFallbackRedirectUrl="/"
     >
       {children}
     </ClerkProvider>

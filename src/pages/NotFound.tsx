@@ -42,12 +42,9 @@ const NotFound = () => {
     console.log('  - Unsafe Metadata:', user?.unsafeMetadata);
     console.log('  - User Type:', user?.unsafeMetadata?.userType);
     
-    if (isSignedIn && user?.unsafeMetadata?.userType === 'stylist') {
-      console.log('  → Redirecting to stylist profile');
-      navigate('/edit-stylist-profile', { replace: true });
-    } else if (isSignedIn && user?.unsafeMetadata?.userType === 'client') {
-      console.log('  → Redirecting to client profile');
-      navigate('/edit-client-profile', { replace: true });
+    if (isSignedIn && (user?.unsafeMetadata?.userType === 'stylist' || user?.unsafeMetadata?.userType === 'client')) {
+      console.log(`  → Redirecting to profile edit page for ${user?.unsafeMetadata?.userType}`);
+      navigate('/profile/edit', { replace: true });
     } else {
       console.log('  → No user type detected, redirecting to home');
       navigate('/', { replace: true });

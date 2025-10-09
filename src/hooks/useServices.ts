@@ -1,0 +1,205 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { simpleDirectusApi, SimpleService } from '@/lib/simple-directus-api';
+import { useToastSimple } from '@/hooks/use-toast-simple';
+import { useOptimisticServices } from '@/hooks/useOptimisticServices';
+
+export function useServices(stylistId: number) {
+  const queryClient = useQueryClient();
+  const { showSuccess, showError } = useToastSimple();
+  const { optimisticAddService, optimisticUpdateService, optimisticDeleteService, revertOptimisticUpdate } = useOptimisticServices(stylistId);
+
+  // Query for fetching services
+  const {
+    data: services = [],
+    isLoading: loading,
+    error,
+    refetch
+  } = useQuery<SimpleService[], Error>({
+    queryKey: ['stylistServices', stylistId],
+    queryFn: async () => {
+      console.log('🔍 Fetching services for stylist:', stylistId);
+      const servicesData = await simpleDirectusApi.getServices(stylistId);
+      console.log('📦 Services data received:', servicesData);
+      return servicesData;
+    },
+    enabled: !!stylistId,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    cacheTime: 10 * 60 * 1000, // 10 minutes
+    retry: 3,
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+  });
+
+  // Query for fetching junctions (needed for deletion)
+  const { data: junctions = [] } = useQuery<any[]>({
+    queryKey: ['stylistServiceJunctions', stylistId],
+    queryFn: async () => {
+      console.log('🔗 Fetching junctions for stylist:', stylistId);
+      const junctionsData = await simpleDirectusApi.getStylistServiceJunctions(stylistId);
+      console.log('🔗 Junctions data received:', junctionsData);
+      return junctionsData;
+    },
+    enabled: !!stylistId,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // Mutation for adding a service
+  const addServiceMutation = useMutation<any, Error, Omit<SimpleService, 'id'>>({
+    mutationFn: async (serviceData) => {
+      console.log('🔧 Creating service with data:', serviceData);
+      const newService = await simpleDirectusApi.createService(serviceData);
+      console.log('✅ Service created:', newService);
+      
+      if (newService) {
+        console.log('🔗 Linking service to stylist:', stylistId, newService.id);
+        await simpleDirectusApi.linkServiceToStylist(stylistId, newService.id);
+        console.log('✅ Service linked successfully');
+      }
+      
+      return newService;
+    },
+    onMutate: async (serviceData) => {
+      // Optimistic update
+      const tempService: SimpleService = {
+        id: Date.now(), // Temporary ID
+        ...serviceData,
+        date_created: new Date().toISOString(),
+        date_updated: new Date().toISOString(),
+      };
+      optimisticAddService(tempService);
+    },
+    onSuccess: (newService) => {
+      // Replace optimistic update with real data
+      queryClient.setQueryData(['stylistServices', stylistId], (old: SimpleService[] = []) =>
+        old.map(service => 
+          service.id === newService.id || service.id === Date.now() 
+            ? newService 
+            : service
+        )
+      );
+      queryClient.invalidateQueries({ queryKey: ['stylistServiceJunctions', stylistId] });
+      showSuccess('Service created successfully');
+    },
+    onError: (error) => {
+      console.error('Failed to add service:', error);
+      revertOptimisticUpdate();
+      showError('Failed to create service');
+    },
+  });
+
+  // Mutation for updating a service
+  const updateServiceMutation = useMutation<any, Error, { serviceId: number; serviceData: Partial<SimpleService> }>({
+    mutationFn: async ({ serviceId, serviceData }) => {
+      console.log('🔧 Updating service:', serviceId, serviceData);
+      const updatedService = await simpleDirectusApi.updateService(serviceId, serviceData);
+      console.log('✅ Service updated:', updatedService);
+      return updatedService;
+    },
+    onMutate: async ({ serviceId, serviceData }) => {
+      // Optimistic update
+      optimisticUpdateService(serviceId, serviceData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['stylistServices', stylistId] });
+      showSuccess('Service updated successfully');
+    },
+    onError: (error) => {
+      console.error('Failed to update service:', error);
+      revertOptimisticUpdate();
+      showError('Failed to update service');
+    },
+  });
+
+  // Mutation for deleting a service
+  const deleteServiceMutation = useMutation<void, Error, number>({
+    mutationFn: async (serviceId) => {
+      console.log('🗑️ Deleting service:', serviceId);
+      
+      // Find the junction record to get its ID
+      const junction = junctions.find(j => j.services_id === serviceId);
+      console.log('🔗 Found junction:', junction);
+      
+      if (junction) {
+        console.log('🔓 Unlinking service from stylist:', junction.id);
+        await simpleDirectusApi.unlinkServiceFromStylist(junction.id);
+      }
+      
+      console.log('🗑️ Deleting service from database:', serviceId);
+      await simpleDirectusApi.deleteService(serviceId);
+    },
+    onMutate: async (serviceId) => {
+      // Optimistic update
+      optimisticDeleteService(serviceId);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['stylistServices', stylistId] });
+      queryClient.invalidateQueries({ queryKey: ['stylistServiceJunctions', stylistId] });
+      showSuccess('Service deleted successfully');
+    },
+    onError: (error) => {
+      console.error('Failed to delete service:', error);
+      revertOptimisticUpdate();
+      showError('Failed to delete service');
+    },
+  });
+
+  // Mutation for toggling active status
+  const toggleActiveMutation = useMutation<any, Error, { serviceId: number; isActive: boolean }>({
+    mutationFn: async ({ serviceId, isActive }) => {
+      console.log('🔄 Toggling service status:', serviceId, isActive);
+      const updatedService = await simpleDirectusApi.updateService(serviceId, { is_active: isActive });
+      console.log('✅ Service status updated');
+      return updatedService;
+    },
+    onMutate: async ({ serviceId, isActive }) => {
+      // Optimistic update
+      optimisticUpdateService(serviceId, { is_active: isActive });
+    },
+    onSuccess: (_, { isActive }) => {
+      queryClient.invalidateQueries({ queryKey: ['stylistServices', stylistId] });
+      showSuccess(`Service ${isActive ? 'activated' : 'deactivated'} successfully`);
+    },
+    onError: (error) => {
+      console.error('Failed to toggle service status:', error);
+      revertOptimisticUpdate();
+      showError('Failed to update service status');
+    },
+  });
+
+  // Optimistic updates for better UX
+  const addService = async (serviceData: Omit<SimpleService, 'id'>) => {
+    return addServiceMutation.mutateAsync(serviceData);
+  };
+
+  const updateService = async (serviceId: number, serviceData: Partial<SimpleService>) => {
+    return updateServiceMutation.mutateAsync({ serviceId, serviceData });
+  };
+
+  const deleteService = async (serviceId: number) => {
+    return deleteServiceMutation.mutateAsync(serviceId);
+  };
+
+  const toggleActive = async (serviceId: number, isActive: boolean) => {
+    return toggleActiveMutation.mutateAsync({ serviceId, isActive });
+  };
+
+  return {
+    services,
+    loading,
+    error,
+    addService,
+    updateService,
+    deleteService,
+    toggleActive,
+    refetch,
+    // Mutation states for UI feedback
+    isAdding: addServiceMutation.isPending,
+    isUpdating: updateServiceMutation.isPending,
+    isDeleting: deleteServiceMutation.isPending,
+    isToggling: toggleActiveMutation.isPending,
+    // Individual mutation states
+    addServiceMutation,
+    updateServiceMutation,
+    deleteServiceMutation,
+    toggleActiveMutation,
+  };
+}

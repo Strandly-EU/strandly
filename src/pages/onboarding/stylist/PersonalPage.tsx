@@ -5,6 +5,7 @@ import { Camera, User } from 'lucide-react';
 import PhoneInput from 'react-phone-number-input';
 import type { Value as E164Number } from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
+import { ProgressBar } from '@/components/onboarding/ProgressBar';
 
 const PersonalPage = () => {
   const navigate = useNavigate();
@@ -19,7 +20,22 @@ const PersonalPage = () => {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
 
   useEffect(() => {
-    localStorage.removeItem('stylistOnboardingData');
+    console.log('🔍 PersonalPage loaded - checking localStorage data');
+    // Load existing data if available
+    const savedData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
+    console.log('📦 Saved onboarding data:', savedData);
+    
+    if (savedData.first_name) {
+      console.log('✅ Loading existing data into form');
+      setFormData(prev => ({
+        ...prev,
+        first_name: savedData.first_name || '',
+        last_name: savedData.last_name || '',
+      }));
+    }
+    if (savedData.phone_number) {
+      setPhone(savedData.phone_number);
+    }
   }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -57,7 +73,8 @@ const PersonalPage = () => {
       <div className="w-full max-w-md">
         <h1 className="font-display text-4xl text-center mb-8 text-brown-700">Strandly Account Setup</h1>
         <div className="p-8 border border-brown-200 rounded-lg bg-cream-100 shadow-lg">
-          <h2 className="font-display text-2xl mb-6 text-center">Personal Information (1/5)</h2>
+          <h2 className="font-display text-2xl mb-6 text-center">Personal Information</h2>
+          <ProgressBar currentStep={1} totalSteps={6} className="mb-6" />
           
           {/* Avatar Upload Section */}
           <div className="flex justify-center mb-6">

@@ -10,6 +10,7 @@ import { useNavigate } from "react-router-dom";
 import { useLocation } from "@/hooks/use-location";
 import { type StylistWithDistance, calculateDistances } from "@/lib/geolocation";
 import { useQuery } from "@tanstack/react-query";
+import { type StylistWithProfileData } from "@/lib/simple-directus-api";
 
 interface SecureStylistGridProps {
   columns?: 3 | 4;
@@ -36,7 +37,6 @@ export const SecureStylistGrid = ({
   const [stylistsWithDistance, setStylistsWithDistance] = useState<StylistWithDistance[]>([]);
   const [error, setError] = useState<string | null>(null);
   
-  // Check if user has permission to view stylists
   const canViewStylists = hasPermission('stylists:read');
   
   const handleBookNow = (stylist: Stylist) => {
@@ -51,11 +51,9 @@ export const SecureStylistGrid = ({
 
   const handleToggleFavorite = (stylistId: string) => {
     console.log("Toggling favorite for stylist:", stylistId);
-    // TODO: Implement favorite toggle logic with proper permissions
   };
 
-  // Secure API call with authentication
-  const { data: remoteStylists = [], isLoading, isError, error: queryError } = useQuery({
+  const { data: remoteStylists = [], isLoading, isError, error: queryError } = useQuery<StylistWithProfileData[]>({ 
     queryKey: ['secure-stylists', { query, location, selectedServices, priceRange }],
     queryFn: async () => {
       if (!canViewStylists) {
@@ -63,7 +61,6 @@ export const SecureStylistGrid = ({
       }
       
       try {
-        // Validate and sanitize filters
         const filters = sanitizeData({
           location,
           services: selectedServices,
@@ -78,37 +75,34 @@ export const SecureStylistGrid = ({
       }
     },
     enabled: canViewStylists,
-    retry: (failureCount, error) => {
-      // Don't retry on permission errors
+    retry: (failureCount, error: any) => {
       if (error.message?.includes('permission') || error.message?.includes('Authentication')) {
         return false;
       }
       return failureCount < 3;
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
-    cacheTime: 10 * 60 * 1000, // 10 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes (renamed from cacheTime)
   });
 
-  // Calculate distances when stylists and location are available
   useEffect(() => {
     if (remoteStylists.length > 0 && userLocation) {
-      const stylistsWithCoords = remoteStylists.filter(stylist => 
-        stylist.location_latitude && stylist.location_longitude
+      const stylistsWithCoords = remoteStylists.filter((stylist: StylistWithProfileData) => 
+        stylist.stylist.location_latitude && stylist.stylist.location_longitude
       );
       
       if (stylistsWithCoords.length > 0) {
-        const distances = calculateDistances(userLocation, stylistsWithCoords);
+        // @ts-ignore
+        const distances = calculateDistances(userLocation, stylistsWithCoords.map(s => ({...s.stylist, id: s.stylist.id.toString() })));
         setStylistsWithDistance(distances);
       }
     }
   }, [remoteStylists, userLocation]);
 
-  // Map skills to services with proper validation
   const mapSkillsToServices = (skills: any[]): Service[] => {
     if (!Array.isArray(skills)) return [];
     
     return skills.map((skill: any) => {
-      // Validate skill data
       const validation = validateData(skill, {
         services_id: { type: 'object', required: true },
       });
@@ -121,13 +115,12 @@ export const SecureStylistGrid = ({
       const service = skill.services_id;
       if (!service || !service.name) return null;
       
-      // Sanitize service data
       const sanitizedService = sanitizeData({
         id: skill.id?.toString() || '',
         name: service.name,
         description: service.description || '',
         price: service.price || '0',
-        duration: 60, // Default duration
+        duration: 60,
         service_category: 'Hair Styling',
         tags: [],
         is_popular: false,
@@ -148,12 +141,10 @@ export const SecureStylistGrid = ({
     }).filter(Boolean) as Service[];
   };
 
-  // Map remote stylists to Stylist interface with proper validation
-  const mapped: Stylist[] = remoteStylists.map((s: any) => {
-    // Validate stylist data
+  const mapped: Stylist[] = remoteStylists.map((s: StylistWithProfileData) => {
     const validation = validateData(s, {
-      id: { type: 'string', required: true },
-      profile: { type: 'object', required: false },
+      stylist: { type: 'object', required: true },
+      profile: { type: 'object', required: true },
     });
     
     if (!validation.isValid) {
@@ -161,37 +152,12 @@ export const SecureStylistGrid = ({
       return null;
     }
     
-    // Sanitize stylist data
-    const sanitizedStylist = sanitizeData(s);
-    
-    // Debug the raw data structure
-    console.log(`Raw stylist data for ${sanitizedStylist.id}:`, {
-      has_profile: !!sanitizedStylist.profile,
-      profile_data: sanitizedStylist.profile,
-      profile_name: sanitizedStylist.profile ? `${sanitizedStylist.profile.first_name} ${sanitizedStylist.profile.last_name}` : 'No profile',
-      profile_avatar: sanitizedStylist.profile?.avatar,
-      direct_first_name: sanitizedStylist.first_name,
-      direct_last_name: sanitizedStylist.last_name,
-      cover_image: sanitizedStylist.cover_image,
-      portfolio: sanitizedStylist.portfolio
-    });
+    const sanitizedStylist = sanitizeData(s.stylist);
+    const sanitizedProfile = sanitizeData(s.profile);
 
-    // Use profile relationship for names, with fallback to direct fields
-    let fullName;
-    if (sanitizedStylist.profile && sanitizedStylist.profile.first_name && sanitizedStylist.profile.last_name) {
-      fullName = `${sanitizedStylist.profile.first_name} ${sanitizedStylist.profile.last_name}`;
-    } else if (sanitizedStylist.first_name && sanitizedStylist.last_name) {
-      fullName = `${sanitizedStylist.first_name} ${sanitizedStylist.last_name}`;
-    } else if (sanitizedStylist.first_name) {
-      fullName = sanitizedStylist.first_name;
-    } else if (sanitizedStylist.last_name) {
-      fullName = sanitizedStylist.last_name;
-    } else {
-      fullName = `Stylist ${sanitizedStylist.id}`;
-    }
+    let fullName = `${sanitizedProfile.first_name} ${sanitizedProfile.last_name}`.trim() || `Stylist ${sanitizedStylist.id}`;
 
-    // Use profile picture from profile relationship, then cover_image, then first portfolio image as fallback
-    const profilePicture = sanitizedStylist?.profile?.avatar ? getDirectusAssetUrl(sanitizedStylist.profile.avatar) : null;
+    const profilePicture = sanitizedProfile?.avatar ? getDirectusAssetUrl(sanitizedProfile.avatar) : null;
     const coverImage = sanitizedStylist?.cover_image ? getDirectusAssetUrl(sanitizedStylist.cover_image) : null;
     const firstPortfolioImage = sanitizedStylist?.portfolio && sanitizedStylist.portfolio.length > 0
       ? getDirectusAssetUrl(sanitizedStylist.portfolio[0].directus_files_id)
@@ -199,10 +165,8 @@ export const SecureStylistGrid = ({
     
     const services = mapSkillsToServices(sanitizedStylist.skills || []);
 
-    // Find distance information for this stylist
-    const stylistWithDistance = stylistsWithDistance.find(sd => sd.id === sanitizedStylist.id);
+    const stylistWithDistance = stylistsWithDistance.find(sd => sd.id.toString() === sanitizedStylist.id.toString());
 
-    // Calculate price range from services
     const servicePrices = services.map(svc => svc.price).filter(price => price > 0);
     const minPrice = servicePrices.length > 0 ? Math.min(...servicePrices) : 0;
     const maxPrice = servicePrices.length > 0 ? Math.max(...servicePrices) : 0;
@@ -210,46 +174,15 @@ export const SecureStylistGrid = ({
       (minPrice === maxPrice ? `€${minPrice}` : `€${minPrice}-${maxPrice}`) :
       undefined;
 
-    // Debug logging
-    console.log(`Stylist ${sanitizedStylist.id} (${fullName}):`, {
-      profile: sanitizedStylist.profile,
-      profile_relationship: {
-        has_profile: !!sanitizedStylist.profile,
-        profile_id: sanitizedStylist.profile?.id,
-        profile_name: sanitizedStylist.profile ? `${sanitizedStylist.profile.first_name} ${sanitizedStylist.profile.last_name}` : 'No profile',
-        profile_picture: sanitizedStylist.profile?.avatar
-      },
-      fallback_name: sanitizedStylist.first_name && sanitizedStylist.last_name ? `${sanitizedStylist.first_name} ${sanitizedStylist.last_name}` : 'No fallback',
-      mapped_services: services,
-      is_featured: sanitizedStylist.is_featured,
-      distance: stylistWithDistance?.distanceText,
-      priceRange: priceRange,
-      availability: sanitizedStylist.availability,
-      social_links: {
-        whatsapp: sanitizedStylist.social_whatsapp,
-        instagram: sanitizedStylist.social_instagram,
-        facebook: sanitizedStylist.social_facebook,
-        website: sanitizedStylist.social_website
-      }
-    });
-
-    // Determine the best image to use
     const finalImage = profilePicture || coverImage || firstPortfolioImage;
-    console.log(`Image sources for ${sanitizedStylist.id}:`, {
-      profilePicture,
-      profileAvatar: sanitizedStylist.profile?.avatar,
-      coverImage,
-      firstPortfolioImage,
-      finalImage
-    });
 
     return {
-      id: sanitizedStylist.id,
+      id: sanitizedStylist.id.toString(),
       name: fullName,
-      location: [sanitizedStylist.location_address, sanitizedStylist.location_city, sanitizedStylist.location_country].filter(Boolean).join(", ") || undefined,
+      location: [sanitizedStylist.business_address, sanitizedStylist.location_city, sanitizedStylist.location_country].filter(Boolean).join(", ") || undefined,
       rating: typeof sanitizedStylist.ratings === 'number' ? sanitizedStylist.ratings : undefined,
       image: finalImage || undefined,
-      isTopRated: Boolean(sanitizedStylist.is_featured) || (typeof sanitizedStylist.ratings === 'number' ? sanitizedStylist.ratings >= 4.5 : false),
+      isTopRated: Boolean(sanitizedStylist.is_featured) || (typeof sanitizedStylist.ratings === 'number' ? Number(sanitizedStylist.ratings) >= 4.5 : false),
       isFavorite: false,
       bio: sanitizedStylist.bio,
       specialties: sanitizedStylist.badges,
@@ -263,9 +196,7 @@ export const SecureStylistGrid = ({
     };
   }).filter(Boolean) as Stylist[];
 
-  // Filter stylists based on search criteria
   const filteredStylists = mapped.filter(stylist => {
-    // Text search
     if (query) {
       const searchTerm = query.toLowerCase();
       const matchesName = stylist.name?.toLowerCase().includes(searchTerm);
@@ -280,7 +211,6 @@ export const SecureStylistGrid = ({
       }
     }
 
-    // Service filter
     if (selectedServices.length > 0) {
       const stylistServices = stylist.services?.map(service => service.name.toLowerCase()) || [];
       const hasMatchingService = selectedServices.some(selectedService =>
@@ -294,7 +224,6 @@ export const SecureStylistGrid = ({
       }
     }
 
-    // Price range filter
     if (priceRange[0] > 0 || priceRange[1] < 1000) {
       const stylistPrices = stylist.services?.map(service => service.price).filter(price => price > 0) || [];
       if (stylistPrices.length === 0) return false;
@@ -310,7 +239,6 @@ export const SecureStylistGrid = ({
     return true;
   });
 
-  // Sort stylists
   const sortedStylists = [...filteredStylists].sort((a, b) => {
     switch (sortBy) {
       case "distance":
@@ -331,7 +259,6 @@ export const SecureStylistGrid = ({
     }
   });
 
-  // Handle errors
   useEffect(() => {
     if (isError && queryError) {
       const errorMessage = handleApiError(queryError);
@@ -341,7 +268,6 @@ export const SecureStylistGrid = ({
     }
   }, [isError, queryError]);
 
-  // Show permission error
   if (!canViewStylists) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -353,17 +279,14 @@ export const SecureStylistGrid = ({
     );
   }
 
-  // Show loading state
   if (isLoading) {
     return <LoadingGrid />;
   }
 
-  // Show error state
   if (isError || error) {
     return <ErrorState message={error || handleApiError(queryError)} />;
   }
 
-  // Show no results
   if (sortedStylists.length === 0) {
     return (
       <div className="flex items-center justify-center py-12">

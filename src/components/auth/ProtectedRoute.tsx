@@ -3,12 +3,14 @@ import { Navigate } from "react-router-dom";
 
 export const ProtectedRoute = ({ children, userType }: { children: JSX.Element; userType?: string }) => {
   const { isSignedIn, user, isLoaded } = useUser();
-  const currentType = user?.publicMetadata?.userType as string | undefined;
+  const currentType = user?.unsafeMetadata?.userType || user?.publicMetadata?.userType as string | undefined;
 
   console.log('🔒 ProtectedRoute check:');
   console.log('  - isSignedIn:', isSignedIn);
   console.log('  - currentType:', currentType);
   console.log('  - required userType:', userType);
+  console.log('  - unsafeMetadata:', user?.unsafeMetadata);
+  console.log('  - publicMetadata:', user?.publicMetadata);
   console.log('  - user object:', user);
 
   if (!isLoaded) {

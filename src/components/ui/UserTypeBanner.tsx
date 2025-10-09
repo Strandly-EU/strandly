@@ -9,27 +9,36 @@ interface UserTypeBannerProps {
 export const UserTypeBanner = ({ userType, className = "" }: UserTypeBannerProps) => {
   const isStylist = userType === 'stylist';
   
+  console.log('🏷️ UserTypeBanner rendering with userType:', userType);
+  
   return (
-    <div className={`fixed top-4 right-4 z-[999] ${className}`}>
+    <div className={`absolute top-1 right-1 z-[1000] ${className}`}>
       <Badge 
         variant={isStylist ? "default" : "secondary"}
         className={`
-          flex items-center gap-2 px-4 py-2 text-sm font-medium shadow-lg
+          flex items-center gap-1.5 px-2 py-1 text-xs font-bold shadow-xl border-2 rounded-full
           ${isStylist 
-            ? "bg-[#6B3F1D] text-white border-[#6B3F1D]" 
-            : "bg-[#e7cfb1] text-[#1a0f0a] border-[#6B3F1D]/30"
+            ? "bg-[#6B3F1D] text-white border-white hover:bg-[#6B3F1D]/90" 
+            : "bg-[#e7cfb1] text-[#1a0f0a] border-[#6B3F1D] hover:bg-[#e7cfb1]/90"
           }
         `}
+        style={{
+          minWidth: '60px',
+          height: '24px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center'
+        }}
       >
         {isStylist ? (
           <>
-            <Scissors className="h-4 w-4" />
-            Stylist
+            <Scissors className="h-3 w-3" />
+            <span>Stylist</span>
           </>
         ) : (
           <>
-            <User className="h-4 w-4" />
-            Client
+            <User className="h-3 w-3" />
+            <span>Client</span>
           </>
         )}
       </Badge>

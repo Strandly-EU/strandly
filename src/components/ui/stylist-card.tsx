@@ -1,14 +1,14 @@
 import * as React from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, MapPin, Star, Clock, Euro, Award } from "lucide-react";
+import { Heart, MapPin, Star, Euro, Award } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "./button";
+
 import type { Service } from "@/components/booking/BookingModal";
 import { Badge } from "./badge";
 import BookingButton from "@/components/booking/BookingButton";
 
 export interface Stylist {
-  id: number;
+  id: string;
   name?: string;
   profile?: {
     first_name?: string;
@@ -50,9 +50,6 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
   }, ref) => {
     const navigate = useNavigate();
 
-    const handleBookNow = () => {
-      onBookNow?.(stylist);
-    };
 
     const handleToggleFavorite = (e: React.MouseEvent) => {
       e.stopPropagation();

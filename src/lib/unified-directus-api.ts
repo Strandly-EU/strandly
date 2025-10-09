@@ -228,6 +228,22 @@ export const unifiedUsersApi = {
     }
   },
 
+  async getCurrentUser(clerkUserId: string): Promise<UnifiedUser | null> {
+    try {
+      logApiCall('getCurrentUser', { clerkUserId });
+
+      const response = await readItems(directus, 'user_profiles', {
+        filter: { id: { _eq: clerkUserId } },
+        limit: 1
+      });
+
+      return response?.[0] || null;
+    } catch (error) {
+      handleApiError(error, 'getCurrentUser');
+      return null;
+    }
+  },
+
   /**
    * Create a new user
    */
@@ -407,12 +423,65 @@ export const stylistProfilesApi = {
   /**
    * Get a single stylist profile with user data
    */
-  async getStylistWithUser(userId: string): Promise<StylistWithUser | null> {
+  async getPublicStylistProfile(userId: string): Promise<StylistWithUser | null> {
     try {
-      logApiCall('getStylistWithUser', { userId });
+      logApiCall('getPublicStylistProfile', { userId });
 
       const profile = await this.getStylistProfile(userId);
       if (!profile) {
+        console.log('No stylist profile found for id', userId);
+        return null;
+      }
+
+      // Resolve the canonical user id
+      const resolvedUserId = (profile as any).clerk_user_id || (profile as any).user_id || userId;
+
+      const user = await unifiedUsersApi.getUser(String(resolvedUserId));
+      console.log('USER FOUND in getPublicStylistProfile', user);
+      if (!user) {
+        console.log('No user found for id', resolvedUserId);
+        return null;
+      }
+
+      // Return a subset of the data for public consumption
+      return {
+        id: profile.id,
+        user_id: profile.user_id,
+        business_name: profile.business_name,
+        stylist_name: profile.stylist_name,
+        business_address: profile.business_address,
+        stylist_profile_picture_url: profile.stylist_profile_picture_url,
+        cover_image_url: profile.cover_image_url,
+        bio: profile.bio,
+        specialties: profile.specialties,
+        badges: profile.badges,
+        ratings: profile.ratings,
+        availability: profile.availability,
+        social_instagram: profile.social_instagram,
+        social_facebook: profile.social_facebook,
+        social_website: profile.social_website,
+        user: {
+          id: user.id,
+          first_name: user.first_name,
+          last_name: user.last_name,
+          avatar: user.avatar,
+          location_city: user.location_city,
+          location_country: user.location_country,
+        } as UnifiedUser,
+      } as StylistWithUser;
+    } catch (error) {
+      handleApiError(error, 'getPublicStylistProfile');
+      return null;
+    }
+  },
+
+  async getCompleteStylistProfile(userId: string): Promise<StylistWithUser | null> {
+    try {
+      logApiCall('getCompleteStylistProfile', { userId });
+
+      const profile = await this.getStylistProfile(userId);
+      if (!profile) {
+        console.log('No stylist profile found for id', userId);
         return null;
       }
 
@@ -423,19 +492,23 @@ export const stylistProfilesApi = {
         || userId;
 
       // eslint-disable-next-line no-console
-      console.debug('[unifiedDirectusApi.getStylistWithUser] resolved ids', { paramUserId: userId, profileUserId: (profile as any).user_id, clerk_user_id: (profile as any).clerk_user_id, resolvedUserId });
+      console.debug('[unifiedDirectusApi.getCompleteStylistProfile] resolved ids', { paramUserId: userId, profileUserId: (profile as any).user_id, clerk_user_id: (profile as any).clerk_user_id, resolvedUserId });
 
       const user = await unifiedUsersApi.getUser(String(resolvedUserId));
       if (!user) {
+        console.log('No user found for id', resolvedUserId);
         return null;
       }
+
+      console.log('USER FOUND', user);
+      console.log('PROFILE FOUND', profile);
 
       return {
         ...profile,
         user
       };
     } catch (error) {
-      handleApiError(error, 'getStylistWithUser');
+      handleApiError(error, 'getCompleteStylistProfile');
       return null;
     }
   }

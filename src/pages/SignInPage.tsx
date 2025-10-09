@@ -2,7 +2,7 @@ import { SignIn } from '@clerk/clerk-react';
 
 const SignInPage = () => (
   <div className="flex justify-center items-center h-screen">
-    <SignIn path="/login" routing="path" />
+    <SignIn path="/sign-in" routing="path" />
   </div>
 );
 
