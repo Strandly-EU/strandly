@@ -56,15 +56,94 @@ export const useUserNavigation = () => {
 
     console.log('🧭 Navigation check:', { path, userType, isLoading, user, navigationCount: navigationCountRef.current });
 
-    // If unauthenticated, do nothing - public routes handle themselves
+    // If no user type from context, check localStorage fallback
     if (!userType) {
-      console.log('❌ Navigation: No user type, checking localStorage fallback');
+      console.log('❌ Navigation: No user type from context, checking localStorage fallback');
       
-      // Only check localStorage on root path to minimize redirects
-      if (path === '/') {
-        const localStorageUserType = localStorage.getItem('user_type') as 'client' | 'stylist' | null;
-        const hasStylistData = localStorage.getItem('stylistDataSynced') || localStorage.getItem('stylistOnboardingData');
+      // Check localStorage for user type
+      const localStorageUserType = localStorage.getItem('user_type') as 'client' | 'stylist' | null;
+      const hasStylistData = localStorage.getItem('stylistDataSynced') || localStorage.getItem('stylistOnboardingData');
+      
+      // If we have a user but no user_type in context, use localStorage
+      if (user && localStorageUserType) {
+        console.log('✅ Using localStorage user type for navigation:', localStorageUserType);
+        // Continue with navigation logic using localStorageUserType as userType
+        const effectiveUserType = localStorageUserType;
         
+        // Map generic/edit/profile routes to role-specific destinations
+        if (path === '/profile' || path === '/edit-profile') {
+          if (effectiveUserType === 'stylist') {
+            lastNavigationRef.current = '/edit-stylist-profile';
+            navigationCountRef.current++;
+            navigate('/edit-stylist-profile', { replace: true });
+          } else {
+            lastNavigationRef.current = '/edit-client-profile';
+            navigationCountRef.current++;
+            navigate('/edit-client-profile', { replace: true });
+          }
+          return;
+        }
+
+        // Special case: If user is on complete page and has stylist data, redirect to dashboard
+        if (path === '/onboarding/stylist/complete') {
+          if (hasStylistData) {
+            console.log('🎯 Complete page detected with stylist data, redirecting to dashboard');
+            lastNavigationRef.current = '/dashboard';
+            navigationCountRef.current++;
+            navigate('/dashboard', { replace: true });
+            return;
+          }
+        }
+
+        // Prevent role leakage between areas
+        if (effectiveUserType === 'stylist') {
+          const isAuth = path.startsWith('/login') || path.startsWith('/sign-up');
+          const isOnboarding = path.startsWith('/onboarding');
+          const isDashboardArea = path.startsWith('/dashboard') || path.startsWith('/edit-stylist-profile');
+          const isPublicRoute = path === '/' || path === '/search' || path.startsWith('/stylists/') || path.startsWith('/blog');
+
+          console.log('🎯 Stylist navigation check (localStorage):', { 
+            path, 
+            isAuth, 
+            isOnboarding, 
+            isDashboardArea,
+            isPublicRoute,
+            shouldRedirect: !isOnboarding && !isDashboardArea && !isPublicRoute && (isAuth || path.startsWith('/edit-client-profile'))
+          });
+
+          // From auth or client-only pages, send stylists to dashboard (unless onboarding or public routes)
+          if (!isOnboarding && !isDashboardArea && !isPublicRoute && (isAuth || path.startsWith('/edit-client-profile'))) {
+            console.log('✅ Redirecting stylist to dashboard (localStorage)');
+            lastNavigationRef.current = '/dashboard';
+            navigationCountRef.current++;
+            navigate('/dashboard', { replace: true });
+            return;
+          }
+          
+          // If stylist is on root path and authenticated, redirect to dashboard
+          if (path === '/' && user) {
+            console.log('✅ Redirecting authenticated stylist from home to dashboard (localStorage)');
+            lastNavigationRef.current = '/dashboard';
+            navigationCountRef.current++;
+            navigate('/dashboard', { replace: true });
+            return;
+          }
+        } else if (effectiveUserType === 'client') {
+          // Keep clients away from stylist-only routes
+          const isStylistOnly = path.startsWith('/dashboard') || path.startsWith('/edit-stylist-profile');
+          if (isStylistOnly) {
+            lastNavigationRef.current = '/';
+            navigationCountRef.current++;
+            navigate('/', { replace: true });
+            return;
+          }
+        }
+        
+        return;
+      }
+      
+      // Only check localStorage on root path to minimize redirects when no user
+      if (path === '/') {
         // Only redirect stylists, let clients stay on home page
         if ((localStorageUserType === 'stylist' && hasStylistData) || (!localStorageUserType && hasStylistData)) {
           console.log('✅ Redirecting stylist to dashboard using localStorage data');

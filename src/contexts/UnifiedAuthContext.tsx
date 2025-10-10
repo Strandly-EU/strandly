@@ -1,10 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react'
-import { supabaseAuth, SupabaseUser, SupabaseSession } from '@/lib/auth-supabase'
-import { directusAuth, DirectusUser, DirectusAuthResponse } from '@/lib/auth-directus'
+import { supabaseAuth, SupabaseUser } from '@/lib/auth-supabase'
+import { directusAuth, DirectusUser } from '@/lib/auth-directus'
 import { simpleDirectusApi } from '@/lib/simple-directus-api';
-import { unifiedDirectusApi } from '@/lib/unified-directus-api';
-import { useAuth } from '@clerk/clerk-react';
-import { useClerk } from '@clerk/clerk-react';
+import { useAuth, useUser } from '@clerk/clerk-react';
 import { UnifiedSyncService } from '@/lib/unified-sync-service';
 
 import { type StylistWithProfileData } from '@/lib/simple-directus-api';
@@ -58,8 +56,9 @@ export const UnifiedAuthProvider: React.FC<{ children: ReactNode }> = ({ childre
   const [isLoading, setIsLoading] = useState(true)
   const [provider, setProvider] = useState<'supabase' | 'directus' | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const { userId, user: clerkUser } = useAuth(); // Use Clerk's useAuth hook
-  const { setActive } = useClerk(); // Get Clerk's setActive method
+  const { userId } = useAuth(); // Use Clerk's useAuth hook
+  const { user: clerkUser } = useUser(); // Use Clerk's useUser hook
+  // const { setActive } = useClerk(); // Get Clerk's setActive method
 
   // Helper function to convert Supabase user to unified format
   const convertSupabaseUser = (supabaseUser: SupabaseUser): UnifiedUser => ({
@@ -114,9 +113,9 @@ export const UnifiedAuthProvider: React.FC<{ children: ReactNode }> = ({ childre
           console.log('⚠️ User not found in Directus, creating...');
           
           // Get user type from multiple sources
-          const userType = clerkUser.unsafeMetadata?.userType || 
-                         clerkUser.publicMetadata?.userType || 
-                         localStorage.getItem('user_type') as 'client' | 'stylist' || 
+          const userType: 'client' | 'stylist' = (clerkUser.unsafeMetadata?.userType as 'client' | 'stylist') || 
+                         (clerkUser.publicMetadata?.userType as 'client' | 'stylist') || 
+                         (localStorage.getItem('user_type') as 'client' | 'stylist') || 
                          'client';
           
           // Create user in Directus
@@ -137,7 +136,7 @@ export const UnifiedAuthProvider: React.FC<{ children: ReactNode }> = ({ childre
         const localStorageType = localStorage.getItem('user_type') as 'client' | 'stylist' | null;
         
         // Priority: localStorage (most recent) > Clerk unsafe > Clerk public > Directus
-        let userType = localStorageType || clerkUnsafeType || clerkPublicType || directusType;
+        let userType: 'client' | 'stylist' = localStorageType || (clerkUnsafeType as 'client' | 'stylist') || (clerkPublicType as 'client' | 'stylist') || (directusType as 'client' | 'stylist') || 'client';
         
         console.log('🔍 User type priority check:', { 
           localStorage: localStorageType,
@@ -166,7 +165,10 @@ export const UnifiedAuthProvider: React.FC<{ children: ReactNode }> = ({ childre
         
         // Update the user with the determined user type if needed
         if (existingUser.user_type !== userType) {
+          console.log('🔄 Updating user type in Directus:', { from: existingUser.user_type, to: userType });
           await UnifiedSyncService.updateUser(userId, { user_type: userType });
+          // Update the existingUser object to reflect the change
+          existingUser.user_type = userType;
         }
         
         // Get stylist data if needed
@@ -179,10 +181,14 @@ export const UnifiedAuthProvider: React.FC<{ children: ReactNode }> = ({ childre
             return checkAuth(retryCount + 1);
           }
           const unifiedUser = convertDirectusUser(existingUser, currentStylist);
+          // Ensure user_type is set correctly
+          unifiedUser.user_type = userType;
           console.log('✅ Setting stylist user:', unifiedUser);
           setUser(unifiedUser);
         } else {
           const unifiedUser = convertDirectusUser(existingUser);
+          // Ensure user_type is set correctly
+          unifiedUser.user_type = userType;
           console.log('✅ Setting client user:', unifiedUser);
           setUser(unifiedUser);
         }
@@ -261,7 +267,8 @@ export const UnifiedAuthProvider: React.FC<{ children: ReactNode }> = ({ childre
       originalSetItem.apply(this, [key, value]);
       if (key === 'user_type' && value) {
         console.log('🔄 localStorage user_type changed in same tab, refreshing auth context');
-        setTimeout(() => checkAuth(), 100); // Small delay to ensure the change is processed
+        // Add a longer delay to prevent race conditions during signup flow
+        setTimeout(() => checkAuth(), 500);
       }
     };
   }, []);
@@ -301,7 +308,7 @@ export const UnifiedAuthProvider: React.FC<{ children: ReactNode }> = ({ childre
         }
 
         if (data) {
-          setUser(convertDirectusUser(data))
+          setUser(convertDirectusUser(data as DirectusUser))
         }
         return { success: true }
       }
@@ -363,7 +370,7 @@ export const UnifiedAuthProvider: React.FC<{ children: ReactNode }> = ({ childre
 
     try {
       if (provider === 'supabase') {
-        const { data, error } = await supabaseAuth.signInWithMagicLink(email)
+        const { error } = await supabaseAuth.signInWithMagicLink(email)
         
         if (error) {
           setError(error.message)
@@ -426,7 +433,7 @@ export const UnifiedAuthProvider: React.FC<{ children: ReactNode }> = ({ childre
 
     try {
       if (provider === 'supabase') {
-        const { data, error } = await supabaseAuth.resetPassword(email)
+        const { error } = await supabaseAuth.resetPassword(email)
         
         if (error) {
           setError(error.message)
@@ -484,7 +491,7 @@ export const UnifiedAuthProvider: React.FC<{ children: ReactNode }> = ({ childre
         }
 
         if (data) {
-          setUser(convertDirectusUser(data))
+          setUser(convertDirectusUser(data as DirectusUser))
         }
         return { success: true }
       }

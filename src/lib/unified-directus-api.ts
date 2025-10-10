@@ -13,14 +13,21 @@ if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
   throw new Error('Missing required environment variables');
 }
 
+// Use proxy in development to avoid CORS issues
+const isDevelopment = import.meta.env.DEV;
+const baseUrl = isDevelopment ? 'http://localhost:8085/api' : DIRECTUS_URL;
+
 // Initialize Directus client with auth token
-const directus = createDirectus(DIRECTUS_URL)
+const directus = createDirectus(baseUrl)
   .with(rest())
   .with(staticToken(DIRECTUS_TOKEN));
 
 // Helper function to make API calls
 async function directusRequest(endpoint: string, options: RequestInit = {}) {
-  const url = `${DIRECTUS_URL}${endpoint}`;
+  // Use Vite proxy in development to avoid CORS issues
+  const isDevelopment = import.meta.env.DEV;
+  const baseUrl = isDevelopment ? '/api' : DIRECTUS_URL;
+  const url = `${baseUrl}${endpoint}`;
   
   const response = await fetch(url, {
     ...options,

@@ -1,37 +1,216 @@
-## Strandly PWA
+# Strandly PWA
 
-React + Vite + TypeScript + TailwindCSS + shadcn/ui
+A premium Afro hair styling platform connecting clients with professional stylists across Europe. Built with modern web technologies to provide an exceptional user experience for both clients and stylists.
 
-### Getting Started
+## 🎯 Project Overview
 
-Requirements: Node 18+ (recommend nvm)
+Strandly is a comprehensive platform that enables:
+- **Client Management**: Profile creation, appointment booking, and stylist discovery
+- **Stylist Dashboard**: Portfolio management, appointment scheduling, and client communication
+- **Real-time Features**: Live booking updates, notifications, and calendar integration
+- **Multi-platform Support**: Responsive design for mobile, tablet, and desktop
 
-```sh
-cd pwa
-npm install
-npm run dev
+## 🛠️ Tech Stack
+
+- **Frontend**: React 18 + Vite + TypeScript
+- **Styling**: TailwindCSS + shadcn/ui components
+- **Authentication**: Clerk
+- **Backend**: Directus CMS + Express.js API
+- **Database**: PostgreSQL
+- **Testing**: Vitest + Playwright
+- **Deployment**: Netlify + Render
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js 18+ (recommended: use nvm)
+- npm or yarn
+- Git
+
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd strandly
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Environment Setup**
+   Create a `.env.local` file in the root directory:
+   ```env
+   VITE_DIRECTUS_TOKEN=your_directus_token
+   VITE_CLERK_PUBLISHABLE_KEY=your_clerk_key
+   VITE_DIRECTUS_URL=your_directus_url
+   ```
+
+4. **Start the development server**
+   ```bash
+   npm run dev
+   ```
+
+   The application will be available at `http://localhost:8083`
+
+## 📋 Available Scripts
+
+### Development
+- `npm run dev` – Start development server
+- `npm run start:dev` – Start both frontend and API server concurrently
+- `npm run build` – Create production build
+- `npm run preview` – Preview production build
+
+### Testing
+- `npm run test` – Run tests in watch mode
+- `npm run test:run` – Run tests once
+- `npm run test:ui` – Open test UI
+- `npm run test:coverage` – Run tests with coverage report
+
+### Database & Migration
+- `npm run migration:run` – Run database migrations
+- `npm run migration:dry-run` – Preview migration changes
+- `npm run migration:backup` – Backup before migration
+- `npm run migration:rollback` – Rollback last migration
+
+### Security & Quality
+- `npm run security:test` – Run security tests
+- `npm run security:audit` – Audit dependencies
+- `npm run lint` – Run ESLint
+
+### Data Management
+- `npm run data:test` – Test data integrity
+- `npm run data:backup` – Backup data
+- `npm run data:restore` – Restore data
+
+## 🧪 How to Test
+
+### Unit & Integration Tests
+```bash
+# Run all tests
+npm run test:run
+
+# Run tests with coverage
+npm run test:coverage
+
+# Run tests in watch mode
+npm run test
 ```
 
-Dev server runs on http://localhost:8081
+### End-to-End Tests
+```bash
+# Run Playwright tests
+npx playwright test
 
-### Scripts
+# Run specific test file
+npx playwright test tests/signup-e2e.spec.ts
 
-- `npm run dev` – start dev server
-- `npm run build` – production build
-- `npm run preview` – preview build
-
-### Environment
-
-Set these in `pwa/.env.local` if needed:
-
-```
-VITE_DIRECTUS_TOKEN=...
+# Run tests with UI
+npx playwright test --ui
 ```
 
-### Notes
+### Test Structure
+- **Unit Tests**: `src/__tests__/` (using Vitest)
+- **E2E Tests**: `tests/` (using Playwright)
+- **Integration Tests**: `tests/sync-integration.test.js`
 
-- Directus API configured in `src/lib/directus.ts`
-- React Router pages in `src/pages`
-- UI components in `src/components`
+### Test Coverage
+The project maintains comprehensive test coverage including:
+- Component unit tests
+- API integration tests
+- User flow E2E tests
+- Security and performance tests
 
-Lovable-specific files and references have been removed.
+## 🏗️ Project Structure
+
+```
+src/
+├── components/          # Reusable UI components
+├── contexts/           # React contexts (auth, theme, etc.)
+├── hooks/              # Custom React hooks
+├── lib/                # Utility functions and configurations
+├── pages/              # Route components
+├── types/              # TypeScript type definitions
+└── utils/              # Helper functions
+```
+
+## 🔧 Configuration
+
+### Vite Configuration
+- Development server runs on port 8083
+- Hot module replacement enabled
+- Proxy configuration for API calls
+- Optimized build with code splitting
+
+### TailwindCSS
+- Custom design system with warm color palette
+- Mobile-first responsive design
+- Custom components using shadcn/ui
+
+### TypeScript
+- Strict type checking enabled
+- Path aliases configured (`@/` for src)
+- Comprehensive type definitions
+
+## 🚀 Deployment
+
+### Production Build
+```bash
+npm run build
+```
+
+### Deploy to Netlify
+```bash
+npm run deploy:secure
+```
+
+### Environment Variables
+Ensure all required environment variables are set in production:
+- `VITE_DIRECTUS_TOKEN`
+- `VITE_CLERK_PUBLISHABLE_KEY`
+- `VITE_DIRECTUS_URL`
+
+## 📱 Features
+
+### Client Features
+- User registration and authentication
+- Stylist discovery and filtering
+- Appointment booking and management
+- Profile customization
+- Real-time notifications
+
+### Stylist Features
+- Professional profile creation
+- Portfolio management
+- Appointment scheduling
+- Client communication
+- Analytics dashboard
+
+### Admin Features
+- User management
+- Content management
+- Analytics and reporting
+- System configuration
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is proprietary software. All rights reserved.
+
+## 🆘 Support
+
+For support and questions, please contact the development team or create an issue in the repository.
+
+---
+
+**Built with ❤️ for the Afro hair community**

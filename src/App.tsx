@@ -38,6 +38,7 @@ import { UserCreationDebugger } from "./components/debug/UserCreationDebugger";
 import SSOCallback from "./pages/SSOCallback";
 import AuthErrorBoundary from "./components/auth/AuthErrorBoundary";
 import StylistDashboard from "./pages/dashboard/StylistDashboard";
+import ClientDashboard from "./pages/dashboard/ClientDashboard";
 import { NavigationController } from "./hooks/useUserNavigation";
 import { UserTypeDetector } from "./components/auth/UserTypeDetector";
 import AuthTest from "./pages/AuthTest";
@@ -89,7 +90,11 @@ function App() {
                     <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
                     <Route path="/edit-stylist-profile" element={<ProtectedRoute userType="stylist"><EditStylistProfile /></ProtectedRoute>} />
                     <Route path="/edit-client-profile" element={<ProtectedRoute userType="client"><EditClientProfile /></ProtectedRoute>} />
+                    
+                    {/* Dashboard Routes */}
+                    <Route path="/dashboard" element={<Navigate to="/dashboard/stylist" replace />} />
                     <Route path="/dashboard/stylist" element={<StylistRoute><StylistDashboard /></StylistRoute>} />
+                    <Route path="/dashboard/client" element={<ProtectedRoute userType="client"><ClientDashboard /></ProtectedRoute>} />
 
                     {/* Admin Routes */}
                     <Route path="/admin/verify-stylists" element={<ProtectedRoute><StylistDataVerification /></ProtectedRoute>} />

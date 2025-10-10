@@ -10,27 +10,13 @@ interface StylistRouteProps {
 
 export const StylistRoute: React.FC<StylistRouteProps> = ({ children }) => {
   const { user, isLoading, refetchUser } = useUnifiedAuth();
-  const { user: clerkUser, isLoaded: clerkLoaded } = useUser();
-  const [isInitializing, setIsInitializing] = useState(true);
+  const { user: clerkUser, isLoaded, isSignedIn } = useUser();
   const [isSyncing, setIsSyncing] = useState(false);
 
   useEffect(() => {
-    let timeoutId: NodeJS.Timeout;
-    
-    if (clerkLoaded && !isLoading) {
-      timeoutId = setTimeout(() => {
-        setIsInitializing(false);
-      }, 1000); // Give a short delay for auth state to stabilize
-    }
-
-    return () => {
-      if (timeoutId) clearTimeout(timeoutId);
-    };
-  }, [clerkLoaded, isLoading]);
-
-  useEffect(() => {
     const syncUser = async () => {
-      if (clerkUser && !user && !isSyncing) {
+      // Only sync if we have a Clerk user but no unified user, and we're not already syncing
+      if (clerkUser && !user && !isSyncing && !isLoading && isLoaded) {
         setIsSyncing(true);
         try {
           console.log('⏳ StylistRoute: Syncing user...', { clerkUser });
@@ -59,7 +45,14 @@ export const StylistRoute: React.FC<StylistRouteProps> = ({ children }) => {
             }
           }
           
-          await refetchUser();
+          // Only refetch if we actually created a user or if the user type needs updating
+          const currentUserType = existingUser?.user_type;
+          const expectedUserType = localStorage.getItem('user_type') as 'client' | 'stylist' | null;
+          
+          if (!existingUser || (expectedUserType && currentUserType !== expectedUserType)) {
+            console.log('🔄 StylistRoute: Refetching user after sync');
+            await refetchUser();
+          }
         } catch (error) {
           console.error('❌ StylistRoute: Sync failed:', error);
         } finally {
@@ -68,36 +61,37 @@ export const StylistRoute: React.FC<StylistRouteProps> = ({ children }) => {
       }
     };
 
-    syncUser();
-  }, [clerkUser, user, isSyncing, refetchUser]);
+    // Add a small delay to prevent race conditions with the main auth context
+    const timeoutId = setTimeout(() => {
+      syncUser();
+    }, 100);
 
-  // Show loading state while checking authentication
-  if (isLoading || !clerkLoaded || isInitializing) {
+    return () => clearTimeout(timeoutId);
+  }, [clerkUser, user, isSyncing, isLoading, refetchUser, isLoaded]);
+
+  // Show loading state while Clerk is loading or we're syncing
+  if (!isLoaded || isLoading || isSyncing) {
+    console.log('🔄 StylistRoute: Still loading', {
+      isLoaded,
+      isLoading,
+      isSyncing,
+      user: !!user,
+      clerkUser: !!clerkUser
+    });
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center space-y-4">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-          <p className="text-muted-foreground">Verifying access...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // If Clerk has a session but our auth doesn't, wait for sync
-  if (clerkUser && !user) {
-    console.log('⏳ StylistRoute: Waiting for auth sync...', { clerkUser, user });
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-          <p className="text-muted-foreground">Syncing account...</p>
+          <p className="text-muted-foreground">
+            {isSyncing ? 'Syncing account...' : 'Verifying access...'}
+          </p>
         </div>
       </div>
     );
   }
 
   // If not authenticated at all, redirect to sign-in
-  if (!clerkUser && !user) {
+  if (!isSignedIn || (!clerkUser && !user)) {
     console.log('🚫 StylistRoute: No user, redirecting to sign-in');
     return <Navigate to="/sign-in" replace />;
   }

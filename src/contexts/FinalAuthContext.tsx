@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
 import { useToastSimple } from "@/hooks/use-toast-simple";
 import { hybridAuth, HybridUser } from "@/lib/auth-hybrid";
 import { useUser } from '@clerk/clerk-react';
@@ -160,7 +160,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const toastNotifications = useToastSimple();
 
   // Convert hybrid user to app user
-  const convertHybridUserToUser = (hybridUser: HybridUser): User => {
+  const convertHybridUserToUser = useCallback((hybridUser: HybridUser): User => {
     return {
       id: hybridUser.id,
       email: hybridUser.email,
@@ -176,22 +176,21 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       directusId: hybridUser.directusProfileId?.toString() || undefined,
       profileLoaded: hybridUser.profileLoaded,
     };
-  };
+  }, []);
 
   // Persist user data to localStorage
-  const persistUserData = (userData: User) => {
+  const persistUserData = useCallback((userData: User) => {
     try {
-
       localStorage.setItem('strandly_user', JSON.stringify(userData));
       localStorage.setItem('strandly_auth_timestamp', Date.now().toString());
       console.log("✅ User data persisted successfully");
     } catch (error) {
       console.error("❌ Error persisting user data:", error);
     }
-  };
+  }, []);
 
   // Load user data from localStorage
-  const loadPersistedUser = (): User | null => {
+  const loadPersistedUser = useCallback((): User | null => {
     try {
       const storedUser = localStorage.getItem('strandly_user');
       const timestamp = localStorage.getItem('strandly_auth_timestamp');
@@ -222,7 +221,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       localStorage.removeItem('strandly_auth_timestamp');
     }
     return null;
-  };
+  }, []);
 
   // Listen to auth state changes with better error handling
   useEffect(() => {
@@ -280,180 +279,180 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         cleanup();
       }
     };
-  }, []);
+  }, [convertHybridUserToUser, persistUserData]);
 
   // Check for existing session on mount
-  useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        // First try to load from localStorage
-        const persistedUser = loadPersistedUser();
-        if (persistedUser) {
-          setUser(persistedUser);
-          setInitialLoadComplete(true);
-          setIsLoading(false);
-          return;
-        }
+  const checkAuth = useCallback(async () => {
+    try {
+      // First try to load from localStorage
+      const persistedUser = loadPersistedUser();
+      if (persistedUser) {
+        setUser(persistedUser);
+        setInitialLoadComplete(true);
+        setIsLoading(false);
+        return;
+      }
 
-        // If no persisted data, try to get current user from Directus
-        console.log("🔍 Checking current user from Directus...");
-        
-        try {
-          const me = await apiFetch<any>("/api/users/me");
-          if (me && me.id) {
-            const mapped: User = {
-              id: String(me.id),
-              email: me.email || me.email_address || "",
-              firstName: me.first_name || me.profile?.first_name || "",
-              lastName: me.last_name || me.profile?.last_name || "",
-              userType: (me.role_key || me.role?.name || "client").toLowerCase().includes("stylist") ? "stylist" : "client",
-              avatar: me.avatar || me.profile?.avatar,
-              isVerified: Boolean(me.verified || me.isVerified),
-              createdAt: me.date_created || new Date().toISOString(),
-            };
-            setUser(mapped);
-            persistUserData(mapped);
-          } else {
-            setUser(null);
-          }
-        } catch (error) {
-          console.log("❌ No valid session found");
+      // If no persisted data, try to get current user from Directus
+      console.log("🔍 Checking current user from Directus...");
+      
+      try {
+        const me = await apiFetch<any>("/api/users/me");
+        if (me && me.id) {
+          const mapped: User = {
+            id: String(me.id),
+            email: me.email || me.email_address || "",
+            firstName: me.first_name || me.profile?.first_name || "",
+            lastName: me.last_name || me.profile?.last_name || "",
+            userType: (me.role_key || me.role?.name || "client").toLowerCase().includes("stylist") ? "stylist" : "client",
+            avatar: me.avatar || me.profile?.avatar,
+            isVerified: Boolean(me.verified || me.isVerified),
+            createdAt: me.date_created || new Date().toISOString(),
+          };
+          setUser(mapped);
+          persistUserData(mapped);
+        } else {
           setUser(null);
         }
       } catch (error) {
-        console.error("Error checking auth:", error);
+        console.log("❌ No valid session found");
         setUser(null);
-      } finally {
-        setInitialLoadComplete(true);
-        setIsLoading(false);
       }
-    };
-
-    checkAuth();
-  }, []);
+    } catch (error) {
+      console.error("Error checking auth:", error);
+      setUser(null);
+    } finally {
+      setInitialLoadComplete(true);
+      setIsLoading(false);
+    }
+  }, [loadPersistedUser, persistUserData]);
 
   useEffect(() => {
-    const syncClerkUser = async () => {
-      if (isLoaded && clerkUser && !user && initialLoadComplete) {
-        setIsLoading(true);
+    checkAuth();
+  }, [checkAuth]);
+
+  const syncClerkUser = useCallback(async () => {
+    if (isLoaded && clerkUser && !user && initialLoadComplete) {
+      setIsLoading(true);
+      try {
+        console.log("🔄 Syncing Clerk user with Directus...");
+        
+        // Create unified user in Directus
+        const userType = clerkUser.unsafeMetadata?.userType || clerkUser.publicMetadata?.userType || 'client';
+        
+        console.log(`🔍 DEBUG: User Type Detection`);
+        console.log(`  - Clerk User ID: ${clerkUser.id}`);
+        console.log(`  - Email: ${clerkUser.emailAddresses[0]?.emailAddress}`);
+        console.log(`  - First Name: ${clerkUser.firstName}`);
+        console.log(`  - Last Name: ${clerkUser.lastName}`);
+        console.log(`  - Unsafe Metadata:`, clerkUser.unsafeMetadata);
+        console.log(`  - Public Metadata:`, clerkUser.publicMetadata);
+        console.log(`  - Detected User Type: ${userType}`);
+        
+        const unifiedUserData = {
+          id: clerkUser.id, // Use Clerk user ID as primary key
+          email: clerkUser.emailAddresses[0]?.emailAddress || '',
+          first_name: clerkUser.firstName || '',
+          last_name: clerkUser.lastName || '',
+          user_type: userType,
+          status: 'active',
+          avatar: clerkUser.imageUrl,
+          is_verified: clerkUser.emailAddresses.some(e => e.verification.status === 'verified'),
+          created_at: clerkUser.createdAt?.toISOString() || new Date().toISOString(),
+          last_login: new Date().toISOString(),
+          // Client-specific fields
+          gender: clerkUser.unsafeMetadata?.gender || null,
+          profile_picture_url: clerkUser.unsafeMetadata?.profile_picture_url || null,
+          favorite_stylists: [],
+          appointment_history: [],
+          product_orders: [],
+          notification_preferences: {
+            email: true,
+            sms: false,
+            push: true
+          },
+          language_preference: 'en',
+          privacy_settings: {
+            profile_visibility: 'public',
+            data_sharing: 'limited'
+          }
+        };
+        
+        console.log(`📝 DEBUG: Unified User Data`);
+        console.log(`  - Data to be sent:`, JSON.stringify(unifiedUserData, null, 2));
+        
+        let directusId: string | undefined;
         try {
-          console.log("🔄 Syncing Clerk user with Directus...");
+          console.log(`🔄 Creating unified user in Directus...`);
+          console.log(`  - Collection: user_profiles`);
           
-          // Create unified user in Directus
-          const userType = clerkUser.unsafeMetadata?.userType || clerkUser.publicMetadata?.userType || 'client';
+          const response = await directus.request(
+            createItem('user_profiles', unifiedUserData)
+          );
+          directusId = response.id;
+          console.log(`✅ Unified user created in Directus successfully!`);
+          console.log(`  - Directus ID: ${directusId}`);
+          console.log(`  - User Type: ${userType}`);
+          console.log(`  - Response:`, response);
           
-          console.log(`🔍 DEBUG: User Type Detection`);
-          console.log(`  - Clerk User ID: ${clerkUser.id}`);
-          console.log(`  - Email: ${clerkUser.emailAddresses[0]?.emailAddress}`);
-          console.log(`  - First Name: ${clerkUser.firstName}`);
-          console.log(`  - Last Name: ${clerkUser.lastName}`);
-          console.log(`  - Unsafe Metadata:`, clerkUser.unsafeMetadata);
-          console.log(`  - Public Metadata:`, clerkUser.publicMetadata);
-          console.log(`  - Detected User Type: ${userType}`);
-          
-          const unifiedUserData = {
-            id: clerkUser.id, // Use Clerk user ID as primary key
-            email: clerkUser.emailAddresses[0]?.emailAddress || '',
-            first_name: clerkUser.firstName || '',
-            last_name: clerkUser.lastName || '',
-            user_type: userType,
-            status: 'active',
-            avatar: clerkUser.imageUrl,
-            is_verified: clerkUser.emailAddresses.some(e => e.verification.status === 'verified'),
-            created_at: clerkUser.createdAt?.toISOString() || new Date().toISOString(),
-            last_login: new Date().toISOString(),
-            // Client-specific fields
-            gender: clerkUser.unsafeMetadata?.gender || null,
-            profile_picture_url: clerkUser.unsafeMetadata?.profile_picture_url || null,
-            favorite_stylists: [],
-            appointment_history: [],
-            product_orders: [],
-            notification_preferences: {
-              email: true,
-              sms: false,
-              push: true
-            },
-            language_preference: 'en',
-            privacy_settings: {
-              profile_visibility: 'public',
-              data_sharing: 'limited'
-            }
-          };
-          
-          console.log(`📝 DEBUG: Unified User Data`);
-          console.log(`  - Data to be sent:`, JSON.stringify(unifiedUserData, null, 2));
-          
-          let directusId: string | undefined;
-          try {
-            console.log(`🔄 Creating unified user in Directus...`);
-console.log(`  - Collection: user_profiles`);
-            
-            const response = await directus.request(
-              createItem('user_profiles', unifiedUserData)
-            );
-            directusId = response.id;
-            console.log(`✅ Unified user created in Directus successfully!`);
-            console.log(`  - Directus ID: ${directusId}`);
-            console.log(`  - User Type: ${userType}`);
-            console.log(`  - Response:`, response);
-            
-            // Create role-specific profile
-            if (userType === 'stylist') {
-              await createStylistProfile(clerkUser.id, clerkUser);
-            } else {
-              await createClientProfile(clerkUser.id, clerkUser);
-            }
-            
-          } catch (directusError: unknown) {
-            console.error(`❌ Directus creation failed:`, directusError);
-            console.error(`  - Error type:`, typeof directusError);
-            if (typeof directusError === 'object' && directusError !== null) {
-                const errorObj = directusError as DirectusAPIError;
-                console.error(`  - Error message:`, errorObj.message);
-                console.error(`  - Error details:`, errorObj.errors);
-            }
-            console.error(`  - Full error:`, JSON.stringify(directusError, null, 2));
-          }
-          
-          if (!directusId) {
-            console.warn("⚠️ Could not create user in Directus. User will be created in Clerk only.");
-            console.warn("  - This means the user will only exist in Clerk authentication");
-            console.warn("  - They won't appear in Directus admin panel");
-            console.warn("  - Profile data won't be synced to Directus");
+          // Create role-specific profile
+          if (userType === 'stylist') {
+            await createStylistProfile(clerkUser.id, clerkUser);
           } else {
-            console.log(`🎉 User creation completed successfully!`);
-            console.log(`  - Clerk User ID: ${clerkUser.id}`);
-            console.log(`  - Directus ID: ${directusId}`);
-            console.log(`  - User Type: ${userType}`);
-            console.log(`  - Collection: ${userType === 'stylist' ? 'stylists' : 'users'}`);
+            await createClientProfile(clerkUser.id, clerkUser);
           }
-
-          const mappedUser: User = {
-            id: clerkUser.id,
-            email: clerkUser.emailAddresses[0]?.emailAddress || '',
-            firstName: clerkUser.firstName || '',
-            lastName: clerkUser.lastName || '',
-            userType: userType as 'client' | 'stylist', // Use detected user type
-            avatar: clerkUser.imageUrl,
-            isVerified: clerkUser.emailAddresses.some(e => e.verification.status === 'verified'),
-            createdAt: clerkUser.createdAt?.toISOString() || new Date().toISOString(),
-            directusId: directusId,
-            profileLoaded: false,
-          };
-          setUser(mappedUser);
-          persistUserData(mappedUser);
-        } catch (error) {
-          console.error("Error syncing clerk user", error);
-        } finally {
-            setIsLoading(false);
+          
+        } catch (directusError: unknown) {
+          console.error(`❌ Directus creation failed:`, directusError);
+          console.error(`  - Error type:`, typeof directusError);
+          if (typeof directusError === 'object' && directusError !== null) {
+              const errorObj = directusError as DirectusAPIError;
+              console.error(`  - Error message:`, errorObj.message);
+              console.error(`  - Error details:`, errorObj.errors);
+          }
+          console.error(`  - Full error:`, JSON.stringify(directusError, null, 2));
         }
-      }
-    };
+        
+        if (!directusId) {
+          console.warn("⚠️ Could not create user in Directus. User will be created in Clerk only.");
+          console.warn("  - This means the user will only exist in Clerk authentication");
+          console.warn("  - They won't appear in Directus admin panel");
+          console.warn("  - Profile data won't be synced to Directus");
+        } else {
+          console.log(`🎉 User creation completed successfully!`);
+          console.log(`  - Clerk User ID: ${clerkUser.id}`);
+          console.log(`  - Directus ID: ${directusId}`);
+          console.log(`  - User Type: ${userType}`);
+          console.log(`  - Collection: ${userType === 'stylist' ? 'stylists' : 'users'}`);
+        }
 
+        const mappedUser: User = {
+          id: clerkUser.id,
+          email: clerkUser.emailAddresses[0]?.emailAddress || '',
+          firstName: clerkUser.firstName || '',
+          lastName: clerkUser.lastName || '',
+          userType: userType as 'client' | 'stylist', // Use detected user type
+          avatar: clerkUser.imageUrl,
+          isVerified: clerkUser.emailAddresses.some(e => e.verification.status === 'verified'),
+          createdAt: clerkUser.createdAt?.toISOString() || new Date().toISOString(),
+          directusId: directusId,
+          profileLoaded: false,
+        };
+        setUser(mappedUser);
+        persistUserData(mappedUser);
+      } catch (error) {
+        console.error("Error syncing clerk user", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+  }, [clerkUser, isLoaded, user, initialLoadComplete, persistUserData]);
+
+  useEffect(() => {
     if(!user && initialLoadComplete) { // only run if no user from other methods and initial load is complete
         syncClerkUser();
     }
-  }, [clerkUser, isLoaded, user, initialLoadComplete]);
+  }, [syncClerkUser, user, initialLoadComplete]);
 
   // Set up periodic token refresh when user is authenticated
   useEffect(() => {

@@ -11,7 +11,11 @@ console.log('🔧 Clerk-Directus Sync Config:', {
 
 // Helper function to make API calls
 async function directusRequest(endpoint: string, options: RequestInit = {}) {
-  const url = `${DIRECTUS_URL}${endpoint}`;
+  // Use Vite proxy in development to avoid CORS issues
+  const isDevelopment = import.meta.env.DEV;
+  const baseUrl = isDevelopment ? '/api' : DIRECTUS_URL;
+  const url = `${baseUrl}${endpoint}`;
+  
   const response = await fetch(url, {
     ...options,
     headers: {
