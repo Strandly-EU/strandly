@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
 import { secureDirectusApi, validateData, sanitizeData, handleApiError } from "@/lib/secure-directus-api";
 import { useSecureAuth } from "@/contexts/SecureAuthContext";
-import { LoadingGrid, ErrorState } from "@/components/ui/loading-spinner";
+import { ErrorState } from "@/components/ui/loading-spinner";
+import { EnhancedStylistSkeleton } from "@/components/ui/EnhancedStylistSkeleton";
 import { getDirectusAssetUrl } from "@/lib/directus-blog";
 import { Service } from "@/components/booking/BookingModal";
 import { useNavigate } from "react-router-dom";
@@ -280,7 +281,13 @@ export const SecureStylistGrid = ({
   }
 
   if (isLoading) {
-    return <LoadingGrid />;
+    return (
+      <EnhancedStylistSkeleton 
+        count={8} 
+        columns={columns}
+        showHeader={true}
+      />
+    );
   }
 
   if (isError || error) {

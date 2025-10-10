@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
-import { LoadingGrid, ErrorState } from "@/components/ui/loading-spinner";
+import { ErrorState } from "@/components/ui/loading-spinner";
+import { EnhancedStylistSkeleton } from "@/components/ui/EnhancedStylistSkeleton";
 import { useNavigate } from "react-router-dom";
 import { useLocation } from "@/hooks/use-location";
 import { type StylistWithDistance, calculateDistances } from "@/lib/geolocation";
@@ -194,7 +195,13 @@ export const UnifiedStylistGrid = ({
   console.log("Is error:", isError);
 
   if (isLoading) {
-    return <LoadingGrid />;
+    return (
+      <EnhancedStylistSkeleton 
+        count={8} 
+        columns={columns}
+        showHeader={true}
+      />
+    );
   }
 
   if (isError) {
@@ -221,7 +228,7 @@ export const UnifiedStylistGrid = ({
   const gridCols = columns === 3 ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3" : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 
   return (
-    <div className={`grid ${gridCols} gap-6`}>
+    <div className={`grid ${gridCols} gap-6 justify-items-center`}>
       {sortedStylists.map((stylist) => (
         <StylistCard
           key={stylist.id}
@@ -230,6 +237,7 @@ export const UnifiedStylistGrid = ({
           onToggleFavorite={handleToggleFavorite}
           showFavoriteButton={true}
           showTopRatedBadge={stylist.is_featured}
+          className="w-full"
         />
       ))}
     </div>

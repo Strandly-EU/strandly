@@ -1,5 +1,7 @@
 
 import { render, screen, fireEvent } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import { useEffect } from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import PersonalPage from '../PersonalPage';
@@ -27,7 +29,7 @@ vi.mock('@clerk/clerk-react', () => ({
     },
     setActive: vi.fn(),
   }),
-  SignUp: (props) => {
+  SignUp: (props: { redirectUrl?: string }) => {
     useEffect(() => {
       // Simulate the redirect after signup
       if (props.redirectUrl) {

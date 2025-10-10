@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
 import { 
   User, 
   Mail, 
@@ -21,19 +22,32 @@ import {
   Edit,
   X,
   AlertTriangle,
-  CheckCircle
+  CheckCircle,
+  LogOut,
+  Trash2,
+  Key,
+  Smartphone,
+  Calendar,
+  UserCheck,
+  Settings
 } from 'lucide-react';
 import { useStylistData } from '@/hooks/useStylistData';
 import { useToastSimple } from '@/hooks/use-toast-simple';
 import { simpleDirectusApi } from '@/lib/simple-directus-api';
+import { useUser, useClerk } from '@clerk/clerk-react';
 
 const AccountSettings: React.FC = () => {
+  const { user } = useUser();
+  const { signOut, openUserProfile } = useClerk();
   const { stylistData, updateStylistData } = useStylistData();
   const { showSuccess, showError } = useToastSimple();
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [activeTab, setActiveTab] = useState('profile');
+  const [isUpdatingEmail, setIsUpdatingEmail] = useState(false);
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
 
   const [formData, setFormData] = useState({
     // Profile Information
@@ -73,11 +87,11 @@ const AccountSettings: React.FC = () => {
   });
 
   useEffect(() => {
-    if (stylistData) {
+    if (stylistData && user) {
       setFormData({
-        first_name: stylistData.profile.first_name || '',
-        last_name: stylistData.profile.last_name || '',
-        email: stylistData.profile.user_id || '', // This would be the email from user data
+        first_name: user.firstName || stylistData.profile.first_name || '',
+        last_name: user.lastName || stylistData.profile.last_name || '',
+        email: user.primaryEmailAddress?.emailAddress || '',
         phone: stylistData.profile.phone_number || '',
         bio: stylistData.stylist.bio || '',
         business_name: stylistData.stylist.business_name || '',
@@ -100,13 +114,95 @@ const AccountSettings: React.FC = () => {
         auto_payout: false,
       });
     }
-  }, [stylistData]);
+  }, [stylistData, user]);
 
   const handleInputChange = (field: string, value: any) => {
     setFormData(prev => ({
       ...prev,
       [field]: value
     }));
+  };
+
+  // Clerk-specific functions
+  const handleUpdateEmail = async () => {
+    if (!user) return;
+    
+    setIsUpdatingEmail(true);
+    try {
+      await user.createEmailAddress({ email: formData.email });
+      showSuccess('Email update request sent! Please check your email to verify the new address.');
+    } catch (error: any) {
+      console.error('Failed to update email:', error);
+      showError(error.errors?.[0]?.message || 'Failed to update email. Please try again.');
+    } finally {
+      setIsUpdatingEmail(false);
+    }
+  };
+
+  const handleUpdatePassword = async () => {
+    if (!user) return;
+    
+    if (formData.new_password !== formData.confirm_password) {
+      showError('New passwords do not match.');
+      return;
+    }
+
+    if (formData.new_password.length < 8) {
+      showError('Password must be at least 8 characters long.');
+      return;
+    }
+
+    setIsUpdatingPassword(true);
+    try {
+      await user.update({ password: formData.new_password });
+      showSuccess('Password updated successfully!');
+      setFormData(prev => ({
+        ...prev,
+        current_password: '',
+        new_password: '',
+        confirm_password: ''
+      }));
+    } catch (error: any) {
+      console.error('Failed to update password:', error);
+      showError(error.errors?.[0]?.message || 'Failed to update password. Please try again.');
+    } finally {
+      setIsUpdatingPassword(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      showSuccess('Signed out successfully!');
+    } catch (error) {
+      console.error('Failed to sign out:', error);
+      showError('Failed to sign out. Please try again.');
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!user) return;
+    
+    const confirmed = window.confirm(
+      'Are you sure you want to delete your account? This action cannot be undone and will permanently remove all your data.'
+    );
+    
+    if (!confirmed) return;
+
+    setIsDeletingAccount(true);
+    try {
+      await user.delete();
+      showSuccess('Account deleted successfully!');
+    } catch (error: any) {
+      console.error('Failed to delete account:', error);
+      showError(error.errors?.[0]?.message || 'Failed to delete account. Please try again.');
+    } finally {
+      setIsDeletingAccount(false);
+    }
+  };
+
+  const handleOpenClerkProfile = () => {
+    openUserProfile();
   };
 
   const handleSave = async () => {
@@ -242,6 +338,7 @@ const AccountSettings: React.FC = () => {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="bg-[#6B3F1D]/10">
           <TabsTrigger value="profile">Profile</TabsTrigger>
+          <TabsTrigger value="account">Account</TabsTrigger>
           <TabsTrigger value="security">Security</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
           <TabsTrigger value="privacy">Privacy</TabsTrigger>
@@ -283,15 +380,32 @@ const AccountSettings: React.FC = () => {
               
               <div>
                 <Label htmlFor="email">Email Address</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={formData.email}
-                  disabled
-                  className="mt-1 bg-gray-50"
-                />
+                <div className="flex gap-2 mt-1">
+                  <Input
+                    id="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => handleInputChange('email', e.target.value)}
+                    disabled={!isEditing}
+                    className="flex-1"
+                  />
+                  {isEditing && (
+                    <Button
+                      onClick={handleUpdateEmail}
+                      disabled={isUpdatingEmail}
+                      size="sm"
+                      variant="outline"
+                    >
+                      {isUpdatingEmail ? (
+                        <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                      ) : (
+                        'Update'
+                      )}
+                    </Button>
+                  )}
+                </div>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Email cannot be changed. Contact support if needed.
+                  {isEditing ? 'Click Update to send verification email' : 'Email is managed by Clerk authentication'}
                 </p>
               </div>
               
@@ -368,6 +482,201 @@ const AccountSettings: React.FC = () => {
           </Card>
         </TabsContent>
 
+        {/* Account Tab - Clerk User Settings */}
+        <TabsContent value="account" className="space-y-6">
+          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <UserCheck className="w-5 h-5 text-[#6B3F1D]" />
+                Account Information
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-sm font-medium text-foreground">User ID</Label>
+                  <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                    <p className="text-sm font-mono text-foreground">
+                      {user?.id || 'Loading...'}
+                    </p>
+                  </div>
+                </div>
+                <div>
+                  <Label className="text-sm font-medium text-foreground">Account Type</Label>
+                  <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                    <Badge variant="outline" className="text-sm">
+                      {user?.publicMetadata?.user_type || 'Stylist'}
+                    </Badge>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium text-foreground">Email Addresses</Label>
+                <div className="space-y-2 mt-2">
+                  {user?.emailAddresses?.map((email) => (
+                    <div key={email.id} className="flex items-center justify-between p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                      <div className="flex items-center gap-3">
+                        <Mail className="w-4 h-4 text-[#6B3F1D]" />
+                        <span className="text-foreground">{email.emailAddress}</span>
+                        {email.verification?.status === 'verified' && (
+                          <Badge variant="default" className="text-xs">
+                            <CheckCircle className="w-3 h-3 mr-1" />
+                            Verified
+                          </Badge>
+                        )}
+                      </div>
+                      {email.id === user.primaryEmailAddress?.id && (
+                        <Badge variant="outline" className="text-xs">Primary</Badge>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium text-foreground">Phone Numbers</Label>
+                <div className="space-y-2 mt-2">
+                  {user?.phoneNumbers?.map((phone) => (
+                    <div key={phone.id} className="flex items-center justify-between p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                      <div className="flex items-center gap-3">
+                        <Phone className="w-4 h-4 text-[#6B3F1D]" />
+                        <span className="text-foreground">{phone.phoneNumber}</span>
+                        {phone.verification?.status === 'verified' && (
+                          <Badge variant="default" className="text-xs">
+                            <CheckCircle className="w-3 h-3 mr-1" />
+                            Verified
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                  {(!user?.phoneNumbers || user.phoneNumbers.length === 0) && (
+                    <div className="p-3 bg-gray-50 rounded-lg border border-gray-200 text-center">
+                      <p className="text-sm text-muted-foreground">No phone numbers added</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium text-foreground">Account Created</Label>
+                <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                  <p className="text-sm text-foreground">
+                    {user?.createdAt ? new Date(user.createdAt).toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    }) : 'Loading...'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-[#6B3F1D]/20">
+                <Button
+                  onClick={handleOpenClerkProfile}
+                  variant="outline"
+                  className="w-full"
+                >
+                  <Settings className="w-4 h-4 mr-2" />
+                  Open Clerk User Profile
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Key className="w-5 h-5 text-[#6B3F1D]" />
+                Authentication Methods
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-3">
+                {user?.externalAccounts?.map((account) => (
+                  <div key={account.id} className="flex items-center justify-between p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                        <span className="text-white text-sm font-bold">
+                          {account.provider.charAt(0).toUpperCase()}
+                        </span>
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-foreground capitalize">
+                          {account.provider}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {account.emailAddress}
+                        </p>
+                      </div>
+                    </div>
+                    <Badge variant="outline" className="text-xs">Connected</Badge>
+                  </div>
+                ))}
+                {(!user?.externalAccounts || user.externalAccounts.length === 0) && (
+                  <div className="p-3 bg-gray-50 rounded-lg border border-gray-200 text-center">
+                    <p className="text-sm text-muted-foreground">No external accounts connected</p>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-background border-red-200 shadow-warm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-red-600">
+                <AlertTriangle className="w-5 h-5" />
+                Danger Zone
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between p-4 bg-red-50 rounded-lg border border-red-200">
+                  <div>
+                    <p className="font-medium text-red-800">Sign Out</p>
+                    <p className="text-sm text-red-600">
+                      Sign out of your account on this device
+                    </p>
+                  </div>
+                  <Button
+                    onClick={handleSignOut}
+                    variant="outline"
+                    className="border-red-300 text-red-700 hover:bg-red-50"
+                  >
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Sign Out
+                  </Button>
+                </div>
+
+                <div className="flex items-center justify-between p-4 bg-red-50 rounded-lg border border-red-200">
+                  <div>
+                    <p className="font-medium text-red-800">Delete Account</p>
+                    <p className="text-sm text-red-600">
+                      Permanently delete your account and all data
+                    </p>
+                  </div>
+                  <Button
+                    onClick={handleDeleteAccount}
+                    variant="outline"
+                    disabled={isDeletingAccount}
+                    className="border-red-300 text-red-700 hover:bg-red-50"
+                  >
+                    {isDeletingAccount ? (
+                      <div className="w-4 h-4 border-2 border-red-700 border-t-transparent rounded-full animate-spin mr-2" />
+                    ) : (
+                      <Trash2 className="w-4 h-4 mr-2" />
+                    )}
+                    {isDeletingAccount ? 'Deleting...' : 'Delete Account'}
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
         {/* Security Tab */}
         <TabsContent value="security" className="space-y-6">
           <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
@@ -420,8 +729,19 @@ const AccountSettings: React.FC = () => {
                 />
               </div>
               
-              <Button className="bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white">
-                Update Password
+              <Button 
+                onClick={handleUpdatePassword}
+                disabled={isUpdatingPassword || !formData.new_password || !formData.confirm_password}
+                className="bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white"
+              >
+                {isUpdatingPassword ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                    Updating...
+                  </>
+                ) : (
+                  'Update Password'
+                )}
               </Button>
             </CardContent>
           </Card>

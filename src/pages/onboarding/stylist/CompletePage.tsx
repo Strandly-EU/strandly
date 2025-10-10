@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useUser } from '@clerk/clerk-react';
+import { useNavigate } from 'react-router-dom';
 import { SimpleSignupService } from '@/lib/simple-signup-service';
 
 const CompletePage = () => {
   const { user } = useUser();
+  const navigate = useNavigate();
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [syncSuccess, setSyncSuccess] = useState(false);
@@ -15,7 +17,7 @@ const CompletePage = () => {
         console.log('✅ Stylist data already synced, redirecting to dashboard');
         setSyncSuccess(true);
         setTimeout(() => {
-          window.location.href = '/dashboard';
+          navigate('/dashboard', { replace: true });
         }, 500);
         return;
       }
@@ -87,6 +89,11 @@ const CompletePage = () => {
           if (result.success) {
             console.log('✅ Complete stylist data with images synced successfully');
             localStorage.setItem('stylistDataSynced', 'true');
+            
+            // Set user type in localStorage immediately for instant recognition
+            localStorage.setItem('user_type', 'stylist');
+            console.log('✅ User type set to stylist in localStorage');
+            
             setSyncSuccess(true);
             
             // Set user type in Clerk metadata before redirecting
@@ -111,14 +118,25 @@ const CompletePage = () => {
             
             // Redirect to dashboard after a short delay
             setTimeout(() => {
-              window.location.href = '/dashboard';
+              navigate('/dashboard', { replace: true });
             }, 2000);
           } else {
             throw new Error(result.error || 'Failed to sync stylist data');
           }
         } catch (error: any) {
           console.error('❌ Stylist data sync failed:', error);
-          setSyncError(error.message);
+          console.error('❌ Error details:', {
+            message: error.message,
+            stack: error.stack,
+            onboardingData: stylistOnboardingData,
+            user: user ? {
+              id: user.id,
+              firstName: user.firstName,
+              lastName: user.lastName,
+              email: user.primaryEmailAddress?.emailAddress
+            } : 'No user'
+          });
+          setSyncError(error.message || 'Failed to create user profile in Directus.');
         } finally {
           setIsSyncing(false);
         }
@@ -167,54 +185,83 @@ const CompletePage = () => {
                 but your profile will be synced to our database shortly. You can continue using the app 
                 and your profile will be available soon.
               </p>
-              <button
-                onClick={() => {
-                  setSyncError(null);
-                  setIsSyncing(true);
-                  // Retry the sync
-                  const retrySync = async () => {
-                    try {
-                      const stylistOnboardingData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
-                      const completeData = {
-                        first_name: stylistOnboardingData.first_name || user?.firstName || '',
-                        last_name: stylistOnboardingData.last_name || user?.lastName || '',
-                        phone_number: stylistOnboardingData.phone_number || '',
-                        avatar: stylistOnboardingData.avatar || null,
-                        location: stylistOnboardingData.location || '',
-                        location_details: stylistOnboardingData.location_details || null,
-                        experience: stylistOnboardingData.experience || '',
-                        head_line: stylistOnboardingData.head_line || '',
-                        specialties: stylistOnboardingData.specialties || [],
-                        bio: stylistOnboardingData.bio || '',
-                        cover_image: stylistOnboardingData.cover_image || null,
-                        portfolio: stylistOnboardingData.portfolio || [],
-                        user_type: 'stylist' as const
-                      };
-                      
-                      const result = await SimpleSignupService.createStylistUser(user, completeData);
-                      
-                      if (result.success) {
-                        localStorage.setItem('stylistDataSynced', 'true');
-                        setSyncSuccess(true);
-                        setTimeout(() => {
-                          window.location.href = '/dashboard';
-                        }, 2000);
-                      } else {
-                        throw new Error(result.error || 'Failed to sync stylist data');
+              <div className="space-y-3">
+                <button
+                  onClick={() => {
+                    setSyncError(null);
+                    setIsSyncing(true);
+                    // Retry the sync
+                    const retrySync = async () => {
+                      try {
+                        const stylistOnboardingData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
+                        const completeData = {
+                          first_name: stylistOnboardingData.first_name || user?.firstName || '',
+                          last_name: stylistOnboardingData.last_name || user?.lastName || '',
+                          phone_number: stylistOnboardingData.phone_number || '',
+                          avatar: stylistOnboardingData.avatar || null,
+                          location: stylistOnboardingData.location || '',
+                          location_details: stylistOnboardingData.location_details || null,
+                          experience: stylistOnboardingData.experience || '',
+                          head_line: stylistOnboardingData.head_line || '',
+                          specialties: stylistOnboardingData.specialties || [],
+                          bio: stylistOnboardingData.bio || '',
+                          cover_image: stylistOnboardingData.cover_image || null,
+                          portfolio: stylistOnboardingData.portfolio || [],
+                          user_type: 'stylist' as const
+                        };
+                        
+                        const result = await SimpleSignupService.createStylistUser(user, completeData);
+                        
+                        if (result.success) {
+                          localStorage.setItem('stylistDataSynced', 'true');
+                          localStorage.setItem('user_type', 'stylist');
+                          console.log('✅ User type set to stylist in localStorage (retry)');
+                          setSyncSuccess(true);
+                          setTimeout(() => {
+                            navigate('/dashboard', { replace: true });
+                          }, 2000);
+                        } else {
+                          throw new Error(result.error || 'Failed to sync stylist data');
+                        }
+                      } catch (error: any) {
+                        console.error('❌ Retry sync failed:', error);
+                        console.error('❌ Retry error details:', {
+                          message: error.message,
+                          stack: error.stack,
+                          onboardingData: stylistOnboardingData,
+                          user: user ? {
+                            id: user.id,
+                            firstName: user.firstName,
+                            lastName: user.lastName,
+                            email: user.primaryEmailAddress?.emailAddress
+                          } : 'No user'
+                        });
+                        setSyncError(error.message || 'Failed to create user profile in Directus.');
+                      } finally {
+                        setIsSyncing(false);
                       }
-                    } catch (error: any) {
-                      console.error('❌ Retry sync failed:', error);
-                      setSyncError(error.message);
-                    } finally {
-                      setIsSyncing(false);
-                    }
-                  };
-                  retrySync();
-                }}
-                className="w-full p-3 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors font-medium"
-              >
-                Retry Sync
-              </button>
+                    };
+                    retrySync();
+                  }}
+                  className="w-full p-3 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors font-medium"
+                >
+                  Retry Sync
+                </button>
+                
+                <button
+                  onClick={() => {
+                    console.log('⚠️ User chose to continue without sync');
+                    localStorage.setItem('stylistDataSynced', 'true');
+                    setSyncSuccess(true);
+                    setTimeout(() => {
+                      navigate('/dashboard', { replace: true });
+                    }, 1000);
+                  }}
+                  className="w-full p-3 bg-[#6B3F1D] text-white rounded-md hover:bg-[#6B3F1D]/90 transition-colors font-medium"
+                >
+                  Continue Anyway
+                </button>
+              </div>
             </div>
           )}
           

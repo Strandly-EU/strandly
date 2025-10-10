@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
 import { usePwaStylistsWithProfiles } from "@/hooks/use-directus";
-import { LoadingGrid, ErrorState } from "@/components/ui/loading-spinner";
+import { ErrorState } from "@/components/ui/loading-spinner";
+import { EnhancedStylistSkeleton } from "@/components/ui/EnhancedStylistSkeleton";
 import { getDirectusAssetUrl } from "@/lib/directus-blog";
 import { Service } from "@/components/booking/BookingModal";
 import { useNavigate } from "react-router-dom";
@@ -141,6 +142,11 @@ export const StylistGrid = ({
       fullName = `Stylist ${s.id}`;
     }
     
+    // Remove "studio" from the name if it exists
+    if (fullName && fullName.toLowerCase().includes('studio')) {
+      fullName = fullName.replace(/\s*studio\s*/gi, '').trim();
+    }
+    
     // Use profile picture from profile relationship, then cover_image, then first portfolio image as fallback
     const profilePicture = s?.profile?.avatar ? getDirectusAssetUrl(s.profile.avatar) : null;
     const coverImage = s?.cover_image ? getDirectusAssetUrl(s.cover_image) : null;
@@ -200,13 +206,21 @@ export const StylistGrid = ({
     return {
       id: s.id,
       name: fullName,
+      business_name: s.business_name,
+      headline: s.headline,
       location: [s.location_address, s.location_city, s.location_country].filter(Boolean).join(", ") || undefined,
       rating: typeof s.ratings === 'number' ? s.ratings : undefined,
+      total_reviews: s.total_reviews || 0,
       image: finalImage || undefined,
       isTopRated: Boolean(s.is_featured) || (typeof s.ratings === 'number' ? s.ratings >= 4.5 : false),
+      isBusiness: Boolean(s.business_name),
+      isOnline: Boolean(s.is_online),
+      is_verified: Boolean(s.is_verified),
       isFavorite: false,
       bio: s.bio,
       specialties: s.badges,
+      years_experience: s.years_experience,
+      total_bookings: s.total_bookings || 0,
       // Keep services as Service objects for proper type compatibility
       services: services,
       // Add distance information
@@ -406,9 +420,10 @@ export const StylistGrid = ({
       {/* Loading State */}
       {isLoading && (
         <div className="mt-6 animate-fade-in">
-          <LoadingGrid 
+          <EnhancedStylistSkeleton 
             count={8} 
             columns={columns}
+            showHeader={false}
           />
         </div>
       )}

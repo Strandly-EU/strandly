@@ -1,13 +1,9 @@
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useUser } from '@clerk/clerk-react';
-import { simpleDirectusApi } from '@/lib/simple-directus-api';
 import { Loader2, Upload, CheckCircle, AlertCircle } from 'lucide-react';
-import { ProgressBar } from '@/components/onboarding/ProgressBar';
 
 const ImagesPage = () => {
-  const { user } = useUser();
   const navigate = useNavigate();
   const [coverImage, setCoverImage] = useState<File | null>(null);
   const [portfolio, setPortfolio] = useState<File[]>([]);
@@ -54,17 +50,19 @@ const ImagesPage = () => {
         });
       };
 
-      let coverImageBase64 = null;
-      let portfolioBase64 = [];
+      let coverImageBase64: string | null = null;
+      let portfolioBase64: string[] = [];
 
       if (coverImage) {
         console.log('🔄 Converting cover image to base64...');
         coverImageBase64 = await convertFileToBase64(coverImage);
+        setUploadProgress(prev => ({ ...prev, coverImage: true }));
       }
 
       if (portfolio.length > 0) {
         console.log('🔄 Converting portfolio images to base64...');
         portfolioBase64 = await Promise.all(portfolio.map(convertFileToBase64));
+        setUploadProgress(prev => ({ ...prev, portfolio: true }));
       }
       
       // Store images as base64 in localStorage
@@ -93,12 +91,11 @@ const ImagesPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-cream flex flex-col items-center justify-center p-8 font-body text-foreground">
+    <div className="min-h-screen bg-cream flex flex-col items-center justify-center p-2 sm:p-4 font-body text-foreground">
       <div className="w-full max-w-md">
-        <h1 className="font-display text-4xl text-center mb-8 text-brown-700">Strandly Account Setup</h1>
-        <div className="p-8 border border-brown-200 rounded-lg bg-cream-100 shadow-lg">
+        <h1 className="font-display text-3xl sm:text-4xl text-center mb-4 sm:mb-6 text-brown-700">Strandly Account Setup</h1>
+        <div className="p-4 sm:p-6 border border-brown-200 rounded-lg bg-cream-100 shadow-lg">
           <h2 className="font-display text-2xl mb-6 text-center">Upload Your Images</h2>
-          <ProgressBar currentStep={5} totalSteps={6} className="mb-6" />
           <p className="text-center text-sm text-[#6B3F1D]/70 mb-6">
             Images are optional - you can add them later in your profile
           </p>
@@ -113,7 +110,7 @@ const ImagesPage = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label htmlFor="cover_image" className="block text-sm font-medium text-[#1a0f0a] mb-1 flex items-center gap-2">
-                Cover Image
+                Profile Image
                 {uploadProgress.coverImage && <Loader2 className="h-4 w-4 animate-spin text-[#6B3F1D]" />}
                 {coverImage && !uploadProgress.coverImage && <CheckCircle className="h-4 w-4 text-green-600" />}
               </label>
@@ -160,23 +157,32 @@ const ImagesPage = () => {
               )}
             </div>
             
-            <button 
-              type="submit" 
-              disabled={isUploading}
-              className="w-full p-3 bg-[#6B3F1D] text-white rounded-md hover:bg-[#6B3F1D]/90 transition-colors font-medium disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              {isUploading ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Uploading Images...
-                </>
-              ) : (
-                <>
-                  <Upload className="h-4 w-4" />
-                  Upload & Continue
-                </>
-              )}
-            </button>
+            <div className="flex justify-between">
+              <button 
+                type="button" 
+                onClick={() => navigate('/onboarding/stylist/bio')} 
+                className="p-3 bg-[#e7cfb1] border border-[#6B3F1D] text-[#6B3F1D] rounded-md hover:bg-[#e7cfb1]/80 transition-colors font-medium"
+              >
+                Back
+              </button>
+              <button 
+                type="submit" 
+                disabled={isUploading}
+                className="p-3 bg-[#6B3F1D] text-white rounded-md hover:bg-[#6B3F1D]/90 transition-colors font-medium disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center gap-2"
+              >
+                {isUploading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Uploading Images...
+                  </>
+                ) : (
+                  <>
+                    <Upload className="h-4 w-4" />
+                    Upload & Continue
+                  </>
+                )}
+              </button>
+            </div>
           </form>
         </div>
       </div>

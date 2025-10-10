@@ -2,7 +2,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LocationInput } from '@/components/ui/location-input';
-import { ProgressBar } from '@/components/onboarding/ProgressBar';
 
 const ProfessionalPage = () => {
   const navigate = useNavigate();
@@ -62,16 +61,15 @@ const ProfessionalPage = () => {
     
     const savedData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
     localStorage.setItem('stylistOnboardingData', JSON.stringify({ ...savedData, ...formData }));
-    navigate('/onboarding/stylist/specialties');
+    navigate('/onboarding/stylist/services');
   };
 
   return (
-    <div className="min-h-screen bg-cream flex flex-col items-center justify-center p-8 font-body text-foreground">
+    <div className="min-h-screen bg-cream flex flex-col items-center justify-center p-2 sm:p-4 font-body text-foreground">
       <div className="w-full max-w-md">
-        <h1 className="font-display text-4xl text-center mb-8 text-brown-700">Strandly Account Setup</h1>
-        <div className="p-8 border border-brown-200 rounded-lg bg-cream-100 shadow-lg">
+        <h1 className="font-display text-3xl sm:text-4xl text-center mb-4 sm:mb-6 text-brown-700">Strandly Account Setup</h1>
+        <div className="p-4 sm:p-6 border border-brown-200 rounded-lg bg-cream-100 shadow-lg">
           <h2 className="font-display text-2xl mb-4 text-center">Professional Information</h2>
-          <ProgressBar currentStep={2} totalSteps={6} className="mb-6" />
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label htmlFor="head_line" className="block text-sm font-medium text-[#1a0f0a] mb-1">Headline</label>

@@ -1,0 +1,211 @@
+import React from 'react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { CheckCircle, AlertCircle, Edit, X } from 'lucide-react';
+import { useStylistData } from '@/hooks/useStylistData';
+
+interface ProfileCompletionBannerProps {
+  onDismiss?: () => void;
+  onEdit?: (section: string) => void;
+}
+
+export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = ({
+  onDismiss,
+  onEdit
+}) => {
+  const { stylistData } = useStylistData();
+  const [isDismissed, setIsDismissed] = React.useState(false);
+
+  if (!stylistData || isDismissed) {
+    return null;
+  }
+
+  const calculateCompletion = () => {
+    const fields = [
+      { key: 'business_name', label: 'Business Name', required: true },
+      { key: 'headline', label: 'Headline', required: true },
+      { key: 'bio', label: 'Bio', required: true },
+      { key: 'phone_number', label: 'Phone Number', required: true },
+      { key: 'cover_image', label: 'Profile Photo', required: false },
+      { key: 'portfolio', label: 'Portfolio Images', required: false },
+      { key: 'social_instagram', label: 'Social Media', required: false },
+      { key: 'availability', label: 'Business Hours', required: false },
+    ];
+
+    const completed = fields.filter(field => {
+      const value = field.key === 'phone_number' 
+        ? stylistData.profile?.[field.key]
+        : stylistData.stylist?.[field.key];
+      
+      if (field.key === 'portfolio') {
+        return value && Array.isArray(value) && value.length > 0;
+      }
+      
+      return value && value !== '';
+    });
+
+    const requiredCompleted = fields
+      .filter(field => field.required)
+      .filter(field => {
+        const value = field.key === 'phone_number' 
+          ? stylistData.profile?.[field.key]
+          : stylistData.stylist?.[field.key];
+        return value && value !== '';
+      });
+
+    const totalFields = fields.length;
+    const completedFields = completed.length;
+    const requiredFields = fields.filter(field => field.required).length;
+    const completedRequired = requiredCompleted.length;
+
+    const percentage = Math.round((completedFields / totalFields) * 100);
+    const isRequiredComplete = completedRequired === requiredFields;
+
+    return {
+      percentage,
+      completedFields,
+      totalFields,
+      completedRequired,
+      requiredFields,
+      isRequiredComplete,
+      missingFields: fields.filter(field => {
+        const value = field.key === 'phone_number' 
+          ? stylistData.profile?.[field.key]
+          : stylistData.stylist?.[field.key];
+        
+        if (field.key === 'portfolio') {
+          return !value || !Array.isArray(value) || value.length === 0;
+        }
+        
+        return !value || value === '';
+      })
+    };
+  };
+
+  const completion = calculateCompletion();
+
+  const handleDismiss = () => {
+    setIsDismissed(true);
+    onDismiss?.();
+  };
+
+  const handleEditField = (fieldKey: string) => {
+    onEdit?.(fieldKey);
+  };
+
+  if (completion.percentage === 100) {
+    return (
+      <Card className="bg-green-50 border-green-200 mb-6">
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <CheckCircle className="w-5 h-5 text-green-600" />
+              <div>
+                <h3 className="font-medium text-green-800">Profile Complete!</h3>
+                <p className="text-sm text-green-600">
+                  Your profile is 100% complete and ready to attract clients.
+                </p>
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleDismiss}
+              className="text-green-600 hover:text-green-700"
+            >
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="bg-amber-50 border-amber-200 mb-6">
+      <CardContent className="p-4">
+        <div className="flex items-start justify-between">
+          <div className="flex-1">
+            <div className="flex items-center space-x-3 mb-3">
+              <AlertCircle className="w-5 h-5 text-amber-600" />
+              <div>
+                <h3 className="font-medium text-amber-800">Complete Your Profile</h3>
+                <p className="text-sm text-amber-600">
+                  {completion.percentage}% complete • {completion.completedFields} of {completion.totalFields} fields filled
+                </p>
+              </div>
+            </div>
+            
+            <div className="mb-3">
+              <Progress value={completion.percentage} className="h-2" />
+            </div>
+
+            {!completion.isRequiredComplete && (
+              <div className="mb-3">
+                <p className="text-sm text-amber-700 font-medium mb-2">
+                  Required fields missing:
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {completion.missingFields
+                    .filter(field => field.required)
+                    .map(field => (
+                      <Button
+                        key={field.key}
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleEditField(field.key)}
+                        className="text-xs h-7 border-amber-300 text-amber-700 hover:bg-amber-100"
+                      >
+                        <Edit className="w-3 h-3 mr-1" />
+                        {field.label}
+                      </Button>
+                    ))}
+                </div>
+              </div>
+            )}
+
+            {completion.isRequiredComplete && completion.missingFields.length > 0 && (
+              <div>
+                <p className="text-sm text-amber-700 font-medium mb-2">
+                  Optional fields to improve your profile:
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {completion.missingFields
+                    .filter(field => !field.required)
+                    .slice(0, 3)
+                    .map(field => (
+                      <Button
+                        key={field.key}
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleEditField(field.key)}
+                        className="text-xs h-7 border-amber-300 text-amber-700 hover:bg-amber-100"
+                      >
+                        <Edit className="w-3 h-3 mr-1" />
+                        {field.label}
+                      </Button>
+                    ))}
+                  {completion.missingFields.filter(field => !field.required).length > 3 && (
+                    <span className="text-xs text-amber-600 px-2 py-1">
+                      +{completion.missingFields.filter(field => !field.required).length - 3} more
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+          
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleDismiss}
+            className="text-amber-600 hover:text-amber-700 ml-2"
+          >
+            <X className="w-4 h-4" />
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};

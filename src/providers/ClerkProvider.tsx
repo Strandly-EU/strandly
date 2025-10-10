@@ -5,8 +5,11 @@ import { Appearance } from '@clerk/types';
 const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
 if (!PUBLISHABLE_KEY) {
+  console.error('❌ Missing Clerk publishable key. Check your environment variables.');
   throw new Error('Missing Clerk publishable key.');
 }
+
+console.log('🔑 Clerk publishable key loaded:', PUBLISHABLE_KEY ? 'Yes' : 'No');
 
 const strandlyTheme: Appearance = {
   variables: {
@@ -56,19 +59,49 @@ const strandlyTheme: Appearance = {
 export const ClerkProviderWithNavigate = ({ children }: { children: React.ReactNode }) => {
   const navigate = useNavigate();
 
+  console.log('🔧 ClerkProvider configuration:', {
+    publishableKey: PUBLISHABLE_KEY ? 'Set' : 'Missing',
+    signInUrl: '/sign-in',
+    signUpUrl: '/sign-up',
+    signUpFallbackRedirectUrl: '/onboarding/stylist/complete',
+    signInFallbackRedirectUrl: '/'
+  });
+
   return (
     <ClerkProvider
       publishableKey={PUBLISHABLE_KEY}
-      routerPush={(to: string) => navigate(to)}
-      routerReplace={(to: string) => navigate(to, { replace: true })}
+      routerPush={(to: string) => {
+        console.log('🧭 Clerk routerPush:', to);
+        // Handle Clerk's internal routes
+        if (to.startsWith('/sign-in/factor-one')) {
+          navigate('/sign-in', { replace: true });
+          return;
+        }
+        navigate(to);
+      }}
+      routerReplace={(to: string) => {
+        console.log('🧭 Clerk routerReplace:', to);
+        // Handle Clerk's internal routes
+        if (to.startsWith('/sign-in/factor-one')) {
+          navigate('/sign-in', { replace: true });
+          return;
+        }
+        navigate(to, { replace: true });
+      }}
       appearance={strandlyTheme}
-      redirectUrl="/onboarding/stylist/complete"
-      afterSignUpUrl="/onboarding/stylist/complete"                                                                                                                     
-      afterSignInUrl="/"  
       signInUrl="/sign-in"
       signUpUrl="/sign-up"
-      signUpForceRedirectUrl="/onboarding/stylist/complete"
-      signInFallbackRedirectUrl="/"
+      signUpFallbackRedirectUrl="/onboarding/stylist/complete"
+      signInFallbackRedirectUrl="/dashboard"
+      navigate={(to) => {
+        console.log('🧭 Clerk navigate:', to);
+        // Handle Clerk's internal routes
+        if (to.startsWith('/sign-in/factor-one')) {
+          navigate('/sign-in', { replace: true });
+          return;
+        }
+        navigate(to);
+      }}
     >
       {children}
     </ClerkProvider>

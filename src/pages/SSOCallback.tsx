@@ -40,11 +40,11 @@ const SSOCallback = () => {
           setTimeout(() => {
             console.log('🚀 Redirecting based on user type:', userType);
             if (userType === 'stylist') {
-              console.log('  → Redirecting to stylist profile');
-              navigate('/edit-stylist-profile', { replace: true });
+              console.log('  → Redirecting to stylist dashboard');
+              navigate('/dashboard', { replace: true });
             } else if (userType === 'client') {
-              console.log('  → Redirecting to client profile');
-              navigate('/edit-client-profile', { replace: true });
+              console.log('  → Redirecting to discovery page');
+              navigate('/', { replace: true });
             } else {
               console.log('  → No user type detected, redirecting to home');
               navigate('/', { replace: true });

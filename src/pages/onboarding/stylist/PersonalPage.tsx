@@ -5,14 +5,17 @@ import { Camera, User } from 'lucide-react';
 import PhoneInput from 'react-phone-number-input';
 import type { Value as E164Number } from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
-import { ProgressBar } from '@/components/onboarding/ProgressBar';
+import { AccountTypeToggle } from '@/components/onboarding/AccountTypeToggle';
 
 const PersonalPage = () => {
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [accountType, setAccountType] = useState<'individual' | 'business'>('individual');
   const [formData, setFormData] = useState({
     first_name: '',
     last_name: '',
+    business_name: '',
+    business_license: '',
     phone_number: '',
     avatar: null as File | null,
   });
@@ -25,12 +28,18 @@ const PersonalPage = () => {
     const savedData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
     console.log('📦 Saved onboarding data:', savedData);
     
+    if (savedData.account_type) {
+      setAccountType(savedData.account_type);
+    }
+    
     if (savedData.first_name) {
       console.log('✅ Loading existing data into form');
       setFormData(prev => ({
         ...prev,
         first_name: savedData.first_name || '',
         last_name: savedData.last_name || '',
+        business_name: savedData.business_name || '',
+        business_license: savedData.business_license || '',
       }));
     }
     if (savedData.phone_number) {
@@ -63,18 +72,25 @@ const PersonalPage = () => {
     const dataToSave = {
       ...formData,
       phone_number: phone,
+      account_type: accountType,
     };
     localStorage.setItem('stylistOnboardingData', JSON.stringify(dataToSave));
-    navigate('/onboarding/stylist/professional');
+    navigate('/onboarding/stylist/bio');
   };
 
   return (
-    <div className="min-h-screen bg-cream flex flex-col items-center justify-center p-8 font-body text-foreground">
+    <div className="min-h-screen bg-cream flex flex-col items-center justify-center p-2 sm:p-4 font-body text-foreground">
       <div className="w-full max-w-md">
-        <h1 className="font-display text-4xl text-center mb-8 text-brown-700">Strandly Account Setup</h1>
-        <div className="p-8 border border-brown-200 rounded-lg bg-cream-100 shadow-lg">
+        <h1 className="font-display text-3xl sm:text-4xl text-center mb-4 sm:mb-6 text-brown-700">Strandly Account Setup</h1>
+        <div className="p-4 sm:p-6 border border-brown-200 rounded-lg bg-cream-100 shadow-lg">
           <h2 className="font-display text-2xl mb-6 text-center">Personal Information</h2>
-          <ProgressBar currentStep={1} totalSteps={6} className="mb-6" />
+          
+          {/* Account Type Toggle */}
+          <AccountTypeToggle 
+            value={accountType} 
+            onChange={setAccountType}
+            className="mb-6"
+          />
           
           {/* Avatar Upload Section */}
           <div className="flex justify-center mb-6">
@@ -107,37 +123,73 @@ const PersonalPage = () => {
           </div>
           
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Inline Name Fields */}
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="first_name" className="block text-sm font-medium text-[#1a0f0a] mb-1">First Name *</label>
-                <input 
-                  id="first_name" 
-                  type="text" 
-                  name="first_name" 
-                  value={formData.first_name} 
-                  onChange={handleChange} 
-                  required 
-                  className="w-full p-3 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none" 
-                />
-              </div>
-              <div>
-                <label htmlFor="last_name" className="block text-sm font-medium text-[#1a0f0a] mb-1">Last Name *</label>
-                <input 
-                  id="last_name" 
-                  type="text" 
-                  name="last_name" 
-                  value={formData.last_name} 
-                  onChange={handleChange} 
-                  required 
-                  className="w-full p-3 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none" 
-                />
-              </div>
-            </div>
+            {/* Conditional Fields Based on Account Type */}
+            {accountType === 'business' ? (
+              <>
+                {/* Business Name */}
+                <div>
+                  <label htmlFor="business_name" className="block text-sm font-medium text-[#1a0f0a] mb-1">Business Name *</label>
+                  <input 
+                    id="business_name" 
+                    type="text" 
+                    name="business_name" 
+                    value={formData.business_name} 
+                    onChange={handleChange} 
+                    required 
+                    placeholder="Enter your business name"
+                    className="w-full p-3 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none" 
+                  />
+                </div>
+                
+                {/* Business License */}
+                <div>
+                  <label htmlFor="business_license" className="block text-sm font-medium text-[#1a0f0a] mb-1">Business License</label>
+                  <input 
+                    id="business_license" 
+                    type="text" 
+                    name="business_license" 
+                    value={formData.business_license} 
+                    onChange={handleChange} 
+                    placeholder="Enter business license number (optional)"
+                    className="w-full p-3 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none" 
+                  />
+                </div>
+              </>
+            ) : (
+              <>
+                {/* Individual Name Fields */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="first_name" className="block text-sm font-medium text-[#1a0f0a] mb-1">First Name *</label>
+                    <input 
+                      id="first_name" 
+                      type="text" 
+                      name="first_name" 
+                      value={formData.first_name} 
+                      onChange={handleChange} 
+                      required 
+                      className="w-full p-3 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none" 
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="last_name" className="block text-sm font-medium text-[#1a0f0a] mb-1">Last Name *</label>
+                    <input 
+                      id="last_name" 
+                      type="text" 
+                      name="last_name" 
+                      value={formData.last_name} 
+                      onChange={handleChange} 
+                      required 
+                      className="w-full p-3 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none" 
+                    />
+                  </div>
+                </div>
+              </>
+            )}
             
             {/* Phone Number with Flag Selector */}
             <div>
-              <label htmlFor="phone_number" className="block text-sm font-medium text-[#1a0f0a] mb-1">Phone Number</label>
+              <label htmlFor="phone_number" className="block text-sm font-medium text-[#1a0f0a] mb-1">Phone Number/ Business Line</label>
               <PhoneInput
                 international
                 defaultCountry="US"

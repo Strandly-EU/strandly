@@ -12,49 +12,118 @@ export const useStylistData = () => {
   const fetchStylistData = async () => {
     if (!user) {
       console.log('🔍 useStylistData: No user, skipping fetch');
+      setLoading(false);
+      return;
+    }
+
+    // Check if user is a stylist
+    const userType = user.unsafeMetadata?.user_type;
+    if (userType !== 'stylist') {
+      console.log('🔍 useStylistData: User is not a stylist:', userType);
+      setLoading(false);
       return;
     }
     
-    console.log('🔍 useStylistData: Fetching data for user:', user.id);
+    console.log('🔍 useStylistData: Fetching data for stylist:', user.id);
     
     try {
       setLoading(true);
-      // Find stylist profile by clerk_user_id with all fields
-      const url = `${import.meta.env.VITE_DIRECTUS_URL}/items/stylist_profiles?filter[clerk_user_id][_eq]=${user.id}&fields=*,user_id.*,cover_image.*,portfolio.*`;
-      console.log('🔍 useStylistData: Fetching from URL:', url);
       
-      const response = await fetch(url, {
+      // First, check if user profile exists
+      const profileUrl = `${import.meta.env.VITE_DIRECTUS_URL}/items/user_profiles?filter[clerk_user_id][_eq]=${user.id}`;
+      const profileResponse = await fetch(profileUrl, {
+        headers: {
+          'Authorization': `Bearer ${import.meta.env.VITE_DIRECTUS_TOKEN}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!profileResponse.ok) {
+        throw new Error('Failed to fetch user profile');
+      }
+
+      const profileData = await profileResponse.json();
+      
+      // If no profile exists, create one
+      if (!profileData.data || profileData.data.length === 0) {
+        console.log('🔄 useStylistData: Creating new user profile');
+        const createProfileResponse = await fetch(`${import.meta.env.VITE_DIRECTUS_URL}/items/user_profiles`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${import.meta.env.VITE_DIRECTUS_TOKEN}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            clerk_user_id: user.id,
+            email: user.primaryEmailAddress?.emailAddress,
+            first_name: user.firstName,
+            last_name: user.lastName,
+            user_type: 'stylist',
+            status: 'active'
+          })
+        });
+
+        if (!createProfileResponse.ok) {
+          throw new Error('Failed to create user profile');
+        }
+      }
+
+      // Now fetch or create stylist profile
+      const stylistUrl = `${import.meta.env.VITE_DIRECTUS_URL}/items/stylist_profiles?filter[clerk_user_id][_eq]=${user.id}&fields=*,user_id.*,cover_image.*,portfolio.*`;
+      const stylistResponse = await fetch(stylistUrl, {
         headers: {
           'Authorization': `Bearer ${import.meta.env.VITE_DIRECTUS_TOKEN}`,
           'Content-Type': 'application/json',
         },
       });
       
-      console.log('🔍 useStylistData: Response status:', response.status);
+      if (!stylistResponse.ok) {
+        throw new Error('Failed to fetch stylist profile');
+      }
+
+      const stylistData = await stylistResponse.json();
       
-      if (response.ok) {
-        const data = await response.json();
-        console.log('🔍 useStylistData: Response data:', data);
-        
-        if (data.data && data.data.length > 0) {
-          const stylist = data.data[0];
-          console.log('✅ useStylistData: Found stylist profile:', stylist);
-          setStylistData({
-            stylist: stylist,
-            profile: stylist.user_id
-          });
-        } else {
-          console.log('❌ useStylistData: No stylist profile found for user:', user.id);
-          setStylistData(null);
-        }
+      if (stylistData.data && stylistData.data.length > 0) {
+        const stylist = stylistData.data[0];
+        console.log('✅ useStylistData: Found stylist profile:', stylist);
+        setStylistData({
+          stylist: stylist,
+          profile: stylist.user_id || profileData.data[0]
+        });
       } else {
-        const errorText = await response.text();
-        console.error('❌ useStylistData: API error:', response.status, errorText);
-        throw new Error(`Failed to fetch stylist data: ${response.status} ${errorText}`);
+        // Create new stylist profile
+        console.log('🔄 useStylistData: Creating new stylist profile');
+        const createStylistResponse = await fetch(`${import.meta.env.VITE_DIRECTUS_URL}/items/stylist_profiles`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${import.meta.env.VITE_DIRECTUS_TOKEN}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            clerk_user_id: user.id,
+            business_name: `${user.firstName}'s Hair Studio`,
+            status: 'draft',
+            is_online: false,
+            ratings: 0,
+            total_bookings: 0,
+            total_revenue: 0,
+            user_id: profileData.data[0].id
+          })
+        });
+
+        if (!createStylistResponse.ok) {
+          throw new Error('Failed to create stylist profile');
+        }
+
+        const newStylistData = await createStylistResponse.json();
+        setStylistData({
+          stylist: newStylistData.data,
+          profile: profileData.data[0]
+        });
       }
     } catch (error) {
-      console.error('❌ useStylistData: Error fetching stylist data:', error);
-      showError("Failed to load stylist data");
+      console.error('❌ useStylistData: Error fetching/creating stylist data:', error);
+      showError("Failed to load or create stylist profile");
       setStylistData(null);
     } finally {
       setLoading(false);

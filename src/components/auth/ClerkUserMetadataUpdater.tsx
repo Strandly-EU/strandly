@@ -63,11 +63,16 @@ export const ClerkUserMetadataUpdater = ({ children }: { children: React.ReactNo
       if (userType) {
         try {
           console.log('🔧 [ClerkUserMetadataUpdater] Setting userType', { userType, path: location.pathname });
+          // Update unsafe metadata first
           await user.update({
             unsafeMetadata: {
               ...user.unsafeMetadata,
               userType: userType
-            },
+            }
+          });
+
+          // Then update public metadata
+          await user.update({
             publicMetadata: {
               ...user.publicMetadata,
               userType: userType

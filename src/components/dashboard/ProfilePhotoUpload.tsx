@@ -10,6 +10,7 @@ import {
   Check
 } from 'lucide-react';
 import { useToastSimple } from '@/hooks/use-toast-simple';
+import { useUser } from '@clerk/clerk-react';
 
 interface ProfilePhotoUploadProps {
   currentImage?: string;
@@ -26,6 +27,7 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
   onOnlineToggle,
   isUpdating = false
 }) => {
+  const { user } = useUser();
   const [isUploading, setIsUploading] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -62,15 +64,33 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
     setIsUploading(true);
     
     try {
+      console.log('🔄 Starting image upload...', {
+        fileName: file.name,
+        fileSize: file.size,
+        fileType: file.type,
+        directusUrl: import.meta.env.VITE_DIRECTUS_URL,
+        hasToken: !!import.meta.env.VITE_DIRECTUS_TOKEN,
+      });
+
       const formData = new FormData();
       formData.append('file', file);
 
-      const response = await fetch(`${import.meta.env.VITE_DIRECTUS_URL}/files`, {
+      const uploadUrl = `${import.meta.env.VITE_DIRECTUS_URL}/files`;
+      console.log('📤 Uploading to:', uploadUrl);
+
+      const response = await fetch(uploadUrl, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${import.meta.env.VITE_DIRECTUS_TOKEN}`,
         },
         body: formData,
+      });
+
+      console.log('📥 Upload response:', {
+        status: response.status,
+        statusText: response.statusText,
+        ok: response.ok,
+        headers: Object.fromEntries(response.headers.entries()),
       });
 
       if (response.ok) {
@@ -83,11 +103,17 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
         onImageUpdate(data.data.id);
         showSuccess('Profile photo updated successfully!');
       } else {
-        throw new Error('Failed to upload image');
+        const errorText = await response.text();
+        console.error('❌ Upload failed:', {
+          status: response.status,
+          statusText: response.statusText,
+          errorText,
+        });
+        throw new Error(`Upload failed: ${response.status} ${response.statusText} - ${errorText}`);
       }
     } catch (error) {
       console.error('❌ Failed to upload image:', error);
-      showError('Failed to upload profile photo. Please try again.');
+      showError(`Failed to upload profile photo: ${error instanceof Error ? error.message : 'Unknown error'}`);
       setPreviewUrl(null);
     } finally {
       setIsUploading(false);
@@ -96,35 +122,54 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
 
   const updateStylistCoverImage = async (imageId: string | null) => {
     try {
-      // Get current user ID from Clerk
-      const { user } = await import('@clerk/clerk-react');
-      const currentUser = user();
-      
-      if (!currentUser) {
+      console.log('🔄 Updating stylist cover image...', {
+        imageId,
+        userId: user?.id,
+        directusUrl: import.meta.env.VITE_DIRECTUS_URL,
+      });
+
+      if (!user) {
         throw new Error('User not found');
       }
 
       // Find the stylist profile
-      const stylistResponse = await fetch(`${import.meta.env.VITE_DIRECTUS_URL}/items/stylist_profiles?filter[clerk_user_id][_eq]=${currentUser.id}`, {
+      const stylistUrl = `${import.meta.env.VITE_DIRECTUS_URL}/items/stylist_profiles?filter[clerk_user_id][_eq]=${user.id}`;
+      console.log('🔍 Looking up stylist profile:', stylistUrl);
+
+      const stylistResponse = await fetch(stylistUrl, {
         headers: {
           'Authorization': `Bearer ${import.meta.env.VITE_DIRECTUS_TOKEN}`,
           'Content-Type': 'application/json',
         },
       });
 
+      console.log('📥 Stylist lookup response:', {
+        status: stylistResponse.status,
+        statusText: stylistResponse.statusText,
+        ok: stylistResponse.ok,
+      });
+
       if (!stylistResponse.ok) {
-        throw new Error('Failed to find stylist profile');
+        const errorText = await stylistResponse.text();
+        console.error('❌ Failed to find stylist profile:', errorText);
+        throw new Error(`Failed to find stylist profile: ${stylistResponse.status} ${stylistResponse.statusText} - ${errorText}`);
       }
 
       const stylistData = await stylistResponse.json();
+      console.log('📦 Stylist data received:', stylistData);
+
       if (!stylistData.data || stylistData.data.length === 0) {
         throw new Error('Stylist profile not found');
       }
 
       const stylistId = stylistData.data[0].id;
+      console.log('✅ Found stylist ID:', stylistId);
 
       // Update the stylist profile
-      const response = await fetch(`${import.meta.env.VITE_DIRECTUS_URL}/items/stylist_profiles/${stylistId}`, {
+      const updateUrl = `${import.meta.env.VITE_DIRECTUS_URL}/items/stylist_profiles/${stylistId}`;
+      console.log('🔄 Updating stylist profile:', updateUrl);
+
+      const response = await fetch(updateUrl, {
         method: 'PATCH',
         headers: {
           'Authorization': `Bearer ${import.meta.env.VITE_DIRECTUS_TOKEN}`,
@@ -135,9 +180,19 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
         }),
       });
 
+      console.log('📥 Update response:', {
+        status: response.status,
+        statusText: response.statusText,
+        ok: response.ok,
+      });
+
       if (!response.ok) {
-        throw new Error('Failed to update profile');
+        const errorText = await response.text();
+        console.error('❌ Failed to update profile:', errorText);
+        throw new Error(`Failed to update profile: ${response.status} ${response.statusText} - ${errorText}`);
       }
+
+      console.log('✅ Stylist profile updated successfully');
     } catch (error) {
       console.error('❌ Failed to update stylist profile:', error);
       throw error;

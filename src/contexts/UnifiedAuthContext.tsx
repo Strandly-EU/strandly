@@ -2,7 +2,10 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { supabaseAuth, SupabaseUser, SupabaseSession } from '@/lib/auth-supabase'
 import { directusAuth, DirectusUser, DirectusAuthResponse } from '@/lib/auth-directus'
 import { simpleDirectusApi } from '@/lib/simple-directus-api';
+import { unifiedDirectusApi } from '@/lib/unified-directus-api';
 import { useAuth } from '@clerk/clerk-react';
+import { useClerk } from '@clerk/clerk-react';
+import { UnifiedSyncService } from '@/lib/unified-sync-service';
 
 import { type StylistWithProfileData } from '@/lib/simple-directus-api';
 
@@ -22,6 +25,7 @@ export interface UnifiedUser {
   phone_number?: string;
   stylistProfile?: StylistWithProfileData['stylist'];
   profile?: StylistWithProfileData['profile'];
+  directusId?: string;
 }
 
 // Auth context type
@@ -55,6 +59,7 @@ export const UnifiedAuthProvider: React.FC<{ children: ReactNode }> = ({ childre
   const [provider, setProvider] = useState<'supabase' | 'directus' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const { userId, user: clerkUser } = useAuth(); // Use Clerk's useAuth hook
+  const { setActive } = useClerk(); // Get Clerk's setActive method
 
   // Helper function to convert Supabase user to unified format
   const convertSupabaseUser = (supabaseUser: SupabaseUser): UnifiedUser => ({
@@ -87,49 +92,93 @@ export const UnifiedAuthProvider: React.FC<{ children: ReactNode }> = ({ childre
     profile: stylistData?.profile,
   })
 
-  const checkAuth = async () => {
+  const checkAuth = async (retryCount = 0) => {
     setIsLoading(true)
     setError(null)
 
     try {
-      if (userId) {
+      if (userId && clerkUser) {
         console.log('🔍 Checking auth for userId:', userId);
-        console.log('🔍 Clerk user metadata:', clerkUser?.unsafeMetadata, clerkUser?.publicMetadata);
+        console.log('🔍 Clerk user metadata:', clerkUser.unsafeMetadata, clerkUser.publicMetadata);
         
-        // Get user data from Directus
-        const { user: directusUser, error: directusError } = await directusAuth.getCurrentUser(userId)
-        if (directusUser && !directusError) {
-          // Get user type from Clerk's metadata
-          const userType = clerkUser?.unsafeMetadata?.userType || clerkUser?.publicMetadata?.userType || directusUser.user_type;
+        // Check if user exists in Directus
+        const existingUser = await UnifiedSyncService.getUserByClerkId(userId);
+        
+        if (!existingUser) {
+          console.log('⚠️ User not found in Directus, creating...');
           
-          console.log('🔍 User type determined:', userType);
-          console.log('🔍 Directus user data:', directusUser);
+          // Get user type from multiple sources
+          const userType = clerkUser.unsafeMetadata?.userType || 
+                         clerkUser.publicMetadata?.userType || 
+                         localStorage.getItem('user_type') as 'client' | 'stylist' || 
+                         'client';
           
-          // Update the directusUser with the user type from Clerk
-          const userWithType = {
-            ...directusUser,
-            user_type: userType
-          };
+          // Create user in Directus
+          const { success, error: syncError } = await UnifiedSyncService.createUser(clerkUser, userType);
           
-          if (userType === 'stylist') {
-            const stylists = await simpleDirectusApi.getStylists();
-            const currentStylist = stylists.find(s => s.stylist.user_id === directusUser.id);
-            const unifiedUser = convertDirectusUser(userWithType, currentStylist);
-            console.log('✅ Setting stylist user:', unifiedUser);
-            setUser(unifiedUser);
-          } else {
-            const unifiedUser = convertDirectusUser(userWithType);
-            console.log('✅ Setting client user:', unifiedUser);
-            setUser(unifiedUser);
+          if (!success) {
+            throw new Error(syncError || 'Failed to create user in Directus');
           }
-          setProvider('directus')
-          setIsLoading(false)
-          return
-        } else {
-          console.log('❌ No Directus user found or error:', directusError);
+          
+          // Refetch user after creation
+          return checkAuth(retryCount);
         }
-      } else {
-        console.log('❌ No userId from Clerk');
+        
+        // Get user type from multiple sources with priority order
+        const clerkUnsafeType = clerkUser.unsafeMetadata?.userType;
+        const clerkPublicType = clerkUser.publicMetadata?.userType;
+        const directusType = existingUser.user_type;
+        const localStorageType = localStorage.getItem('user_type') as 'client' | 'stylist' | null;
+        
+        // Priority: localStorage (most recent) > Clerk unsafe > Clerk public > Directus
+        let userType = localStorageType || clerkUnsafeType || clerkPublicType || directusType;
+        
+        console.log('🔍 User type priority check:', { 
+          localStorage: localStorageType,
+          clerkUnsafe: clerkUnsafeType,
+          clerkPublic: clerkPublicType,
+          directus: directusType,
+          final: userType
+        });
+        
+        // If no user type found, try to determine from context
+        if (!userType) {
+          console.log('⚠️ No user type found, checking context clues...');
+          const hasStylistData = localStorage.getItem('stylistDataSynced') || localStorage.getItem('stylistOnboardingData');
+          if (hasStylistData) {
+            console.log('🎯 Found stylist data in localStorage, setting user type to stylist');
+            localStorage.setItem('user_type', 'stylist');
+            userType = 'stylist';
+            console.log('✅ User type determined from context:', userType);
+          } else {
+            console.log('👤 No stylist data found, defaulting to client');
+            localStorage.setItem('user_type', 'client');
+            userType = 'client';
+            console.log('✅ User type determined from context:', userType);
+          }
+        }
+        
+        // Update the user with the determined user type if needed
+        if (existingUser.user_type !== userType) {
+          await UnifiedSyncService.updateUser(userId, { user_type: userType });
+        }
+        
+        // Get stylist data if needed
+        if (userType === 'stylist') {
+          const stylists = await simpleDirectusApi.getStylists();
+          const currentStylist = stylists.find(s => s.stylist.user_id === existingUser.id);
+          const unifiedUser = convertDirectusUser(existingUser, currentStylist);
+          console.log('✅ Setting stylist user:', unifiedUser);
+          setUser(unifiedUser);
+        } else {
+          const unifiedUser = convertDirectusUser(existingUser);
+          console.log('✅ Setting client user:', unifiedUser);
+          setUser(unifiedUser);
+        }
+        
+        setProvider('directus');
+        setIsLoading(false);
+        return;
       }
 
       // No authenticated user found
@@ -176,8 +225,35 @@ export const UnifiedAuthProvider: React.FC<{ children: ReactNode }> = ({ childre
   useEffect(() => {
     // Trigger checkAuth when Clerk's userId or user state changes
     // This ensures our UnifiedAuthContext reacts to Clerk's login/logout events
-    checkAuth();
+    if (userId && clerkUser) {
+      checkAuth();
+    }
   }, [userId, clerkUser]); // Depend on userId and clerkUser to re-run when Clerk's auth state changes
+
+  // Listen for localStorage changes to user_type
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'user_type' && e.newValue) {
+        console.log('🔄 localStorage user_type changed, refreshing auth context');
+        checkAuth();
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
+
+  // Also listen for same-tab localStorage changes (storage event only fires for other tabs)
+  useEffect(() => {
+    const originalSetItem = localStorage.setItem;
+    localStorage.setItem = function(key, value) {
+      originalSetItem.apply(this, [key, value]);
+      if (key === 'user_type' && value) {
+        console.log('🔄 localStorage user_type changed in same tab, refreshing auth context');
+        setTimeout(() => checkAuth(), 100); // Small delay to ensure the change is processed
+      }
+    };
+  }, []);
 
   // Auth methods
   const signUp = async (email: string, password: string, userData?: { firstName?: string; lastName?: string }) => {

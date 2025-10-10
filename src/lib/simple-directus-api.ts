@@ -29,6 +29,17 @@ export interface SimpleStylist {
   metadata?: any;
   date_created?: string;
   date_updated?: string;
+  // Account type fields
+  account_type: 'individual' | 'business';
+  business_license?: string;
+  business_website?: string;
+  business_description?: string;
+  number_of_stylists?: number;
+  business_hours?: any;
+  business_amenities?: string[];
+  stylist_license?: string;
+  stylist_specialties?: string[];
+  stylist_certifications?: string[];
 }
 
 export interface SimpleProfile {
@@ -145,6 +156,154 @@ export const simpleDirectusApi = {
       throw error;
     }
   },
+
+  async createUserProfile(userData: {
+    id: string;
+    email: string;
+    first_name: string;
+    last_name: string;
+    phone_number: string;
+    user_type: 'stylist' | 'client';
+    status: string;
+    bio?: string;
+  }): Promise<any> {
+    try {
+      console.log('🔄 Creating user profile:', userData);
+      const response = await directusRequest('/items/user_profiles', {
+        method: 'POST',
+        body: JSON.stringify(userData)
+      });
+      console.log('✅ User profile created:', response.data);
+      return response.data;
+    } catch (error) {
+      console.error('❌ Failed to create user profile:', error);
+      throw error;
+    }
+  },
+
+  async createStylistProfile(stylistData: {
+    clerk_user_id: string;
+    business_name: string;
+    stylist_name: string;
+    business_address: string;
+    business_phone: string;
+    ratings: number;
+    badges: string[];
+    bio: string;
+    head_line: string;
+    is_featured: boolean;
+    is_verified: boolean;
+    is_top_rated: boolean;
+    status: string;
+  }): Promise<any> {
+    try {
+      console.log('🔄 Creating stylist profile:', stylistData);
+      const response = await directusRequest('/items/stylist_profiles', {
+        method: 'POST',
+        body: JSON.stringify(stylistData)
+      });
+      console.log('✅ Stylist profile created:', response.data);
+      return response.data;
+    } catch (error) {
+      console.error('❌ Failed to create stylist profile:', error);
+      throw error;
+    }
+  },
+
+  async createClientProfile(clientData: {
+    clerk_user_id: string;
+    preferences: any;
+  }): Promise<any> {
+    try {
+      console.log('🔄 Creating client profile:', clientData);
+      const response = await directusRequest('/items/client_profiles', {
+        method: 'POST',
+        body: JSON.stringify(clientData)
+      });
+      console.log('✅ Client profile created:', response.data);
+      return response.data;
+    } catch (error) {
+      console.error('❌ Failed to create client profile:', error);
+      throw error;
+    }
+  },
+
+  async uploadCoverImage(stylistId: number, imageFile: File): Promise<any> {
+    try {
+      console.log('📤 Uploading cover image for stylist:', stylistId);
+      const formData = new FormData();
+      formData.append('file', imageFile);
+      
+      const response = await fetch(`${DIRECTUS_URL}/files`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
+        },
+        body: formData
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to upload cover image: ${response.statusText}`);
+      }
+
+      const fileData = await response.json();
+      console.log('✅ Cover image uploaded:', fileData.data.id);
+
+      // Update stylist profile with cover image
+      await directusRequest(`/items/stylist_profiles/${stylistId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          cover_image: fileData.data.id
+        })
+      });
+
+      return fileData.data;
+    } catch (error) {
+      console.error('❌ Failed to upload cover image:', error);
+      throw error;
+    }
+  },
+
+  async uploadMultiplePortfolioImages(stylistId: number, imageFiles: File[]): Promise<any[]> {
+    try {
+      console.log('📤 Uploading portfolio images for stylist:', stylistId);
+      const uploadedFiles = [];
+
+      for (const imageFile of imageFiles) {
+        const formData = new FormData();
+        formData.append('file', imageFile);
+        
+        const response = await fetch(`${DIRECTUS_URL}/files`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
+          },
+          body: formData
+        });
+
+        if (!response.ok) {
+          throw new Error(`Failed to upload portfolio image: ${response.statusText}`);
+        }
+
+        const fileData = await response.json();
+        uploadedFiles.push(fileData.data.id);
+        console.log('✅ Portfolio image uploaded:', fileData.data.id);
+      }
+
+      // Update stylist profile with portfolio images
+      await directusRequest(`/items/stylist_profiles/${stylistId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          portfolio: uploadedFiles
+        })
+      });
+
+      return uploadedFiles;
+    } catch (error) {
+      console.error('❌ Failed to upload portfolio images:', error);
+      throw error;
+    }
+  },
   async getStylists(): Promise<StylistWithProfileData[]> {
     try {
       console.log('🔍 Fetching stylists...');
@@ -210,12 +369,19 @@ console.log('🔍 Stylist profile:', response);
     try {
       console.log('⭐ Fetching featured stylists...');
 
-      // Get stylist profiles with high ratings or is_featured
-      const response = await directusRequest(`/items/stylist_profiles?filter[ratings][_gte]=4&limit=${limit}`);
-      const stylists = response.data || [];
+      // First try to get stylists with high ratings or is_featured
+      let response = await directusRequest(`/items/stylist_profiles?filter[ratings][_gte]=4&limit=${limit}`);
+      let stylists = response.data || [];
+
+      // If no high-rated stylists, get any stylists as fallback
+      if (stylists.length === 0) {
+        console.log('📭 No high-rated stylists found, fetching any stylists...');
+        response = await directusRequest(`/items/stylist_profiles?limit=${limit}&sort=-date_created`);
+        stylists = response.data || [];
+      }
 
       if (stylists.length === 0) {
-        console.log('📭 No featured stylists found in database');
+        console.log('📭 No stylists found in database');
         return [];
       }
 

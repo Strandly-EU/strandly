@@ -34,7 +34,131 @@ export const UnifiedFeaturedStylists = () => {
         const featuredStylists = await simpleDirectusApi.getFeaturedStylists(6);
         
         console.log(`✅ Fetched ${featuredStylists.length} featured stylists from simple API`);
-        setStylists(featuredStylists);
+        console.log('📊 Featured stylists data:', featuredStylists);
+        
+        // If no stylists found, use sample data for demonstration
+        if (featuredStylists.length === 0) {
+          console.log('🎭 No stylists found, using sample data for demonstration');
+          const sampleStylists: StylistWithProfileData[] = [
+            {
+              stylist: {
+                id: 1,
+                user_id: 1,
+                clerk_user_id: 'sample-1',
+                business_name: 'Elite Hair Studio',
+                headline: 'Professional Afro Hair Specialist',
+                bio: 'Specializing in natural hair care and protective styles with over 5 years of experience.',
+                ratings: 4.8,
+                total_reviews: 24,
+                total_bookings: 150,
+                years_experience: 5,
+                specialities: ['Braids', 'Natural Hair Care', 'Protective Styles'],
+                badges: ['Top Rated', 'Natural Hair Expert'],
+                is_featured: true,
+                is_verified: true,
+                status: 'published',
+                cover_image: null,
+                portfolio: [],
+                social_instagram: 'elite_hair_studio',
+                social_website: 'https://elitehair.com',
+                location_latitude: 52.3676,
+                location_longitude: 4.9041,
+                date_created: new Date().toISOString(),
+                date_updated: new Date().toISOString()
+              },
+              profile: {
+                id: 1,
+                user_id: 1,
+                first_name: 'Sarah',
+                last_name: 'Johnson',
+                phone_number: '+31 6 12345678',
+                profile_picture: null,
+                bio: 'Passionate about helping clients embrace their natural beauty.',
+                date_created: new Date().toISOString(),
+                date_updated: new Date().toISOString()
+              }
+            },
+            {
+              stylist: {
+                id: 2,
+                user_id: 2,
+                clerk_user_id: 'sample-2',
+                business_name: 'Crown & Glory',
+                headline: 'Master Braider & Stylist',
+                bio: 'Expert in intricate braiding techniques and hair care for all hair types.',
+                ratings: 4.9,
+                total_reviews: 18,
+                total_bookings: 120,
+                years_experience: 7,
+                specialities: ['Box Braids', 'Cornrows', 'Twists'],
+                badges: ['Master Braider', 'Client Favorite'],
+                is_featured: true,
+                is_verified: true,
+                status: 'published',
+                cover_image: null,
+                portfolio: [],
+                social_instagram: 'crown_glory_hair',
+                social_website: 'https://crownandglory.com',
+                location_latitude: 52.3676,
+                location_longitude: 4.9041,
+                date_created: new Date().toISOString(),
+                date_updated: new Date().toISOString()
+              },
+              profile: {
+                id: 2,
+                user_id: 2,
+                first_name: 'Aisha',
+                last_name: 'Williams',
+                phone_number: '+31 6 87654321',
+                profile_picture: null,
+                bio: 'Creating beautiful, healthy hair transformations one client at a time.',
+                date_created: new Date().toISOString(),
+                date_updated: new Date().toISOString()
+              }
+            },
+            {
+              stylist: {
+                id: 3,
+                user_id: 3,
+                clerk_user_id: 'sample-3',
+                business_name: 'Natural Beauty Hub',
+                headline: 'Natural Hair Care Specialist',
+                bio: 'Dedicated to promoting healthy natural hair through proper care and styling.',
+                ratings: 4.7,
+                total_reviews: 32,
+                total_bookings: 200,
+                years_experience: 6,
+                specialities: ['Natural Hair Care', 'Wash & Go', 'Hair Health'],
+                badges: ['Natural Hair Expert', 'Hair Health Specialist'],
+                is_featured: true,
+                is_verified: true,
+                status: 'published',
+                cover_image: null,
+                portfolio: [],
+                social_instagram: 'natural_beauty_hub',
+                social_website: 'https://naturalbeautyhub.com',
+                location_latitude: 52.3676,
+                location_longitude: 4.9041,
+                date_created: new Date().toISOString(),
+                date_updated: new Date().toISOString()
+              },
+              profile: {
+                id: 3,
+                user_id: 3,
+                first_name: 'Zara',
+                last_name: 'Brown',
+                phone_number: '+31 6 11223344',
+                profile_picture: null,
+                bio: 'Empowering clients to love and care for their natural hair.',
+                date_created: new Date().toISOString(),
+                date_updated: new Date().toISOString()
+              }
+            }
+          ];
+          setStylists(sampleStylists);
+        } else {
+          setStylists(featuredStylists);
+        }
       } catch (err) {
         console.error("❌ Failed to fetch featured stylists:", err);
         setIsError(true);
@@ -73,6 +197,7 @@ export const UnifiedFeaturedStylists = () => {
       social_facebook: stylist.social_facebook,
       social_website: stylist.social_website,
       availability: stylist.availability,
+      isBusiness: stylist.account_type === 'business',
       is_featured: stylist.is_top_rated,
       // Map skills for compatibility
       skills: stylist.badges?.map((badge, index) => ({
@@ -98,7 +223,22 @@ export const UnifiedFeaturedStylists = () => {
             Discover our top-rated hair specialists
           </p>
         </div>
-        <LoadingGrid />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <div key={index} className="bg-card rounded-2xl border border-border/30 p-6 animate-pulse">
+              <div className="aspect-[4/3] bg-muted rounded-xl mb-4"></div>
+              <div className="space-y-3">
+                <div className="h-6 bg-muted rounded w-3/4"></div>
+                <div className="h-4 bg-muted rounded w-1/2"></div>
+                <div className="h-4 bg-muted rounded w-2/3"></div>
+                <div className="flex gap-2">
+                  <div className="h-6 bg-muted rounded w-16"></div>
+                  <div className="h-6 bg-muted rounded w-20"></div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -114,7 +254,9 @@ export const UnifiedFeaturedStylists = () => {
             Discover our top-rated hair specialists
           </p>
         </div>
-        <ErrorState error={error} />
+        <div className="text-center">
+          <ErrorState error={error} />
+        </div>
       </div>
     );
   }
@@ -145,10 +287,17 @@ export const UnifiedFeaturedStylists = () => {
   }
 
   const transformedStylists = stylists.map(transformStylistData);
+  const totalGroups = Math.ceil(transformedStylists.length / 3);
+
+  console.log('🎠 Carousel debug:', {
+    totalStylists: transformedStylists.length,
+    totalGroups,
+    transformedStylists: transformedStylists.map(s => ({ id: s.id, name: s.name }))
+  });
 
   return (
-    <div className="py-16">
-      <div className="text-center mb-8">
+    <div className="py-16 flex flex-col items-center justify-center">
+      <div className="text-center mb-8 max-w-4xl mx-auto px-4">
         <h2 className="text-3xl sm:text-4xl font-display font-bold text-foreground mb-4">
           Featured Stylists
         </h2>
@@ -157,24 +306,37 @@ export const UnifiedFeaturedStylists = () => {
         </p>
       </div>
 
-      <Carousel className="w-full">
-        <CarouselContent className="-ml-2 md:-ml-4">
-          {transformedStylists.map((stylist) => (
-            <CarouselItem key={stylist.id} className="pl-2 md:pl-4">
-              <StylistCard
-                stylist={stylist}
-                onBookNow={handleBookNow}
-                onToggleFavorite={handleToggleFavorite}
-                showFavoriteButton={true}
-                showTopRatedBadge={stylist.is_featured}
-                className="h-full"
-              />
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-        <CarouselPrevious />
-        <CarouselNext />
-      </Carousel>
+      <div className="w-full max-w-6xl mx-auto px-4">
+        <Carousel className="w-full" opts={{ align: "center", loop: true }}>
+          <CarouselContent className="-ml-1 md:-ml-2">
+            {Array.from({ length: totalGroups }).map((_, groupIndex) => {
+              const groupStylists = transformedStylists.slice(groupIndex * 3, (groupIndex + 1) * 3);
+              console.log(`🎠 Group ${groupIndex}:`, groupStylists.map(s => s.name));
+              
+              return (
+                <CarouselItem key={groupIndex} className="pl-1 md:pl-2">
+                  <div className="flex justify-center items-center gap-3 md:gap-4">
+                    {groupStylists.map((stylist) => (
+                      <div key={stylist.id} className="flex-shrink-0 w-80 max-w-sm">
+                        <StylistCard
+                          stylist={stylist}
+                          onBookNow={handleBookNow}
+                          onToggleFavorite={handleToggleFavorite}
+                          showFavoriteButton={true}
+                          showTopRatedBadge={stylist.is_featured}
+                          className="h-full w-full"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </CarouselItem>
+              );
+            })}
+          </CarouselContent>
+          <CarouselPrevious />
+          <CarouselNext />
+        </Carousel>
+      </div>
 
       <div className="text-center mt-8">
         <Button 

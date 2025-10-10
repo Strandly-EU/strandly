@@ -34,19 +34,19 @@ export const Header = () => {
     e.stopPropagation();
     
     try {
+      console.log('🔍 Scissors button clicked, profileLink:', profileLink);
       if (!profileLink) {
         console.error('❌ No profile link available');
         return;
       }
       
-      // Add a small delay to ensure the navigation happens
-      setTimeout(() => {
-        navigate(profileLink);
-      }, 100);
+      console.log('🚀 Navigating to:', profileLink);
+      navigate(profileLink);
     } catch (error) {
       console.error('❌ Navigation failed:', error);
     }
   };
+
 
   return (
     <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur border-b border-border relative">
@@ -63,11 +63,34 @@ export const Header = () => {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
-            <Link to="/" className="hover:text-primary font-bold">Home</Link>
-            <button onClick={() => navigate("/search")} className="hover:text-primary font-bold">
+            <Link 
+              to="/" 
+              className="hover:text-primary font-bold transition-colors cursor-pointer relative z-10"
+              onClick={() => console.log('🔍 Home clicked')}
+            >
+              Home
+            </Link>
+            <Link 
+              to="/search" 
+              className="hover:text-primary font-bold transition-colors cursor-pointer relative z-10"
+              onClick={() => console.log('🔍 Search clicked')}
+            >
               Search
-            </button>
-            <Link to="/blog" className="hover:text-primary font-bold">Blog</Link>
+            </Link>
+            <Link 
+              to="/favorites" 
+              className="hover:text-primary font-bold transition-colors cursor-pointer relative z-10"
+              onClick={() => console.log('🔍 Favorites clicked')}
+            >
+              Favorites
+            </Link>
+            <Link 
+              to="/blog" 
+              className="hover:text-primary font-bold transition-colors cursor-pointer relative z-10"
+              onClick={() => console.log('🔍 Blog clicked')}
+            >
+              Blog
+            </Link>
           </nav>
 
           {/* Desktop Auth Section */}
@@ -90,7 +113,10 @@ export const Header = () => {
               <Button 
                 variant="ghost" 
                 size="icon" 
-                onClick={handleScissorsClick}
+                onClick={(e) => {
+                  console.log('🔍 Desktop Edit Profile clicked');
+                  handleScissorsClick(e);
+                }}
                 className="hover:bg-[#6B3F1D]/10 hover:text-[#6B3F1D] transition-colors cursor-pointer relative z-10"
                 title={`Edit ${userType || 'user'} profile`}
                 data-testid="scissors-profile-button"
@@ -104,7 +130,20 @@ export const Header = () => {
               >
                 <Scissors className="h-5 w-5 pointer-events-none" />
               </Button>
-              <UserButton afterSignOutUrl="/" userProfileUrl={profileLink} userProfileMode="navigation" />
+              <UserButton 
+                afterSignOutUrl="/" 
+                userProfileUrl={profileLink} 
+                userProfileMode="navigation"
+                appearance={{
+                  elements: {
+                    avatarBox: "w-10 h-10",
+                    userButtonPopoverCard: "bg-background border border-border shadow-elegant",
+                    userButtonPopoverActionButton: "hover:bg-[#6B3F1D]/10 text-foreground",
+                    userButtonPopoverActionButtonText: "text-foreground",
+                    userButtonPopoverActionButtonIcon: "text-foreground"
+                  }
+                }}
+              />
             </SignedIn>
             <SignedOut>
               <Button asChild variant="ghost">
@@ -140,24 +179,41 @@ export const Header = () => {
               <nav className="space-y-3">
                 <Link 
                   to="/" 
-                  className="block py-2 text-lg font-medium hover:text-primary transition-colors"
-                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block py-2 text-lg font-medium hover:text-primary transition-colors cursor-pointer relative z-10"
+                  onClick={() => {
+                    console.log('🔍 Mobile Home clicked');
+                    setIsMobileMenuOpen(false);
+                  }}
                 >
                   Home
                 </Link>
-                <button 
+                <Link 
+                  to="/search" 
+                  className="block py-2 text-lg font-medium hover:text-primary transition-colors cursor-pointer relative z-10"
                   onClick={() => {
-                    navigate("/search");
+                    console.log('🔍 Mobile Search clicked');
                     setIsMobileMenuOpen(false);
-                  }} 
-                  className="block w-full text-left py-2 text-lg font-medium hover:text-primary transition-colors"
+                  }}
                 >
                   Search
-                </button>
+                </Link>
+                <Link 
+                  to="/favorites" 
+                  className="block py-2 text-lg font-medium hover:text-primary transition-colors cursor-pointer relative z-10"
+                  onClick={() => {
+                    console.log('🔍 Mobile Favorites clicked');
+                    setIsMobileMenuOpen(false);
+                  }}
+                >
+                  Favorites
+                </Link>
                 <Link 
                   to="/blog" 
-                  className="block py-2 text-lg font-medium hover:text-primary transition-colors"
-                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block py-2 text-lg font-medium hover:text-primary transition-colors cursor-pointer relative z-10"
+                  onClick={() => {
+                    console.log('🔍 Mobile Blog clicked');
+                    setIsMobileMenuOpen(false);
+                  }}
                 >
                   Blog
                 </Link>
@@ -185,7 +241,10 @@ export const Header = () => {
                     <Button 
                       variant="ghost" 
                       size="sm"
-                      onClick={handleScissorsClick}
+                      onClick={(e) => {
+                        console.log('🔍 Mobile Edit Profile clicked');
+                        handleScissorsClick(e);
+                      }}
                       className="flex items-center space-x-2 hover:bg-[#6B3F1D]/10 hover:text-[#6B3F1D] transition-colors flex-1 justify-start"
                     >
                       <Scissors className="h-4 w-4" />

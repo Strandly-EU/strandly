@@ -18,20 +18,29 @@ import {
   Edit,
   Save,
   X,
-  DollarSign
+  DollarSign,
+  LogOut,
+  UserCircle
 } from 'lucide-react';
 import { useStylistData } from '@/hooks/useStylistData';
 import { useToastSimple } from '@/hooks/use-toast-simple';
+import { useUser, useClerk } from '@clerk/clerk-react';
+import { useUnifiedAuth } from '@/contexts/UnifiedAuthContext';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 // import { ProfileManagement } from '@/components/dashboard/ProfileManagement';
 import ServiceManagement from '@/components/dashboard/ServiceManagement';
 import BookingManagement from '@/components/dashboard/BookingManagement';
 import ReviewsManagement from '@/components/dashboard/ReviewsManagement';
 import AccountSettings from '@/components/dashboard/AccountSettings';
 import { ProfilePhotoUpload } from '@/components/dashboard/ProfilePhotoUpload';
+import { ProfileCompletionBanner } from '@/components/dashboard/ProfileCompletionBanner';
 
 
 const StylistDashboard: React.FC = () => {
   const navigate = useNavigate();
+  const { user } = useUser();
+  const { signOut, openUserProfile } = useClerk();
+  const { user: unifiedUser } = useUnifiedAuth();
   const { stylistData, loading, updateStylistData } = useStylistData();
   const { showSuccess, showError } = useToastSimple();
   const [activeTab, setActiveTab] = useState('business');
@@ -56,10 +65,46 @@ const StylistDashboard: React.FC = () => {
   });
   const [isUpdatingPhoto, setIsUpdatingPhoto] = useState(false);
   const [isUpdatingOnline, setIsUpdatingOnline] = useState(false);
+  const [isOpeningProfile, setIsOpeningProfile] = useState(false);
 
 
   const handleExplore = () => {
     navigate('/search');
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      showSuccess('Signed out successfully!');
+    } catch (error) {
+      console.error('Failed to sign out:', error);
+      showError('Failed to sign out. Please try again.');
+    }
+  };
+
+  const handleOpenClerkProfile = async () => {
+    setIsOpeningProfile(true);
+    try {
+      // Open Clerk's native user profile modal
+      await openUserProfile({
+        appearance: {
+          variables: {
+            colorPrimary: '#6B3F1D',
+            colorBackground: '#e7cfb1',
+            colorText: '#1a0f0a',
+          }
+        }
+      });
+    } catch (error) {
+      console.error('Failed to open Clerk profile:', error);
+      showError('Failed to open profile settings. Please try again.');
+    } finally {
+      setIsOpeningProfile(false);
+    }
+  };
+
+  const handleGoToAccountSettings = () => {
+    setActiveTab('account');
   };
 
   const handlePhotoUpdate = async (imageUrl: string | null) => {
@@ -205,6 +250,27 @@ const StylistDashboard: React.FC = () => {
     }));
   };
 
+  // Additional protection: ensure user is a stylist
+  const userType = user?.unsafeMetadata?.user_type || unifiedUser?.user_type;
+  
+  if (!userType || userType !== 'stylist') {
+    console.log('🚫 StylistDashboard: User is not a stylist, redirecting to home', { 
+      clerkUserType: user?.unsafeMetadata?.user_type,
+      unifiedUserType: unifiedUser?.user_type 
+    });
+    navigate('/', { replace: true });
+    return null;
+  }
+
+  // Initialize stylist data if not already done
+  useEffect(() => {
+    if (user?.id && !stylistData) {
+      console.log('🔄 Initializing stylist data for Clerk user:', user.id);
+      // Force refresh of stylist data
+      window.location.reload();
+    }
+  }, [user?.id, stylistData]);
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -282,6 +348,72 @@ const StylistDashboard: React.FC = () => {
               >
                 <Eye className="w-4 h-4" />
               </Button>
+
+              {/* User Profile Dropdown */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    className="relative h-10 w-10 rounded-full bg-[#6B3F1D] hover:bg-[#6B3F1D]/90"
+                  >
+                    <div className="flex items-center justify-center">
+                      {user?.imageUrl ? (
+                        <img
+                          src={user.imageUrl}
+                          alt={user.fullName || 'User'}
+                          className="h-8 w-8 rounded-full object-cover"
+                        />
+                      ) : (
+                        <div className="h-8 w-8 rounded-full bg-white/20 flex items-center justify-center">
+                          <span className="text-white text-sm font-semibold">
+                            {user?.firstName?.charAt(0) || user?.emailAddresses?.[0]?.emailAddress?.charAt(0) || 'U'}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56 bg-background border-[#6B3F1D]/30 shadow-warm" align="end" forceMount>
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium leading-none text-foreground">
+                        {user?.fullName || 'User'}
+                      </p>
+                      <p className="text-xs leading-none text-muted-foreground">
+                        {user?.primaryEmailAddress?.emailAddress || 'No email'}
+                      </p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator className="bg-[#6B3F1D]/20" />
+                  <DropdownMenuItem 
+                    onClick={handleOpenClerkProfile}
+                    disabled={isOpeningProfile}
+                    className="cursor-pointer hover:bg-[#6B3F1D]/10 disabled:opacity-50"
+                  >
+                    {isOpeningProfile ? (
+                      <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-2" />
+                    ) : (
+                      <Settings className="mr-2 h-4 w-4" />
+                    )}
+                    <span>{isOpeningProfile ? 'Opening...' : 'Manage account'}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem 
+                    onClick={handleGoToAccountSettings}
+                    className="cursor-pointer hover:bg-[#6B3F1D]/10"
+                  >
+                    <UserCircle className="mr-2 h-4 w-4" />
+                    <span>Account settings</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator className="bg-[#6B3F1D]/20" />
+                  <DropdownMenuItem 
+                    onClick={handleSignOut}
+                    className="cursor-pointer hover:bg-red-50 text-red-600 focus:text-red-600"
+                  >
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Sign out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </div>
@@ -289,6 +421,29 @@ const StylistDashboard: React.FC = () => {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Profile Completion Banner */}
+        <ProfileCompletionBanner 
+          onEdit={(section) => {
+            // Navigate to the appropriate section for editing
+            if (section === 'phone_number') {
+              setActiveTab('business');
+              setIsEditing(true);
+            } else if (section === 'social_instagram' || section === 'social_website') {
+              setActiveTab('business');
+              setIsEditing(true);
+            } else if (section === 'availability') {
+              setActiveTab('business');
+              setIsEditing(true);
+            } else if (section === 'cover_image' || section === 'portfolio') {
+              // These are handled by the ProfilePhotoUpload component
+              return;
+            } else {
+              setActiveTab('business');
+              setIsEditing(true);
+            }
+          }}
+        />
+
         {/* Profile Summary Section */}
         <div className="mb-8">
           <ProfilePhotoUpload
@@ -299,6 +454,7 @@ const StylistDashboard: React.FC = () => {
             isUpdating={isUpdatingPhoto || isUpdatingOnline}
           />
         </div>
+
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-8">

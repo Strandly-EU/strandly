@@ -16,7 +16,7 @@ export default function Search() {
   
   // Filter state
   const [filterLocation, setFilterLocation] = useState("");
-  const [priceRange, setPriceRange] = useState([20, 300]);
+  const [priceRange, setPriceRange] = useState<[number, number]>([20, 300]);
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   
   // Sort state

@@ -14,23 +14,15 @@ import {
   User, 
   Bell, 
   Shield, 
-  Globe, 
-  Camera, 
-  Mail, 
-  Phone, 
-  MapPin,
   Save,
-  Eye,
-  EyeOff,
   Upload,
   Trash2
 } from "lucide-react";
 
 export default function Settings() {
-  const { user, updateUser } = useUnifiedAuth();
+  const { user } = useUnifiedAuth();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("profile");
-  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   // Fetch user profile data from Directus

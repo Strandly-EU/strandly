@@ -42,6 +42,8 @@ export const SecurityConfig = {
     ALLOWED_ORIGINS: [
       'http://localhost:3000',
       'http://localhost:5173',
+      'http://localhost:8083',
+      'http://localhost:8084',
       'https://strandly.netlify.app',
       'https://strandly.vercel.app',
     ],
@@ -56,6 +58,20 @@ export const SecurityConfig = {
     ],
     CREDENTIALS: true,
     MAX_AGE: 86400, // 24 hours
+  },
+
+  // WebSocket settings
+  WEBSOCKET: {
+    RETRY_ATTEMPTS: 3,
+    RETRY_DELAY: 1000,
+    PING_INTERVAL: 30000,
+    TIMEOUT: 10000,
+    ALLOWED_ORIGINS: [
+      'ws://localhost:8083',
+      'ws://localhost:8084',
+      'wss://strandly.netlify.app',
+      'wss://strandly.vercel.app',
+    ],
   },
   
   // Content Security Policy

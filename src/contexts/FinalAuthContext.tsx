@@ -224,21 +224,55 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     return null;
   };
 
-  // Listen to Supabase auth state changes
+  // Listen to auth state changes with better error handling
   useEffect(() => {
-    const { data: { subscription } } = hybridAuth.onAuthStateChange(async (user) => {
-      if (user) {
-        const mappedUser = convertHybridUserToUser(user);
-        setUser(mappedUser);
-        persistUserData(mappedUser);
-      } else {
-        setUser(null);
-        localStorage.removeItem('strandly_user');
-        localStorage.removeItem('strandly_auth_timestamp');
-      }
-    });
+    let retryCount = 0;
+    const maxRetries = 3;
+    const retryDelay = 1000; // 1 second
 
-    return () => subscription.unsubscribe();
+    const setupAuthListener = async () => {
+      try {
+        const { data: { subscription } } = hybridAuth.onAuthStateChange(async (user) => {
+          if (user) {
+            try {
+              const mappedUser = convertHybridUserToUser(user);
+              setUser(mappedUser);
+              persistUserData(mappedUser);
+              setIsLoading(false);
+            } catch (error) {
+              console.error('❌ Error processing auth state change:', error);
+              setIsLoading(false);
+              setUser(null);
+            }
+          } else {
+            setUser(null);
+            setIsLoading(false);
+            localStorage.removeItem('strandly_user');
+            localStorage.removeItem('strandly_auth_timestamp');
+          }
+        });
+
+        return () => {
+          try {
+            subscription.unsubscribe();
+          } catch (error) {
+            console.error('❌ Error unsubscribing from auth:', error);
+          }
+        };
+      } catch (error) {
+        console.error('❌ Error setting up auth listener:', error);
+        if (retryCount < maxRetries) {
+          retryCount++;
+          console.log(`🔄 Retrying auth setup (${retryCount}/${maxRetries})...`);
+          setTimeout(setupAuthListener, retryDelay);
+        } else {
+          console.error('❌ Max retries reached for auth setup');
+          setIsLoading(false);
+        }
+      }
+    };
+
+    return setupAuthListener();
   }, []);
 
   // Check for existing session on mount

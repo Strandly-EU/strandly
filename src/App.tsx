@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ClerkProviderWithNavigate } from "@/providers/ClerkProvider";
 import SignInPage from "./pages/SignInPage";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -20,11 +20,13 @@ import SignUpClientPage from "./pages/SignUpClientPage";
 import OnboardingClientPage from "./pages/onboarding/client/OnboardingClientPage";
 import PersonalPage from "./pages/onboarding/stylist/PersonalPage";
 import ProfessionalPage from "./pages/onboarding/stylist/ProfessionalPage";
-import SpecialtiesPage from "./pages/onboarding/stylist/SpecialtiesPage";
+// import SpecialtiesPage from "./pages/onboarding/stylist/SpecialtiesPage";
+import ServicesPage from "./pages/onboarding/stylist/ServicesPage";
 import BioPage from "./pages/onboarding/stylist/BioPage";
 import SignupPage from "./pages/onboarding/stylist/SignupPage";
 import ImagesPage from "./pages/onboarding/stylist/ImagesPage";
 import CompletePage from "./pages/onboarding/stylist/CompletePage";
+import { StylistRoute } from "./components/auth/StylistRoute";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { UnifiedAuthProvider } from "./contexts/UnifiedAuthContext";
 import EditStylistProfile from "./pages/EditStylistProfile";
@@ -37,7 +39,9 @@ import SSOCallback from "./pages/SSOCallback";
 import AuthErrorBoundary from "./components/auth/AuthErrorBoundary";
 import StylistDashboard from "./pages/dashboard/StylistDashboard";
 import { NavigationController } from "./hooks/useUserNavigation";
+import { UserTypeDetector } from "./components/auth/UserTypeDetector";
 import AuthTest from "./pages/AuthTest";
+import FavoritesPage from "./components/favorites/FavoritesPage";
 
 const queryClient = new QueryClient();
 
@@ -49,12 +53,14 @@ function App() {
           <ClerkProviderWithNavigate>
             <UnifiedAuthProvider>
               <ClerkUserMetadataUpdater children={undefined} />
-              <NavigationController />
-              <AuthErrorBoundary>
+              <UserTypeDetector>
+                <NavigationController />
+                <AuthErrorBoundary>
                 <ErrorBoundary>
                   <Routes>
                     <Route path="/" element={<Index />} />
                     <Route path="/search" element={<Search />} />
+                    <Route path="/favorites" element={<FavoritesPage />} />
                     <Route path="/stylists/:id" element={<StylistProfile />} />
                     <Route path="/book/:id" element={<BookingDemo />} />
                     <Route path="/portfolio-demo" element={<PortfolioDemo />} />
@@ -62,17 +68,18 @@ function App() {
                     <Route path="/blog/:slug" element={<BlogPost />} />
 
                     {/* Auth Routes */}
-                    <Route path="/sign-in" element={<SignInPage />} />
-                    <Route path="/sign-up" element={<SignUpChooserPage />} />
-                    <Route path="/sign-up/client" element={<SignUpClientPage />} />
-                    <Route path="/sign-up/stylist" element={<SignupPage />} />
+                    <Route path="/sign-in/*" element={<SignInPage />} />
+                    <Route path="/sign-up/*" element={<SignUpChooserPage />} />
+                    <Route path="/sign-up/client/*" element={<SignUpClientPage />} />
+                    <Route path="/sign-up/stylist" element={<Navigate to="/onboarding/stylist/personal" replace />} />
                     <Route path="/sso-callback" element={<SSOCallback />} />
 
                     {/* Onboarding Routes */}
                     <Route path="/onboarding/client" element={<ProtectedRoute userType="client"><OnboardingClientPage /></ProtectedRoute>} />
                     <Route path="/onboarding/stylist/personal" element={<PersonalPage />} />
                     <Route path="/onboarding/stylist/professional" element={<ProfessionalPage />} />
-                    <Route path="/onboarding/stylist/specialties" element={<SpecialtiesPage />} />
+                    {/* <Route path="/onboarding/stylist/specialties" element={<SpecialtiesPage />} /> */}
+                    <Route path="/onboarding/stylist/services" element={<ServicesPage />} />
                     <Route path="/onboarding/stylist/bio" element={<BioPage />} />
                     <Route path="/onboarding/stylist/signup" element={<SignupPage />} />
                     <Route path="/onboarding/stylist/images" element={<ImagesPage />} />
@@ -82,7 +89,7 @@ function App() {
                     <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
                     <Route path="/edit-stylist-profile" element={<ProtectedRoute userType="stylist"><EditStylistProfile /></ProtectedRoute>} />
                     <Route path="/edit-client-profile" element={<ProtectedRoute userType="client"><EditClientProfile /></ProtectedRoute>} />
-                    <Route path="/dashboard" element={<ProtectedRoute userType="stylist"><StylistDashboard /></ProtectedRoute>} />
+                    <Route path="/dashboard" element={<StylistRoute><StylistDashboard /></StylistRoute>} />
 
                     {/* Admin Routes */}
                     <Route path="/admin/verify-stylists" element={<ProtectedRoute><StylistDataVerification /></ProtectedRoute>} />
@@ -95,7 +102,8 @@ function App() {
                     <Route path="*" element={<NotFound />} />
                   </Routes>
                 </ErrorBoundary>
-              </AuthErrorBoundary>
+                </AuthErrorBoundary>
+              </UserTypeDetector>
               <Sonner />
               <Toaster />
             </UnifiedAuthProvider>
