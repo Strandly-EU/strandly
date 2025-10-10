@@ -229,6 +229,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     let retryCount = 0;
     const maxRetries = 3;
     const retryDelay = 1000; // 1 second
+    let cleanup: (() => void) | null = null;
 
     const setupAuthListener = async () => {
       try {
@@ -252,7 +253,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           }
         });
 
-        return () => {
+        cleanup = () => {
           try {
             subscription.unsubscribe();
           } catch (error) {
@@ -272,7 +273,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       }
     };
 
-    return setupAuthListener();
+    setupAuthListener();
+
+    return () => {
+      if (cleanup) {
+        cleanup();
+      }
+    };
   }, []);
 
   // Check for existing session on mount

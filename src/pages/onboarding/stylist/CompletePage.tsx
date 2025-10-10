@@ -26,6 +26,9 @@ const CompletePage = () => {
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [syncSuccess, setSyncSuccess] = useState(false);
+  
+  // Get onboarding data from localStorage
+  const stylistOnboardingData: StylistOnboardingData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
 
   useEffect(() => {
     const syncStylistData = async () => {
@@ -44,7 +47,6 @@ const CompletePage = () => {
         setSyncError(null);
         
         try {
-          const stylistOnboardingData: StylistOnboardingData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
           console.log('🔍 CompletePage: Raw onboarding data from localStorage:', stylistOnboardingData);
           console.log('🔍 CompletePage: Clerk user data:', {
             id: user.id,
@@ -86,7 +88,7 @@ const CompletePage = () => {
               first_name: stylistOnboardingData.first_name || user.firstName || '',
               last_name: stylistOnboardingData.last_name || user.lastName || '',
               phone_number: stylistOnboardingData.phone_number || '',
-              avatar: stylistOnboardingData.avatar || null,
+              avatar: stylistOnboardingData.avatar instanceof File ? stylistOnboardingData.avatar : null,
               location: stylistOnboardingData.location || '',
               location_details: stylistOnboardingData.location_details || null,
               experience: stylistOnboardingData.experience || '',
@@ -206,20 +208,19 @@ const CompletePage = () => {
                     // Retry the sync
                     const retrySync = async () => {
                       try {
-                        const stylistOnboardingData: StylistOnboardingData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
                         const completeData = {
                           first_name: stylistOnboardingData.first_name || user?.firstName || '',
                           last_name: stylistOnboardingData.last_name || user?.lastName || '',
                           phone_number: stylistOnboardingData.phone_number || '',
-                          avatar: stylistOnboardingData.avatar || null,
+                          avatar: stylistOnboardingData.avatar instanceof File ? stylistOnboardingData.avatar : null,
                           location: stylistOnboardingData.location || '',
                           location_details: stylistOnboardingData.location_details || null,
                           experience: stylistOnboardingData.experience || '',
                           head_line: stylistOnboardingData.head_line || '',
                           specialties: stylistOnboardingData.specialties || [],
                           bio: stylistOnboardingData.bio || '',
-                          cover_image: stylistOnboardingData.cover_image || null,
-                          portfolio: stylistOnboardingData.portfolio || [],
+                          cover_image: stylistOnboardingData.cover_image instanceof File ? stylistOnboardingData.cover_image : null,
+                          portfolio: Array.isArray(stylistOnboardingData.portfolio) ? stylistOnboardingData.portfolio.filter(item => item instanceof File) : [],
                           user_type: 'stylist' as const
                         };
                         

@@ -8,14 +8,15 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Star, MapPin, Phone, Mail, Instagram, Globe, Share2, Heart, Clock, Image as ImageIcon,
-  Calendar, Scissors, Users
+  Calendar
 } from "lucide-react";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
-import { StylistWithUser, Service, Review, ReviewSummary } from '@/types/stylist';
+import { StylistWithUser, Review, ReviewSummary } from '@/types/stylist';
 
 const PublicStylistProfile = () => {
   const { id } = useParams<{ id: string }>();
   const [stylist, setStylist] = useState<StylistWithUser | null>(null);
+  const [services, setServices] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isFavorited, setIsFavorited] = useState(false);
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -40,13 +41,17 @@ const PublicStylistProfile = () => {
         setStylist(stylistData);
 
         // Fetch reviews
-        const reviewsData = await directusApi.fetchStylistReviews(id);
-        setReviews(reviewsData.reviews || []);
-        setReviewSummary(reviewsData.summary || {
+        const reviewsData = await directusApi.fetchReviews(id);
+        setReviews(Array.isArray(reviewsData) ? reviewsData : []);
+        setReviewSummary({
           average: 0,
           count: 0,
           distribution: {}
         });
+
+        // Fetch services
+        const servicesData = await directusApi.fetchServices(id);
+        setServices(Array.isArray(servicesData) ? servicesData : []);
       } catch (error) {
         console.error("Error fetching stylist:", error);
       } finally {
@@ -308,7 +313,7 @@ const PublicStylistProfile = () => {
           <TabsContent value="services" className="mt-6">
             {/* Services Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {stylist.services?.map((service) => (
+              {services.map((service: any) => (
                 <Card key={service.id} className="bg-background border-[#6B3F1D]/30 shadow-warm">
                   <CardHeader>
                     <CardTitle>{service.name}</CardTitle>

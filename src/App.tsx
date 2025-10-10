@@ -89,7 +89,7 @@ function App() {
                     <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
                     <Route path="/edit-stylist-profile" element={<ProtectedRoute userType="stylist"><EditStylistProfile /></ProtectedRoute>} />
                     <Route path="/edit-client-profile" element={<ProtectedRoute userType="client"><EditClientProfile /></ProtectedRoute>} />
-                    <Route path="/dashboard" element={<StylistRoute><StylistDashboard /></StylistRoute>} />
+                    <Route path="/dashboard/stylist" element={<StylistRoute><StylistDashboard /></StylistRoute>} />
 
                     {/* Admin Routes */}
                     <Route path="/admin/verify-stylists" element={<ProtectedRoute><StylistDataVerification /></ProtectedRoute>} />

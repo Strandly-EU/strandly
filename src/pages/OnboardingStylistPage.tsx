@@ -3,7 +3,6 @@ import { useUser } from '@clerk/clerk-react';
 import { createDirectus, rest, readItems, updateItem, uploadFiles } from '@directus/sdk';
 import { User, Briefcase, Wrench, Clock, Camera, Check } from 'lucide-react';
 import PhoneInput from 'react-phone-number-input';
-import type { E164Number } from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
 
@@ -30,7 +29,7 @@ const OnboardingStylistPage = () => {
     cover_image: null as File | null,
     portfolio: [] as File[],
   });
-  const [phone, setPhone] = useState<E164Number | undefined>();
+  const [phone, setPhone] = useState<string | undefined>();
   const [availability, setAvailability] = useState({
     monday: { start: '09:00', end: '17:00', closed: false },
     tuesday: { start: '09:00', end: '17:00', closed: false },
@@ -42,7 +41,7 @@ const OnboardingStylistPage = () => {
   });
   const [services, setServices] = useState<any[]>([]);
   const [servicesLoading, setServicesLoading] = useState(true);
-  const [map, setMap] = useState<google.maps.Map | null>(null);
+  const [, setMap] = useState<google.maps.Map | null>(null);
   const [markerPosition, setMarkerPosition] = useState<{ lat: number; lng: number } | null>(null);
 
   const { isLoaded } = useJsApiLoader({
@@ -50,11 +49,11 @@ const OnboardingStylistPage = () => {
     googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY
   });
 
-  const onLoad = useCallback(function callback(map) {
-    setMap(map)
+  const onLoad = useCallback(function callback(mapInstance: google.maps.Map) {
+    setMap(mapInstance)
   }, [])
 
-  const onUnmount = useCallback(function callback(map) {
+  const onUnmount = useCallback(function callback() {
     setMap(null)
   }, [])
 
@@ -76,7 +75,7 @@ const OnboardingStylistPage = () => {
     const fetchServices = async () => {
       try {
         const response = await directus.request(readItems('services'));
-        setServices(response.data as any[]);
+        setServices(Array.isArray(response) ? response : []);
       } catch (error) {
         console.error("Error fetching services:", error);
       } finally {
@@ -108,10 +107,11 @@ const OnboardingStylistPage = () => {
   };
 
   const handleAvailabilityChange = (day: string, field: string, value: string | boolean) => {
+    const dayKey = day as keyof typeof availability;
     setAvailability(prev => ({
       ...prev,
-      [day]: {
-        ...prev[day],
+      [dayKey]: {
+        ...prev[dayKey],
         [field]: value,
       },
     }));
@@ -152,7 +152,7 @@ const OnboardingStylistPage = () => {
       const stylistId = stylistProfiles[0].id;
 
       // 3. Format availability data
-      const formattedAvailability = Object.entries(availability).reduce((acc, [day, value]) => {
+      const formattedAvailability = Object.entries(availability).reduce((acc: Record<string, any>, [day, value]) => {
         acc[day] = value.closed ? 'closed' : { start: value.start, end: value.end };
         return acc;
       }, {});
@@ -321,17 +321,20 @@ const OnboardingStylistPage = () => {
             <div>
               <h2 className="font-display text-2xl mb-4">Step 4: Availability</h2>
               <form onSubmit={(e) => { e.preventDefault(); nextStep(); }} className="space-y-4">
-                {Object.keys(availability).map(day => (
-                  <div key={day} className="grid grid-cols-1 sm:grid-cols-4 gap-4 items-center">
-                    <label className="capitalize sm:col-span-1">{day}</label>
-                    <div className="flex items-center sm:col-span-1">
-                      <input type="checkbox" checked={availability[day].closed} onChange={(e) => handleAvailabilityChange(day, 'closed', e.target.checked)} className="mr-2" />
-                      <label>Closed</label>
+                {Object.keys(availability).map(day => {
+                  const dayKey = day as keyof typeof availability;
+                  return (
+                    <div key={day} className="grid grid-cols-1 sm:grid-cols-4 gap-4 items-center">
+                      <label className="capitalize sm:col-span-1">{day}</label>
+                      <div className="flex items-center sm:col-span-1">
+                        <input type="checkbox" checked={availability[dayKey].closed} onChange={(e) => handleAvailabilityChange(dayKey, 'closed', e.target.checked)} className="mr-2" />
+                        <label>Closed</label>
+                      </div>
+                      <input type="time" value={availability[dayKey].start} onChange={(e) => handleAvailabilityChange(dayKey, 'start', e.target.value)} disabled={availability[dayKey].closed} className="w-full p-2 border rounded sm:col-span-1" />
+                      <input type="time" value={availability[dayKey].end} onChange={(e) => handleAvailabilityChange(dayKey, 'end', e.target.value)} disabled={availability[dayKey].closed} className="w-full p-2 border rounded sm:col-span-1" />
                     </div>
-                    <input type="time" value={availability[day].start} onChange={(e) => handleAvailabilityChange(day, 'start', e.target.value)} disabled={availability[day].closed} className="w-full p-2 border rounded sm:col-span-1" />
-                    <input type="time" value={availability[day].end} onChange={(e) => handleAvailabilityChange(day, 'end', e.target.value)} disabled={availability[day].closed} className="w-full p-2 border rounded sm:col-span-1" />
-                  </div>
-                ))}
+                  );
+                })}
                 <div className="flex justify-between mt-4">
                   <button type="button" onClick={prevStep} className="p-3 bg-gray-300 rounded-md">Back</button>
                   <button type="submit" className="p-3 bg-primary text-white rounded-md">Next</button>

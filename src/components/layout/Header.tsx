@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Scissors, Menu, X, User } from "lucide-react";
-import { SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
+import { UserButton } from "@clerk/clerk-react";
 import { useUnifiedAuth } from "@/contexts/UnifiedAuthContext";
 import { UserTypeBanner } from "@/components/ui/UserTypeBanner";
 
@@ -49,7 +49,7 @@ export const Header = () => {
 
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur border-b border-border relative">
+    <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur border-b border-border">
       {userType && <UserTypeBanner userType={userType} />}
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
@@ -95,64 +95,66 @@ export const Header = () => {
 
           {/* Desktop Auth Section */}
           <div className="hidden md:flex items-center space-x-4">
-    
-            <SignedIn>
-              {userType && (
-                <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#e7cfb1] border border-[#6B3F1D]/30 shadow-sm">
-                  {userType === 'stylist' ? (
-                    <Scissors className="h-4 w-4 text-[#6B3F1D]" />
-                  ) : (
-                    <User className="h-4 w-4 text-[#6B3F1D]" />
-                  )}
-                  <span className="text-sm font-medium text-[#6B3F1D] capitalize">
-                    {userType}
-                  </span>
-                </div>
-              )}
-              
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                onClick={(e) => {
-                  console.log('🔍 Desktop Edit Profile clicked');
-                  handleScissorsClick(e);
-                }}
-                className="hover:bg-[#6B3F1D]/10 hover:text-[#6B3F1D] transition-colors cursor-pointer relative z-10"
-                title={`Edit ${userType || 'user'} profile`}
-                data-testid="scissors-profile-button"
-                style={{ 
-                  minWidth: '48px', 
-                  minHeight: '48px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}
-              >
-                <Scissors className="h-5 w-5 pointer-events-none" />
-              </Button>
-              <UserButton 
-                afterSignOutUrl="/" 
-                userProfileUrl={profileLink} 
-                userProfileMode="navigation"
-                appearance={{
-                  elements: {
-                    avatarBox: "w-10 h-10",
-                    userButtonPopoverCard: "bg-background border border-border shadow-elegant",
-                    userButtonPopoverActionButton: "hover:bg-[#6B3F1D]/10 text-foreground",
-                    userButtonPopoverActionButtonText: "text-foreground",
-                    userButtonPopoverActionButtonIcon: "text-foreground"
-                  }
-                }}
-              />
-            </SignedIn>
-            <SignedOut>
-              <Button asChild variant="ghost">
-                <Link to="/sign-in">Sign in</Link>
-              </Button>
-              <Button asChild>
-                <Link to="/sign-up">Sign up</Link>
-              </Button>
-            </SignedOut>
+            {user ? (
+              <>
+                {userType && (
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#e7cfb1] border border-[#6B3F1D]/30 shadow-sm">
+                    {userType === 'stylist' ? (
+                      <Scissors className="h-4 w-4 text-[#6B3F1D]" />
+                    ) : (
+                      <User className="h-4 w-4 text-[#6B3F1D]" />
+                    )}
+                    <span className="text-sm font-medium text-[#6B3F1D] capitalize">
+                      {userType}
+                    </span>
+                  </div>
+                )}
+                
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={(e) => {
+                    console.log('🔍 Desktop Edit Profile clicked');
+                    handleScissorsClick(e);
+                  }}
+                  className="hover:bg-[#6B3F1D]/10 hover:text-[#6B3F1D] transition-colors cursor-pointer relative z-10"
+                  title={`Edit ${userType || 'user'} profile`}
+                  data-testid="scissors-profile-button"
+                  style={{ 
+                    minWidth: '48px', 
+                    minHeight: '48px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                >
+                  <Scissors className="h-5 w-5 pointer-events-none" />
+                </Button>
+                <UserButton 
+                  afterSignOutUrl="/" 
+                  userProfileUrl={profileLink} 
+                  userProfileMode="navigation"
+                  appearance={{
+                    elements: {
+                      avatarBox: "w-10 h-10",
+                      userButtonPopoverCard: "bg-background border border-border shadow-elegant",
+                      userButtonPopoverActionButton: "hover:bg-[#6B3F1D]/10 text-foreground",
+                      userButtonPopoverActionButtonText: "text-foreground",
+                      userButtonPopoverActionButtonIcon: "text-foreground"
+                    }
+                  }}
+                />
+              </>
+            ) : (
+              <>
+                <Button asChild variant="ghost">
+                  <Link to="/sign-in">Sign in</Link>
+                </Button>
+                <Button asChild>
+                  <Link to="/sign-up">Sign up</Link>
+                </Button>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -221,54 +223,55 @@ export const Header = () => {
 
               {/* Mobile Auth Section */}
               <div className="pt-4 border-t border-border">
-                <SignedIn>
-                  {userType && (
-                    <div className="mb-4">
-                      <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#e7cfb1] border border-[#6B3F1D]/30 shadow-sm">
-                        {userType === 'stylist' ? (
-                          <Scissors className="h-4 w-4 text-[#6B3F1D]" />
-                        ) : (
-                          <User className="h-4 w-4 text-[#6B3F1D]" />
-                        )}
-                        <span className="text-sm font-medium text-[#6B3F1D] capitalize">
-                          {userType}
-                        </span>
+                {user ? (
+                  <>
+                    {userType && (
+                      <div className="mb-4">
+                        <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#e7cfb1] border border-[#6B3F1D]/30 shadow-sm">
+                          {userType === 'stylist' ? (
+                            <Scissors className="h-4 w-4 text-[#6B3F1D]" />
+                          ) : (
+                            <User className="h-4 w-4 text-[#6B3F1D]" />
+                          )}
+                          <span className="text-sm font-medium text-[#6B3F1D] capitalize">
+                            {userType}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                    
+                    <div className="flex items-center justify-between">
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={(e) => {
+                          console.log('🔍 Mobile Edit Profile clicked');
+                          handleScissorsClick(e);
+                        }}
+                        className="flex items-center space-x-2 hover:bg-[#6B3F1D]/10 hover:text-[#6B3F1D] transition-colors flex-1 justify-start"
+                      >
+                        <Scissors className="h-4 w-4" />
+                        <span>Edit Profile</span>
+                      </Button>
+                      <div className="ml-3">
+                        <UserButton 
+                          afterSignOutUrl="/" 
+                          userProfileUrl={profileLink} 
+                          userProfileMode="navigation"
+                          appearance={{
+                            elements: {
+                              avatarBox: "w-10 h-10",
+                              userButtonPopoverCard: "bg-background border border-border shadow-elegant",
+                              userButtonPopoverActionButton: "hover:bg-[#6B3F1D]/10 text-foreground",
+                              userButtonPopoverActionButtonText: "text-foreground",
+                              userButtonPopoverActionButtonIcon: "text-foreground"
+                            }
+                          }}
+                        />
                       </div>
                     </div>
-                  )}
-                  
-                  <div className="flex items-center justify-between">
-                    <Button 
-                      variant="ghost" 
-                      size="sm"
-                      onClick={(e) => {
-                        console.log('🔍 Mobile Edit Profile clicked');
-                        handleScissorsClick(e);
-                      }}
-                      className="flex items-center space-x-2 hover:bg-[#6B3F1D]/10 hover:text-[#6B3F1D] transition-colors flex-1 justify-start"
-                    >
-                      <Scissors className="h-4 w-4" />
-                      <span>Edit Profile</span>
-                    </Button>
-                    <div className="ml-3">
-                      <UserButton 
-                        afterSignOutUrl="/" 
-                        userProfileUrl={profileLink} 
-                        userProfileMode="navigation"
-                        appearance={{
-                          elements: {
-                            avatarBox: "w-10 h-10",
-                            userButtonPopoverCard: "bg-background border border-border shadow-elegant",
-                            userButtonPopoverActionButton: "hover:bg-[#6B3F1D]/10 text-foreground",
-                            userButtonPopoverActionButtonText: "text-foreground",
-                            userButtonPopoverActionButtonIcon: "text-foreground"
-                          }
-                        }}
-                      />
-                    </div>
-                  </div>
-                </SignedIn>
-                <SignedOut>
+                  </>
+                ) : (
                   <div className="flex flex-col gap-3">
                     <Button asChild className="w-full">
                       <Link to="/sign-in">Sign in</Link>
@@ -277,7 +280,7 @@ export const Header = () => {
                       <Link to="/sign-up">Sign up</Link>
                     </Button>
                   </div>
-                </SignedOut>
+                )}
               </div>
             </div>
           </div>

@@ -1,5 +1,6 @@
 import { createDirectus, rest, createItem, readItems, updateItem, deleteItem, staticToken } from '@directus/sdk';
 import { SyncStatusMonitor } from './sync-status-monitor';
+import { unifiedDirectusApi } from './unified-directus-api';
 
 // Get environment variables
 const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL;
@@ -133,41 +134,12 @@ export class UnifiedSyncService {
       await SyncStatusMonitor.recordSyncAttempt(clerkUser.id, 'pending');
 
       // 1. Create unified user
-      const unifiedUser = await withRetry(async () => {
-        const userData: UnifiedUserData = {
-          id: clerkUser.id,
-          email: clerkUser.emailAddresses[0]?.emailAddress || '',
-          first_name: clerkUser.firstName || '',
-          last_name: clerkUser.lastName || '',
-          user_type: userType,
-          status: 'active',
-          avatar: clerkUser.imageUrl,
-          is_verified: clerkUser.emailAddresses.some((e: any) => e.verification.status === 'verified'),
-          created_at: clerkUser.createdAt?.toISOString() || new Date().toISOString(),
-          last_login: new Date().toISOString(),
-          // Client-specific fields
-          gender: clerkUser.unsafeMetadata?.gender || null,
-          profile_picture_url: clerkUser.unsafeMetadata?.profile_picture_url || null,
-          favorite_stylists: [],
-          appointment_history: [],
-          product_orders: [],
-          notification_preferences: {
-            email: true,
-            sms: false,
-            push: true
-          },
-          language_preference: 'en',
-          privacy_settings: {
-            profile_visibility: 'public',
-            data_sharing: 'limited'
-          },
-          metadata: clerkUser.unsafeMetadata || {}
-        };
+      const { user, error } = await unifiedDirectusApi.createUserFromClerk(clerkUser);
+      if (error) {
+        throw new Error(error);
+      }
 
-        return await directus.request(createItem('user_profiles', userData));
-      });
-
-      console.log(`✅ Unified user created: ${unifiedUser.id}`);
+      console.log(`✅ Unified user created: ${user.id}`);
 
       // 2. Create role-specific profile
       if (userType === 'stylist') {
@@ -199,31 +171,24 @@ export class UnifiedSyncService {
   /**
    * Create stylist profile
    */
-  private static async createStylistProfile(userId: string, clerkUser: any): Promise<void> {
-    const profileData: StylistProfileData = {
-      clerk_user_id: userId,
-      business_name: clerkUser.unsafeMetadata?.business_name || `${clerkUser.firstName} ${clerkUser.lastName} Studio`,
-      stylist_name: `${clerkUser.firstName} ${clerkUser.lastName}`,
-      business_address: clerkUser.unsafeMetadata?.business_address || '',
-      business_phone: clerkUser.unsafeMetadata?.business_phone || '',
-      business_email: clerkUser.emailAddresses[0]?.emailAddress || '',
-      years_experience: clerkUser.unsafeMetadata?.years_experience || 0,
-      experience_description: clerkUser.unsafeMetadata?.experience_description || 'Professional stylist',
-      achievements: [],
-      total_bookings: 0,
-      is_top_rated: false,
-      is_featured: false,
-      is_verified: false,
-      status: 'pending',
-      ratings: 5.0,
-      badges: [],
-      bio: clerkUser.unsafeMetadata?.bio || '',
-      head_line: clerkUser.unsafeMetadata?.head_line || '',
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
-    };
+  static async createStylistProfile(userId: string, clerkUser: any): Promise<void> {
+    const { profile, error } = await unifiedDirectusApi.createStylistProfile(userId, {
+      first_name: clerkUser.firstName,
+      last_name: clerkUser.lastName,
+      email: clerkUser.emailAddresses[0]?.emailAddress,
+      business_name: clerkUser.unsafeMetadata?.business_name,
+      business_address: clerkUser.unsafeMetadata?.business_address,
+      business_phone: clerkUser.unsafeMetadata?.business_phone,
+      years_experience: clerkUser.unsafeMetadata?.years_experience,
+      experience_description: clerkUser.unsafeMetadata?.experience_description,
+      bio: clerkUser.unsafeMetadata?.bio,
+      head_line: clerkUser.unsafeMetadata?.head_line
+    });
 
-    await directus.request(createItem('stylist_profiles', profileData));
+    if (error) {
+      throw new Error(error);
+    }
+
     console.log(`✅ Stylist profile created for user: ${userId}`);
   }
 
@@ -317,16 +282,12 @@ export class UnifiedSyncService {
    * Get user by Clerk ID
    */
   static async getUserByClerkId(clerkId: string): Promise<UnifiedUserData | null> {
-    try {
-      const users = await directus.request(readItems('user_profiles', {
-        filter: { id: { _eq: clerkId } }
-      }));
-
-      return users.length > 0 ? (users[0] as UnifiedUserData) : null;
-    } catch (error) {
+    const { user, error } = await unifiedDirectusApi.getUserByClerkId(clerkId);
+    if (error) {
       console.error('❌ Failed to get user by Clerk ID:', error);
       return null;
     }
+    return user;
   }
 
   /**

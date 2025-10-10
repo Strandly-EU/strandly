@@ -1,7 +1,6 @@
 import { useParams } from "react-router-dom";
 import { usePwaReviews } from "@/hooks/use-directus";
 import { directusApi, type PwaStylist } from "@/lib/directus";
-import { type StylistWithUser } from "@/lib/unified-directus-api";
 import { useQuery } from "@tanstack/react-query";
 import { simpleDirectusApi, type StylistWithProfileData, type SimpleStylist, type SimpleService } from "@/lib/simple-directus-api";
 import { Header } from "@/components/layout/Header";
@@ -43,9 +42,9 @@ export default function StylistProfile() {
     user_id: stylistData.stylist.user_id,
     business_name: stylistData.stylist.business_name || 'Unnamed Stylist',
     stylist_name: stylistData.stylist.business_name || `${stylistData.profile.first_name || ''} ${stylistData.profile.last_name || ''}`.trim(),
-    business_address: stylistData.stylist.business_address || '',
-    business_phone: stylistData.stylist.business_phone || '',
-    business_email: stylistData.stylist.business_email || '',
+    business_address: stylistData.stylist.location_latitude ? `${stylistData.stylist.location_latitude}, ${stylistData.stylist.location_longitude}` : '',
+    business_phone: stylistData.stylist.social_links?.phone || '',
+    business_email: stylistData.stylist.social_links?.email || '',
     ratings: stylistData.stylist.ratings,
     badges: stylistData.stylist.badges,
     bio: stylistData.stylist.bio,
@@ -53,9 +52,9 @@ export default function StylistProfile() {
     cover_image: stylistData.stylist.cover_image,
     portfolio: stylistData.stylist.portfolio,
     social_instagram: stylistData.stylist.social_instagram,
-    social_facebook: stylistData.stylist.social_facebook,
+    social_facebook: stylistData.stylist.social_links?.facebook || '',
     social_website: stylistData.stylist.social_website,
-    social_whatsapp: stylistData.stylist.social_whatsapp,
+    social_whatsapp: stylistData.stylist.social_links?.whatsapp || '',
     availability: stylistData.stylist.availability || {},
     specialities: stylistData.stylist.specialities,
     achievements: stylistData.stylist.badges || [],

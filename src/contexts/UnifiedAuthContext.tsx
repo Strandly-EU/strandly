@@ -98,8 +98,14 @@ export const UnifiedAuthProvider: React.FC<{ children: ReactNode }> = ({ childre
 
     try {
       if (userId && clerkUser) {
-        console.log('🔍 Checking auth for userId:', userId);
+        console.log('🔍 Checking auth for userId:', userId, 'type:', typeof userId);
         console.log('🔍 Clerk user metadata:', clerkUser.unsafeMetadata, clerkUser.publicMetadata);
+        console.log('🔍 Clerk user ID:', clerkUser.id, 'type:', typeof clerkUser.id);
+        
+        // Validate user ID
+        if (!userId || userId === 'NaN' || userId === 'undefined') {
+          throw new Error(`Invalid user ID from Clerk: ${userId}`);
+        }
         
         // Check if user exists in Directus
         const existingUser = await UnifiedSyncService.getUserByClerkId(userId);
@@ -121,7 +127,7 @@ export const UnifiedAuthProvider: React.FC<{ children: ReactNode }> = ({ childre
           }
           
           // Refetch user after creation
-          return checkAuth(retryCount);
+          return checkAuth(retryCount + 1);
         }
         
         // Get user type from multiple sources with priority order
@@ -166,7 +172,12 @@ export const UnifiedAuthProvider: React.FC<{ children: ReactNode }> = ({ childre
         // Get stylist data if needed
         if (userType === 'stylist') {
           const stylists = await simpleDirectusApi.getStylists();
-          const currentStylist = stylists.find(s => s.stylist.user_id === existingUser.id);
+          const currentStylist = stylists.find(s => s.stylist.clerk_user_id === userId);
+          if (!currentStylist) {
+            console.log('⚠️ No stylist profile found, creating...');
+            await UnifiedSyncService.createStylistProfile(userId, clerkUser);
+            return checkAuth(retryCount + 1);
+          }
           const unifiedUser = convertDirectusUser(existingUser, currentStylist);
           console.log('✅ Setting stylist user:', unifiedUser);
           setUser(unifiedUser);

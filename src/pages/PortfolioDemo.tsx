@@ -1,12 +1,11 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import PortfolioGallery from '@/components/portfolio/PortfolioGallery'
-import { ImageIcon, Star, MapPin, Phone, Instagram } from 'lucide-react'
+import { Star, MapPin } from 'lucide-react'
 
 // Sample portfolio data
 const samplePortfolios = {

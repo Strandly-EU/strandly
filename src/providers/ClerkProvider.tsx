@@ -3,14 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { Appearance } from '@clerk/types';
 import { ReactNode } from 'react';
 
-const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
-
-if (!PUBLISHABLE_KEY) {
-  console.error('❌ Missing Clerk publishable key. Check your environment variables.');
-  throw new Error('Missing Clerk publishable key.');
-}
+const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY || 'pk_test_bmF0aW9uYWwtc2VydmFsLTU4LmNsZXJrLmFjY291bnRzLmRldiQ';
 
 console.log('🔑 Clerk publishable key loaded:', PUBLISHABLE_KEY ? 'Yes' : 'No');
+console.log('🔑 Clerk publishable key value:', PUBLISHABLE_KEY ? `${PUBLISHABLE_KEY.substring(0, 20)}...` : 'Missing');
 
 const strandlyTheme: Appearance = {
   variables: {
@@ -91,7 +87,7 @@ export const ClerkProviderWithNavigate = ({ children }: ClerkProviderWithNavigat
       signInUrl="/sign-in"
       signUpUrl="/sign-up"
       signUpFallbackRedirectUrl="/onboarding/stylist/complete"
-      signInFallbackRedirectUrl="/dashboard"
+      signInFallbackRedirectUrl="/dashboard/stylist"
     >
       {children}
     </ClerkProvider>
