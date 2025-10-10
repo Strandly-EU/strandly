@@ -1,6 +1,21 @@
-import { createDirectus, rest, createItem, readItems, updateItem } from '@directus/sdk';
+import { createDirectus, rest, createItem, readItems, updateItem, deleteItem, staticToken } from '@directus/sdk';
 
-const directus = createDirectus(process.env.VITE_DIRECTUS_URL!).with(rest());
+// Get environment variables
+const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL;
+const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN;
+
+if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
+  console.error('❌ Missing required environment variables:', {
+    DIRECTUS_URL: !!DIRECTUS_URL,
+    DIRECTUS_TOKEN: !!DIRECTUS_TOKEN
+  });
+  throw new Error('Missing required environment variables');
+}
+
+// Initialize Directus client with auth token
+const directus = createDirectus(DIRECTUS_URL)
+  .with(rest())
+  .with(staticToken(DIRECTUS_TOKEN));
 
 export interface SyncStatus {
   id: string;
@@ -163,4 +178,3 @@ export class SyncStatusMonitor {
     }
   }
 }
-

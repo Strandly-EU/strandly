@@ -3,10 +3,11 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { SearchFilters } from '@/components/search/SearchFilters';
 import { UnifiedStylistGrid } from '@/components/search/UnifiedStylistGrid';
-import { StylistMap } from '@/components/search/StylistMap';
 import { Button } from '@/components/ui/button';
 import { Grid, Map, Filter, Search as SearchIcon } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+
+type PriceRange = [number, number];
 
 const UnifiedSearch: React.FC = () => {
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
@@ -14,7 +15,7 @@ const UnifiedSearch: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchLocation, setSearchLocation] = useState('');
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
-  const [priceRange, setPriceRange] = useState<{ min: number; max: number } | null>(null);
+  const [priceRange, setPriceRange] = useState<PriceRange | undefined>(undefined);
   const [sortBy, setSortBy] = useState('rating');
 
   // Load search parameters from URL
@@ -31,10 +32,7 @@ const UnifiedSearch: React.FC = () => {
     setSelectedServices(services);
     
     if (minPrice && maxPrice) {
-      setPriceRange({
-        min: parseInt(minPrice),
-        max: parseInt(maxPrice)
-      });
+      setPriceRange([parseInt(minPrice), parseInt(maxPrice)]);
     }
   }, []);
 
@@ -46,8 +44,8 @@ const UnifiedSearch: React.FC = () => {
     url.searchParams.set('services', selectedServices.join(','));
     
     if (priceRange) {
-      url.searchParams.set('minPrice', priceRange.min.toString());
-      url.searchParams.set('maxPrice', priceRange.max.toString());
+      url.searchParams.set('minPrice', priceRange[0].toString());
+      url.searchParams.set('maxPrice', priceRange[1].toString());
     } else {
       url.searchParams.delete('minPrice');
       url.searchParams.delete('maxPrice');
@@ -64,7 +62,7 @@ const UnifiedSearch: React.FC = () => {
     );
   };
 
-  const handlePriceRangeChange = (range: { min: number; max: number } | null) => {
+  const handlePriceRangeChange = (range: PriceRange | undefined) => {
     setPriceRange(range);
   };
 
@@ -76,7 +74,7 @@ const UnifiedSearch: React.FC = () => {
     setSearchQuery('');
     setSearchLocation('');
     setSelectedServices([]);
-    setPriceRange(null);
+    setPriceRange(undefined);
     setSortBy('rating');
   };
 

@@ -12,10 +12,8 @@ import {
   Trash2, 
   Clock, 
   Euro, 
-  CheckCircle, 
   X,
-  Save,
-  Loader2
+  Save
 } from 'lucide-react';
 import { useToastSimple } from '@/hooks/use-toast-simple';
 
@@ -37,7 +35,6 @@ const ServicesPage = () => {
   const navigate = useNavigate();
   const { showSuccess, showError } = useToastSimple();
   const [services, setServices] = useState<Service[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<Service>({

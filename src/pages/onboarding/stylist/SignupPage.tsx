@@ -1,6 +1,5 @@
-
 import { useEffect, useState } from 'react';
-import { SignUp, useClerk } from '@clerk/clerk-react';
+import { SignUp } from '@clerk/clerk-react';
 import { useNavigate } from 'react-router-dom';
 import { useToastSimple } from '@/hooks/use-toast-simple';
 
@@ -20,30 +19,6 @@ const SignupPage = () => {
     // Don't pass any metadata to Clerk for now to isolate the 422 error
     setOnboardingData({});
   }, []);
-
-  const handleSignUpError = (error: any) => {
-    console.error('❌ Signup error:', error);
-    console.error('❌ Error details:', JSON.stringify(error, null, 2));
-    
-    let errorMessage = 'Failed to create account. Please check your information and try again.';
-    
-    if (error?.errors && error.errors.length > 0) {
-      const firstError = error.errors[0];
-      if (firstError.message) {
-        errorMessage = firstError.message;
-      } else if (firstError.longMessage) {
-        errorMessage = firstError.longMessage;
-      }
-    }
-    
-    setSignupError(errorMessage);
-    showError(errorMessage);
-  };
-
-  const handleSignUpSuccess = () => {
-    setSignupError(null);
-    showSuccess('Account created successfully! Redirecting...');
-  };
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-2 sm:p-4 font-body text-foreground">

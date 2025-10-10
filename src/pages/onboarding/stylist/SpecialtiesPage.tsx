@@ -1,15 +1,23 @@
-
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MultiSelect } from '@/components/ui/MultiSelect';
 import { ProgressBar } from '@/components/onboarding/ProgressBar';
 import { Loader2, AlertCircle } from 'lucide-react';
-import { simpleDirectusApi } from '@/lib/simple-directus-api';
+
+interface Service {
+  id: number;
+  name: string;
+}
+
+interface ServiceOption {
+  value: string;
+  label: string;
+}
 
 const SpecialtiesPage = () => {
   const navigate = useNavigate();
   const [specialties, setSpecialties] = useState<string[]>([]);
-  const [services, setServices] = useState<any[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -69,7 +77,7 @@ const SpecialtiesPage = () => {
     navigate('/onboarding/stylist/bio');
   };
 
-  const serviceOptions = services.map(service => ({
+  const serviceOptions: ServiceOption[] = services.map(service => ({
     value: String(service.id),
     label: service.name,
   }));

@@ -3,6 +3,23 @@ import { useUser } from '@clerk/clerk-react';
 import { useNavigate } from 'react-router-dom';
 import { SimpleSignupService } from '@/lib/simple-signup-service';
 
+interface StylistOnboardingData {
+  first_name?: string;
+  last_name?: string;
+  phone_number?: string;
+  avatar?: string | null;
+  location?: string;
+  location_details?: any;
+  experience?: string;
+  head_line?: string;
+  specialties?: string[];
+  bio?: string;
+  cover_image?: string;
+  cover_image_name?: string;
+  portfolio?: string[];
+  portfolio_names?: string[];
+}
+
 const CompletePage = () => {
   const { user } = useUser();
   const navigate = useNavigate();
@@ -27,7 +44,7 @@ const CompletePage = () => {
         setSyncError(null);
         
         try {
-          const stylistOnboardingData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
+          const stylistOnboardingData: StylistOnboardingData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
           console.log('🔍 CompletePage: Raw onboarding data from localStorage:', stylistOnboardingData);
           console.log('🔍 CompletePage: Clerk user data:', {
             id: user.id,
@@ -50,7 +67,7 @@ const CompletePage = () => {
             };
 
             let coverImageFile = null;
-            let portfolioFiles = [];
+            let portfolioFiles: File[] = [];
 
             if (stylistOnboardingData.cover_image && stylistOnboardingData.cover_image_name) {
               console.log('🔄 Converting cover image from base64 to File...');
@@ -60,7 +77,7 @@ const CompletePage = () => {
             if (stylistOnboardingData.portfolio && stylistOnboardingData.portfolio_names) {
               console.log('🔄 Converting portfolio images from base64 to Files...');
               portfolioFiles = stylistOnboardingData.portfolio.map((base64: string, index: number) => 
-                convertBase64ToFile(base64, stylistOnboardingData.portfolio_names[index])
+                convertBase64ToFile(base64, stylistOnboardingData.portfolio_names![index])
               );
             }
 
@@ -101,11 +118,7 @@ const CompletePage = () => {
               await user.update({
                 unsafeMetadata: {
                   ...user.unsafeMetadata,
-                  userType: 'stylist'
-                },
-                publicMetadata: {
-                  ...user.publicMetadata,
-                  userType: 'stylist'
+                  user_type: 'stylist'
                 }
               });
               console.log('✅ User type set to stylist in Clerk metadata');
@@ -144,7 +157,7 @@ const CompletePage = () => {
     };
 
     syncStylistData();
-  }, [user]);
+  }, [user, navigate]);
 
   // Note: Background retry mechanism removed as it was causing errors
 
@@ -193,7 +206,7 @@ const CompletePage = () => {
                     // Retry the sync
                     const retrySync = async () => {
                       try {
-                        const stylistOnboardingData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
+                        const stylistOnboardingData: StylistOnboardingData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
                         const completeData = {
                           first_name: stylistOnboardingData.first_name || user?.firstName || '',
                           last_name: stylistOnboardingData.last_name || user?.lastName || '',
@@ -209,6 +222,8 @@ const CompletePage = () => {
                           portfolio: stylistOnboardingData.portfolio || [],
                           user_type: 'stylist' as const
                         };
+                        
+                        if (!user) throw new Error('No user found');
                         
                         const result = await SimpleSignupService.createStylistUser(user, completeData);
                         

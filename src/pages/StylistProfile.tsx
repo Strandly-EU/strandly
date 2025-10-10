@@ -3,7 +3,7 @@ import { usePwaReviews } from "@/hooks/use-directus";
 import { directusApi, type PwaStylist } from "@/lib/directus";
 import { type StylistWithUser } from "@/lib/unified-directus-api";
 import { useQuery } from "@tanstack/react-query";
-import { simpleDirectusApi, type StylistWithProfileData } from "@/lib/simple-directus-api";
+import { simpleDirectusApi, type StylistWithProfileData, type SimpleStylist, type SimpleService } from "@/lib/simple-directus-api";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,7 @@ export default function StylistProfile() {
   const { id } = useParams<{ id: string }>();
   
   // Use simple-directus-api to fetch stylist data
-  const { data: stylistData, isLoading: isLoadingStylist, isError: isErrorStylist, error: stylistError } = useQuery({
+  const { data: stylistData, isLoading: isLoadingStylist, isError: isErrorStylist } = useQuery({
     queryKey: ["stylist-with-profile", id],
     queryFn: async () => {
       if (!id) throw new Error('No stylist ID provided');
@@ -42,10 +42,10 @@ export default function StylistProfile() {
     id: stylistData.stylist.id,
     user_id: stylistData.stylist.user_id,
     business_name: stylistData.stylist.business_name || 'Unnamed Stylist',
-    stylist_name: stylistData.stylist.stylist_name,
-    business_address: stylistData.stylist.business_address,
-    business_phone: stylistData.stylist.business_phone,
-    business_email: stylistData.stylist.business_email,
+    stylist_name: stylistData.stylist.business_name || `${stylistData.profile.first_name || ''} ${stylistData.profile.last_name || ''}`.trim(),
+    business_address: stylistData.stylist.business_address || '',
+    business_phone: stylistData.stylist.business_phone || '',
+    business_email: stylistData.stylist.business_email || '',
     ratings: stylistData.stylist.ratings,
     badges: stylistData.stylist.badges,
     bio: stylistData.stylist.bio,
@@ -58,11 +58,11 @@ export default function StylistProfile() {
     social_whatsapp: stylistData.stylist.social_whatsapp,
     availability: stylistData.stylist.availability || {},
     specialities: stylistData.stylist.specialities,
-    achievements: stylistData.stylist.achievements,
+    achievements: stylistData.stylist.badges || [],
     years_experience: stylistData.stylist.years_experience,
-    experience_description: stylistData.stylist.experience_description,
+    experience_description: stylistData.stylist.bio,
     total_bookings: stylistData.stylist.total_bookings,
-    stylist_profile_picture_url: stylistData.stylist.stylist_profile_picture_url,
+    stylist_profile_picture_url: stylistData.stylist.cover_image,
     clerk_user_id: stylistData.stylist.clerk_user_id,
     user: {
       id: stylistData.profile.id,
@@ -81,7 +81,7 @@ export default function StylistProfile() {
     queryKey: ["stylist-services", id],
     queryFn: async () => {
       if (!id) return [];
-      const services = await simpleDirectusApi.getServices(id);
+      const services = await simpleDirectusApi.getServices(Number(id));
       return services;
     },
     enabled: !!id,
@@ -89,12 +89,12 @@ export default function StylistProfile() {
   });
 
   // Convert services data to Service interface format
-  const convertToServices = (servicesData: any[]): Service[] => {
-    return servicesData.map((service: any) => ({
+  const convertToServices = (servicesData: SimpleService[]): Service[] => {
+    return servicesData.map((service) => ({
       id: String(service.id),
       name: service.name,
       price: service.price || 'Contact for pricing',
-      duration: 60, // Default duration
+      duration: service.duration_minutes || 60, // Default duration
       description: service.description || 'Professional styling service'
     }));
   };
@@ -151,22 +151,17 @@ export default function StylistProfile() {
     );
   }
 
-
-
-
-
   // Use only API data
   const stylistName = stylistToRender.business_name || stylistToRender.stylist_name || `${stylistToRender.user?.first_name || ''} ${stylistToRender.user?.last_name || ''}`.trim() || 'Unnamed Stylist';
   const stylistLocation = stylistToRender?.business_address || 'Location not available';
   const stylistRating = typeof stylistToRender?.ratings === 'number' ? stylistToRender.ratings : null;
   const stylistImage = getDirectusAssetUrl(stylistToRender.cover_image) || getDirectusAssetUrl(stylistToRender.user?.avatar);
 
-
-  // Contact preferred link: WhatsApp > booking_url > website > Instagram
+  // Contact preferred link: WhatsApp > website > Instagram
   const cleanWhatsapp = (stylistToRender.social_whatsapp || '').replace(/\D/g, '');
   const bestContactHref = cleanWhatsapp
     ? `https://wa.me/${cleanWhatsapp}`
-    : (stylistToRender.booking_url || (stylistToRender.social_website ? (stylistToRender.social_website.startsWith('http') ? stylistToRender.social_website : `https://${stylistToRender.social_website}`) : undefined) || (stylistToRender.social_instagram ? `https://instagram.com/${stylistToRender.social_instagram}` : undefined));
+    : (stylistToRender.social_website ? (stylistToRender.social_website.startsWith('http') ? stylistToRender.social_website : `https://${stylistToRender.social_website}`) : undefined) || (stylistToRender.social_instagram ? `https://instagram.com/${stylistToRender.social_instagram}` : undefined);
 
   // Availability rendering
   const days: Array<{ key: keyof NonNullable<any>; label: string }> = [
@@ -326,7 +321,7 @@ export default function StylistProfile() {
                                 stylist={{
                                   id: String(stylistToRender.id),
                                   name: stylistName,
-                                  services: stylistServices
+                                  services: services
                                 }}
                                 showIcon={false}
                               />

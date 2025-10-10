@@ -1,4 +1,4 @@
-import { createDirectus, rest, createItem, updateItem, readItems } from '@directus/sdk';
+import { createDirectus, rest, createItem, readItems, updateItem, deleteItem, staticToken } from '@directus/sdk';
 import { SyncStatusMonitor } from './sync-status-monitor';
 
 // Get environment variables

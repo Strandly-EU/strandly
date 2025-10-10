@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useUnifiedAuth } from "@/contexts/UnifiedAuthContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,14 +16,10 @@ import {
   Users,
   Heart,
   Share2,
-  Edit3,
   Camera,
-  Upload,
   Instagram,
-  Globe,
   Phone,
   Mail,
-  Award,
   CheckCircle
 } from "lucide-react";
 
@@ -116,10 +112,8 @@ export default function UserProfile() {
   const [activeTab, setActiveTab] = useState("overview");
   const [isFollowing, setIsFollowing] = useState(false);
 
-  const isStylist = user?.userType === 'stylist';
-
   // Fetch user profile data from Directus
-  const { data: profileData, isLoading: profileLoading } = useQuery({
+  const { data: profileData } = useQuery({
     queryKey: ['user-profile', user?.directusId],
     queryFn: async () => {
       if (!user?.directusId) return null;
@@ -135,7 +129,7 @@ export default function UserProfile() {
   });
 
   // Fetch user's appointments/bookings
-  const { data: bookingsData, isLoading: bookingsLoading } = useQuery({
+  const { data: bookingsData } = useQuery({
     queryKey: ['user-bookings', user?.directusId],
     queryFn: async () => {
       if (!user?.directusId) return [];
@@ -157,10 +151,10 @@ export default function UserProfile() {
   });
 
   // Fetch user's services (for stylists)
-  const { data: servicesData, isLoading: servicesLoading } = useQuery({
+  const { data: servicesData } = useQuery({
     queryKey: ['user-services', user?.directusId],
     queryFn: async () => {
-      if (!user?.directusId || user.userType !== 'stylist') return [];
+      if (!user?.directusId || user.user_type !== 'stylist') return [];
       
       const services = await directus.request(readItems('services', {
         fields: ['*'],
@@ -169,7 +163,7 @@ export default function UserProfile() {
       
       return services || [];
     },
-    enabled: !!user?.directusId && user.userType === 'stylist'
+    enabled: !!user?.directusId && user.user_type === 'stylist'
   });
 
   // Calculate statistics from real data
@@ -223,7 +217,7 @@ export default function UserProfile() {
                     <div className="flex items-center gap-2 mt-2">
                       <Scissors className="h-5 w-5 text-[#6B3F1D]" />
                       <span className="text-lg font-medium text-foreground font-body capitalize">
-                        {user?.userType}
+                        {user?.user_type}
                       </span>
                       <Badge className="bg-green-100 text-green-800 border-green-200">
                         <CheckCircle className="h-3 w-3 mr-1" />

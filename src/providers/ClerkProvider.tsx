@@ -1,6 +1,7 @@
 import { ClerkProvider } from '@clerk/clerk-react';
 import { useNavigate } from 'react-router-dom';
 import { Appearance } from '@clerk/types';
+import { ReactNode } from 'react';
 
 const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
@@ -56,7 +57,11 @@ const strandlyTheme: Appearance = {
   },
 };
 
-export const ClerkProviderWithNavigate = ({ children }: { children: React.ReactNode }) => {
+interface ClerkProviderWithNavigateProps {
+  children: ReactNode;
+}
+
+export const ClerkProviderWithNavigate = ({ children }: ClerkProviderWithNavigateProps) => {
   const navigate = useNavigate();
 
   console.log('🔧 ClerkProvider configuration:', {
@@ -67,41 +72,26 @@ export const ClerkProviderWithNavigate = ({ children }: { children: React.ReactN
     signInFallbackRedirectUrl: '/'
   });
 
+  const handleNavigation = (to: string, replace = false) => {
+    console.log(`🧭 Clerk ${replace ? 'routerReplace' : 'routerPush'}:`, to);
+    // Handle Clerk's internal routes
+    if (to.startsWith('/sign-in/factor-one')) {
+      navigate('/sign-in', { replace: true });
+      return;
+    }
+    navigate(to, { replace });
+  };
+
   return (
     <ClerkProvider
       publishableKey={PUBLISHABLE_KEY}
-      routerPush={(to: string) => {
-        console.log('🧭 Clerk routerPush:', to);
-        // Handle Clerk's internal routes
-        if (to.startsWith('/sign-in/factor-one')) {
-          navigate('/sign-in', { replace: true });
-          return;
-        }
-        navigate(to);
-      }}
-      routerReplace={(to: string) => {
-        console.log('🧭 Clerk routerReplace:', to);
-        // Handle Clerk's internal routes
-        if (to.startsWith('/sign-in/factor-one')) {
-          navigate('/sign-in', { replace: true });
-          return;
-        }
-        navigate(to, { replace: true });
-      }}
+      routerPush={(to) => handleNavigation(to)}
+      routerReplace={(to) => handleNavigation(to, true)}
       appearance={strandlyTheme}
       signInUrl="/sign-in"
       signUpUrl="/sign-up"
       signUpFallbackRedirectUrl="/onboarding/stylist/complete"
       signInFallbackRedirectUrl="/dashboard"
-      navigate={(to) => {
-        console.log('🧭 Clerk navigate:', to);
-        // Handle Clerk's internal routes
-        if (to.startsWith('/sign-in/factor-one')) {
-          navigate('/sign-in', { replace: true });
-          return;
-        }
-        navigate(to);
-      }}
     >
       {children}
     </ClerkProvider>
