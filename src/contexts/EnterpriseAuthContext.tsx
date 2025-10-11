@@ -5,7 +5,7 @@ import { useToastSimple } from '../hooks/use-toast-simple';
 
 // Configuration for the enterprise auth service
 const AUTH_CONFIG = {
-  directusUrl: import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.directus.app',
+  directusUrl: import.meta.env.VITE_DIRECTUS_URL || '/api',
   clerkPublishableKey: import.meta.env.VITE_CLERK_PUBLISHABLE_KEY || '',
   maxRetries: 3,
   retryDelayBase: 1000,

@@ -62,7 +62,7 @@ export const ClerkProviderWithNavigate = ({ children }: ClerkProviderWithNavigat
 
   console.log('🔧 ClerkProvider configuration:', {
     publishableKey: PUBLISHABLE_KEY ? 'Set' : 'Missing',
-    signInUrl: '/sign-in',
+    signInUrl: '/client/sign-in',
     signUpUrl: '/sign-up',
     signUpFallbackRedirectUrl: '/onboarding/stylist/complete',
     signInFallbackRedirectUrl: '/'
@@ -72,7 +72,12 @@ export const ClerkProviderWithNavigate = ({ children }: ClerkProviderWithNavigat
     console.log(`🧭 Clerk ${replace ? 'routerReplace' : 'routerPush'}:`, to);
     // Handle Clerk's internal routes
     if (to.startsWith('/sign-in/factor-one')) {
-      navigate('/sign-in', { replace: true });
+      navigate('/client/sign-in', { replace: true });
+      return;
+    }
+    // Handle old sign-in routes
+    if (to === '/sign-in') {
+      navigate('/client/sign-in', { replace: true });
       return;
     }
     navigate(to, { replace });
@@ -84,10 +89,10 @@ export const ClerkProviderWithNavigate = ({ children }: ClerkProviderWithNavigat
       routerPush={(to) => handleNavigation(to)}
       routerReplace={(to) => handleNavigation(to, true)}
       appearance={strandlyTheme}
-      signInUrl="/sign-in"
+      signInUrl="/client/sign-in"
       signUpUrl="/sign-up"
       signUpFallbackRedirectUrl="/onboarding/stylist/complete"
-      signInFallbackRedirectUrl="/dashboard/stylist"
+      signInFallbackRedirectUrl="/"
     >
       {children}
     </ClerkProvider>

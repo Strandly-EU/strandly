@@ -1,7 +1,7 @@
 import { useSecureAuth } from '../contexts/SecureAuthContext';
 
 // Secure API endpoints
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://strandly.onrender.com';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
 // Rate limiting configuration
 const RATE_LIMIT_CONFIG = {

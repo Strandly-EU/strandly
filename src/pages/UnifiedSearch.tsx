@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Header } from '@/components/layout/Header';
+import { HeaderSimple } from '@/components/layout/HeaderSimple';
 import { Footer } from '@/components/layout/Footer';
 import { SearchFilters } from '@/components/search/SearchFilters';
 import { UnifiedStylistGrid } from '@/components/search/UnifiedStylistGrid';
@@ -80,7 +80,7 @@ const UnifiedSearch: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
+      <HeaderSimple />
       
       <main className="container mx-auto px-4 py-8">
         {/* Search Header */}

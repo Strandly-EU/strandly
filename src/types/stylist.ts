@@ -1,4 +1,11 @@
-import { UnifiedUser } from '@/contexts/UnifiedAuthContext';
+// Simple user type for stylist profiles
+export interface SimpleUser {
+  id: string;
+  email: string;
+  first_name?: string;
+  last_name?: string;
+  user_type: 'client' | 'stylist';
+}
 
 export interface StylistProfile {
   id: string;
@@ -46,7 +53,7 @@ export interface StylistProfile {
 }
 
 export interface StylistWithUser extends StylistProfile {
-  user: UnifiedUser;
+  user: SimpleUser;
   profile: {
     id: string;
     first_name: string;
@@ -110,6 +117,7 @@ export interface Booking {
     avatar?: string;
   };
 }
+
 
 
 

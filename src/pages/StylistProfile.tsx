@@ -3,7 +3,7 @@ import { usePwaReviews } from "@/hooks/use-directus";
 import { directusApi, type PwaStylist } from "@/lib/directus";
 import { useQuery } from "@tanstack/react-query";
 import { simpleDirectusApi, type StylistWithProfileData, type SimpleStylist, type SimpleService } from "@/lib/simple-directus-api";
-import { Header } from "@/components/layout/Header";
+import { HeaderSimple } from "@/components/layout/HeaderSimple";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -104,7 +104,7 @@ export default function StylistProfile() {
   if (isLoadingStylist) {
     return (
       <div className="min-h-screen bg-background">
-        <Header />
+        <HeaderSimple />
         <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <Skeleton className="h-[300px] w-full rounded-xl mb-8" />
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -128,7 +128,7 @@ export default function StylistProfile() {
   if (isErrorStylist || !stylistToRender) {
     return (
       <div className="min-h-screen bg-background">
-        <Header />
+        <HeaderSimple />
         <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="max-w-2xl mx-auto text-center">
             <div className="bg-card rounded-2xl overflow-hidden border border-border/30 p-12">
@@ -182,7 +182,7 @@ export default function StylistProfile() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
+      <HeaderSimple />
       <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Top Section */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

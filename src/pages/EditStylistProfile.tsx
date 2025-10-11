@@ -16,7 +16,7 @@ import { Link } from 'react-router-dom';
 import { UserTypeBanner } from '@/components/ui/UserTypeBanner';
 import { simpleDirectusApi, type StylistWithProfileData, SimpleService } from '@/lib/simple-directus-api';
 
-const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com';
+const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || '/api';
 const getAssetURL = (id: string | undefined) => id ? `${DIRECTUS_URL}/assets/${id}` : undefined;
 
 type FormData = Partial<StylistWithProfileData['stylist'] & StylistWithProfileData['profile']>;

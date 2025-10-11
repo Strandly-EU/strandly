@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useUnifiedAuth } from "@/contexts/UnifiedAuthContext";
+import { useUser } from "@clerk/clerk-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 
 export default function Settings() {
-  const { user } = useUnifiedAuth();
+  const { user } = useUser();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("profile");
   const [isLoading, setIsLoading] = useState(false);

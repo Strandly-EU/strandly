@@ -1,7 +1,7 @@
 // Clerk-Directus synchronization service using fetch API
 
 // Directus configuration
-const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com';
+const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || '/api';
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN;
 
 console.log('🔧 Clerk-Directus Sync Config:', {
@@ -11,11 +11,7 @@ console.log('🔧 Clerk-Directus Sync Config:', {
 
 // Helper function to make API calls
 async function directusRequest(endpoint: string, options: RequestInit = {}) {
-  // Use Vite proxy in development to avoid CORS issues
-  const isDevelopment = import.meta.env.DEV;
-  const baseUrl = isDevelopment ? '/api' : DIRECTUS_URL;
-  const url = `${baseUrl}${endpoint}`;
-  
+  const url = `${DIRECTUS_URL}${endpoint}`;
   const response = await fetch(url, {
     ...options,
     headers: {

@@ -4,7 +4,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ClerkProviderWithNavigate } from "@/providers/ClerkProvider";
-import SignInPage from "./pages/SignInPage";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Index from "./pages/Index";
 import Search from "./pages/Search";
@@ -15,107 +14,113 @@ import PortfolioDemo from "./pages/PortfolioDemo";
 import BlogPage from "./pages/BlogPage";
 import BlogPost from "./pages/BlogPost";
 import Settings from "./pages/Settings";
-import SignUpChooserPage from "./pages/SignUpChooserPage";
-import SignUpClientPage from "./pages/SignUpClientPage";
-import OnboardingClientPage from "./pages/onboarding/client/OnboardingClientPage";
-import PersonalPage from "./pages/onboarding/stylist/PersonalPage";
-import ProfessionalPage from "./pages/onboarding/stylist/ProfessionalPage";
-// import SpecialtiesPage from "./pages/onboarding/stylist/SpecialtiesPage";
-import ServicesPage from "./pages/onboarding/stylist/ServicesPage";
-import BioPage from "./pages/onboarding/stylist/BioPage";
-import SignupPage from "./pages/onboarding/stylist/SignupPage";
-import ImagesPage from "./pages/onboarding/stylist/ImagesPage";
-import CompletePage from "./pages/onboarding/stylist/CompletePage";
-import { StylistRoute } from "./components/auth/StylistRoute";
-import { ProtectedRoute } from "./components/auth/ProtectedRoute";
-import { UnifiedAuthProvider } from "./contexts/UnifiedAuthContext";
-import EditStylistProfile from "./pages/EditStylistProfile";
-import EditClientProfile from "./pages/EditClientProfile";
-import { ClerkUserMetadataUpdater } from "./components/auth/ClerkUserMetadataUpdater";
-import { StylistDataVerification } from "./components/admin/StylistDataVerification";
-import { ForceUserTypeSetter } from "./components/debug/ForceUserTypeSetter";
-import { UserCreationDebugger } from "./components/debug/UserCreationDebugger";
-import SSOCallback from "./pages/SSOCallback";
-import AuthErrorBoundary from "./components/auth/AuthErrorBoundary";
-import StylistDashboard from "./pages/dashboard/StylistDashboard";
-import ClientDashboard from "./pages/dashboard/ClientDashboard";
-import { NavigationController } from "./hooks/useUserNavigation";
-import { UserTypeDetector } from "./components/auth/UserTypeDetector";
-import AuthTest from "./pages/AuthTest";
 import FavoritesPage from "./components/favorites/FavoritesPage";
+import EditClientProfile from "./pages/EditClientProfile";
+
+// New simplified auth pages
+import ClientSignIn from "./pages/auth/ClientSignIn";
+import StylistSignIn from "./pages/auth/StylistSignIn";
+import ClientDashboard from "./pages/client/ClientDashboard";
+import StylistDashboard from "./pages/dashboard/StylistDashboard";
+
+// New simplified auth contexts and routes
+import { ClientAuthProvider } from "./contexts/ClientAuthContext";
+import { StylistAuthProvider } from "./contexts/StylistAuthContext";
+import { ClientRoute } from "./components/auth/ClientRoute";
+import { StylistRouteSimple } from "./components/auth/StylistRouteSimple";
 
 const queryClient = new QueryClient();
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <BrowserRouter>
-          <ClerkProviderWithNavigate>
-            <UnifiedAuthProvider>
-              <ClerkUserMetadataUpdater children={undefined} />
-              <UserTypeDetector>
-                <NavigationController />
-                <AuthErrorBoundary>
-                <ErrorBoundary>
-                  <Routes>
-                    <Route path="/" element={<Index />} />
-                    <Route path="/search" element={<Search />} />
-                    <Route path="/favorites" element={<FavoritesPage />} />
-                    <Route path="/stylists/:id" element={<StylistProfile />} />
-                    <Route path="/book/:id" element={<BookingDemo />} />
-                    <Route path="/portfolio-demo" element={<PortfolioDemo />} />
-                    <Route path="/blog" element={<BlogPage />} />
-                    <Route path="/blog/:slug" element={<BlogPost />} />
-
-                    {/* Auth Routes */}
-                    <Route path="/sign-in/*" element={<SignInPage />} />
-                    <Route path="/sign-up/*" element={<SignUpChooserPage />} />
-                    <Route path="/sign-up/client/*" element={<SignUpClientPage />} />
-                    <Route path="/sign-up/stylist" element={<Navigate to="/onboarding/stylist/personal" replace />} />
-                    <Route path="/sso-callback" element={<SSOCallback />} />
-
-                    {/* Onboarding Routes */}
-                    <Route path="/onboarding/client" element={<ProtectedRoute userType="client"><OnboardingClientPage /></ProtectedRoute>} />
-                    <Route path="/onboarding/stylist/personal" element={<PersonalPage />} />
-                    <Route path="/onboarding/stylist/professional" element={<ProfessionalPage />} />
-                    {/* <Route path="/onboarding/stylist/specialties" element={<SpecialtiesPage />} /> */}
-                    <Route path="/onboarding/stylist/services" element={<ServicesPage />} />
-                    <Route path="/onboarding/stylist/bio" element={<BioPage />} />
-                    <Route path="/onboarding/stylist/signup" element={<SignupPage />} />
-                    <Route path="/onboarding/stylist/images" element={<ImagesPage />} />
-                    <Route path="/onboarding/stylist/complete" element={<CompletePage />} />
-                    
-                    {/* Authenticated Routes */}
-                    <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
-                    <Route path="/edit-stylist-profile" element={<ProtectedRoute userType="stylist"><EditStylistProfile /></ProtectedRoute>} />
-                    <Route path="/edit-client-profile" element={<ProtectedRoute userType="client"><EditClientProfile /></ProtectedRoute>} />
-                    
-                    {/* Dashboard Routes */}
-                    <Route path="/dashboard" element={<Navigate to="/dashboard/stylist" replace />} />
-                    <Route path="/dashboard/stylist" element={<StylistRoute><StylistDashboard /></StylistRoute>} />
-                    <Route path="/dashboard/client" element={<ProtectedRoute userType="client"><ClientDashboard /></ProtectedRoute>} />
-
-                    {/* Admin Routes */}
-                    <Route path="/admin/verify-stylists" element={<ProtectedRoute><StylistDataVerification /></ProtectedRoute>} />
-
-                    {/* Debug Routes */}
-                    <Route path="/debug/force-user-type" element={<ForceUserTypeSetter />} />
-                    <Route path="/debug/user-creation" element={<UserCreationDebugger />} />
-                    <Route path="/auth-test" element={<AuthTest />} />
-
-                    <Route path="*" element={<NotFound />} />
-                  </Routes>
-                </ErrorBoundary>
-                </AuthErrorBoundary>
-              </UserTypeDetector>
-              <Sonner />
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <BrowserRouter>
+            <ClerkProviderWithNavigate>
+              <Routes>
+                {/* Public Routes */}
+                <Route path="/" element={<Index />} />
+                <Route path="/search" element={<Search />} />
+                <Route path="/stylist/:id" element={<StylistProfile />} />
+                <Route path="/booking-demo" element={<BookingDemo />} />
+                <Route path="/portfolio-demo" element={<PortfolioDemo />} />
+                <Route path="/blog" element={<BlogPage />} />
+                <Route path="/blog/:slug" element={<BlogPost />} />
+                <Route path="/settings" element={<Settings />} />
+                
+                {/* Client Authentication Routes */}
+                <Route path="/client/sign-in" element={<ClientSignIn />} />
+                <Route 
+                  path="/discovery" 
+                  element={
+                    <ClientAuthProvider>
+                      <ClientRoute>
+                        <Search />
+                      </ClientRoute>
+                    </ClientAuthProvider>
+                  } 
+                />
+                <Route 
+                  path="/client/dashboard" 
+                  element={
+                    <ClientAuthProvider>
+                      <ClientRoute>
+                        <ClientDashboard />
+                      </ClientRoute>
+                    </ClientAuthProvider>
+                  } 
+                />
+                <Route 
+                  path="/favorites" 
+                  element={
+                    <ClientAuthProvider>
+                      <ClientRoute>
+                        <FavoritesPage />
+                      </ClientRoute>
+                    </ClientAuthProvider>
+                  } 
+                />
+                <Route 
+                  path="/client/edit-profile" 
+                  element={
+                    <ClientAuthProvider>
+                      <ClientRoute>
+                        <EditClientProfile />
+                      </ClientRoute>
+                    </ClientAuthProvider>
+                  } 
+                />
+                
+                {/* Stylist Authentication Routes */}
+                <Route path="/stylist/sign-in" element={<StylistSignIn />} />
+                <Route 
+                  path="/stylist/dashboard" 
+                  element={
+                    <StylistAuthProvider>
+                      <StylistDashboard />
+                    </StylistAuthProvider>
+                  } 
+                />
+                
+                {/* Redirects for old routes */}
+                <Route path="/sign-in" element={<Navigate to="/client/sign-in" replace />} />
+                <Route path="/dashboard" element={<Navigate to="/client/dashboard" replace />} />
+                <Route path="/dashboard/stylist" element={<Navigate to="/stylist/dashboard" replace />} />
+                <Route path="/profile/edit" element={<Navigate to="/client/edit-profile" replace />} />
+                <Route path="/appointments" element={<Navigate to="/stylist/dashboard" replace />} />
+                
+                {/* 404 */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+              
               <Toaster />
-            </UnifiedAuthProvider>
-          </ClerkProviderWithNavigate>
-        </BrowserRouter>
-      </TooltipProvider>
-    </QueryClientProvider>
+              <Sonner />
+            </ClerkProviderWithNavigate>
+          </BrowserRouter>
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
 

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useUser } from '@clerk/clerk-react';
-import { simpleDirectusApi } from '@/lib/simple-directus-api';
+// import { simpleDirectusApi } from '@/lib/simple-directus-api'; // Not used in this hook
 import { useToastSimple } from '@/hooks/use-toast-simple';
 
 export interface FavoriteStylist {
@@ -39,8 +39,16 @@ export function useFavorites() {
 
     try {
       setLoading(true);
+      
+      // Add timeout to prevent infinite loading
+      const timeoutId = setTimeout(() => {
+        console.error('❌ Favorites fetch timeout');
+        setFavorites([]);
+        setLoading(false);
+      }, 10000); // 10 second timeout
+      
       const response = await fetch(
-        `${import.meta.env.VITE_DIRECTUS_URL}/items/client_favorites?filter[client_id][_eq]=${user.id}&fields=*,stylist_id.*`,
+        `${import.meta.env.VITE_DIRECTUS_URL || '/api'}/items/client_favorites?filter[client_id][_eq]=${user.id}&fields=*,stylist_id.*`,
         {
           headers: {
             'Authorization': `Bearer ${import.meta.env.VITE_DIRECTUS_TOKEN}`,
@@ -49,9 +57,15 @@ export function useFavorites() {
         }
       );
 
+      clearTimeout(timeoutId); // Clear timeout on success
+
       if (response.ok) {
         const data = await response.json();
         setFavorites(data.data || []);
+      } else if (response.status === 500) {
+        // Collection might not exist yet, silently handle this
+        console.log('Favorites collection not available yet, using empty array');
+        setFavorites([]);
       } else {
         console.error('Failed to fetch favorites:', response.status, response.statusText);
         // Don't show error toast for favorites as it's not critical
@@ -75,7 +89,7 @@ export function useFavorites() {
 
     setIsToggling(stylistId);
     try {
-      const response = await fetch(`${import.meta.env.VITE_DIRECTUS_URL}/items/client_favorites`, {
+      const response = await fetch(`${import.meta.env.VITE_DIRECTUS_URL || '/api'}/items/client_favorites`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${import.meta.env.VITE_DIRECTUS_TOKEN}`,
@@ -120,7 +134,7 @@ export function useFavorites() {
       }
 
       const response = await fetch(
-        `${import.meta.env.VITE_DIRECTUS_URL}/items/client_favorites/${favorite.id}`,
+        `${import.meta.env.VITE_DIRECTUS_URL || '/api'}/items/client_favorites/${favorite.id}`,
         {
           method: 'DELETE',
           headers: {

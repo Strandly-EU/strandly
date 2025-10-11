@@ -63,7 +63,7 @@ export const ServiceFormDialog: React.FC<ServiceFormDialogProps> = ({
         requires_confirmation: service.requires_confirmation || false,
         display_order: service.display_order?.toString() || ''
       });
-      setCoverPreview(service.cover ? `${import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com'}/assets/${service.cover}` : null);
+      setCoverPreview(service.cover ? `${import.meta.env.VITE_DIRECTUS_URL || '/api'}/assets/${service.cover}` : null);
     } else {
       // Reset form for new service
       setFormData({

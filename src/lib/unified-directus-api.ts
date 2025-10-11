@@ -2,7 +2,7 @@ import { simpleDirectusApi } from './simple-directus-api';
 import { createDirectus, rest, createItem, readItems, updateItem, deleteItem, staticToken } from '@directus/sdk';
 
 // Directus configuration
-const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com';
+const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || '/api';
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN;
 
 if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
@@ -13,21 +13,14 @@ if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
   throw new Error('Missing required environment variables');
 }
 
-// Use proxy in development to avoid CORS issues
-const isDevelopment = import.meta.env.DEV;
-const baseUrl = isDevelopment ? 'http://localhost:8085/api' : DIRECTUS_URL;
-
 // Initialize Directus client with auth token
-const directus = createDirectus(baseUrl)
+const directus = createDirectus(DIRECTUS_URL)
   .with(rest())
   .with(staticToken(DIRECTUS_TOKEN));
 
 // Helper function to make API calls
 async function directusRequest(endpoint: string, options: RequestInit = {}) {
-  // Use Vite proxy in development to avoid CORS issues
-  const isDevelopment = import.meta.env.DEV;
-  const baseUrl = isDevelopment ? '/api' : DIRECTUS_URL;
-  const url = `${baseUrl}${endpoint}`;
+  const url = `${DIRECTUS_URL}${endpoint}`;
   
   const response = await fetch(url, {
     ...options,

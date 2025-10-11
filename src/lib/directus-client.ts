@@ -1,6 +1,6 @@
 import { createDirectus, rest, readItems, createItem, updateItem, deleteItem, uploadFiles } from '@directus/sdk';
 
-const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || "https://strandly.onrender.com";
+const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || "/api";
 
 const directus = createDirectus(DIRECTUS_URL).with(rest());
 

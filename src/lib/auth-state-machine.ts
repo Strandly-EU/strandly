@@ -1,5 +1,5 @@
 // Enterprise-grade authentication state machine with circuit breaker and retry logic
-import type { User } from '../types/user'; I  yeah\
+import type { User } from '../types/user';
 
 export type AuthState = 
   | 'idle'
@@ -8,272 +8,253 @@ export type AuthState =
   | 'unauthenticated'
   | 'error'
   | 'refreshing'
-  | 'circuit_open'
-  | 'circuit_half_open';
 
 export type AuthEvent = 
-  | 'INIT'
-  | 'LOGIN_SUCCESS'
-  | 'LOGIN_FAILED'
+  | 'AUTHENTICATE'
+  | 'AUTHENTICATE_SUCCESS'
+  | 'AUTHENTICATE_FAILURE'
   | 'LOGOUT'
+  | 'REFRESH'
   | 'REFRESH_SUCCESS'
-  | 'REFRESH_FAILED'
-  | 'ERROR'
-  | 'CIRCUIT_OPEN'
-  | 'CIRCUIT_CLOSE'
-  | 'CIRCUIT_HALF_OPEN'
-  | 'RETRY'
-  | 'MAX_RETRIES_EXCEEDED';
+  | 'REFRESH_FAILURE'
+  | 'RESET'
 
 export interface AuthContext {
-  user: User | null;
-  error: string | null;
-  retryCount: number;
-  lastRefresh: number;
-  circuitBreakerState: 'closed' | 'open' | 'half-open';
-  consecutiveFailures: number;
-  lastFailureTime: number;
-  stateHistory: AuthState[];
-  transitionCount: number;
-  isTransitioning: boolean;
+  user: User | null
+  error: string | null
+  retryCount: number
+  lastAttempt: number
+  circuitBreakerOpen: boolean
+}
+
+export interface AuthMachineConfig {
+  maxRetries: number
+  retryDelay: number
+  circuitBreakerThreshold: number
+  circuitBreakerTimeout: number
 }
 
 export class AuthStateMachine {
-  private state: AuthState = 'idle';
+  private state: AuthState = 'idle'
   private context: AuthContext = {
     user: null,
     error: null,
     retryCount: 0,
-    lastRefresh: 0,
-    circuitBreakerState: 'closed',
-    consecutiveFailures: 0,
-    lastFailureTime: 0,
-    stateHistory: ['idle'],
-    transitionCount: 0,
-    isTransitioning: false
-  };
-  private listeners: Set<(state: AuthState, context: AuthContext) => void> = new Set();
-  
-  // Circuit breaker configuration
-  private readonly MAX_FAILURES = 5;
-  private readonly CIRCUIT_TIMEOUT = 60000; // 1 minute
-  private readonly MAX_RETRIES = 3;
-  private readonly RETRY_DELAY_BASE = 1000; // 1 second base delay
+    lastAttempt: 0,
+    circuitBreakerOpen: false
+  }
+  private config: AuthMachineConfig = {
+    maxRetries: 3,
+    retryDelay: 1000,
+    circuitBreakerThreshold: 5,
+    circuitBreakerTimeout: 30000
+  }
+  private listeners: Set<(state: AuthState, context: AuthContext) => void> = new Set()
 
-  subscribe(listener: (state: AuthState, context: AuthContext) => void) {
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
+  constructor(config?: Partial<AuthMachineConfig>) {
+    if (config) {
+      this.config = { ...this.config, ...config }
+    }
   }
 
-  private notify() {
-    this.listeners.forEach(listener => listener(this.state, this.context));
+  public getState(): AuthState {
+    return this.state
   }
 
-  transition(event: AuthEvent, payload?: any) {
-    const prevState = this.state;
-    this.context.isTransitioning = true;
-    
-    // Check circuit breaker before processing events
-    if (this.shouldOpenCircuit()) {
-      this.openCircuit();
-      return;
-    }
-    
-    if (this.shouldCloseCircuit()) {
-      this.closeCircuit();
-    }
+  public getContext(): AuthContext {
+    return { ...this.context }
+  }
+
+  public addListener(listener: (state: AuthState, context: AuthContext) => void): () => void {
+    this.listeners.add(listener)
+    return () => this.listeners.delete(listener)
+  }
+
+  public send(event: AuthEvent, payload?: any): void {
+    const previousState = this.state
+    const previousContext = { ...this.context }
     
     switch (this.state) {
       case 'idle':
-        if (event === 'INIT') {
-          this.setState('loading');
-        }
-        break;
-        
+        this.handleIdleState(event, payload)
+        break
       case 'loading':
-        if (event === 'LOGIN_SUCCESS') {
-          this.setState('authenticated');
-          this.context.user = payload.user;
-          this.context.error = null;
-          this.context.retryCount = 0;
-          this.context.consecutiveFailures = 0;
-        } else if (event === 'LOGIN_FAILED') {
-          this.handleFailure(payload.error);
-        } else if (event === 'ERROR') {
-          this.handleFailure(payload.error);
-        }
-        break;
-        
+        this.handleLoadingState(event, payload)
+        break
       case 'authenticated':
-        if (event === 'LOGOUT') {
-          this.setState('unauthenticated');
-          this.context.user = null;
-          this.context.consecutiveFailures = 0;
-        } else if (event === 'REFRESH_SUCCESS') {
-          this.setState('authenticated');
-          this.context.user = payload.user;
-          this.context.lastRefresh = Date.now();
-          this.context.consecutiveFailures = 0;
-        } else if (event === 'REFRESH_FAILED') {
-          this.handleFailure(payload.error);
-        }
-        break;
-        
+        this.handleAuthenticatedState(event, payload)
+        break
       case 'unauthenticated':
-        if (event === 'INIT') {
-          this.setState('loading');
-        }
-        break;
-        
+        this.handleUnauthenticatedState(event, payload)
+        break
       case 'error':
-        if (event === 'INIT') {
-          this.setState('loading');
-          this.context.retryCount++;
-        } else if (event === 'RETRY') {
-          this.setState('loading');
-          this.context.retryCount++;
-        } else if (event === 'MAX_RETRIES_EXCEEDED') {
-          this.setState('circuit_open');
+        this.handleErrorState(event, payload)
+        break
+      case 'refreshing':
+        this.handleRefreshingState(event, payload)
+        break
+    }
+
+    // Notify listeners if state or context changed
+    if (this.state !== previousState || JSON.stringify(this.context) !== JSON.stringify(previousContext)) {
+      this.notifyListeners()
+    }
+  }
+
+  private handleIdleState(event: AuthEvent, _payload?: any): void {
+    switch (event) {
+      case 'AUTHENTICATE':
+        this.transitionTo('loading')
+        break
+      case 'RESET':
+        this.resetContext()
+        break
+    }
+  }
+
+  private handleLoadingState(event: AuthEvent, payload?: any): void {
+    switch (event) {
+      case 'AUTHENTICATE_SUCCESS':
+        this.context.user = payload?.user || null
+        this.context.error = null
+        this.context.retryCount = 0
+        this.transitionTo('authenticated')
+        break
+      case 'AUTHENTICATE_FAILURE':
+        this.context.error = payload?.error || 'Authentication failed'
+        this.context.retryCount++
+        if (this.shouldRetry()) {
+          this.scheduleRetry()
+        } else {
+          this.transitionTo('error')
         }
-        break;
-        
-      case 'circuit_open':
-        if (event === 'CIRCUIT_HALF_OPEN') {
-          this.setState('circuit_half_open');
+        break
+      case 'RESET':
+        this.resetContext()
+        this.transitionTo('idle')
+        break
+    }
+  }
+
+  private handleAuthenticatedState(event: AuthEvent, payload?: any): void {
+    switch (event) {
+      case 'LOGOUT':
+        this.context.user = null
+        this.transitionTo('unauthenticated')
+        break
+      case 'REFRESH':
+        this.transitionTo('refreshing')
+        break
+      case 'AUTHENTICATE_FAILURE':
+        this.context.error = payload?.error || 'Authentication failed'
+        this.transitionTo('error')
+        break
+      case 'RESET':
+        this.resetContext()
+        this.transitionTo('idle')
+        break
+    }
+  }
+
+  private handleUnauthenticatedState(event: AuthEvent, _payload?: any): void {
+    switch (event) {
+      case 'AUTHENTICATE':
+        this.transitionTo('loading')
+        break
+      case 'RESET':
+        this.resetContext()
+        this.transitionTo('idle')
+        break
+    }
+  }
+
+  private handleErrorState(event: AuthEvent, _payload?: any): void {
+    switch (event) {
+      case 'AUTHENTICATE':
+        if (!this.isCircuitBreakerOpen()) {
+          this.transitionTo('loading')
         }
-        break;
-        
-      case 'circuit_half_open':
-        if (event === 'LOGIN_SUCCESS') {
-          this.setState('authenticated');
-          this.context.user = payload.user;
-          this.context.error = null;
-          this.context.consecutiveFailures = 0;
-          this.context.circuitBreakerState = 'closed';
-        } else if (event === 'LOGIN_FAILED') {
-          this.setState('circuit_open');
-          this.context.consecutiveFailures++;
-        }
-        break;
-    }
-    
-    this.context.isTransitioning = false;
-    if (prevState !== this.state) {
-      this.notify();
+        break
+      case 'RESET':
+        this.resetContext()
+        this.transitionTo('idle')
+        break
     }
   }
 
-  getState() {
-    return { state: this.state, context: this.context };
-  }
-
-  // Circuit breaker methods
-  private shouldOpenCircuit(): boolean {
-    return this.context.consecutiveFailures >= this.MAX_FAILURES && 
-           this.context.circuitBreakerState === 'closed';
-  }
-
-  private shouldCloseCircuit(): boolean {
-    return this.context.circuitBreakerState === 'open' && 
-           Date.now() - this.context.lastFailureTime > this.CIRCUIT_TIMEOUT;
-  }
-
-  private openCircuit() {
-    this.context.circuitBreakerState = 'open';
-    this.context.lastFailureTime = Date.now();
-    this.setState('circuit_open');
-  }
-
-  private closeCircuit() {
-    this.context.circuitBreakerState = 'half-open';
-    this.setState('circuit_half_open');
-  }
-
-  private handleFailure(error: string) {
-    this.context.consecutiveFailures++;
-    this.context.lastFailureTime = Date.now();
-    this.context.error = error;
-    
-    if (this.context.retryCount >= this.MAX_RETRIES) {
-      this.setState('circuit_open');
-    } else {
-      this.setState('error');
+  private handleRefreshingState(event: AuthEvent, payload?: any): void {
+    switch (event) {
+      case 'REFRESH_SUCCESS':
+        this.context.user = payload?.user || this.context.user
+        this.context.error = null
+        this.transitionTo('authenticated')
+        break
+      case 'REFRESH_FAILURE':
+        this.context.error = payload?.error || 'Refresh failed'
+        this.transitionTo('error')
+        break
+      case 'RESET':
+        this.resetContext()
+        this.transitionTo('idle')
+        break
     }
   }
 
-  private setState(newState: AuthState) {
-    this.state = newState;
-    this.context.stateHistory.push(newState);
-    this.context.transitionCount++;
-    
-    // Keep only last 10 states in history
-    if (this.context.stateHistory.length > 10) {
-      this.context.stateHistory = this.context.stateHistory.slice(-10);
+  private transitionTo(newState: AuthState): void {
+    this.state = newState
+    this.context.lastAttempt = Date.now()
+  }
+
+  private shouldRetry(): boolean {
+    return this.context.retryCount < this.config.maxRetries && !this.isCircuitBreakerOpen()
+  }
+
+  private isCircuitBreakerOpen(): boolean {
+    if (!this.context.circuitBreakerOpen) {
+      return false
     }
-  }
-
-  // Public utility methods
-  canTransition(event: AuthEvent): boolean {
-    // Define valid transitions for each state
-    const validTransitions: Record<AuthState, AuthEvent[]> = {
-      'idle': ['INIT'],
-      'loading': ['LOGIN_SUCCESS', 'LOGIN_FAILED', 'ERROR'],
-      'authenticated': ['LOGOUT', 'REFRESH_SUCCESS', 'REFRESH_FAILED'],
-      'unauthenticated': ['INIT'],
-      'error': ['INIT', 'RETRY', 'MAX_RETRIES_EXCEEDED'],
-      'refreshing': ['REFRESH_SUCCESS', 'REFRESH_FAILED'],
-      'circuit_open': ['CIRCUIT_HALF_OPEN'],
-      'circuit_half_open': ['LOGIN_SUCCESS', 'LOGIN_FAILED']
-    };
     
-    return validTransitions[this.state]?.includes(event) || false;
+    const timeSinceLastAttempt = Date.now() - this.context.lastAttempt
+    if (timeSinceLastAttempt > this.config.circuitBreakerTimeout) {
+      this.context.circuitBreakerOpen = false
+      this.context.retryCount = 0
+      return false
+    }
+    
+    return true
   }
 
-  getStateHistory(): AuthState[] {
-    return [...this.context.stateHistory];
+  private scheduleRetry(): void {
+    setTimeout(() => {
+      this.send('AUTHENTICATE')
+    }, this.config.retryDelay * Math.pow(2, this.context.retryCount - 1))
   }
 
-  getTransitionCount(): number {
-    return this.context.transitionCount;
-  }
-
-  isTransitioning(): boolean {
-    return this.context.isTransitioning;
-  }
-
-  getError(): string | null {
-    return this.context.error;
-  }
-
-  reset() {
-    this.state = 'idle';
+  private resetContext(): void {
     this.context = {
       user: null,
       error: null,
       retryCount: 0,
-      lastRefresh: 0,
-      circuitBreakerState: 'closed',
-      consecutiveFailures: 0,
-      lastFailureTime: 0,
-      stateHistory: ['idle'],
-      transitionCount: 0,
-      isTransitioning: false
-    };
-    this.notify();
+      lastAttempt: 0,
+      circuitBreakerOpen: false
+    }
   }
 
-  // Exponential backoff calculation
-  getRetryDelay(): number {
-    return Math.min(
-      this.RETRY_DELAY_BASE * Math.pow(2, this.context.retryCount),
-      30000 // Max 30 seconds
-    );
-  }
-
-  // Check if we should retry
-  shouldRetry(): boolean {
-    return this.context.retryCount < this.MAX_RETRIES && 
-           this.context.circuitBreakerState !== 'open';
+  private notifyListeners(): void {
+    this.listeners.forEach(listener => {
+      try {
+        listener(this.state, this.getContext())
+      } catch (error) {
+        console.error('Error in auth state machine listener:', error)
+      }
+    })
   }
 }
 
+// Factory function for creating auth state machine instances
+export function createAuthStateMachine(config?: Partial<AuthMachineConfig>): AuthStateMachine {
+  return new AuthStateMachine(config)
+}
+
+// Default instance
+export const authStateMachine = createAuthStateMachine()

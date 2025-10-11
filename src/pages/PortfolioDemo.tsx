@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Header } from '@/components/layout/Header'
+import { HeaderSimple } from '@/components/layout/HeaderSimple'
 import { Footer } from '@/components/layout/Footer'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -51,7 +51,7 @@ export default function PortfolioDemo() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
+      <HeaderSimple />
       <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="text-center mb-8">
           <h1 className="font-display text-4xl text-foreground mb-4">Portfolio Gallery Demo</h1>

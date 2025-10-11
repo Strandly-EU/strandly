@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Header } from "@/components/layout/Header";
+import { HeaderSimple } from "@/components/layout/HeaderSimple";
 import { Footer } from "@/components/layout/Footer";
 import { SearchFilters } from "@/components/search/SearchFilters";
 import { UnifiedStylistGrid } from "@/components/search/UnifiedStylistGrid";
@@ -32,7 +32,7 @@ export default function Search() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
+      <HeaderSimple />
       
       <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Page Header */}

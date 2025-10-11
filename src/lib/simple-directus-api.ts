@@ -96,7 +96,7 @@ export interface SimpleBusinessHours {
 export type StylistWithProfileData = StylistWithProfile;
 
 // Directus configuration
-const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com';
+const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || '/api';
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN;
 
 if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
@@ -107,12 +107,8 @@ if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
   throw new Error('Missing required environment variables');
 }
 
-// Use proxy in development to avoid CORS issues
-const isDevelopment = import.meta.env.DEV;
-const baseUrl = isDevelopment ? 'http://localhost:8085/api' : DIRECTUS_URL;
-
 // Initialize Directus client with auth token
-const directus = createDirectus(baseUrl)
+const directus = createDirectus(DIRECTUS_URL)
   .with(rest())
   .with(staticToken(DIRECTUS_TOKEN));
 
@@ -829,6 +825,88 @@ export const simpleDirectusApi = {
       return response;
     } catch (error) {
       console.error('❌ Failed to upload multiple portfolio images:', error);
+      return null;
+    }
+  },
+
+  // Create or get client profile
+  async createOrGetClientProfile(clientData: {
+    id: string;
+    email: string;
+    first_name: string;
+    last_name: string;
+    user_type: 'client';
+    status: string;
+  }) {
+    try {
+      console.log('🔍 Creating or getting client profile:', clientData.id);
+      
+      // First try to get existing user
+      const existingUsers = await directus.request(readItems('user_profiles', {
+        filter: { clerk_user_id: { _eq: clientData.id } },
+        limit: 1
+      }));
+
+      if (existingUsers.length > 0) {
+        console.log('✅ Found existing client profile');
+        return existingUsers[0];
+      }
+
+      // Create new user profile
+      const userProfile = await directus.request(createItem('user_profiles', {
+        clerk_user_id: clientData.id,
+        email: clientData.email,
+        first_name: clientData.first_name,
+        last_name: clientData.last_name,
+        user_type: clientData.user_type,
+        status: clientData.status,
+      }));
+
+      console.log('✅ Created new client profile');
+      return userProfile;
+    } catch (error) {
+      console.error('❌ Failed to create/get client profile:', error);
+      return null;
+    }
+  },
+
+  // Create user profile (for stylists)
+  async createUserProfile(userData: {
+    id: string;
+    email: string;
+    first_name: string;
+    last_name: string;
+    user_type: 'stylist';
+    status: string;
+  }) {
+    try {
+      console.log('🔍 Creating user profile:', userData.id);
+      
+      // First try to get existing user
+      const existingUsers = await directus.request(readItems('user_profiles', {
+        filter: { clerk_user_id: { _eq: userData.id } },
+        limit: 1
+      }));
+
+      if (existingUsers.length > 0) {
+        console.log('✅ Found existing user profile');
+        return existingUsers[0];
+      }
+
+      // Create new user profile
+      const userProfile = await directus.request(createItem('user_profiles', {
+        clerk_user_id: userData.id,
+        email: userData.email,
+        first_name: userData.first_name,
+        last_name: userData.last_name,
+        user_type: userData.user_type,
+        status: userData.status,
+      }));
+
+      console.log('✅ Created new user profile');
+      return userProfile;
+    } catch (error) {
+      console.error('❌ Failed to create user profile:', error);
       return null;
     }
   }

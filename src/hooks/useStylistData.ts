@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { StylistWithProfileData, simpleDirectusApi } from '@/lib/simple-directus-api';
 import { unifiedDirectusApi } from '@/lib/unified-directus-api';
@@ -9,40 +9,13 @@ export const useStylistData = () => {
   const { showError } = useToastSimple();
   const [stylistData, setStylistData] = useState<StylistWithProfileData | null>(null);
   const [loading, setLoading] = useState(true);
-  const isFetchingRef = useRef(false);
-  const hasFetchedRef = useRef(false);
-  
-  // Memoize the user ID to prevent unnecessary re-renders
-  const userId = useMemo(() => user?.id, [user?.id]);
-  
-  console.log('🔍 useStylistData: Component render', {
-    userId,
-    hasStylistData: !!stylistData,
-    isFetching: isFetchingRef.current,
-    hasFetched: hasFetchedRef.current
-  });
 
-  const fetchStylistData = useCallback(async () => {
-    if (!userId) {
-      console.log('🔍 useStylistData: No userId, skipping fetch');
+  const fetchStylistData = async () => {
+    if (!user) {
+      console.log('🔍 useStylistData: No user, skipping fetch');
       setLoading(false);
       return;
     }
-
-    // Prevent multiple simultaneous calls
-    if (isFetchingRef.current) {
-      console.log('🔍 useStylistData: Already fetching, skipping duplicate call');
-      return;
-    }
-
-    // Prevent fetching if we already have data for this user
-    if (hasFetchedRef.current && stylistData) {
-      console.log('🔍 useStylistData: Already fetched data for this user, skipping');
-      return;
-    }
-
-    isFetchingRef.current = true;
-    console.log('🔍 useStylistData: Starting fetch for userId:', userId);
 
     // Check if user is a stylist - check multiple sources
     const userType = user.unsafeMetadata?.user_type || 
@@ -66,6 +39,13 @@ export const useStylistData = () => {
     
     try {
       setLoading(true);
+      
+      // Add timeout to prevent infinite loading
+      const timeoutId = setTimeout(() => {
+        console.error('❌ useStylistData: Fetch timeout');
+        setLoading(false);
+        setStylistData(null);
+      }, 10000); // 10 second timeout
       
       // First, check if user profile exists using unified API
       console.log('🔍 useStylistData: Checking user profile...');
@@ -101,7 +81,6 @@ export const useStylistData = () => {
       if (currentStylist) {
         console.log('✅ useStylistData: Found stylist profile:', currentStylist);
         setStylistData(currentStylist);
-        hasFetchedRef.current = true;
       } else {
         // Create new stylist profile using unified API
         console.log('🔄 useStylistData: Creating new stylist profile');
@@ -109,7 +88,7 @@ export const useStylistData = () => {
           first_name: user.firstName,
           last_name: user.lastName,
           email: user.primaryEmailAddress?.emailAddress,
-            business_name: `${user.firstName}'s Hair Studio`,
+          business_name: `${user.firstName}'s Hair Studio`,
           bio: '',
           head_line: ''
         });
@@ -129,7 +108,6 @@ export const useStylistData = () => {
         if (updatedStylist) {
           console.log('✅ useStylistData: Found updated stylist data:', updatedStylist);
           setStylistData(updatedStylist);
-          hasFetchedRef.current = true;
         } else {
           // Fallback: create a basic stylist data structure
           console.log('⚠️ useStylistData: Using fallback stylist data structure');
@@ -137,35 +115,22 @@ export const useStylistData = () => {
             stylist: newStylistProfile,
             profile: profileUser
           });
-          hasFetchedRef.current = true;
         }
       }
+      
+      clearTimeout(timeoutId); // Clear timeout on success
     } catch (error) {
       console.error('❌ useStylistData: Error fetching/creating stylist data:', error);
       showError("Failed to load or create stylist profile");
       setStylistData(null);
     } finally {
       setLoading(false);
-      isFetchingRef.current = false;
     }
-  }, [userId, user, showError, stylistData]); // Dependencies for useCallback
+  };
 
   useEffect(() => {
-    // Only fetch if we have a user ID, we don't have data yet, and we're not already fetching
-    if (userId && !stylistData && !isFetchingRef.current && !hasFetchedRef.current) {
-      console.log('🔍 useStylistData: useEffect triggered, starting fetch');
-      fetchStylistData();
-    } else if (!userId) {
-      setLoading(false);
-    } else {
-      console.log('🔍 useStylistData: useEffect triggered but conditions not met:', {
-        hasUserId: !!userId,
-        hasData: !!stylistData,
-        isFetching: isFetchingRef.current,
-        hasFetched: hasFetchedRef.current
-      });
-    }
-  }, [userId, fetchStylistData]); // Depend on memoized user ID and fetch function
+    fetchStylistData();
+  }, [user]);
 
   const updateStylistData = async (updates: Partial<any>) => {
     if (!stylistData?.stylist.id) {
