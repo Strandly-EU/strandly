@@ -8,7 +8,8 @@ interface StylistUser {
   firstName: string;
   lastName: string;
   userType: 'stylist';
-  stylistProfile?: any;
+  stylist: any;
+  profile: any;
 }
 
 interface StylistAuthContextType {
@@ -70,7 +71,8 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
           firstName: clerkUser.firstName || '',
           lastName: clerkUser.lastName || '',
           userType: 'stylist',
-          stylistProfile: stylistData,
+          stylist: stylistData?.stylist || null,
+          profile: stylistData?.profile || null,
         });
       }
     } catch (err) {

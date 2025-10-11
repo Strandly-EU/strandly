@@ -111,7 +111,7 @@ const StylistDashboardSimple: React.FC = () => {
           </Card>
         </div>
 
-        {!user?.stylistProfile && (
+        {!user?.stylist && (
           <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
             <CardHeader>
               <CardTitle className="text-xl font-display flex items-center">

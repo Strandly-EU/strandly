@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useUnifiedAuth } from '@/contexts/UnifiedAuthContext';
+import { useStylistAuth } from '@/contexts/StylistAuthContext';
 
 import { ArrowLeft, Edit, Upload, Trash2, Briefcase, PlusCircle, Phone, Mail, Instagram, Save, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,6 @@ import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Link } from 'react-router-dom';
 import { UserTypeBanner } from '@/components/ui/UserTypeBanner';
@@ -22,32 +21,32 @@ const getAssetURL = (id: string | undefined) => id ? `${DIRECTUS_URL}/assets/${i
 type FormData = Partial<StylistWithProfileData['stylist'] & StylistWithProfileData['profile']>;
 
 const StylistSidebar = () => {
-  const { user, isLoading: isAuthLoading, refetchUser } = useUnifiedAuth();
+  const { user: stylistUser, isLoading: isAuthLoading, refetch: refetchStylistUser } = useStylistAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [formData, setFormData] = useState<FormData>({});
 
   useEffect(() => {
-    if (user) {
+    if (stylistUser) {
       setFormData({
-        ...user.stylistProfile,
-        ...user.profile,
+        ...stylistUser.stylist,
+        ...stylistUser.profile,
       });
     }
-  }, [user]);
+  }, [stylistUser]);
 
   const handleEdit = () => {
-    if (user) {
+    if (stylistUser) {
       setFormData({
-        ...user.stylistProfile,
-        ...user.profile,
+        ...stylistUser.stylist,
+        ...stylistUser.profile,
       });
     }
     setIsEditing(true);
   };
 
   const handleSave = async () => {
-    if (!user?.stylistProfile || !user?.profile) return;
+    if (!stylistUser?.stylist || !stylistUser?.profile) return;
 
     try {
       setIsSaving(true);
@@ -69,11 +68,11 @@ const StylistSidebar = () => {
       };
 
       await Promise.all([
-        simpleDirectusApi.updateStylistProfile(user.stylistProfile.id, stylistData),
-        simpleDirectusApi.updateUserProfile(user.profile.id, userData),
+        simpleDirectusApi.updateStylistProfile(stylistUser.stylist.id, stylistData),
+        simpleDirectusApi.updateUserProfile(stylistUser.profile.id, userData),
       ]);
 
-      refetchUser?.();
+      refetchStylistUser?.();
       setIsEditing(false);
     } catch (error) {
       console.error('Failed to save profile:', error);
@@ -102,8 +101,8 @@ const StylistSidebar = () => {
     );
   }
 
-  const coverImageUrl = getAssetURL(user?.stylistProfile?.cover_image);
-  const avatarUrl = getAssetURL(user?.profile?.avatar);
+  const coverImageUrl = getAssetURL(stylistUser?.stylist?.cover_image);
+  const avatarUrl = getAssetURL(stylistUser?.profile?.avatar);
 
   return (
   <Card className="bg-[#d9b994] border-[#6B3F1D]/20 shadow-elegant rounded-2xl p-6 md:p-8">
@@ -139,10 +138,10 @@ const StylistSidebar = () => {
       <Avatar className="w-28 h-28 md:w-32 md:h-32 border-4 border-white/50 shadow-lg mb-4">
             <AvatarImage 
               src={coverImageUrl || avatarUrl}
-              alt={user?.stylistProfile?.business_name || user?.firstName} 
+              alt={stylistUser?.stylist?.business_name || stylistUser?.profile?.first_name} 
             />
         <AvatarFallback className="text-4xl bg-[#e7cfb1] text-foreground">
-              {(user?.stylistProfile?.business_name || user?.firstName)?.charAt(0)}
+              {(stylistUser?.stylist?.business_name || stylistUser?.profile?.first_name)?.charAt(0)}
         </AvatarFallback>
       </Avatar>
           <div className="absolute -bottom-2 -right-2 bg-[#6B3F1D] rounded-full p-1">
@@ -150,7 +149,7 @@ const StylistSidebar = () => {
           </div>
         </div>
       <h1 className="font-display text-3xl md:text-4xl text-foreground mb-1">
-          {user?.stylistProfile?.business_name || 'Your Business'}
+          {stylistUser?.stylist?.business_name || 'Your Business'}
       </h1>
         <div className="text-left w-full mt-6 space-y-4">
           {isEditing ? (
@@ -252,7 +251,7 @@ const StylistSidebar = () => {
             <>
               <div>
                 <h3 className="font-display text-lg text-foreground mb-2">Headline</h3>
-                <p className="text-foreground/80 text-sm">{user?.stylistProfile?.headline || 'Not provided'}</p>
+                <p className="text-foreground/80 text-sm">{stylistUser?.stylist?.headline || 'Not provided'}</p>
               </div>
               
               <div>
@@ -260,20 +259,20 @@ const StylistSidebar = () => {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <Phone className="h-4 w-4 text-foreground/80" />
-                    <span className="text-foreground/80 text-sm">{user?.phone_number || 'Not provided'}</span>
+                    <span className="text-foreground/80 text-sm">{stylistUser?.profile?.phone_number || 'Not provided'}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Mail className="h-4 w-4 text-foreground/80" />
-                    <span className="text-foreground/80 text-sm">{user?.email || 'Not provided'}</span>
+                    <span className="text-foreground/80 text-sm">{stylistUser?.profile?.email || 'Not provided'}</span>
                   </div>
                   <div className="flex gap-2 mt-2">
-                    {user?.stylistProfile?.social_website && (
-                      <a href={user.stylistProfile.social_website} target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-[#6B3F1D] rounded-full flex items-center justify-center">
+                    {stylistUser?.stylist?.social_website && (
+                      <a href={stylistUser.stylist.social_website} target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-[#6B3F1D] rounded-full flex items-center justify-center">
                         <Briefcase className="h-4 w-4 text-white" />
                       </a>
                     )}
-                    {user?.stylistProfile?.social_instagram && (
-                      <a href={`https://instagram.com/${user.stylistProfile.social_instagram}`} target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-[#6B3F1D] rounded-full flex items-center justify-center">
+                    {stylistUser?.stylist?.social_instagram && (
+                      <a href={`https://instagram.com/${stylistUser.stylist.social_instagram}`} target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-[#6B3F1D] rounded-full flex items-center justify-center">
                         <Instagram className="h-4 w-4 text-white" />
                       </a>
                     )}
@@ -285,21 +284,21 @@ const StylistSidebar = () => {
                 <h3 className="font-display text-lg text-foreground mb-2">Stylist</h3>
                 <div className="flex items-center gap-3">
                   <Avatar className="w-12 h-12">
-                    <AvatarImage src={avatarUrl} alt={user?.firstName} />
-                    <AvatarFallback className="text-sm">{user?.firstName?.charAt(0)}</AvatarFallback>
+                    <AvatarImage src={avatarUrl} alt={stylistUser?.profile?.first_name} />
+                    <AvatarFallback className="text-sm">{stylistUser?.profile?.first_name?.charAt(0)}</AvatarFallback>
                   </Avatar>
                   <div>
-                    <p className="text-foreground text-sm font-medium">{user?.firstName} {user?.lastName}</p>
-                    <p className="text-foreground/80 text-xs">{user?.stylistProfile?.years_experience || 0}+ years experience</p>
+                    <p className="text-foreground text-sm font-medium">{stylistUser?.profile?.first_name} {stylistUser?.profile?.last_name}</p>
+                    <p className="text-foreground/80 text-xs">{stylistUser?.stylist?.years_experience || 0}+ years experience</p>
                   </div>
                 </div>
               </div>
               
-              {user?.stylistProfile?.specialities && user.stylistProfile.specialities.length > 0 && (
+              {stylistUser?.stylist?.specialities && stylistUser.stylist.specialities.length > 0 && (
                 <div>
                   <h3 className="font-display text-lg text-foreground mb-2">Specialities</h3>
                   <div className="flex flex-wrap gap-2">
-                    {user.stylistProfile.specialities.map((specialty: string, index: number) => (
+                    {stylistUser.stylist.specialities.map((specialty: string, index: number) => (
                       <Badge key={index} variant="secondary" className="bg-[#6B3F1D]/10 text-[#6B3F1D]">
                         {specialty}
                       </Badge>
@@ -308,10 +307,10 @@ const StylistSidebar = () => {
                 </div>
               )}
               
-              {user?.stylistProfile?.bio && (
+              {stylistUser?.stylist?.bio && (
                 <div>
                   <h3 className="font-display text-lg text-foreground mb-2">Bio</h3>
-                  <p className="text-foreground/80 text-sm">{user.stylistProfile.bio}</p>
+                  <p className="text-foreground/80 text-sm">{stylistUser.stylist.bio}</p>
                 </div>
               )}
             </>
@@ -323,23 +322,12 @@ const StylistSidebar = () => {
 };
 
 interface TabPanelProps {
-  stylistId: string;
+  stylistId: number;
 }
 
 const ServicesTab = ({ stylistId }: TabPanelProps) => {
   const [services, setServices] = useState<SimpleService[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isAddingService, setIsAddingService] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [editingService, setEditingService] = useState<any | null>(null);
-  const [newService, setNewService] = useState({
-    name: '',
-    description: '',
-    price: 0,
-    duration: 0,
-    category: '',
-    is_active: true
-  });
 
   const fetchServices = async () => {
     if (!stylistId) return;
@@ -358,49 +346,6 @@ const ServicesTab = ({ stylistId }: TabPanelProps) => {
     fetchServices();
   }, [stylistId]);
 
-  const handleAddService = async () => {
-    try {
-      setIsSaving(true);
-      await simpleDirectusApi.createService({ ...newService, stylist_id: stylistId });
-      setNewService({
-        name: '',
-        description: '',
-        price: 0,
-        duration: 0,
-        category: '',
-        is_active: true
-      });
-      setIsAddingService(false);
-      fetchServices(); // Refetch services
-    } catch (error) {
-      console.error('Failed to add service:', error);
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleUpdateService = async () => {
-    if (!editingService) return;
-    try {
-      setIsSaving(true);
-      await simpleDirectusApi.updateService(editingService.id, editingService);
-      setEditingService(null);
-      fetchServices(); // Refetch services
-    } catch (error) {
-      console.error('Failed to update service:', error);
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleDeleteService = async (serviceId: string) => {
-    try {
-      await simpleDirectusApi.deleteService(serviceId);
-      fetchServices(); // Refetch services
-    } catch (error) {
-      console.error('Failed to delete service:', error);
-    }
-  };
 
   if (isLoading) {
     return (
@@ -420,7 +365,7 @@ const ServicesTab = ({ stylistId }: TabPanelProps) => {
         <Button 
           variant="outline" 
           className="bg-[#6B3F1D] text-white border-[#6B3F1D] hover:bg-[#6B3F1D]/90"
-          onClick={() => setIsAddingService(true)}
+          onClick={() => console.log('Add service functionality not implemented yet')}
         >
           <PlusCircle className="mr-2 h-4 w-4" />
           Add another service
@@ -442,7 +387,7 @@ const ServicesTab = ({ stylistId }: TabPanelProps) => {
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-medium text-foreground">€{service.price}</p>
-                    <p className="text-xs text-foreground/60">{service.duration} hrs</p>
+                    <p className="text-xs text-foreground/60">{service.duration_minutes ? Math.round(service.duration_minutes / 60 * 10) / 10 : 0} hrs</p>
                   </div>
                 </div>
               </Card>
@@ -459,7 +404,6 @@ const ServicesTab = ({ stylistId }: TabPanelProps) => {
   );
 };
 const BusinessHoursTab = ({ stylistId }: TabPanelProps) => {
-  const { user } = useUnifiedAuth(); // user might not be needed here if stylistId is sufficient
   const [businessHours, setBusinessHours] = useState<any>({});
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -469,7 +413,7 @@ const BusinessHoursTab = ({ stylistId }: TabPanelProps) => {
     try {
       setIsLoading(true);
       // This assumes getStylistById returns the availability
-      const stylist = await simpleDirectusApi.getStylistById(stylistId);
+      const stylist = await simpleDirectusApi.getStylistById(String(stylistId));
       if (stylist && stylist.stylist.availability) {
         setBusinessHours(stylist.stylist.availability);
       }
@@ -498,7 +442,7 @@ const BusinessHoursTab = ({ stylistId }: TabPanelProps) => {
     if (!stylistId) return;
     try {
       setIsSaving(true);
-      await simpleDirectusApi.updateBusinessHours(stylistId, businessHours);
+      await simpleDirectusApi.updateBusinessHours(String(stylistId), businessHours);
     } catch (error) {
       console.error('Failed to save business hours:', error);
     } finally {
@@ -576,7 +520,7 @@ const PortfolioTab = ({ stylistId }: TabPanelProps) => {
     if (!stylistId) return;
     try {
       setIsLoading(true);
-      const images = await simpleDirectusApi.getPortfolioImages(stylistId);
+      const images = await simpleDirectusApi.getPortfolioImages(String(stylistId));
       setPortfolioImages(images);
     } catch (error) {
       console.error('Failed to fetch portfolio images:', error);
@@ -593,7 +537,7 @@ const PortfolioTab = ({ stylistId }: TabPanelProps) => {
     if (!stylistId || !event.target.files) return;
     const file = event.target.files[0];
     try {
-      await simpleDirectusApi.uploadPortfolioImage(stylistId, file);
+      await simpleDirectusApi.uploadPortfolioImage(String(stylistId), file);
       fetchPortfolioImages();
     } catch (error) {
       console.error('Failed to upload image:', error);
@@ -603,7 +547,7 @@ const PortfolioTab = ({ stylistId }: TabPanelProps) => {
   const handlePortfolioImageRemove = async (portfolioImageId: number) => {
     if (!stylistId) return;
     try {
-      await simpleDirectusApi.unlinkPortfolioImage(stylistId, portfolioImageId);
+      await simpleDirectusApi.unlinkPortfolioImage(String(stylistId), portfolioImageId);
       fetchPortfolioImages();
     } catch (error) {
       console.error('Failed to delete image:', error);
@@ -651,9 +595,9 @@ const PortfolioTab = ({ stylistId }: TabPanelProps) => {
 };
 
 export default function EditStylistProfile() {
-  const { user, isLoading } = useUnifiedAuth();
+  const { user: stylistUser, isLoading } = useStylistAuth();
 
-  if (isLoading || !user?.stylistProfile) {
+  if (isLoading || !stylistUser?.stylist) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <p>Loading Profile...</p>
@@ -661,7 +605,7 @@ export default function EditStylistProfile() {
     );
   }
 
-  const stylistId = user.stylistProfile.id;
+  const stylistId = stylistUser.stylist.id;
 
   return (
     <div className="bg-[#e7cfb1] min-h-screen text-[#1a0f0a] font-body">
