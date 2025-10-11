@@ -59,11 +59,11 @@ const BookingDemo = () => {
   const transformStylistData = (stylistWithProfile: StylistWithProfileData) => {
     const { stylist, profile } = stylistWithProfile;
     return {
-      id: stylist.id || Math.random().toString(),
-      name: stylist.business_name || stylist.stylist_name || `${profile.first_name || ''} ${profile.last_name || ''}`.trim(),
+      id: String(stylist.id) || Math.random().toString(),
+      name: stylist.business_name || `${profile.first_name || ''} ${profile.last_name || ''}`.trim(),
       location: stylist.business_address || '',
       rating: stylist.ratings || 0,
-      image: stylist.stylist_profile_picture_url || profile.avatar || "/api/placeholder/300/200",
+      image: stylist.cover_image || profile.avatar || "/api/placeholder/300/200",
       services: sampleServices,
       experience: `${stylist.years_experience || 0}+ years`,
       priceRange: "€30-€160",

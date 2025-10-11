@@ -113,7 +113,7 @@ export default function UserProfile() {
   const [isFollowing, setIsFollowing] = useState(false);
 
   // Fetch user profile data from Directus
-  const { data: profileData } = useQuery({
+  const { data: _profileData } = useQuery({
     queryKey: ['user-profile', user?.directusId],
     queryFn: async () => {
       if (!user?.directusId) return null;
@@ -151,10 +151,10 @@ export default function UserProfile() {
   });
 
   // Fetch user's services (for stylists)
-  const { data: servicesData } = useQuery({
+  const { data: _servicesData } = useQuery({
     queryKey: ['user-services', user?.directusId],
     queryFn: async () => {
-      if (!user?.directusId || user.user_type !== 'stylist') return [];
+      if (!user?.directusId || user.userType !== 'stylist') return [];
       
       const services = await directus.request(readItems('services', {
         fields: ['*'],
@@ -163,7 +163,7 @@ export default function UserProfile() {
       
       return services || [];
     },
-    enabled: !!user?.directusId && user.user_type === 'stylist'
+    enabled: !!user?.directusId && user.userType === 'stylist'
   });
 
   // Calculate statistics from real data
@@ -217,7 +217,7 @@ export default function UserProfile() {
                     <div className="flex items-center gap-2 mt-2">
                       <Scissors className="h-5 w-5 text-[#6B3F1D]" />
                       <span className="text-lg font-medium text-foreground font-body capitalize">
-                        {user?.user_type}
+                        {user?.userType}
                       </span>
                       <Badge className="bg-green-100 text-green-800 border-green-200">
                         <CheckCircle className="h-3 w-3 mr-1" />

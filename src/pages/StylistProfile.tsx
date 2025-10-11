@@ -1,8 +1,7 @@
 import { useParams } from "react-router-dom";
 import { usePwaReviews } from "@/hooks/use-directus";
-import { directusApi, type PwaStylist } from "@/lib/directus";
 import { useQuery } from "@tanstack/react-query";
-import { simpleDirectusApi, type StylistWithProfileData, type SimpleStylist, type SimpleService } from "@/lib/simple-directus-api";
+import { simpleDirectusApi, type SimpleService } from "@/lib/simple-directus-api";
 import { HeaderSimple } from "@/components/layout/HeaderSimple";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
