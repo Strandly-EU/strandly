@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import directus, { readItems, createItem, updateItem, deleteItem } from "@/lib/directus-client";
-import { getDirectusAssetUrl } from "@/lib/directus-blog";
+// import { getDirectusAssetUrl } from "@/lib/directus-blog"; // Unused import
 import { useUnifiedAuth } from "@/contexts/UnifiedAuthContext";
 import { useToastSimple } from "./use-toast-simple";
 
@@ -128,18 +128,10 @@ export const useUpdateClientProfile = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['client-profile', user?.directusId] });
-      toast({
-        title: "Profile Updated",
-        description: "Your profile has been updated successfully.",
-        type: "success"
-      });
+      showSuccess("Profile Updated", "Your profile has been updated successfully.");
     },
     onError: (error: any) => {
-      toast({
-        title: "Update Failed",
-        description: error.message || "Failed to update profile. Please try again.",
-        type: "error"
-      });
+      showError("Update Failed", error.message || "Failed to update profile. Please try again.");
     }
   });
 };
@@ -198,18 +190,10 @@ export const useUpdateStylistProfile = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['stylist-profile', user?.directusId] });
-      toast({
-        title: "Profile Updated",
-        description: "Your stylist profile has been updated successfully.",
-        type: "success"
-      });
+      showSuccess("Profile Updated", "Your stylist profile has been updated successfully.");
     },
     onError: (error: any) => {
-      toast({
-        title: "Update Failed",
-        description: error.message || "Failed to update stylist profile. Please try again.",
-        type: "error"
-      });
+      showError("Update Failed", error.message || "Failed to update stylist profile. Please try again.");
     }
   });
 };
@@ -253,18 +237,10 @@ export const useCreateService = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['stylist-services', user?.directusId] });
-      toast({
-        title: "Service Added",
-        description: "Your service has been added successfully.",
-        type: "success"
-      });
+      showSuccess("Service Added", "Your service has been added successfully.");
     },
     onError: (error: any) => {
-      toast({
-        title: "Add Failed",
-        description: error.message || "Failed to add service. Please try again.",
-        type: "error"
-      });
+      showError("Add Failed", error.message || "Failed to add service. Please try again.");
     }
   });
 };
@@ -280,18 +256,10 @@ export const useUpdateService = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['stylist-services', user?.directusId] });
-      toast({
-        title: "Service Updated",
-        description: "Your service has been updated successfully.",
-        type: "success"
-      });
+      showSuccess("Service Updated", "Your service has been updated successfully.");
     },
     onError: (error: any) => {
-      toast({
-        title: "Update Failed",
-        description: error.message || "Failed to update service. Please try again.",
-        type: "error"
-      });
+      showError("Update Failed", error.message || "Failed to update service. Please try again.");
     }
   });
 };
@@ -307,18 +275,10 @@ export const useDeleteService = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['stylist-services', user?.directusId] });
-      toast({
-        title: "Service Deleted",
-        description: "Your service has been deleted successfully.",
-        type: "success"
-      });
+      showSuccess("Service Deleted", "Your service has been deleted successfully.");
     },
     onError: (error: any) => {
-      toast({
-        title: "Delete Failed",
-        description: error.message || "Failed to delete service. Please try again.",
-        type: "error"
-      });
+      showError("Delete Failed", error.message || "Failed to delete service. Please try again.");
     }
   });
 };
@@ -384,18 +344,10 @@ export const useUpdateBusinessHours = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['business-hours', user?.directusId] });
-      toast({
-        title: "Business Hours Updated",
-        description: "Your business hours have been updated successfully.",
-        type: "success"
-      });
+      showSuccess("Business Hours Updated", "Your business hours have been updated successfully.");
     },
     onError: (error: any) => {
-      toast({
-        title: "Update Failed",
-        description: error.message || "Failed to update business hours. Please try again.",
-        type: "error"
-      });
+      showError("Update Failed", error.message || "Failed to update business hours. Please try again.");
     }
   });
 };
@@ -441,18 +393,10 @@ export const useUploadPortfolioImage = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['portfolio', user?.directusId] });
-      toast({
-        title: "Image Uploaded",
-        description: "Your portfolio image has been uploaded successfully.",
-        type: "success"
-      });
+      showSuccess("Image Uploaded", "Your portfolio image has been uploaded successfully.");
     },
     onError: (error: any) => {
-      toast({
-        title: "Upload Failed",
-        description: error.message || "Failed to upload image. Please try again.",
-        type: "error"
-      });
+      showError("Upload Failed", error.message || "Failed to upload image. Please try again.");
     }
   });
 };
@@ -468,18 +412,10 @@ export const useDeletePortfolioImage = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['portfolio', user?.directusId] });
-      toast({
-        title: "Image Deleted",
-        description: "Your portfolio image has been deleted successfully.",
-        type: "success"
-      });
+      showSuccess("Image Deleted", "Your portfolio image has been deleted successfully.");
     },
     onError: (error: any) => {
-      toast({
-        title: "Delete Failed",
-        description: error.message || "Failed to delete image. Please try again.",
-        type: "error"
-      });
+      showError("Delete Failed", error.message || "Failed to delete image. Please try again.");
     }
   });
 };

@@ -58,6 +58,7 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
         last_name: clerkUser.lastName || '',
         user_type: 'stylist',
         status: 'active',
+        phone_number: '', // Add missing phone_number property
       });
 
       if (userProfile) {

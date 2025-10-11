@@ -46,7 +46,8 @@ export class StylistSyncService {
         specialties: onboardingData.specialties,
         bio: onboardingData.bio,
         cover_image: onboardingData.cover_image,
-        portfolio: onboardingData.portfolio
+        portfolio: onboardingData.portfolio,
+        user_type: 'stylist' as const, // Add missing user_type property
       };
       
       const result = await SimpleSignupService.createStylistUser(clerkUser, simpleOnboardingData);

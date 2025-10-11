@@ -3,7 +3,7 @@ import { secureApiCall } from './secure-directus-client';
 // Secure API endpoints that replace the insecure Directus calls
 export const secureDirectusApi = {
   // Fetch stylists with proper authentication and permissions
-  fetchStylists: async (filters: any = {}) => {
+  fetchStylists: async (_filters: any = {}) => {
     try {
       return await secureApiCall('/api/stylists', {
         method: 'GET',

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { directusApi, type PwaSkill } from "@/lib/directus";
+import { directusApi } from "@/lib/directus";
 
 export const usePwaStylists = () => {
 
@@ -12,12 +12,6 @@ export const usePwaStylists = () => {
       return data;
     },
     staleTime: 5 * 60 * 1000,
-    onError: (error) => {
-      console.error("💥 usePwaStylists error:", error);
-    },
-    onSuccess: (data) => {
-      console.log("🎉 usePwaStylists success:", data);
-    },
   });
 };
 
@@ -32,12 +26,6 @@ export const usePwaFeaturedStylists = () => {
       return data;
     },
     staleTime: 5 * 60 * 1000,
-    onError: (error) => {
-      console.error("💥 usePwaFeaturedStylists error:", error);
-    },
-    onSuccess: (data) => {
-      console.log("🎉 usePwaFeaturedStylists success:", data);
-    },
   });
 };
 
@@ -124,7 +112,7 @@ export const usePwaStylistsWithProfiles = () =>
       // Return stylists with skill data (profile data is already included in stylist data)
       return stylists.map(stylist => ({
         ...stylist,
-        skills: stylist.skills?.map(skillId => skillMap.get(skillId)?.name || skillId).filter(Boolean) || []
+        skills: stylist.skills?.map((skillId: any) => skillMap.get(skillId)?.name || skillId).filter(Boolean) || []
       }));
     },
     staleTime: 5 * 60 * 1000,

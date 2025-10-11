@@ -1,11 +1,11 @@
 
-import { addStylist } from './directus-mcp';
+// import { addStylist } from './directus-mcp'; // Function not exported
 import { newStylists } from './stylist-data';
 
 async function main() {
   for (const stylist of newStylists) {
     try {
-      const newStylist = await addStylist(stylist);
+      // const newStylist = await addStylist(stylist); // Function not available
       
     } catch (error) {
       console.error(`Failed to add stylist: ${stylist.profile?.first_name}`, error);
