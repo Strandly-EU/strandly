@@ -42,7 +42,7 @@ function App() {
                 {/* Public Routes */}
                 <Route path="/" element={<Index />} />
                 <Route path="/search" element={<Search />} />
-                <Route path="/stylist/:id" element={<StylistProfile />} />
+                <Route path="/stylists/:id" element={<StylistProfile />} />
                 <Route path="/booking-demo" element={<BookingDemo />} />
                 <Route path="/portfolio-demo" element={<PortfolioDemo />} />
                 <Route path="/blog" element={<BlogPage />} />
