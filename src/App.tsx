@@ -5,7 +5,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ClerkProviderWithNavigate } from "@/providers/ClerkProvider";
 import ErrorBoundary from "./components/ErrorBoundary";
-import Index from "./pages/Index";
 import Search from "./pages/Search";
 import NotFound from "./pages/NotFound";
 import StylistProfile from "./pages/StylistProfile";
@@ -20,7 +19,8 @@ import EditClientProfile from "./pages/EditClientProfile";
 // New simplified auth pages
 import ClientSignIn from "./pages/auth/ClientSignIn";
 import StylistSignIn from "./pages/auth/StylistSignIn";
-import SignInChooser from "./pages/auth/SignInChooser";
+import CombinedSignIn from "./pages/auth/CombinedSignIn";
+import AuthLanding from "./pages/auth/AuthLanding";
 import ClientDashboard from "./pages/client/ClientDashboard";
 import StylistDashboard from "./pages/dashboard/StylistDashboard";
 import { OnboardingRedirect } from "./components/auth/OnboardingRedirect";
@@ -29,6 +29,11 @@ import { OnboardingRedirect } from "./components/auth/OnboardingRedirect";
 import SignUpChooserPage from "./pages/SignUpChooserPage";
 import SignUpClientPage from "./pages/SignUpClientPage";
 import SignupPage from "./pages/onboarding/stylist/SignupPage";
+
+// Stylist onboarding pages
+import PersonalPage from "./pages/onboarding/stylist/PersonalPage";
+import BioPage from "./pages/onboarding/stylist/BioPage";
+import ImagesPage from "./pages/onboarding/stylist/ImagesPage";
 
 // New simplified auth contexts and routes
 import { ClientAuthProvider } from "./contexts/ClientAuthContext";
@@ -46,7 +51,7 @@ function App() {
             <ClerkProviderWithNavigate>
               <Routes>
                 {/* Public Routes */}
-                <Route path="/" element={<Index />} />
+                <Route path="/" element={<AuthLanding />} />
                 <Route path="/search" element={<Search />} />
                 <Route path="/stylists/:id" element={<StylistProfile />} />
                 <Route path="/booking-demo" element={<BookingDemo />} />
@@ -56,13 +61,14 @@ function App() {
                 <Route path="/settings" element={<Settings />} />
                 
                 {/* Authentication Routes */}
-                <Route path="/sign-in" element={<SignInChooser />} />
+                <Route path="/sign-in" element={<CombinedSignIn />} />
                 <Route path="/client/sign-in" element={<ClientSignIn />} />
+                <Route path="/stylist/sign-in" element={<StylistSignIn />} />
                 
                 {/* Signup Routes */}
                 <Route path="/signup" element={<SignUpChooserPage />} />
                 <Route path="/signup/client" element={<SignUpClientPage />} />
-                <Route path="/signup/stylist" element={<SignupPage />} />
+                <Route path="/signup/stylist" element={<PersonalPage />} />
                 <Route 
                   path="/discovery" 
                   element={
@@ -112,12 +118,18 @@ function App() {
                   path="/stylist/dashboard" 
                   element={
                     <StylistAuthProvider>
-                      <OnboardingRedirect userType="stylist">
+                      <OnboardingRedirect userType="stylist" allowIncompleteOnboarding={true}>
                         <StylistDashboard />
                       </OnboardingRedirect>
                     </StylistAuthProvider>
                   } 
                 />
+                
+                {/* Stylist Onboarding Routes */}
+                <Route path="/onboarding/stylist/personal" element={<PersonalPage />} />
+                <Route path="/onboarding/stylist/bio" element={<BioPage />} />
+                <Route path="/onboarding/stylist/images" element={<ImagesPage />} />
+                <Route path="/onboarding/stylist/signup" element={<SignupPage />} />
                 
                 {/* Redirects for old routes */}
                 <Route path="/sign-in" element={<Navigate to="/client/sign-in" replace />} />

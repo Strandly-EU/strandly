@@ -48,8 +48,7 @@ const ClientSignIn: React.FC = () => {
 
               {/* Sign In Form - Remove outer box and padding */}
               <SignIn
-                afterSignInUrl="/discovery"
-                afterSignUpUrl="/discovery"
+                fallbackRedirectUrl="/discovery"
                 appearance={{
                   elements: {
                     rootBox: "mx-auto",
@@ -94,7 +93,7 @@ const ClientSignIn: React.FC = () => {
                     Are you a stylist?{' '}
                     <button
                       onClick={() => navigate('/stylist/sign-in')}
-                      className="font-medium text-primary hover:text-primary/80 transition-colors duration-200 underline decoration-2 underline-offset-2"
+                      className="font-medium text-primary hover:text-primary/80 transition-colors duration-200 underline decoration-2 "
                     >
                       Sign in here
                     </button>

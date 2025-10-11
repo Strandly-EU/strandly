@@ -1,7 +1,7 @@
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, Upload, CheckCircle, AlertCircle } from 'lucide-react';
+import { Loader2, Upload, CheckCircle, AlertCircle, X } from 'lucide-react';
 
 const ImagesPage = () => {
   const navigate = useNavigate();
@@ -9,23 +9,74 @@ const ImagesPage = () => {
   const [portfolio, setPortfolio] = useState<File[]>([]);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState<{
-    coverImage: boolean;
-    portfolio: boolean;
+  const [previewUrls, setPreviewUrls] = useState<{
+    coverImage: string | null;
+    portfolio: string[];
   }>({
-    coverImage: false,
-    portfolio: false
+    coverImage: null,
+    portfolio: []
   });
+
 
 
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
       if (e.target.name === 'cover_image') {
-        setCoverImage(e.target.files[0]);
+        const file = e.target.files[0];
+        setCoverImage(file);
+        // Create preview URL
+        const url = URL.createObjectURL(file);
+        setPreviewUrls(prev => ({ ...prev, coverImage: url }));
       } else {
-        setPortfolio(Array.from(e.target.files));
+        const files = Array.from(e.target.files);
+        setPortfolio(files);
+        // Create preview URLs
+        const urls = files.map(file => URL.createObjectURL(file));
+        setPreviewUrls(prev => ({ ...prev, portfolio: urls }));
       }
+    }
+  };
+
+  const removeCoverImage = () => {
+    setCoverImage(null);
+    if (previewUrls.coverImage) {
+      URL.revokeObjectURL(previewUrls.coverImage);
+    }
+    setPreviewUrls(prev => ({ ...prev, coverImage: null }));
+  };
+
+  const removePortfolioImage = (index: number) => {
+    const newPortfolio = portfolio.filter((_, i) => i !== index);
+    setPortfolio(newPortfolio);
+    
+    // Revoke URL and update preview
+    if (previewUrls.portfolio[index]) {
+      URL.revokeObjectURL(previewUrls.portfolio[index]);
+    }
+    const newUrls = previewUrls.portfolio.filter((_, i) => i !== index);
+    setPreviewUrls(prev => ({ ...prev, portfolio: newUrls }));
+  };
+
+  const uploadImageToDirectus = async (file: File): Promise<string> => {
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      const response = await fetch('/api/files', {
+        method: 'POST',
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Upload failed: ${response.statusText}`);
+      }
+      
+      const result = await response.json();
+      return result.data.id;
+    } catch (error) {
+      console.error('❌ Failed to upload image to Directus:', error);
+      throw error;
     }
   };
 
@@ -40,47 +91,47 @@ const ImagesPage = () => {
       const stylistOnboardingData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
       console.log('📦 Current onboarding data before saving images:', stylistOnboardingData);
       
-      // Convert files to base64 for localStorage storage
-      const convertFileToBase64 = (file: File): Promise<string> => {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-      };
+      let coverImageId: string | null = null;
+      let portfolioIds: string[] = [];
 
-      let coverImageBase64: string | null = null;
-      let portfolioBase64: string[] = [];
-
+      // Upload cover image if selected
       if (coverImage) {
-        console.log('🔄 Converting cover image to base64...');
-        coverImageBase64 = await convertFileToBase64(coverImage);
-        setUploadProgress(prev => ({ ...prev, coverImage: true }));
+        console.log('🔄 Uploading cover image to Directus...');
+        try {
+          coverImageId = await uploadImageToDirectus(coverImage);
+          console.log('✅ Cover image uploaded:', coverImageId);
+        } catch (error) {
+          console.warn('⚠️ Failed to upload cover image, continuing without it:', error);
+        }
       }
 
+      // Upload portfolio images if selected
       if (portfolio.length > 0) {
-        console.log('🔄 Converting portfolio images to base64...');
-        portfolioBase64 = await Promise.all(portfolio.map(convertFileToBase64));
-        setUploadProgress(prev => ({ ...prev, portfolio: true }));
+        console.log('🔄 Uploading portfolio images to Directus...');
+        try {
+          portfolioIds = await Promise.all(portfolio.map(uploadImageToDirectus));
+          console.log('✅ Portfolio images uploaded:', portfolioIds);
+        } catch (error) {
+          console.warn('⚠️ Failed to upload portfolio images, continuing without them:', error);
+        }
       }
       
-      // Store images as base64 in localStorage
+      // Store image IDs in localStorage
       const updatedData = {
         ...stylistOnboardingData,
-        cover_image: coverImageBase64,
-        portfolio: portfolioBase64,
+        cover_image_id: coverImageId,
+        portfolio_ids: portfolioIds,
         cover_image_name: coverImage?.name || null,
         portfolio_names: portfolio.map(f => f.name),
         imagesReady: true
       };
       
-      console.log('💾 Saving updated data to localStorage:', { ...updatedData, cover_image: coverImageBase64 ? 'base64_data_present' : null, portfolio: portfolioBase64.length });
+      console.log('💾 Saving updated data to localStorage:', updatedData);
       localStorage.setItem('stylistOnboardingData', JSON.stringify(updatedData));
       
-      console.log('🧭 Navigating to signup page...');
-      // Navigate to signup page
-      navigate('/onboarding/stylist/signup');
+             console.log('🧭 Onboarding complete, navigating to Clerk signup...');
+             // Navigate to Clerk signup - onboarding data is ready
+             navigate('/onboarding/stylist/signup');
       
     } catch (error: any) {
       console.error('❌ Failed to save images:', error);
@@ -91,12 +142,12 @@ const ImagesPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-cream flex flex-col items-center justify-center p-2 sm:p-4 font-body text-foreground">
-      <div className="w-full max-w-md">
-        <h1 className="font-display text-3xl sm:text-4xl text-center mb-4 sm:mb-6 text-brown-700">Strandly Account Setup</h1>
-        <div className="p-4 sm:p-6 border border-brown-200 rounded-lg bg-cream-100 shadow-lg">
-          <h2 className="font-display text-2xl mb-6 text-center">Upload Your Images</h2>
-          <p className="text-center text-sm text-[#6B3F1D]/70 mb-6">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8 font-body text-foreground">
+      <div className="w-full max-w-4xl mx-auto">
+        <h1 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-center mb-6 sm:mb-8 text-foreground">Upload Your Images</h1>
+        <div className="p-4 sm:p-6 lg:p-8 border border-[#6B3F1D]/30 rounded-lg bg-background shadow-warm">
+          <h2 className="font-display text-xl sm:text-2xl lg:text-3xl mb-4 sm:mb-6 text-center text-foreground">Showcase Your Work</h2>
+          <p className="text-center text-sm sm:text-base text-foreground/70 mb-6 sm:mb-8">
             Images are optional - you can add them later in your profile
           </p>
           
@@ -107,13 +158,16 @@ const ImagesPage = () => {
             </div>
           )}
           
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label htmlFor="cover_image" className="block text-sm font-medium text-[#1a0f0a] mb-1 flex items-center gap-2">
+          <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
+            {/* Cover Image Section */}
+            <div className="space-y-4">
+              <label htmlFor="cover_image" className="flex text-sm sm:text-base font-medium text-foreground mb-2 sm:mb-3 items-center gap-2">
+                <Upload className="w-4 h-4 sm:w-5 sm:h-5" />
                 Profile Image
-                {uploadProgress.coverImage && <Loader2 className="h-4 w-4 animate-spin text-[#6B3F1D]" />}
-                {coverImage && !uploadProgress.coverImage && <CheckCircle className="h-4 w-4 text-green-600" />}
+                {isUploading && <Loader2 className="h-4 w-4 animate-spin text-[#6B3F1D]" />}
+                {coverImage && !isUploading && <CheckCircle className="h-4 w-4 text-green-600" />}
               </label>
+              
               <input 
                 id="cover_image" 
                 type="file" 
@@ -121,23 +175,39 @@ const ImagesPage = () => {
                 accept="image/*"
                 onChange={handleFileChange}
                 disabled={isUploading}
-                className="w-full p-3 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none disabled:bg-gray-200 disabled:cursor-not-allowed" 
+                className="w-full p-3 sm:p-4 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none disabled:bg-gray-200 disabled:cursor-not-allowed text-sm sm:text-base" 
               />
-              <p className="text-xs text-[#6B3F1D]/70 font-body mt-1">This will be your main profile image</p>
-              {coverImage && (
-                <p className="text-xs text-green-600 font-body mt-1 flex items-center gap-1">
-                  <CheckCircle className="h-3 w-3" />
-                  Selected: {coverImage.name}
-                </p>
+              
+              <p className="text-xs sm:text-sm text-foreground/70">This will be your main profile image</p>
+              
+              {/* Cover Image Preview */}
+              {previewUrls.coverImage && (
+                <div className="relative inline-block">
+                  <img 
+                    src={previewUrls.coverImage} 
+                    alt="Cover preview" 
+                    className="w-32 h-32 sm:w-40 sm:h-40 object-cover rounded-lg border border-[#6B3F1D]/30"
+                  />
+                  <button
+                    type="button"
+                    onClick={removeCoverImage}
+                    className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
               )}
             </div>
             
-            <div>
-              <label htmlFor="portfolio" className="block text-sm font-medium text-[#1a0f0a] mb-1 flex items-center gap-2">
+            {/* Portfolio Images Section */}
+            <div className="space-y-4">
+              <label htmlFor="portfolio" className="flex text-sm sm:text-base font-medium text-foreground mb-2 sm:mb-3 items-center gap-2">
+                <Upload className="w-4 h-4 sm:w-5 sm:h-5" />
                 Portfolio Images
-                {uploadProgress.portfolio && <Loader2 className="h-4 w-4 animate-spin text-[#6B3F1D]" />}
-                {portfolio.length > 0 && !uploadProgress.portfolio && <CheckCircle className="h-4 w-4 text-green-600" />}
+                {isUploading && <Loader2 className="h-4 w-4 animate-spin text-[#6B3F1D]" />}
+                {portfolio.length > 0 && !isUploading && <CheckCircle className="h-4 w-4 text-green-600" />}
               </label>
+              
               <input 
                 id="portfolio" 
                 type="file" 
@@ -146,29 +216,47 @@ const ImagesPage = () => {
                 multiple 
                 onChange={handleFileChange}
                 disabled={isUploading}
-                className="w-full p-3 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none disabled:bg-gray-200 disabled:cursor-not-allowed" 
+                className="w-full p-3 sm:p-4 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none disabled:bg-gray-200 disabled:cursor-not-allowed text-sm sm:text-base" 
               />
-              <p className="text-xs text-[#6B3F1D]/70 font-body mt-1">Upload multiple images to showcase your work</p>
-              {portfolio.length > 0 && (
-                <p className="text-xs text-green-600 font-body mt-1 flex items-center gap-1">
-                  <CheckCircle className="h-3 w-3" />
-                  Selected: {portfolio.length} image{portfolio.length !== 1 ? 's' : ''}
-                </p>
+              
+              <p className="text-xs sm:text-sm text-foreground/70">Upload multiple images to showcase your work</p>
+              
+              {/* Portfolio Images Preview */}
+              {previewUrls.portfolio.length > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                  {previewUrls.portfolio.map((url, index) => (
+                    <div key={index} className="relative">
+                      <img 
+                        src={url} 
+                        alt={`Portfolio preview ${index + 1}`} 
+                        className="w-full h-24 sm:h-32 object-cover rounded-lg border border-[#6B3F1D]/30"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removePortfolioImage(index)}
+                        className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
             
-            <div className="flex justify-between">
+            {/* Navigation Buttons */}
+            <div className="flex flex-col sm:flex-row justify-between gap-4 sm:gap-6 pt-6 sm:pt-8">
               <button 
                 type="button" 
                 onClick={() => navigate('/onboarding/stylist/bio')} 
-                className="p-3 bg-[#e7cfb1] border border-[#6B3F1D] text-[#6B3F1D] rounded-md hover:bg-[#e7cfb1]/80 transition-colors font-medium"
+                className="w-full sm:w-auto px-6 py-3 sm:py-4 bg-background border border-[#6B3F1D]/30 text-[#6B3F1D] rounded-lg hover:bg-[#6B3F1D]/10 transition-colors font-medium text-sm sm:text-base"
               >
                 Back
               </button>
               <button 
                 type="submit" 
                 disabled={isUploading}
-                className="p-3 bg-[#6B3F1D] text-white rounded-md hover:bg-[#6B3F1D]/90 transition-colors font-medium disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center gap-2"
+                className="w-full sm:w-auto px-6 py-3 sm:py-4 bg-[#6B3F1D] text-white rounded-lg hover:bg-[#6B3F1D]/90 transition-colors font-medium disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm sm:text-base shadow-warm"
               >
                 {isUploading ? (
                   <>

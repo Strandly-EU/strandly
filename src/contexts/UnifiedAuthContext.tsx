@@ -78,27 +78,51 @@ export const UnifiedAuthProvider: React.FC<UnifiedAuthProviderProps> = ({ childr
         });
       } else {
         // Create a basic user profile if none exists
-        const newProfile = await simpleDirectusApi.createUserProfile({
-          id: clerkUser.id,
-          email: clerkUser.primaryEmailAddress?.emailAddress || '',
-          first_name: clerkUser.firstName || '',
-          last_name: clerkUser.lastName || '',
-          phone_number: '',
-          user_type: 'client', // Default to client
-          status: 'active'
-        });
+        try {
+          const newProfile = await simpleDirectusApi.createUserProfile({
+            id: clerkUser.id,
+            email: clerkUser.primaryEmailAddress?.emailAddress || '',
+            first_name: clerkUser.firstName || '',
+            last_name: clerkUser.lastName || '',
+            phone_number: '',
+            user_type: 'client', // Default to client
+            status: 'active'
+          });
 
-        setUser({
-          id: clerkUser.id,
-          email: clerkUser.primaryEmailAddress?.emailAddress || '',
-          firstName: clerkUser.firstName || '',
-          lastName: clerkUser.lastName || '',
-          userType: 'client',
-          directusId: newProfile.id,
-          phone: '',
-          isVerified: false,
-          status: 'active'
-        });
+          setUser({
+            id: clerkUser.id,
+            email: clerkUser.primaryEmailAddress?.emailAddress || '',
+            firstName: clerkUser.firstName || '',
+            lastName: clerkUser.lastName || '',
+            userType: 'client',
+            directusId: newProfile.id,
+            phone: '',
+            isVerified: false,
+            status: 'active'
+          });
+        } catch (profileError: any) {
+          // Check if it's a 403 permission error
+          if (profileError?.response?.status === 403) {
+            console.warn('⚠️ Permission denied: API token lacks create permissions for user_profiles');
+            console.warn('⚠️ This is likely a backend configuration issue');
+            console.warn('⚠️ User can still proceed with authentication');
+          } else {
+            console.warn('⚠️ Could not create user profile in Directus:', profileError);
+          }
+          
+          // Set user data even if profile creation failed
+          setUser({
+            id: clerkUser.id,
+            email: clerkUser.primaryEmailAddress?.emailAddress || '',
+            firstName: clerkUser.firstName || '',
+            lastName: clerkUser.lastName || '',
+            userType: 'client',
+            directusId: undefined,
+            phone: '',
+            isVerified: false,
+            status: 'active'
+          });
+        }
       }
     } catch (err) {
       console.error('Error fetching unified user:', err);

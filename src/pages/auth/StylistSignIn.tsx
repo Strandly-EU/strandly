@@ -38,8 +38,7 @@ const StylistSignIn: React.FC = () => {
 
           {/* Sign In Form */}
           <SignIn
-            afterSignInUrl="/stylist/dashboard"
-            afterSignUpUrl="/onboarding/stylist/personal"
+            fallbackRedirectUrl="/stylist/dashboard"
             appearance={{
               elements: {
                 rootBox: "mx-auto",
@@ -88,7 +87,7 @@ const StylistSignIn: React.FC = () => {
                 Looking for a stylist?{" "}
                 <button
                   onClick={() => navigate("/client/sign-in")}
-                  className="font-medium text-primary hover:text-primary/80 transition-colors duration-200 underline decoration-2 underline-offset-2"
+                  className="font-medium text-primary hover:text-primary/80 transition-colors duration-200 underline decoration-2 "
                 >
                   Sign in here
                 </button>

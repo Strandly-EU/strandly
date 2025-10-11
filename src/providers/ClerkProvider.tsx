@@ -5,8 +5,6 @@ import { ReactNode } from 'react';
 
 const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY || 'pk_test_bmF0aW9uYWwtc2VydmFsLTU4LmNsZXJrLmFjY291bnRzLmRldiQ';
 
-console.log('🔑 Clerk publishable key loaded:', PUBLISHABLE_KEY ? 'Yes' : 'No');
-console.log('🔑 Clerk publishable key value:', PUBLISHABLE_KEY ? `${PUBLISHABLE_KEY.substring(0, 20)}...` : 'Missing');
 
 const WARM_BEIGE = '#e7cfb1';
 
@@ -32,7 +30,7 @@ const strandlyTheme: Appearance = {
     fontFamilyButtons: "'Open Sans', sans-serif",
     
     // Spacing and Sizing - Better spacing
-    borderRadius: '0.75rem',
+    borderRadius: '0.5rem',
     spacingUnit: '0.5rem',
   },
   elements: {
@@ -40,9 +38,9 @@ const strandlyTheme: Appearance = {
     formButtonPrimary: {
       backgroundColor: '#6B3F1D',
       color: WARM_BEIGE,
-      borderRadius: '0.75rem',
+      borderRadius: '0.5rem',
       fontWeight: '600',
-      padding: '0.75rem 1.25rem', // Reduced padding
+      padding: '0.5rem 1.05rem', // Reduced padding
       fontSize: '1.1rem',
       transition: 'all 0.3s ease-in-out',
       boxShadow: '0 2px 8px rgba(107, 63, 29, 0.2)',
@@ -67,9 +65,9 @@ const strandlyTheme: Appearance = {
     formFieldInput: {
       backgroundColor: WARM_BEIGE,
       border: '5px solid rgba(107, 63, 29, 0.9)',
-      borderRadius: '0.75rem',
+      borderRadius: '0.5rem',
       color: '#1a0f0a',
-      padding: '0.75rem 1rem', // Reduced padding
+      padding: '0.5rem 1.05rem', // Reduced padding
       fontSize: '1rem',
       fontWeight: '400',
       transition: 'all 0.3s ease-in-out',
@@ -95,14 +93,14 @@ const strandlyTheme: Appearance = {
       display: 'block',
       letterSpacing: '0.025em',
     },
-    
+
     // Social Buttons
     socialButtonsBlockButton: {
       backgroundColor: WARM_BEIGE,
       border: '2px solid rgba(107, 63, 29, 0.5)',
-      borderRadius: '0.75rem',
+      borderRadius: '0.5rem',
       color: '#1a0f0a',
-      padding: '0.75rem 1rem', // Reduced padding
+      padding: '0.5rem 1.05rem', // Reduced padding
       fontSize: '1rem',
       fontWeight: '500',
       transition: 'all 0.3s ease-in-out',
@@ -120,8 +118,8 @@ const strandlyTheme: Appearance = {
       fontFamily: "'Prata', serif",
       color: '#1a0f0a',
       fontWeight: '500',
-      fontSize: '2.5rem',
-      marginTop: '1rem',
+      fontSize: '2rem',
+      marginTop: '2rem',
       marginBottom: '0.01rem',
       letterSpacing: '-0.025em',
       lineHeight: '0.9',
@@ -130,8 +128,8 @@ const strandlyTheme: Appearance = {
       fontFamily: "'Open Sans', sans-serif",
       color: 'rgba(26, 15, 10, 0.7)',
       fontWeight: '400',
-      fontSize: '1.05rem',
-      lineHeight: '1.5',
+      fontSize: '0.95rem',
+      lineHeight: '1.55',
       marginBottom: '1rem',
     },
     
@@ -139,7 +137,7 @@ const strandlyTheme: Appearance = {
     footerActionText: {
       color: 'rgba(26, 15, 10, 0.7)',
       fontSize: '0.95rem',
-      lineHeight: '1.6',
+      lineHeight: '1.05',
     },
     footerActionLink: {
       color: '#6B3F1D',
@@ -156,14 +154,14 @@ const strandlyTheme: Appearance = {
     dividerLine: {
       backgroundColor: 'rgba(107, 63, 29, 0.4)',
       height: '1px',
-      margin: '2rem 0',
+      margin: '1rem 0',
     },
     dividerText: {
       color: 'rgba(26, 15, 10, 0.7)',
       fontSize: '0.9rem',
       backgroundColor: '#e7cfb1',
       padding: '0 0.01rem',
-      fontWeight: '500',
+      fontWeight: '500',  lineHeight: '1.05',  marginBottom: '0.01rem',
     },
     
     // Identity Preview
@@ -171,11 +169,15 @@ const strandlyTheme: Appearance = {
       color: '#1a0f0a',
       fontWeight: '500',
       fontSize: '1rem',
+      lineHeight: '1.05',
+      marginBottom: '0.01rem',
     },
     identityPreviewEditButton: {
       color: '#6B3F1D',
       fontWeight: '600',
       fontSize: '0.9rem',
+      lineHeight: '1.05',
+      marginBottom: '0.01rem',
       transition: 'all 0.2s ease-in-out',
       '&:hover': {
         color: '#5a3518',
@@ -187,7 +189,9 @@ const strandlyTheme: Appearance = {
       color: '#dc2626',
       fontSize: '0.9rem',
       fontWeight: '500',
-      marginTop: '0.5rem',
+      marginTop: '0.01rem',
+      lineHeight: '1.05',
+      marginBottom: '0.01rem',
       display: 'block',
     },
     
@@ -200,6 +204,7 @@ const strandlyTheme: Appearance = {
     form: {
       display: 'flex',
       flexDirection: 'column',
+      margin: '1.25rem',
       gap: '1.25rem', // Reduced gap a bit
     },
     
@@ -213,14 +218,14 @@ const strandlyTheme: Appearance = {
       display: 'flex',
       flexDirection: 'column',
       border: '5px solid rgba(107, 63, 29, 0.9)',
-      borderRadius: '0.75rem',
+      borderRadius: '0.5rem',
       padding: '0.25rem', // Reduced padding
       gap: '0.05rem', // Reduced gap a bit
       marginTop: '1.25rem', // Reduced margin
     },
   },
   layout: {
-    socialButtonsPlacement: 'top',
+    socialButtonsPlacement: 'bottom',
     socialButtonsVariant: 'blockButton',
     showOptionalFields: true,
   },
@@ -233,16 +238,8 @@ interface ClerkProviderWithNavigateProps {
 export const ClerkProviderWithNavigate = ({ children }: ClerkProviderWithNavigateProps) => {
   const navigate = useNavigate();
 
-  console.log('🔧 ClerkProvider configuration:', {
-    publishableKey: PUBLISHABLE_KEY ? 'Set' : 'Missing',
-    signInUrl: '/client/sign-in',
-    signUpUrl: '/signup',
-    signUpFallbackRedirectUrl: '/onboarding/stylist/personal',
-    signInFallbackRedirectUrl: '/stylist/dashboard'
-  });
 
   const handleNavigation = (to: string, replace = false) => {
-    console.log(`🧭 Clerk ${replace ? 'routerReplace' : 'routerPush'}:`, to);
     // Handle Clerk's internal routes
     if (to.startsWith('/sign-in/factor-one')) {
       navigate('/client/sign-in', { replace: true });

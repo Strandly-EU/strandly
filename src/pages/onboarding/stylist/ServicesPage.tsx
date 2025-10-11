@@ -166,7 +166,7 @@ const ServicesPage = () => {
     const savedData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
     localStorage.setItem('stylistOnboardingData', JSON.stringify({ ...savedData, services }));
     
-    navigate('/onboarding/stylist/bio');
+    navigate('/onboarding/stylist/specialties');
   };
 
   const formatDuration = (minutes: number | null) => {

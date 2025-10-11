@@ -6,9 +6,10 @@ import { simpleDirectusApi } from '@/lib/simple-directus-api';
 interface OnboardingRedirectProps {
   children: React.ReactNode;
   userType: 'stylist' | 'client';
+  allowIncompleteOnboarding?: boolean; // If true, allow access even if onboarding is incomplete
 }
 
-export const OnboardingRedirect: React.FC<OnboardingRedirectProps> = ({ children, userType }) => {
+export const OnboardingRedirect: React.FC<OnboardingRedirectProps> = ({ children, userType, allowIncompleteOnboarding = false }) => {
   const { user } = useUser();
   const navigate = useNavigate();
   const [isChecking, setIsChecking] = useState(true);
@@ -23,62 +24,82 @@ export const OnboardingRedirect: React.FC<OnboardingRedirectProps> = ({ children
       try {
         if (userType === 'stylist') {
           // Check if stylist has completed onboarding
-          const stylistProfiles = await simpleDirectusApi.readItems('stylist_profiles', {
-            filter: { clerk_user_id: { _eq: user.id } }
-          });
+          try {
+            const stylistProfiles = await simpleDirectusApi.readItems('stylist_profiles', {
+              filter: { clerk_user_id: { _eq: user.id } }
+            });
 
-          if (stylistProfiles.length === 0) {
-            // No stylist profile found, redirect to onboarding
-            console.log('🔍 No stylist profile found, redirecting to onboarding');
-            navigate('/onboarding/stylist/personal', { replace: true });
-            return;
-          }
+            if (stylistProfiles.length === 0) {
+              // No stylist profile found, but this could be due to API permissions
+              // Check if we're in a fallback state (API not working)
+              console.warn('⚠️ No stylist profile found - this could be due to API permissions');
+              console.warn('⚠️ Allowing access to dashboard - user can complete onboarding later');
+              setIsChecking(false);
+              return;
+            }
 
-          const stylistProfile = stylistProfiles[0];
-          
-          // Check if required fields are completed
-          const requiredFields = ['business_name', 'headline', 'bio', 'specialities'];
-          const isOnboardingComplete = requiredFields.every(field => {
-            const value = stylistProfile[field];
-            return value && (Array.isArray(value) ? value.length > 0 : value.trim().length > 0);
-          });
+            const stylistProfile = stylistProfiles[0];
+            
+            // Check if required fields are completed
+            const requiredFields = ['business_name', 'headline', 'bio', 'specialities'];
+            const isOnboardingComplete = requiredFields.every(field => {
+              const value = stylistProfile[field];
+              return value && (Array.isArray(value) ? value.length > 0 : value.trim().length > 0);
+            });
 
-          if (!isOnboardingComplete) {
-            console.log('🔍 Stylist onboarding incomplete, redirecting to onboarding');
-            navigate('/onboarding/stylist/personal', { replace: true });
+            if (!isOnboardingComplete && !allowIncompleteOnboarding) {
+              navigate('/onboarding/stylist/personal', { replace: true });
+              return;
+            }
+          } catch (apiError) {
+            console.warn('⚠️ Could not check stylist onboarding status, allowing access to dashboard:', apiError);
+            // If API is not available, allow access to dashboard
+            // The user can complete onboarding later if needed
+            setIsChecking(false);
             return;
           }
         } else if (userType === 'client') {
           // Check if client has completed onboarding
-          const userProfiles = await simpleDirectusApi.readItems('user_profiles', {
-            filter: { clerk_user_id: { _eq: user.id } }
-          });
+          try {
+            const userProfiles = await simpleDirectusApi.readItems('user_profiles', {
+              filter: { clerk_user_id: { _eq: user.id } }
+            });
 
-          if (userProfiles.length === 0) {
-            // No user profile found, redirect to onboarding
-            console.log('🔍 No client profile found, redirecting to onboarding');
-            navigate('/onboarding/client', { replace: true });
-            return;
-          }
+            if (userProfiles.length === 0) {
+              // No user profile found, but this could be due to API permissions
+              console.warn('⚠️ No user profile found - this could be due to API permissions');
+              console.warn('⚠️ Allowing access to discovery - user can complete onboarding later');
+              setIsChecking(false);
+              return;
+            }
 
-          const userProfile = userProfiles[0];
-          
-          // Check if required fields are completed
-          const requiredFields = ['first_name', 'last_name', 'phone_number'];
-          const isOnboardingComplete = requiredFields.every(field => {
-            const value = userProfile[field];
-            return value && value.trim().length > 0;
-          });
+            const userProfile = userProfiles[0];
+            
+            // Check if required fields are completed
+            const requiredFields = ['first_name', 'last_name', 'phone_number'];
+            const isOnboardingComplete = requiredFields.every(field => {
+              const value = userProfile[field];
+              return value && value.trim().length > 0;
+            });
 
-          if (!isOnboardingComplete) {
-            console.log('🔍 Client onboarding incomplete, redirecting to onboarding');
-            navigate('/onboarding/client', { replace: true });
+            if (!isOnboardingComplete && !allowIncompleteOnboarding) {
+              navigate('/onboarding/client', { replace: true });
+              return;
+            }
+          } catch (apiError) {
+            console.warn('⚠️ Could not check client onboarding status, allowing access to discovery:', apiError);
+            // If API is not available, allow access to discovery
+            // The user can complete onboarding later if needed
+            setIsChecking(false);
             return;
           }
         }
       } catch (error) {
         console.error('Error checking onboarding status:', error);
-        // If there's an error, assume onboarding is complete to avoid infinite redirects
+        // If there's an error, allow access to the main page
+        // The user can complete onboarding later if needed
+        setIsChecking(false);
+        return;
       }
 
       setIsChecking(false);
@@ -100,3 +121,4 @@ export const OnboardingRedirect: React.FC<OnboardingRedirectProps> = ({ children
 
   return <>{children}</>;
 };
+

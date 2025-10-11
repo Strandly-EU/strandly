@@ -37,6 +37,7 @@ export const ClientAuthProvider: React.FC<ClientAuthProviderProps> = ({ children
   const [user, setUser] = useState<ClientUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isFetching, setIsFetching] = useState(false);
 
   const fetchClientUser = async () => {
     if (!clerkUser) {
@@ -45,7 +46,13 @@ export const ClientAuthProvider: React.FC<ClientAuthProviderProps> = ({ children
       return;
     }
 
+    // Prevent concurrent calls
+    if (isFetching) {
+      return;
+    }
+
     try {
+      setIsFetching(true);
       setIsLoading(true);
       setError(null);
 
@@ -75,6 +82,7 @@ export const ClientAuthProvider: React.FC<ClientAuthProviderProps> = ({ children
       setUser(null);
     } finally {
       setIsLoading(false);
+      setIsFetching(false);
     }
   };
 

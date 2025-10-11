@@ -8,6 +8,9 @@ const SignUpClientPage = () => {
         routing="path"
         signInUrl="/client/sign-in"
         redirectUrl="/onboarding/client"
+        unsafeMetadata={{
+          userType: 'client'
+        }}
         appearance={{
           elements: {
             rootBox: "w-full max-w-md",

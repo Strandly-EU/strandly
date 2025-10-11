@@ -14,7 +14,6 @@ export const ClerkUserMetadataUpdater = ({ children }: { children: React.ReactNo
       const currentUserType = user.unsafeMetadata?.userType || user.publicMetadata?.userType;
       
       if (currentUserType) {
-        console.log(`✅ User type already set to: ${currentUserType}`);
         return;
       }
 
@@ -62,7 +61,6 @@ export const ClerkUserMetadataUpdater = ({ children }: { children: React.ReactNo
       // Update user type if we determined it
       if (userType) {
         try {
-          console.log('🔧 [ClerkUserMetadataUpdater] Setting userType', { userType, path: location.pathname });
           // Update unsafe metadata first
           await user.update({
             unsafeMetadata: {
@@ -78,12 +76,9 @@ export const ClerkUserMetadataUpdater = ({ children }: { children: React.ReactNo
             //   userType: userType
             // }
           });
-          console.log('✅ [ClerkUserMetadataUpdater] userType set successfully in both metadata');
         } catch (error) {
-          console.error('❌ Error setting user type:', error);
+          console.error('Error setting user type:', error);
         }
-      } else {
-        console.log('⚠️ [ClerkUserMetadataUpdater] Could not determine user type');
       }
     };
 

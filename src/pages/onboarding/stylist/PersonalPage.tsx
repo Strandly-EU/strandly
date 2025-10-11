@@ -22,18 +22,18 @@ const PersonalPage = () => {
   const [phone, setPhone] = useState<E164Number | undefined>();
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
 
+
   useEffect(() => {
-    console.log('🔍 PersonalPage loaded - checking localStorage data');
     // Load existing data if available
     const savedData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
-    console.log('📦 Saved onboarding data:', savedData);
+    
+    console.log('🔍 PersonalPage: Checking localStorage data:', savedData);
     
     if (savedData.account_type) {
       setAccountType(savedData.account_type);
     }
     
     if (savedData.first_name) {
-      console.log('✅ Loading existing data into form');
       setFormData(prev => ({
         ...prev,
         first_name: savedData.first_name || '',

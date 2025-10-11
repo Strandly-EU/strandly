@@ -161,7 +161,7 @@ const SignInChooser: React.FC = () => {
                 New to Strandly?{' '}
                 <button
                   onClick={() => navigate('/signup')}
-                  className="font-medium text-primary hover:text-primary/80 transition-colors duration-200 underline decoration-2 underline-offset-2"
+                  className="font-medium text-primary hover:text-primary/80 transition-colors duration-200 underline decoration-2 "
                 >
                   Create an account
                 </button>
