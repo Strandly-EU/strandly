@@ -1,4 +1,4 @@
-import { createDirectus, rest, createItem, readItems, updateItem, deleteItem, staticToken } from '@directus/sdk';
+import { createDirectus, rest, createItem, updateItem, staticToken } from '@directus/sdk';
 import { SyncStatusMonitor } from './sync-status-monitor';
 import { unifiedDirectusApi } from './unified-directus-api';
 
@@ -172,7 +172,7 @@ export class UnifiedSyncService {
    * Create stylist profile
    */
   static async createStylistProfile(userId: string, clerkUser: any): Promise<void> {
-    const { profile, error } = await unifiedDirectusApi.createStylistProfile(userId, {
+    const { error } = await unifiedDirectusApi.createStylistProfile(userId, {
       first_name: clerkUser.firstName,
       last_name: clerkUser.lastName,
       email: clerkUser.emailAddresses[0]?.emailAddress,

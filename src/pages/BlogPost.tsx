@@ -6,10 +6,9 @@ import DOMPurify from 'dompurify';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Calendar, Clock, User, ArrowLeft, Share2, BookOpen } from 'lucide-react';
+import { Calendar, Clock, Share2, BookOpen } from 'lucide-react';
 import BackButton from '@/components/BackButton';
 
 interface Post {
@@ -133,13 +132,13 @@ const BlogPost: React.FC = () => {
             titles: 'Weekly Streak: Maintained a 7-day activity streak',
             slugs: 'weekly-streak-maintained-7-day-activity-streak',
             content: '<h2>Introduction</h2><p>This is a sample blog post about maintaining a weekly streak. In this article, we\'ll explore the benefits of consistency and how it can help you achieve your goals.</p><h3>Key Benefits</h3><ul><li>Improved consistency</li><li>Better habit formation</li><li>Increased motivation</li></ul><h2>Getting Started</h2><p>Starting a weekly streak requires commitment and planning. Here are some tips to help you get started:</p><ol><li>Set clear, achievable goals</li><li>Track your progress daily</li><li>Celebrate small wins</li><li>Stay accountable to someone</li></ol><h2>Conclusion</h2><p>Remember, consistency is key to success in any endeavor. Start small and build momentum over time.</p>',
-            featured_image: null,
+            featured_image: '',
             author: { id: '1', first_name: 'John', last_name: 'Doe' },
             category: { id: '1', name: 'Lifestyle' },
             date_created: '2024-01-15T10:00:00Z',
             meta_title: 'Weekly Streak: Maintained a 7-day activity streak',
             meta_description: 'Learn how to maintain a consistent weekly streak and build better habits.',
-            og_image: null
+            og_image: ''
           };
           setPost(fallbackPost);
         } else {

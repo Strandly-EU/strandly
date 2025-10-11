@@ -4,15 +4,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Separator } from '@/components/ui/separator';
 import { 
   Search, 
   Filter, 
-  Calendar, 
-  Clock, 
-  User, 
+  Clock,
   BookOpen, 
   TrendingUp,
   ArrowRight,
@@ -128,11 +124,8 @@ const BlogPage: React.FC = () => {
         console.groupCollapsed('%cBlog data fetch failed', 'color:#b45309');
         console.error('Reason:', err?.message || err);
         if (err && typeof err === 'object') {
-          // @ts-expect-error structured from DirectusFetchError
           if (err.endpoint || err.url || err.status) {
-            // @ts-expect-error
             console.table([{ endpoint: err.endpoint, url: err.url, status: err.status }]);
-            // @ts-expect-error
             if (err.details) console.debug('Details:', err.details);
           }
         }
@@ -383,7 +376,7 @@ const BlogPage: React.FC = () => {
                     <Button
                       key={category}
                       variant={selectedCategory === category ? "default" : "outline"}
-                      onClick={() => setSelectedCategory(category)}
+                      onClick={() => setSelectedCategory(category || '')}
                       className={`capitalize ${
                         selectedCategory === category 
                           ? "bg-[#6B3F1D] text-white hover:bg-[#8B4513]" 
@@ -487,7 +480,7 @@ const BlogPage: React.FC = () => {
                       // Fallback to original URL if Directus transformation fails
                       const target = e.target as HTMLImageElement;
                       if (target.src !== post.featured_image) {
-                        target.src = post.featured_image;
+                        target.src = post.featured_image || '';
                       }
                     }}
                   />

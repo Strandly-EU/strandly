@@ -1,5 +1,4 @@
 import { simpleDirectusApi } from './simple-directus-api';
-import { createDirectus, rest, createItem, readItems, updateItem, deleteItem, staticToken } from '@directus/sdk';
 
 // Directus configuration
 const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || '/api';
@@ -14,9 +13,9 @@ if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
 }
 
 // Initialize Directus client with auth token
-const directus = createDirectus(DIRECTUS_URL)
-  .with(rest())
-  .with(staticToken(DIRECTUS_TOKEN));
+// const directus = createDirectus(DIRECTUS_URL)
+//   .with(rest())
+//   .with(staticToken(DIRECTUS_TOKEN));
 
 // Helper function to make API calls
 async function directusRequest(endpoint: string, options: RequestInit = {}) {

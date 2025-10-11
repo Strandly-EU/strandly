@@ -82,6 +82,7 @@ const AuthCallback = () => {
         last_name: userInfo.lastName,
         user_type: userType,
         status: 'active',
+        phone_number: '',
       });
 
       if (!userProfile) {
