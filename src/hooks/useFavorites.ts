@@ -43,7 +43,7 @@ export function useFavorites() {
       
       // Get user profile with favorite_stylists
       const profiles = await simpleDirectusApi.readItems('user_profiles', {
-        filter: { id: { _eq: user.id } }
+        filter: { clerk_user_id: { _eq: user.id } }
       });
 
       if (profiles && profiles.length > 0) {
@@ -92,7 +92,7 @@ export function useFavorites() {
     try {
       // Get current user profile
       const profiles = await simpleDirectusApi.readItems('user_profiles', {
-        filter: { id: { _eq: user.id } },
+        filter: { clerk_user_id: { _eq: user.id } },
       });
 
       if (profiles && profiles.length > 0) {
@@ -138,7 +138,7 @@ export function useFavorites() {
     try {
       // Get current user profile
       const profiles = await simpleDirectusApi.readItems('user_profiles', {
-        filter: { id: { _eq: user.id } },
+        filter: { clerk_user_id: { _eq: user.id } },
       });
 
       if (profiles && profiles.length > 0) {

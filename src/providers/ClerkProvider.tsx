@@ -61,8 +61,6 @@ const strandlyTheme: Appearance = {
       backgroundColor: WARM_BEIGE,
       boxShadow: 'none',
       border: 'none',
-      borderRadius: '0.75rem',
-      padding: '1.25rem', // Reduced padding
     },
     
     // Input Fields - Warm background with visible borders
@@ -84,7 +82,6 @@ const strandlyTheme: Appearance = {
       },
       '&::placeholder': {
         color: 'rgba(107, 63, 29, 0.6)',
-        
         fontWeight: '400',
       },
     },
@@ -143,13 +140,11 @@ const strandlyTheme: Appearance = {
       color: 'rgba(26, 15, 10, 0.7)',
       fontSize: '0.95rem',
       lineHeight: '1.6',
-      marginTop: '1.5rem',
     },
     footerActionLink: {
       color: '#6B3F1D',
       fontWeight: '600',
-      textDecoration: 'underline',
-      textUnderlineOffset: '3px',
+      textUnderlineOffset: '1px',
       transition: 'all 0.2s ease-in-out',
       '&:hover': {
         color: '#5a3518',
@@ -167,7 +162,7 @@ const strandlyTheme: Appearance = {
       color: 'rgba(26, 15, 10, 0.7)',
       fontSize: '0.9rem',
       backgroundColor: '#e7cfb1',
-      padding: '0 1rem',
+      padding: '0 0.01rem',
       fontWeight: '500',
     },
     
@@ -219,8 +214,8 @@ const strandlyTheme: Appearance = {
       flexDirection: 'column',
       border: '5px solid rgba(107, 63, 29, 0.9)',
       borderRadius: '0.75rem',
-      padding: '1.25rem', // Reduced padding
-      gap: '0.75rem', // Reduced gap a bit
+      padding: '0.25rem', // Reduced padding
+      gap: '0.05rem', // Reduced gap a bit
       marginTop: '1.25rem', // Reduced margin
     },
   },
