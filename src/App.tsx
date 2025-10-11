@@ -23,6 +23,7 @@ import StylistSignIn from "./pages/auth/StylistSignIn";
 import SignInChooser from "./pages/auth/SignInChooser";
 import ClientDashboard from "./pages/client/ClientDashboard";
 import StylistDashboard from "./pages/dashboard/StylistDashboard";
+import { OnboardingRedirect } from "./components/auth/OnboardingRedirect";
 
 // Signup pages
 import SignUpChooserPage from "./pages/SignUpChooserPage";
@@ -77,7 +78,9 @@ function App() {
                   element={
                     <ClientAuthProvider>
                       <ClientRoute>
-                        <ClientDashboard />
+                        <OnboardingRedirect userType="client">
+                          <ClientDashboard />
+                        </OnboardingRedirect>
                       </ClientRoute>
                     </ClientAuthProvider>
                   } 
@@ -109,7 +112,9 @@ function App() {
                   path="/stylist/dashboard" 
                   element={
                     <StylistAuthProvider>
-                      <StylistDashboard />
+                      <OnboardingRedirect userType="stylist">
+                        <StylistDashboard />
+                      </OnboardingRedirect>
                     </StylistAuthProvider>
                   } 
                 />

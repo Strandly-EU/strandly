@@ -34,7 +34,7 @@ const SignupPage = () => {
           
           <div className="clerk-signup-wrapper">
             <SignUp 
-              afterSignUpUrl="/stylist/dashboard"
+              afterSignUpUrl="/onboarding/stylist/personal"
               appearance={{
                 variables: {
                   colorPrimary: '#6B3F1D',

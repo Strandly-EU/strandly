@@ -4,9 +4,9 @@ const SignUpClientPage = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4 sm:p-8">
       <SignUp 
-        path="/sign-up/client"
+        path="/signup/client"
         routing="path"
-        signInUrl="/sign-in"
+        signInUrl="/client/sign-in"
         redirectUrl="/onboarding/client"
         appearance={{
           elements: {
