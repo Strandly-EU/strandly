@@ -8,7 +8,6 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import directus, { readItems, updateItem } from "@/lib/directus-client";
 import { toast } from "sonner";
 import { 
   User, 
@@ -23,6 +22,7 @@ export default function Settings() {
   const { user } = useUser();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("profile");
+  const [isLoading, _setIsLoading] = useState(false);
 
   // Fetch user profile data from Directus
   const { data: profileData, isLoading: profileLoading } = useQuery({
@@ -51,17 +51,17 @@ export default function Settings() {
 
   // Update form data when profile data loads
   useEffect(() => {
-    if (profileData) {
+    if (profileData && typeof profileData === 'object') {
       setFormData({
-        firstName: profileData.first_name || user?.firstName || "",
-        lastName: profileData.last_name || user?.lastName || "",
-        email: profileData.email || user?.primaryEmailAddress?.emailAddress || "",
-        phone: profileData.phone || "",
-        bio: profileData.bio || "",
-        location: profileData.location || "",
-        website: profileData.website || "",
-        instagram: profileData.instagram || "",
-        twitter: profileData.twitter || ""
+        firstName: (profileData as any).first_name || user?.firstName || "",
+        lastName: (profileData as any).last_name || user?.lastName || "",
+        email: (profileData as any).email || user?.primaryEmailAddress?.emailAddress || "",
+        phone: (profileData as any).phone || "",
+        bio: (profileData as any).bio || "",
+        location: (profileData as any).location || "",
+        website: (profileData as any).website || "",
+        instagram: (profileData as any).instagram || "",
+        twitter: (profileData as any).twitter || ""
       });
     }
   }, [profileData, user]);
@@ -88,7 +88,7 @@ export default function Settings() {
   // Mutation for updating profile
   const updateProfileMutation = useMutation({
     mutationFn: async (data: any) => {
-      if (!user?.id || !profileData?.id) {
+      if (!user?.id) {
         throw new Error('User not found');
       }
       

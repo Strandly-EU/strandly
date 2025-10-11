@@ -29,7 +29,7 @@ const SSOCallback = () => {
           console.log('🔍 SSO Callback Debug Info:');
           console.log('  - User:', user);
           console.log('  - Public Metadata:', user.publicMetadata);
-          console.log('  - Private Metadata:', user.privateMetadata);
+          console.log('  - Private Metadata:', (user as any).privateMetadata);
           console.log('  - Unsafe Metadata:', user.unsafeMetadata);
           
           // Get user type from Clerk metadata

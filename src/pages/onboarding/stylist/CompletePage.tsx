@@ -88,7 +88,7 @@ const CompletePage = () => {
               first_name: stylistOnboardingData.first_name || user.firstName || '',
               last_name: stylistOnboardingData.last_name || user.lastName || '',
               phone_number: stylistOnboardingData.phone_number || '',
-              avatar: stylistOnboardingData.avatar instanceof File ? stylistOnboardingData.avatar : null,
+              avatar: stylistOnboardingData.avatar && typeof stylistOnboardingData.avatar === 'object' && 'name' in stylistOnboardingData.avatar ? stylistOnboardingData.avatar : null,
               location: stylistOnboardingData.location || '',
               location_details: stylistOnboardingData.location_details || null,
               experience: stylistOnboardingData.experience || '',
@@ -212,15 +212,15 @@ const CompletePage = () => {
                           first_name: stylistOnboardingData.first_name || user?.firstName || '',
                           last_name: stylistOnboardingData.last_name || user?.lastName || '',
                           phone_number: stylistOnboardingData.phone_number || '',
-                          avatar: stylistOnboardingData.avatar instanceof File ? stylistOnboardingData.avatar : null,
+                          avatar: stylistOnboardingData.avatar && typeof stylistOnboardingData.avatar === 'object' && 'name' in stylistOnboardingData.avatar ? stylistOnboardingData.avatar : null,
                           location: stylistOnboardingData.location || '',
                           location_details: stylistOnboardingData.location_details || null,
                           experience: stylistOnboardingData.experience || '',
                           head_line: stylistOnboardingData.head_line || '',
                           specialties: stylistOnboardingData.specialties || [],
                           bio: stylistOnboardingData.bio || '',
-                          cover_image: stylistOnboardingData.cover_image instanceof File ? stylistOnboardingData.cover_image : null,
-                          portfolio: Array.isArray(stylistOnboardingData.portfolio) ? stylistOnboardingData.portfolio.filter(item => item instanceof File) : [],
+                          cover_image: stylistOnboardingData.cover_image && typeof stylistOnboardingData.cover_image === 'object' && 'name' in stylistOnboardingData.cover_image ? stylistOnboardingData.cover_image : null,
+                          portfolio: Array.isArray(stylistOnboardingData.portfolio) ? stylistOnboardingData.portfolio.filter(item => item && typeof item === 'object' && 'name' in item) as unknown as File[] : [],
                           user_type: 'stylist' as const
                         };
                         

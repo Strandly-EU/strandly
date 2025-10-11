@@ -103,7 +103,7 @@ export const useClientProfile = () => {
 export const useUpdateClientProfile = () => {
   const queryClient = useQueryClient();
   const { user } = useUnifiedAuth();
-  const { toast } = useToastSimple();
+  const { showSuccess, showError } = useToastSimple();
   
   return useMutation({
     mutationFn: async (profileData: Partial<ProfileData>) => {
@@ -173,7 +173,7 @@ export const useStylistProfile = () => {
 export const useUpdateStylistProfile = () => {
   const queryClient = useQueryClient();
   const { user } = useUnifiedAuth();
-  const { toast } = useToastSimple();
+  const { showSuccess, showError } = useToastSimple();
   
   return useMutation({
     mutationFn: async (stylistData: Partial<StylistData>) => {
@@ -239,7 +239,7 @@ export const useStylistServices = () => {
 export const useCreateService = () => {
   const queryClient = useQueryClient();
   const { user } = useUnifiedAuth();
-  const { toast } = useToastSimple();
+  const { showSuccess, showError } = useToastSimple();
   
   return useMutation({
     mutationFn: async (serviceData: Omit<ServiceData, 'id' | 'stylist_id' | 'date_created' | 'date_updated'>) => {
@@ -272,7 +272,7 @@ export const useCreateService = () => {
 export const useUpdateService = () => {
   const queryClient = useQueryClient();
   const { user } = useUnifiedAuth();
-  const { toast } = useToastSimple();
+  const { showSuccess, showError } = useToastSimple();
   
   return useMutation({
     mutationFn: async ({ id, ...serviceData }: Partial<ServiceData> & { id: number }) => {
@@ -299,7 +299,7 @@ export const useUpdateService = () => {
 export const useDeleteService = () => {
   const queryClient = useQueryClient();
   const { user } = useUnifiedAuth();
-  const { toast } = useToastSimple();
+  const { showSuccess, showError } = useToastSimple();
   
   return useMutation({
     mutationFn: async (serviceId: number) => {
@@ -348,7 +348,7 @@ export const useBusinessHours = () => {
 export const useUpdateBusinessHours = () => {
   const queryClient = useQueryClient();
   const { user } = useUnifiedAuth();
-  const { toast } = useToastSimple();
+  const { showSuccess, showError } = useToastSimple();
   
   return useMutation({
     mutationFn: async (hoursData: BusinessHoursData[]) => {
@@ -425,7 +425,7 @@ export const usePortfolio = () => {
 export const useUploadPortfolioImage = () => {
   const queryClient = useQueryClient();
   const { user } = useUnifiedAuth();
-  const { toast } = useToastSimple();
+  const { showSuccess, showError } = useToastSimple();
   
   return useMutation({
     mutationFn: async ({ imageUrl, caption }: { imageUrl: string; caption?: string }) => {
@@ -460,7 +460,7 @@ export const useUploadPortfolioImage = () => {
 export const useDeletePortfolioImage = () => {
   const queryClient = useQueryClient();
   const { user } = useUnifiedAuth();
-  const { toast } = useToastSimple();
+  const { showSuccess, showError } = useToastSimple();
   
   return useMutation({
     mutationFn: async (imageId: number) => {

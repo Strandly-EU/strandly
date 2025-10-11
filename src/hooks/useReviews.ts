@@ -22,7 +22,7 @@ export function useReviews(stylistId: number) {
     },
     enabled: !!stylistId,
     staleTime: 5 * 60 * 1000, // 5 minutes
-    cacheTime: 10 * 60 * 1000, // 10 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
     retry: 3,
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
   });
@@ -73,23 +73,23 @@ export function useReviews(stylistId: number) {
   };
 
   // Calculate stats
-  const averageRating = reviews.length > 0 
-    ? (reviews.reduce((sum, review) => sum + (review.rating || 0), 0) / reviews.length).toFixed(1)
+  const averageRating = Array.isArray(reviews) && reviews.length > 0
+    ? (reviews.reduce((sum: number, review: any) => sum + (review.rating || 0), 0) / reviews.length).toFixed(1)
     : '0.0';
 
   const stats = {
-    total: reviews.length,
+    total: Array.isArray(reviews) ? reviews.length : 0,
     averageRating: parseFloat(averageRating),
-    pending: reviews.filter(r => r.status === 'pending').length,
-    published: reviews.filter(r => r.status === 'published').length,
-    flagged: reviews.filter(r => r.status === 'flagged').length,
-    replied: reviews.filter(r => r.stylist_response).length,
+    pending: Array.isArray(reviews) ? reviews.filter((r: any) => r.status === 'pending').length : 0,
+    published: Array.isArray(reviews) ? reviews.filter((r: any) => r.status === 'published').length : 0,
+    flagged: Array.isArray(reviews) ? reviews.filter((r: any) => r.status === 'flagged').length : 0,
+    replied: Array.isArray(reviews) ? reviews.filter((r: any) => r.stylist_response).length : 0,
   };
 
   // Rating distribution
   const ratingDistribution = Array.from({ length: 5 }, (_, i) => {
-    const count = reviews.filter(r => r.rating === 5 - i).length;
-    const percentage = reviews.length > 0 ? (count / reviews.length) * 100 : 0;
+    const count = Array.isArray(reviews) ? reviews.filter((r: any) => r.rating === 5 - i).length : 0;
+    const percentage = Array.isArray(reviews) && reviews.length > 0 ? (count / reviews.length) * 100 : 0;
     return { rating: 5 - i, count, percentage };
   });
 

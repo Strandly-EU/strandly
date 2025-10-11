@@ -3,7 +3,7 @@ import { toast } from "@/hooks/use-toast";
 export const useToastSimple = () => {
   const showSuccess = (title: string, description?: string) => {
     return toast({
-      variant: "success",
+      variant: "default",
       title: title,
       description,
       duration: 5000,

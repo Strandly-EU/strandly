@@ -5,9 +5,9 @@ import { useToastSimple } from '@/hooks/use-toast-simple';
 
 const SignupPage = () => {
   const navigate = useNavigate();
-  const { showError, showSuccess } = useToastSimple();
+  const { showError: _showError, showSuccess: _showSuccess } = useToastSimple();
   const [onboardingData, setOnboardingData] = useState({});
-  const [signupError, setSignupError] = useState<string | null>(null);
+  const [signupError, _setSignupError] = useState<string | null>(null);
 
   useEffect(() => {
     console.log('🔍 SignupPage loaded');

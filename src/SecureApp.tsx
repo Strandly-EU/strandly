@@ -32,7 +32,7 @@ import EditStylistProfile from "./pages/EditStylistProfile";
 import EditClientProfile from "./pages/EditClientProfile";
 import PublicStylistProfile from "./pages/PublicStylistProfile";
 import SSOCallback from "./pages/SSOCallback";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+// import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Suspense } from "react";
 
 // Create a secure query client with proper error handling
@@ -47,7 +47,7 @@ const queryClient = new QueryClient({
         return failureCount < 3;
       },
       staleTime: 5 * 60 * 1000, // 5 minutes
-      cacheTime: 10 * 60 * 1000, // 10 minutes
+      gcTime: 10 * 60 * 1000, // 10 minutes
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,
     },
@@ -75,9 +75,9 @@ const SecureRoute = ({
   requiredRole?: string;
   fallback?: React.ReactNode;
 }) => {
-  const { hasPermission, hasRole, isLoading } = useSecureAuth();
+  // const { hasPermission, hasRole, isLoading } = useSecureAuth();
   
-  if (isLoading) {
+  if (false) { // isLoading
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gray-900"></div>

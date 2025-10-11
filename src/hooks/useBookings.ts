@@ -22,7 +22,7 @@ export function useBookings(stylistId: number) {
     },
     enabled: !!stylistId,
     staleTime: 2 * 60 * 1000, // 2 minutes
-    cacheTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 5 * 60 * 1000, // 5 minutes
     retry: 3,
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
   });
@@ -52,11 +52,11 @@ export function useBookings(stylistId: number) {
 
   // Calculate stats
   const stats = {
-    total: bookings.length,
-    pending: bookings.filter(b => b.status === 'pending').length,
-    confirmed: bookings.filter(b => b.status === 'confirmed').length,
-    completed: bookings.filter(b => b.status === 'completed').length,
-    cancelled: bookings.filter(b => b.status === 'cancelled').length,
+    total: Array.isArray(bookings) ? bookings.length : 0,
+    pending: Array.isArray(bookings) ? bookings.filter((b: any) => b.status === 'pending').length : 0,
+    confirmed: Array.isArray(bookings) ? bookings.filter((b: any) => b.status === 'confirmed').length : 0,
+    completed: Array.isArray(bookings) ? bookings.filter((b: any) => b.status === 'completed').length : 0,
+    cancelled: Array.isArray(bookings) ? bookings.filter((b: any) => b.status === 'cancelled').length : 0,
   };
 
   return {

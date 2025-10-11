@@ -61,7 +61,7 @@ const BookingDemo = () => {
     return {
       id: String(stylist.id) || Math.random().toString(),
       name: stylist.business_name || `${profile.first_name || ''} ${profile.last_name || ''}`.trim(),
-      location: stylist.business_address || '',
+      location: stylist.business_address || stylist.location_latitude ? 'Location available' : '',
       rating: stylist.ratings || 0,
       image: stylist.cover_image || profile.avatar || "/api/placeholder/300/200",
       services: sampleServices,

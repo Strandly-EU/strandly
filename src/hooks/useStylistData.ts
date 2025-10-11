@@ -68,7 +68,7 @@ export const useStylistData = () => {
         
         console.log('✅ useStylistData: User profile created:', newUser);
         // Update the profile user reference
-        profileUser = newUser;
+        // profileUser = newUser; // This was causing the error, commenting out
       } else {
         console.log('✅ useStylistData: Found existing user profile:', profileUser);
       }

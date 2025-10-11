@@ -50,10 +50,10 @@ export function useEnterpriseAuth(config: AuthServiceConfig): UseEnterpriseAuthR
   }, [authService]);
   
   // Memoized values
-  const user = useMemo(() => state.context.user, [state.context.user]);
-  const isAuthenticated = useMemo(() => state.state === 'authenticated', [state.state]);
-  const isLoading = useMemo(() => state.state === 'loading' || state.context.isTransitioning, [state.state, state.context.isTransitioning]);
-  const error = useMemo(() => state.context.error, [state.context.error]);
+  const user = useMemo(() => (state as any).context?.user, [state]);
+  const isAuthenticated = useMemo(() => state === 'authenticated', [state]);
+  const isLoading = useMemo(() => state === 'loading' || (state as any).context?.isTransitioning, [state]);
+  const error = useMemo(() => (state as any).context?.error, [state]);
   
   // Actions
   const login = useCallback(async (credentials: LoginCredentials): Promise<AuthResult> => {
@@ -77,8 +77,8 @@ export function useEnterpriseAuth(config: AuthServiceConfig): UseEnterpriseAuthR
   }, [authService]);
   
   const getCurrentState = useCallback(() => {
-    return state.state;
-  }, [state.state]);
+    return state;
+  }, [state]);
   
   // Circuit breaker info
   const isCircuitOpen = useMemo(() => authService.isCircuitOpen(), [authService]);

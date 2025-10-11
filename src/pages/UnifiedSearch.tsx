@@ -14,6 +14,7 @@ const UnifiedSearch: React.FC = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchLocation, setSearchLocation] = useState('');
+  const [location, setLocation] = useState('');
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [priceRange, setPriceRange] = useState<PriceRange | undefined>(undefined);
   const [sortBy, setSortBy] = useState('rating');
@@ -54,17 +55,7 @@ const UnifiedSearch: React.FC = () => {
     window.history.replaceState({}, '', url.toString());
   }, [searchQuery, searchLocation, selectedServices, priceRange]);
 
-  const handleServiceToggle = (service: string) => {
-    setSelectedServices(prev => 
-      prev.includes(service) 
-        ? prev.filter(s => s !== service)
-        : [...prev, service]
-    );
-  };
-
-  const handlePriceRangeChange = (range: PriceRange | undefined) => {
-    setPriceRange(range);
-  };
+  // Removed unused functions
 
   const handleSortChange = (newSortBy: string) => {
     setSortBy(newSortBy);
@@ -73,9 +64,19 @@ const UnifiedSearch: React.FC = () => {
   const clearFilters = () => {
     setSearchQuery('');
     setSearchLocation('');
+    setLocation('');
     setSelectedServices([]);
     setPriceRange(undefined);
     setSortBy('rating');
+  };
+
+  const handleApplyFilters = () => {
+    // Apply filters logic here
+    console.log('Applying filters...');
+  };
+
+  const handleClearFilters = () => {
+    clearFilters();
   };
 
   return (
@@ -167,10 +168,14 @@ const UnifiedSearch: React.FC = () => {
         {showFilters && (
           <div className="mb-8 p-6 bg-card rounded-lg border">
             <SearchFilters
+              location={location}
+              setLocation={setLocation}
               selectedServices={selectedServices}
-              priceRange={priceRange}
-              onServiceToggle={handleServiceToggle}
-              onPriceRangeChange={handlePriceRangeChange}
+              priceRange={priceRange || [0, 1000]}
+              setSelectedServices={setSelectedServices}
+              setPriceRange={setPriceRange}
+              onApplyFilters={handleApplyFilters}
+              onClearFilters={handleClearFilters}
             />
           </div>
         )}
@@ -190,7 +195,7 @@ const UnifiedSearch: React.FC = () => {
               query={searchQuery} 
               location={searchLocation}
               selectedServices={selectedServices}
-              priceRange={priceRange}
+              priceRange={priceRange || [0, 1000]}
               sortBy={sortBy}
               onSortChange={handleSortChange}
             />

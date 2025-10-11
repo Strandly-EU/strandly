@@ -22,7 +22,7 @@ export const useUserNavigation = () => {
     }
 
     const path = location.pathname;
-    const userType = user?.user_type;
+    const userType = user?.userType;
 
     // Prevent infinite navigation loops
     if (lastNavigationRef.current === path) {
