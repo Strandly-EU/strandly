@@ -145,28 +145,6 @@ export const simpleDirectusApi = {
     }
   },
 
-  // Overloaded function for stylist-specific creation
-  async createUserProfile(userData: {
-    id: string;
-    email: string;
-    first_name: string;
-    last_name: string;
-    user_type: 'stylist';
-    status: string;
-  }): Promise<any> {
-    try {
-      console.log('🔄 Creating stylist user profile:', userData);
-      const response = await directus.request(createItem('user_profiles', {
-        ...userData,
-        phone_number: '', // Default empty phone for stylist
-      }));
-      console.log('✅ Stylist user profile created:', response);
-      return response;
-    } catch (error) {
-      console.error('❌ Failed to create stylist user profile:', error);
-      throw error;
-    }
-  },
 
   async createStylistProfile(stylistData: {
     clerk_user_id: string;
@@ -774,81 +752,7 @@ export const simpleDirectusApi = {
     }
   },
 
-  async uploadCoverImage(stylistId: string, image: File): Promise<any> {
-    try {
-      console.log('📤 Uploading cover image...', { stylistId, imageName: image.name });
-      const formData = new FormData();
-      formData.append('file', image);
 
-      const fileResponse = await fetch(`${DIRECTUS_URL}/files`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
-        },
-        body: formData,
-      });
-
-      if (!fileResponse.ok) {
-        throw new Error('Failed to upload cover image file');
-      }
-
-      const fileData = await fileResponse.json();
-
-      const response = await directus.request(updateItem('stylist_profiles', stylistId, {
-        cover_image: fileData.data.id
-      }));
-
-      console.log('✅ Cover image uploaded and linked to stylist profile');
-      return response;
-    } catch (error) {
-      console.error('❌ Failed to upload cover image:', error);
-      return null;
-    }
-  },
-
-  async uploadMultiplePortfolioImages(stylistId: string, images: File[]): Promise<any> {
-    try {
-      console.log('📤 Uploading multiple portfolio images...', { stylistId, count: images.length });
-      
-      const uploadedFiles = [];
-      
-      // Upload each file
-      for (const image of images) {
-        const formData = new FormData();
-        formData.append('file', image);
-
-        const fileResponse = await fetch(`${DIRECTUS_URL}/files`, {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
-          },
-          body: formData,
-        });
-
-        if (!fileResponse.ok) {
-          throw new Error(`Failed to upload file: ${image.name}`);
-        }
-
-        const fileData = await fileResponse.json();
-        uploadedFiles.push({ directus_files_id: fileData.data.id });
-      }
-
-      // Link all uploaded files to the stylist profile
-      const response = await directus.request(updateItem('stylist_profiles', stylistId, {
-        portfolio: {
-          create: uploadedFiles,
-          update: [],
-          delete: []
-        }
-      }));
-
-      console.log('✅ Multiple portfolio images uploaded and linked to stylist profile');
-      return response;
-    } catch (error) {
-      console.error('❌ Failed to upload multiple portfolio images:', error);
-      return null;
-    }
-  },
 
   // Create or get client profile
   async createOrGetClientProfile(clientData: {
@@ -892,45 +796,6 @@ export const simpleDirectusApi = {
   },
 
   // Create user profile (for stylists)
-  async createUserProfile(userData: {
-    id: string;
-    email: string;
-    first_name: string;
-    last_name: string;
-    user_type: 'stylist';
-    status: string;
-  }) {
-    try {
-      console.log('🔍 Creating user profile:', userData.id);
-      
-      // First try to get existing user
-      const existingUsers = await directus.request(readItems('user_profiles', {
-        filter: { clerk_user_id: { _eq: userData.id } },
-        limit: 1
-      }));
-
-      if (existingUsers.length > 0) {
-        console.log('✅ Found existing user profile');
-        return existingUsers[0];
-      }
-
-      // Create new user profile
-      const userProfile = await directus.request(createItem('user_profiles', {
-        clerk_user_id: userData.id,
-        email: userData.email,
-        first_name: userData.first_name,
-        last_name: userData.last_name,
-        user_type: userData.user_type,
-        status: userData.status,
-      }));
-
-      console.log('✅ Created new user profile');
-      return userProfile;
-    } catch (error) {
-      console.error('❌ Failed to create user profile:', error);
-      return null;
-    }
-  },
 
   async updateStylistLocation(stylistId: string, location: any): Promise<any> {
     try {
