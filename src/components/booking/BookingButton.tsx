@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Calendar, Clock } from "lucide-react";
+import { Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import BookingModal from "./BookingModal";
 import { Service } from "./BookingModal";
@@ -47,18 +47,18 @@ const BookingButton: React.FC<BookingButtonProps> = ({
       // This prevents 404 errors from non-existent /api/appointments endpoint
       await new Promise(resolve => setTimeout(resolve, 500)); // Simulate API call
       
-      const bookingDetails = {
-        stylistId: stylist.id,
-        userId: user.id,
-        date: bookingData.date.toISOString().split('T')[0],
-        time: bookingData.time,
-        services: bookingData.services,
-        total: bookingData.total,
-        discount: bookingData.discount,
-        promoCode: bookingData.promoCode,
-        paymentMethod: bookingData.paymentMethod,
-        notes: `Booking for ${stylist.name}`
-      };
+      // const bookingDetails = {
+      //   stylistId: stylist.id,
+      //   userId: user.id,
+      //   date: bookingData.date.toISOString().split('T')[0],
+      //   time: bookingData.time,
+      //   services: bookingData.services,
+      //   total: bookingData.total,
+      //   discount: bookingData.discount,
+      //   promoCode: bookingData.promoCode,
+      //   paymentMethod: bookingData.paymentMethod,
+      //   notes: `Booking for ${stylist.name}`
+      // };
       
       setIsBookingModalOpen(false);
       

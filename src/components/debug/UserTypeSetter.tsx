@@ -64,7 +64,7 @@ const UserTypeSetter = () => {
           <div>
             <label className="text-sm font-medium mb-2 block">Current User Type:</label>
             <div className="text-sm text-muted-foreground">
-              {user.publicMetadata?.userType || "Not Set"}
+              {String(user.publicMetadata?.userType || "Not Set")}
             </div>
           </div>
 

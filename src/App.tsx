@@ -27,7 +27,6 @@ import StylistDashboard from "./pages/dashboard/StylistDashboard";
 import { ClientAuthProvider } from "./contexts/ClientAuthContext";
 import { StylistAuthProvider } from "./contexts/StylistAuthContext";
 import { ClientRoute } from "./components/auth/ClientRoute";
-import { StylistRouteSimple } from "./components/auth/StylistRouteSimple";
 
 const queryClient = new QueryClient();
 

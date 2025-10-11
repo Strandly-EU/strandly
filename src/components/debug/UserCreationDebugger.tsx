@@ -26,12 +26,12 @@ export const UserCreationDebugger = () => {
     try {
       const users = await directus.request(
         readItems('stylists', {
-          fields: 'id,email,first_name,last_name,clerk_user_id,role,date_created',
+          fields: ['id','email','first_name','last_name','clerk_user_id','role','date_created'],
           sort: '-date_created',
           limit: 20
         })
       );
-      setDirectusUsers(users);
+      setDirectusUsers(users as any);
       console.log('📊 Directus users:', users);
     } catch (err) {
       console.error('❌ Error fetching Directus users:', err);
@@ -73,18 +73,18 @@ export const UserCreationDebugger = () => {
       console.log(`  - Collection: stylists`);
 
       const response = await directus.request(
-        directus.createItem('stylists', userData)
+        (directus as any).createItem('stylists', userData)
       );
       
       console.log(`✅ Test user created successfully!`);
-      console.log(`  - Directus ID: ${response.id}`);
+      console.log(`  - Directus ID: ${(response as any).id}`);
       console.log(`  - Response:`, response);
       await fetchDirectusUsers(); // Refresh the list
     } catch (err) {
       console.error(`❌ Error creating test user:`, err);
       console.error(`  - Error type:`, typeof err);
-      console.error(`  - Error message:`, err?.message);
-      console.error(`  - Error details:`, err?.errors);
+      console.error(`  - Error message:`, (err as any)?.message);
+      console.error(`  - Error details:`, (err as any)?.errors);
       console.error(`  - Full error:`, JSON.stringify(err, null, 2));
       setError(err instanceof Error ? err.message : 'Failed to create user');
     } finally {
@@ -113,7 +113,7 @@ export const UserCreationDebugger = () => {
                 <p><strong>ID:</strong> {clerkUser.id}</p>
                 <p><strong>Email:</strong> {clerkUser.emailAddresses[0]?.emailAddress}</p>
                 <p><strong>Name:</strong> {clerkUser.firstName} {clerkUser.lastName}</p>
-                <p><strong>User Type:</strong> {clerkUser.unsafeMetadata?.userType || 'Not set'}</p>
+                <p><strong>User Type:</strong> {String(clerkUser.unsafeMetadata?.userType || 'Not set')}</p>
               </div>
             ) : (
               <p className="text-[#1a0f0a]/80">No Clerk user found</p>

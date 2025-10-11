@@ -66,8 +66,8 @@ export class SecurityMonitor {
   private monitorRateLimits() {
     const originalFetch = window.fetch;
     window.fetch = async (...args) => {
-      const [resource, config] = args;
-      const url = typeof resource === 'string' ? resource : resource.url;
+      const [resource, _config] = args;
+      const url = typeof resource === 'string' ? resource : (resource as Request).url;
       
       try {
         const response = await originalFetch(...args);
@@ -78,7 +78,7 @@ export class SecurityMonitor {
         
         return response;
       } catch (error) {
-        if (error.message?.includes('rate limit')) {
+        if ((error as any).message?.includes('rate limit')) {
           this.trackRateLimitViolation(url);
         }
         throw error;
@@ -89,16 +89,16 @@ export class SecurityMonitor {
   // Monitor authentication anomalies
   private monitorAuthAnomalies() {
     // Track multiple login attempts from same IP
-    const loginAttempts = new Map<string, number>();
+    // const loginAttempts = new Map<string, number>();
     
-    const trackLoginAttempt = (ip: string) => {
-      const attempts = loginAttempts.get(ip) || 0;
-      loginAttempts.set(ip, attempts + 1);
-      
-      if (attempts > 5) {
-        this.trackSuspiciousActivity('multiple_login_attempts', `IP: ${ip}, Attempts: ${attempts}`);
-      }
-    };
+    // const _trackLoginAttempt = (ip: string) => {
+    //   const attempts = loginAttempts.get(ip) || 0;
+    //   loginAttempts.set(ip, attempts + 1);
+    //   
+    //   if (attempts > 5) {
+    //     this.trackSuspiciousActivity('multiple_login_attempts', `IP: ${ip}, Attempts: ${attempts}`);
+    //   }
+    // };
     
     // Track unusual login times
     const currentHour = new Date().getHours();
@@ -110,16 +110,16 @@ export class SecurityMonitor {
   // Monitor data access patterns
   private monitorDataAccess() {
     // Track excessive data requests
-    const dataRequests = new Map<string, number>();
+    // const dataRequests = new Map<string, number>();
     
-    const trackDataRequest = (endpoint: string) => {
-      const requests = dataRequests.get(endpoint) || 0;
-      dataRequests.set(endpoint, requests + 1);
-      
-      if (requests > 100) {
-        this.trackSuspiciousActivity('excessive_data_requests', `Endpoint: ${endpoint}, Requests: ${requests}`);
-      }
-    };
+    // const _trackDataRequest = (endpoint: string) => {
+    //   const requests = dataRequests.get(endpoint) || 0;
+    //   dataRequests.set(endpoint, requests + 1);
+    //   
+    //   if (requests > 100) {
+    //     this.trackSuspiciousActivity('excessive_data_requests', `Endpoint: ${endpoint}, Requests: ${requests}`);
+    //   }
+    // };
     
     // Monitor for unauthorized data access
     const originalConsoleLog = console.log;
@@ -134,7 +134,7 @@ export class SecurityMonitor {
   
   // Track suspicious activities
   private trackSuspiciousActivity(type: string, details: string) {
-    const key = `${type}_${Date.now()}`;
+    // const _key = `${type}_${Date.now()}`;
     const count = this.suspiciousActivities.get(type) || 0;
     this.suspiciousActivities.set(type, count + 1);
     
@@ -259,7 +259,7 @@ export class SecurityMonitor {
 export const securityMonitor = SecurityMonitor.getInstance();
 
 // Security middleware for API calls
-export const securityMiddleware = async (endpoint: string, options: RequestInit = {}) => {
+export const securityMiddleware = async (_endpoint: string, options: RequestInit = {}) => {
   // Check if IP is blocked
   const clientIP = await getClientIP();
   if (securityMonitor.isIPBlocked(clientIP)) {

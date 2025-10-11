@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useToastSimple } from "@/hooks/use-toast-simple";
-import { googleCalendarService, BookingData as CalendarBookingData } from "@/lib/google-calendar";
+import { googleCalendarService } from "@/lib/google-calendar";
 
 export interface Service {
   id: string;
@@ -73,7 +73,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<string>("");
   const [isCalculating] = useState<boolean>(false);
   const [isCreatingCalendarEvent, setIsCreatingCalendarEvent] = useState<boolean>(false);
-  const [calendarEventCreated, setCalendarEventCreated] = useState<boolean>(false);
+  // const [calendarEventCreated, setCalendarEventCreated] = useState<boolean>(false);
   const [bookingConfirmed, setBookingConfirmed] = useState<boolean>(false);
 
   // Utility: Coerce any price input (number | string like "€180" or "180.00") to a number
@@ -296,7 +296,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
 
       // Try to create calendar event (optional feature)
       setIsCreatingCalendarEvent(true);
-      let calendarEventCreated = false;
+      // let calendarEventCreated = false;
       
       try {
         // Check if Google API is available
@@ -305,18 +305,18 @@ const BookingModal: React.FC<BookingModalProps> = ({
           const initialized = await googleCalendarService.initialize();
           if (initialized) {
             // Create calendar event
-            const calendarBookingData: CalendarBookingData = {
-              date: selectedDate,
-              time: selectedTime,
-              services: selectedServices,
-              total: currentTotals.total,
-              stylistName: stylistName,
-              customerEmail: undefined, // Could be added from user profile
-              customerName: undefined  // Could be added from user profile
-            };
+            // const calendarBookingData: CalendarBookingData = {
+            //   date: selectedDate,
+            //   time: selectedTime,
+            //   services: selectedServices,
+            //   total: currentTotals.total,
+            //   stylistName: stylistName,
+            //   customerEmail: undefined, // Could be added from user profile
+            //   customerName: undefined  // Could be added from user profile
+            // };
 
-            const eventId = await googleCalendarService.createEvent(calendarBookingData);
-            calendarEventCreated = !!eventId;
+            // const eventId = await googleCalendarService.createEvent(calendarBookingData);
+            // calendarEventCreated = !!eventId;
           }
         }
       } catch (error) {
@@ -328,7 +328,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
 
       // Always confirm booking regardless of calendar status
       setBookingConfirmed(true);
-      setCalendarEventCreated(calendarEventCreated);
+      // setCalendarEventCreated(calendarEventCreated);
       
       // Show success message (calendar integration is silent/optional)
       toastNotifications.showBookingSuccess(`Your appointment with ${stylistName} has been confirmed!`);

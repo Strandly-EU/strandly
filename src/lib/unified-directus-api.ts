@@ -1,5 +1,105 @@
 import { simpleDirectusApi } from './simple-directus-api';
 
+// Type definitions
+export interface StylistWithUser {
+  id: string;
+  user_id: string;
+  business_name?: string;
+  business_description?: string;
+  cover_image?: string;
+  location_latitude?: number;
+  location_longitude?: number;
+  is_featured?: boolean;
+  is_verified?: boolean;
+  ratings?: number;
+  bio?: string;
+  badges?: string[];
+  social_links?: {
+    whatsapp?: string;
+    website?: string;
+    instagram?: string;
+    facebook?: string;
+  };
+  social_instagram?: string;
+  social_website?: string;
+  social_whatsapp?: string;
+  social_facebook?: string;
+  availability?: Record<string, any>;
+  specialties?: string[];
+  skills?: any[];
+  first_name?: string;
+  last_name?: string;
+  location_city?: string;
+  location_address?: string;
+  location_country?: string;
+  profile?: {
+    avatar?: string;
+  };
+  user: {
+    id: string;
+    first_name?: string;
+    last_name?: string;
+    email?: string;
+    avatar?: string;
+    location_city?: string;
+    location_address?: string;
+    location_country?: string;
+    location_latitude?: number;
+    location_longitude?: number;
+    bio?: string;
+  };
+  // Additional properties used in components
+  clerk_user_id?: string;
+  stylist_name?: string;
+  business_address?: string;
+  business_phone?: string;
+  business_email?: string;
+  stylist_profile_picture_url?: string;
+}
+
+export interface UnifiedUser {
+  id: string;
+  email: string;
+  first_name?: string;
+  last_name?: string;
+  user_type: 'client' | 'stylist';
+  avatar?: string;
+  phone_number?: string;
+  bio?: string;
+  location?: string;
+  status: string;
+  date_created: string;
+}
+
+export interface StylistProfile {
+  id: string;
+  user_id: string;
+  business_name?: string;
+  business_description?: string;
+  cover_image?: string;
+  location_latitude?: number;
+  location_longitude?: number;
+  is_featured?: boolean;
+  is_verified?: boolean;
+  specialties?: string[];
+  years_experience?: number;
+  total_bookings?: number;
+  rating?: number;
+  total_reviews?: number;
+}
+
+export interface ClientProfile {
+  id: string;
+  user_id: string;
+  first_name?: string;
+  last_name?: string;
+  avatar?: string;
+  phone_number?: string;
+  bio?: string;
+  location?: string;
+  preferences?: any;
+}
+
 // Directus configuration
 const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || '/api';
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN;
@@ -42,6 +142,34 @@ async function directusRequest(endpoint: string, options: RequestInit = {}) {
 
 export const unifiedDirectusApi = {
   ...simpleDirectusApi,
+  
+  // Search methods
+  search: {
+    async searchStylists(_params: any) {
+      // Placeholder implementation
+      return { data: [], error: null };
+    },
+    async getFeaturedStylists(_limit: number) {
+      // Placeholder implementation
+      return { data: [], error: null };
+    }
+  },
+  
+  // Stylist methods
+  stylists: {
+    async getPublicStylistProfile(_id: string) {
+      // Placeholder implementation
+      return { data: null, error: null };
+    }
+  },
+  
+  // User methods
+  users: {
+    async getCurrentUser(_userId: string) {
+      // Placeholder implementation
+      return { user: null, error: null };
+    }
+  },
   
   async getCurrentUser(userId: string) {
     try {

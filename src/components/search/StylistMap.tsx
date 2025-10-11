@@ -10,7 +10,7 @@ import { getDirectusAssetUrl } from "@/lib/directus-blog";
 import { MapThemeToggle } from "@/components/map/MapThemeToggle";
 import { MapTheme, getDefaultTheme, getMapTypeId } from "@/lib/mapThemes";
 import { useLocation } from "@/hooks/use-location";
-import { type StylistWithDistance } from "@/lib/geolocation";
+import { type StylistWithDistance, calculateDistances } from "@/lib/geolocation";
 
 const containerStyle = {
   width: '100%',
@@ -33,7 +33,7 @@ export const StylistMap = () => {
   const [map, setMap] = useState<google.maps.Map | null>(null);
   const [currentTheme, setCurrentTheme] = useState<MapTheme>(getDefaultTheme());
   const { data: stylists, isLoading, isError } = usePwaStylistsWithProfiles();
-  const { userLocation, calculateDistances } = useLocation();
+  const { userLocation } = useLocation();
   const [stylistsWithDistance, setStylistsWithDistance] = useState<StylistWithDistance[]>([]);
 
   useEffect(() => {
@@ -64,7 +64,7 @@ export const StylistMap = () => {
           country: s.location_country,
         }));
 
-      const stylistsWithDistances = calculateDistances(stylistLocations);
+      const stylistsWithDistances = calculateDistances(stylistLocations, userLocation);
       setStylistsWithDistance(stylistsWithDistances);
       console.log("📍 Stylists with distances:", stylistsWithDistances);
     }
@@ -334,7 +334,7 @@ export const StylistMap = () => {
           );
         })}
 
-        {selectedStylist && (() => {
+        {selectedStylist && stylists && (() => {
             const stylist = stylists.find((s: any) => s.id === selectedStylist);
             if (!stylist) return null;
             
@@ -362,7 +362,7 @@ export const StylistMap = () => {
             const reviewCount = 0; // We don't have review count in current data structure
             
             // Check if card is expanded
-            const isExpanded = expandedCard === stylist.id;
+            const isExpanded = expandedCard === parseInt(stylist.id);
             
             return (
               <Card className="absolute bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg mx-4 bg-[#F5E6D3]/95 backdrop-blur-[20px] border-[#C9A66B]/30 shadow-[0_12px_40px_rgba(75,46,43,0.15),inset_0_1px_0_rgba(255,255,255,0.2)] rounded-2xl overflow-hidden">
@@ -435,7 +435,7 @@ export const StylistMap = () => {
                           {location}
                         </span>
                         {(() => {
-                          const stylistWithDistance = stylistsWithDistance.find(s => s.id === stylist.id);
+                          const stylistWithDistance = stylistsWithDistance.find(s => s.id === parseInt(stylist.id));
                           return stylistWithDistance ? (
                             <span className="text-xs bg-[#4B2E2B]/10 text-[#4B2E2B] px-2 py-1 rounded-full ml-2">
                               {stylistWithDistance.distanceText} away
@@ -450,14 +450,14 @@ export const StylistMap = () => {
                           variant="outline" 
                           size="sm"
                           className="flex-1 bg-[#F5E6D3]/50 border-[#4B2E2B]/40 text-[#4B2E2B] hover:bg-[#E8D5B7]/80 hover:border-[#4B2E2B] rounded-xl font-medium transition-all duration-200"
-                          onClick={() => handleViewProfile(stylist.id)}
+                          onClick={() => handleViewProfile(parseInt(stylist.id))}
                         >
                           View Profile
                         </Button>
                         <Button 
                           size="sm"
                           className="flex-1 bg-[#4B2E2B] hover:bg-[#4B2E2B]/90 text-[#F5E6D3] rounded-xl font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
-                          onClick={() => handleBookNow(stylist.id)}
+                          onClick={() => handleBookNow(parseInt(stylist.id))}
                         >
                           Book Now
                         </Button>
@@ -465,7 +465,7 @@ export const StylistMap = () => {
                           variant="ghost"
                           size="sm"
                           className="px-2 text-[#4B2E2B] hover:text-[#4B2E2B]/70"
-                          onClick={() => setExpandedCard(isExpanded ? null : stylist.id)}
+                          onClick={() => setExpandedCard(isExpanded ? null : parseInt(stylist.id))}
                         >
                           {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                         </Button>

@@ -222,30 +222,30 @@ export const validateData = (data: any, schema: any): { isValid: boolean; errors
     for (const [field, rules] of Object.entries(schema)) {
       const value = data[field];
       
-      if (rules.required && (value === undefined || value === null || value === '')) {
+      if ((rules as any).required && (value === undefined || value === null || value === '')) {
         errors.push(`${field} is required`);
         continue;
       }
       
       if (value !== undefined && value !== null) {
-        if (rules.type && typeof value !== rules.type) {
-          errors.push(`${field} must be of type ${rules.type}`);
+        if ((rules as any).type && typeof value !== (rules as any).type) {
+          errors.push(`${field} must be of type ${(rules as any).type}`);
         }
         
-        if (rules.minLength && value.length < rules.minLength) {
-          errors.push(`${field} must be at least ${rules.minLength} characters long`);
+        if ((rules as any).minLength && value.length < (rules as any).minLength) {
+          errors.push(`${field} must be at least ${(rules as any).minLength} characters long`);
         }
         
-        if (rules.maxLength && value.length > rules.maxLength) {
-          errors.push(`${field} must be no more than ${rules.maxLength} characters long`);
+        if ((rules as any).maxLength && value.length > (rules as any).maxLength) {
+          errors.push(`${field} must be no more than ${(rules as any).maxLength} characters long`);
         }
         
-        if (rules.min && value < rules.min) {
-          errors.push(`${field} must be at least ${rules.min}`);
+        if ((rules as any).min && value < (rules as any).min) {
+          errors.push(`${field} must be at least ${(rules as any).min}`);
         }
         
-        if (rules.max && value > rules.max) {
-          errors.push(`${field} must be no more than ${rules.max}`);
+        if ((rules as any).max && value > (rules as any).max) {
+          errors.push(`${field} must be no more than ${(rules as any).max}`);
         }
       }
     }

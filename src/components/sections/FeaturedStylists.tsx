@@ -4,7 +4,7 @@ import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
 import { useNavigate } from "react-router-dom";
 import { usePwaFeaturedStylistsWithProfiles } from "@/hooks/use-directus";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
-import { LoadingSpinner, LoadingGrid, ErrorState } from "@/components/ui/loading-spinner";
+import { ErrorState } from "@/components/ui/loading-spinner";
 import { getDirectusAssetUrl } from "@/lib/directus-blog";
 
 export const FeaturedStylists = () => {
@@ -61,7 +61,19 @@ export const FeaturedStylists = () => {
       isFavorite: false,
       bio: s.bio,
       specialties: s.badges,
-      services: services,
+      services: services.map((serviceName: string, index: number) => ({
+        id: String(index + 1),
+        name: serviceName,
+        description: '',
+        price: 0,
+        duration: 60,
+        currency: 'USD',
+        is_active: true,
+        requires_confirmation: false,
+        cover_image: '',
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      })),
     };
   });
 
@@ -84,11 +96,17 @@ export const FeaturedStylists = () => {
             onRetry={() => window.location.reload()}
           />
         ) : isLoading ? (
-          <LoadingGrid 
-            count={3} 
-            columns={3} 
-            className="gap-6 lg:gap-8"
-          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="animate-pulse">
+                <div className="bg-gray-200 rounded-lg h-64 w-full"></div>
+                <div className="mt-4 space-y-2">
+                  <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                  <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                </div>
+              </div>
+            ))}
+          </div>
         ) : data.length === 0 ? (
           <div className="text-center py-16">
             <div className="text-6xl mb-4">✨</div>

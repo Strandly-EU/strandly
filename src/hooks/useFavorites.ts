@@ -19,6 +19,10 @@ export interface FavoriteStylist {
     cover_image?: string;
     specialities?: string[];
     is_online?: boolean;
+    is_verified?: boolean;
+    bio?: string;
+    years_experience?: number;
+    total_bookings?: number;
   };
 }
 

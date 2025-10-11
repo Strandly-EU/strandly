@@ -106,35 +106,35 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   // Fetch user data from Directus using MCP
-  const fetchUserFromDirectus = async (userId: string): Promise<User | null> => {
-    try {
-      // This would be replaced with actual MCP call in production
-      // For now, we'll use the existing API structure
-      const response = await apiFetch<any>(`/api/users/${userId}`);
-      
-      if (response && response.id) {
-        return {
-          id: String(response.id),
-          email: response.email || "",
-          firstName: response.first_name || "",
-          lastName: response.last_name || "",
-          userType: response.role?.toLowerCase().includes("stylist") ? "stylist" : "client",
-          avatar: response.avatar,
-          isVerified: response.status === "active",
-          createdAt: response.date_created || new Date().toISOString(),
-          lastLogin: response.last_access,
-          role: response.role,
-          status: response.status,
-          directusId: response.id,
-          profileLoaded: true,
-        };
-      }
-      return null;
-    } catch (error) {
-      console.error("Error fetching user from Directus:", error);
-      return null;
-    }
-  };
+  // const _fetchUserFromDirectus = async (userId: string): Promise<User | null> => {
+  //   try {
+  //     // This would be replaced with actual MCP call in production
+  //     // For now, we'll use the existing API structure
+  //     const response = await apiFetch<any>(`/api/users/${userId}`);
+  //     
+  //     if (response && response.id) {
+  //       return {
+  //         id: String(response.id),
+  //         email: response.email || "",
+  //         firstName: response.first_name || "",
+  //         lastName: response.last_name || "",
+  //         userType: response.role?.toLowerCase().includes("stylist") ? "stylist" : "client",
+  //         avatar: response.avatar,
+  //         isVerified: response.status === "active",
+  //         createdAt: response.date_created || new Date().toISOString(),
+  //         lastLogin: response.last_access,
+  //         role: response.role,
+  //         status: response.status,
+  //         directusId: response.id,
+  //         profileLoaded: true,
+  //       };
+  //     }
+  //     return null;
+  //   } catch (error) {
+  //     console.error("Error fetching user from Directus:", error);
+  //     return null;
+  //   }
+  // };
 
   // Persist user data to localStorage
   const persistUserData = (userData: User) => {

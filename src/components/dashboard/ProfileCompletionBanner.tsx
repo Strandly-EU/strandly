@@ -35,8 +35,8 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
 
     const completed = fields.filter(field => {
       const value = field.key === 'phone_number' 
-        ? stylistData.profile?.[field.key]
-        : stylistData.stylist?.[field.key];
+        ? stylistData.profile?.[field.key as keyof typeof stylistData.profile]
+        : (stylistData.stylist as any)?.[field.key];
       
       if (field.key === 'portfolio') {
         return value && Array.isArray(value) && value.length > 0;
@@ -49,8 +49,8 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
       .filter(field => field.required)
       .filter(field => {
         const value = field.key === 'phone_number' 
-          ? stylistData.profile?.[field.key]
-          : stylistData.stylist?.[field.key];
+          ? stylistData.profile?.[field.key as keyof typeof stylistData.profile]
+          : (stylistData.stylist as any)?.[field.key];
         return value && value !== '';
       });
 
@@ -71,8 +71,8 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
       isRequiredComplete,
       missingFields: fields.filter(field => {
         const value = field.key === 'phone_number' 
-          ? stylistData.profile?.[field.key]
-          : stylistData.stylist?.[field.key];
+          ? stylistData.profile?.[field.key as keyof typeof stylistData.profile]
+          : (stylistData.stylist as any)?.[field.key];
         
         if (field.key === 'portfolio') {
           return !value || !Array.isArray(value) || value.length === 0;

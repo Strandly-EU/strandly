@@ -20,7 +20,7 @@ export default function Search() {
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   
   // Sort state
-  const [sortBy, setSortBy] = useState<string>("relevance");
+  const [sortBy] = useState<string>("relevance");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -133,7 +133,7 @@ export default function Search() {
                   selectedServices={selectedServices}
                   priceRange={priceRange}
                   sortBy={sortBy}
-                  onSortChange={setSortBy}
+                  // onSortChange={setSortBy}
                 />
               </div>
 

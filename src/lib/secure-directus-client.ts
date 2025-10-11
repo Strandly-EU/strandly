@@ -213,19 +213,19 @@ export const validateSecureData = (data: any, schema: any): boolean => {
     
     // Check required fields
     for (const [key, rules] of Object.entries(schema)) {
-      if (rules.required && !data[key]) {
+      if ((rules as any).required && !data[key]) {
         return false;
       }
       
-      if (data[key] && rules.type && typeof data[key] !== rules.type) {
+      if (data[key] && (rules as any).type && typeof data[key] !== (rules as any).type) {
         return false;
       }
       
-      if (data[key] && rules.minLength && data[key].length < rules.minLength) {
+      if (data[key] && (rules as any).minLength && data[key].length < (rules as any).minLength) {
         return false;
       }
       
-      if (data[key] && rules.maxLength && data[key].length > rules.maxLength) {
+      if (data[key] && (rules as any).maxLength && data[key].length > (rules as any).maxLength) {
         return false;
       }
     }

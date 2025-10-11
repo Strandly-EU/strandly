@@ -11,7 +11,11 @@ export const StylistCardExample = () => {
     image: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=400&h=400&fit=crop&crop=face",
     isTopRated: true,
     isFavorite: false,
-    services: ["4C Hair Care", "Protective Styling", "Hair Treatments"],
+    services: [
+      { id: "1", name: "4C Hair Care", price: 50, duration: 60, duration_minutes: 60, description: "Specialized care for 4C hair" },
+      { id: "2", name: "Protective Styling", price: 80, duration: 120, duration_minutes: 120, description: "Protective styling techniques" },
+      { id: "3", name: "Hair Treatments", price: 60, duration: 90, duration_minutes: 90, description: "Deep conditioning treatments" }
+    ],
     experience: "5+ years",
     priceRange: "€45-€80"
   };

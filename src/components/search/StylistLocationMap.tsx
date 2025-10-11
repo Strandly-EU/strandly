@@ -1,5 +1,6 @@
 import React, { useCallback, useState, useEffect } from 'react';
 import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
+import type { Library } from '@googlemaps/js-api-loader';
 import { MapPin } from 'lucide-react';
 
 interface StylistLocationMapProps {
@@ -20,7 +21,7 @@ const containerStyle = {
 };
 
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-const LIBRARIES = ['places'] as const;
+const LIBRARIES: Library[] = ['places'];
 
 if (!API_KEY) {
   console.error("❌ Google Maps API key not found. Please set VITE_GOOGLE_MAPS_API_KEY environment variable.");
@@ -157,8 +158,8 @@ export const StylistLocationMap: React.FC<StylistLocationMapProps> = ({ stylist 
   };
 
   // Extract coordinates from stylist data
-  const lat = stylist?.location_latitude ? parseFloat(stylist.location_latitude) : stylist?.latitude;
-  const lng = stylist?.location_longitude ? parseFloat(stylist.location_longitude) : stylist?.longitude;
+  const lat = stylist?.location_latitude || stylist?.latitude;
+  const lng = stylist?.location_longitude || stylist?.longitude;
   
   const center = lat && lng 
     ? { lat, lng }
@@ -208,14 +209,13 @@ export const StylistLocationMap: React.FC<StylistLocationMapProps> = ({ stylist 
           disableDefaultUI: false,
           zoomControl: true,
           zoomControlOptions: {
-            position: google.maps.ControlPosition.TOP_RIGHT,
-            style: google.maps.ZoomControlStyle.SMALL
+            position: google.maps.ControlPosition.TOP_RIGHT
           },
           streetViewControl: false,
           mapTypeControl: false,
           fullscreenControl: false,
           panControl: false,
-          overviewMapControl: false,
+          // overviewMapControl: false, // This property doesn't exist in MapOptions
           scaleControl: false,
           rotateControl: false
         }}

@@ -54,7 +54,7 @@ export const ForceUserTypeSetter = () => {
         <div className="text-sm text-[#1a0f0a]/80">
           <p><strong>Current User Type:</strong></p>
           <Badge variant={currentUserType === 'stylist' ? 'default' : 'secondary'} className="mt-1">
-            {currentUserType}
+            {String(currentUserType)}
           </Badge>
         </div>
         

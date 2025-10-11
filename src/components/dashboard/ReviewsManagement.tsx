@@ -1,16 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   Star, 
   ThumbsUp, 
-  ThumbsDown, 
   MessageCircle, 
-  Calendar,
   User,
-  Filter,
   Search,
   Reply,
   Flag,
@@ -18,24 +15,23 @@ import {
 } from 'lucide-react';
 import { useStylistData } from '@/hooks/useStylistData';
 import { useReviews } from '@/hooks/useReviews';
-import { useToastSimple } from '@/hooks/use-toast-simple';
 
-interface Review {
-  id: string;
-  client_name: string;
-  client_avatar?: string;
-  rating: number;
-  title: string;
-  comment: string;
-  service_name: string;
-  booking_date: string;
-  created_at: string;
-  is_verified: boolean;
-  helpful_count: number;
-  response?: string;
-  response_date?: string;
-  status: 'published' | 'pending' | 'flagged';
-}
+// interface Review {
+//   id: string;
+//   client_name: string;
+//   client_avatar?: string;
+//   rating: number;
+//   title: string;
+//   comment: string;
+//   service_name: string;
+//   booking_date: string;
+//   created_at: string;
+//   is_verified: boolean;
+//   helpful_count: number;
+//   response?: string;
+//   response_date?: string;
+//   status: 'published' | 'pending' | 'flagged';
+// }
 
 const ReviewsManagement: React.FC = () => {
   const { stylistData } = useStylistData();
@@ -48,13 +44,10 @@ const ReviewsManagement: React.FC = () => {
   const {
     reviews = [],
     loading,
-    error,
     addReviewResponse,
     flagReview,
     stats,
-    ratingDistribution,
-    isAddingResponse,
-    isFlagging
+    ratingDistribution
   } = useReviews(stylistData?.stylist.id || 0);
 
   const filteredReviews = reviews.filter(review => {

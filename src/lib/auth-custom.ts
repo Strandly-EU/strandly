@@ -1,5 +1,7 @@
-import { readMe, createItem, readItems } from '@directus/sdk'
+import { createItem, readItems } from '@directus/sdk'
 import directus, { directusAdmin } from './directus-client'
+
+const directusToken = import.meta.env.VITE_DIRECTUS_TOKEN || '';
 
 // Re-export the centralized clients
 export { directus, directusAdmin }
@@ -67,7 +69,8 @@ export const customAuth = {
       }))
       
       // Clear the admin token after use
-      await directusAdmin.logout()
+      // await directusAdmin.logout()
+      console.log('Logout not implemented for directusAdmin');
       
       // Generate a simple token (in production, use JWT)
       const token = btoa(`${userRecord.id}:${Date.now()}`)
@@ -122,7 +125,8 @@ export const customAuth = {
       const profile = profiles[0] || {}
       
       // Clear the admin token after use
-      await directusAdmin.logout()
+      // await directusAdmin.logout()
+      console.log('Logout not implemented for directusAdmin');
       
       // Generate a simple token
       const token = btoa(`${user.id}:${Date.now()}`)

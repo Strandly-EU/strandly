@@ -21,8 +21,6 @@ export const newStylists: Partial<PwaStylist>[] = [
     },
     "skills": [1, 2, 3, 4, 5],
     "profile": {
-      "first_name": "Amina",
-      "last_name": "Jones",
       "avatar": "/assets/avatar-1.jpg"
     }
   },
@@ -45,8 +43,6 @@ export const newStylists: Partial<PwaStylist>[] = [
     },
     "skills": [6, 7, 8, 9],
     "profile": {
-      "first_name": "Fatou",
-      "last_name": "Diop",
       "avatar": "/assets/avatar-2.jpg"
     }
   },
@@ -69,8 +65,6 @@ export const newStylists: Partial<PwaStylist>[] = [
     },
     "skills": [10, 11, 12],
     "profile": {
-      "first_name": "Chiamaka",
-      "last_name": "Okoro",
       "avatar": "/assets/avatar-3.jpg"
     }
   }

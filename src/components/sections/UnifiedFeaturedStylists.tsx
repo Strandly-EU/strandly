@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
 import { useNavigate } from "react-router-dom";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
-import { LoadingSpinner, LoadingGrid, ErrorState } from "@/components/ui/loading-spinner";
+import { ErrorState } from "@/components/ui/loading-spinner";
 import { simpleDirectusApi, type StylistWithProfileData } from "@/lib/simple-directus-api";
 
 export const UnifiedFeaturedStylists = () => {
@@ -57,7 +57,8 @@ export const UnifiedFeaturedStylists = () => {
                 is_featured: true,
                 is_verified: true,
                 status: 'published',
-                cover_image: null,
+                account_type: 'business',
+                cover_image: undefined,
                 portfolio: [],
                 social_instagram: 'elite_hair_studio',
                 social_website: 'https://elitehair.com',
@@ -67,12 +68,12 @@ export const UnifiedFeaturedStylists = () => {
                 date_updated: new Date().toISOString()
               },
               profile: {
-                id: 1,
-                user_id: 1,
+                id: "1",
+                user_id: "1",
                 first_name: 'Sarah',
                 last_name: 'Johnson',
                 phone_number: '+31 6 12345678',
-                profile_picture: null,
+                avatar: undefined,
                 bio: 'Passionate about helping clients embrace their natural beauty.',
                 date_created: new Date().toISOString(),
                 date_updated: new Date().toISOString()
@@ -95,7 +96,8 @@ export const UnifiedFeaturedStylists = () => {
                 is_featured: true,
                 is_verified: true,
                 status: 'published',
-                cover_image: null,
+                account_type: 'business',
+                cover_image: undefined,
                 portfolio: [],
                 social_instagram: 'crown_glory_hair',
                 social_website: 'https://crownandglory.com',
@@ -105,12 +107,12 @@ export const UnifiedFeaturedStylists = () => {
                 date_updated: new Date().toISOString()
               },
               profile: {
-                id: 2,
-                user_id: 2,
+                id: "2",
+                user_id: "2",
                 first_name: 'Aisha',
                 last_name: 'Williams',
                 phone_number: '+31 6 87654321',
-                profile_picture: null,
+                avatar: undefined,
                 bio: 'Creating beautiful, healthy hair transformations one client at a time.',
                 date_created: new Date().toISOString(),
                 date_updated: new Date().toISOString()
@@ -133,7 +135,8 @@ export const UnifiedFeaturedStylists = () => {
                 is_featured: true,
                 is_verified: true,
                 status: 'published',
-                cover_image: null,
+                account_type: 'business',
+                cover_image: undefined,
                 portfolio: [],
                 social_instagram: 'natural_beauty_hub',
                 social_website: 'https://naturalbeautyhub.com',
@@ -143,12 +146,12 @@ export const UnifiedFeaturedStylists = () => {
                 date_updated: new Date().toISOString()
               },
               profile: {
-                id: 3,
-                user_id: 3,
+                id: "3",
+                user_id: "3",
                 first_name: 'Zara',
                 last_name: 'Brown',
                 phone_number: '+31 6 11223344',
-                profile_picture: null,
+                avatar: undefined,
                 bio: 'Empowering clients to love and care for their natural hair.',
                 date_created: new Date().toISOString(),
                 date_updated: new Date().toISOString()
@@ -176,39 +179,37 @@ export const UnifiedFeaturedStylists = () => {
     const { stylist, profile } = stylistWithProfile;
     
     return {
-      id: parseInt(stylist.id) || Math.random(),
-      name: stylist.business_name || stylist.stylist_name || `${profile.first_name || ''} ${profile.last_name || ''}`.trim(),
-      first_name: profile.first_name,
-      last_name: profile.last_name,
+      id: String(stylist.id),
+      name: stylist.business_name || `${profile.first_name || ''} ${profile.last_name || ''}`.trim(),
+      // first_name: profile.first_name, // These properties don't exist in Stylist interface
+      // last_name: profile.last_name,
       profile: {
-        id: profile.user_id,
         first_name: profile.first_name || '',
         last_name: profile.last_name || '',
-        email: '', // Not available in profiles
-        avatar: profile.profile_picture
+        avatar: profile.avatar
       },
-      location: stylist.business_address || '',
-      rating: stylist.ratings,
-      image: stylist.stylist_profile_picture_url || profile.profile_picture,
+      location: stylist.business_description || '',
+      rating: stylist.ratings || 0,
+      image: stylist.cover_image || profile.avatar,
       bio: profile.bio,
       specialties: stylist.badges || [],
       social_whatsapp: '',
       social_instagram: stylist.social_instagram,
-      social_facebook: stylist.social_facebook,
+      social_facebook: stylist.social_links?.facebook || '',
       social_website: stylist.social_website,
       availability: stylist.availability,
       isBusiness: stylist.account_type === 'business',
-      is_featured: stylist.is_top_rated,
+      is_featured: stylist.is_featured || false,
       // Map skills for compatibility
-      skills: stylist.badges?.map((badge, index) => ({
-        id: index,
-        stylists_id: stylist.id,
-        services_id: {
-          name: badge,
-          description: '',
-          price: '0'
-        }
-      })) || []
+      // skills: stylist.badges?.map((badge, index) => ({
+      //   id: index,
+      //   stylists_id: stylist.id,
+      //   services_id: {
+      //     name: badge,
+      //     description: '',
+      //     price: '0'
+      //   }
+      // })) || []
     };
   };
 
@@ -255,7 +256,7 @@ export const UnifiedFeaturedStylists = () => {
           </p>
         </div>
         <div className="text-center">
-          <ErrorState error={error} />
+          <ErrorState title="Error Loading Featured Stylists" message={error?.message || "Failed to load featured stylists"} />
         </div>
       </div>
     );
@@ -323,7 +324,7 @@ export const UnifiedFeaturedStylists = () => {
                           onBookNow={handleBookNow}
                           onToggleFavorite={handleToggleFavorite}
                           showFavoriteButton={true}
-                          showTopRatedBadge={stylist.is_featured}
+                          showTopRatedBadge={stylist.isTopRated || false}
                           className="h-full w-full"
                         />
                       </div>

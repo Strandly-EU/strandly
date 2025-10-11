@@ -8,7 +8,7 @@ async function main() {
       // const newStylist = await addStylist(stylist); // Function not available
       
     } catch (error) {
-      console.error(`Failed to add stylist: ${stylist.profile?.first_name}`, error);
+      console.error(`Failed to add stylist: ${(stylist.profile as any)?.first_name}`, error);
     }
   }
 }

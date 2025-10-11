@@ -205,7 +205,7 @@ export class AuthStateMachine {
     this.context.lastAttempt = Date.now()
   }
 
-  private shouldRetry(): boolean {
+  public shouldRetry(): boolean {
     return this.context.retryCount < this.config.maxRetries && !this.isCircuitBreakerOpen()
   }
 
@@ -248,6 +248,33 @@ export class AuthStateMachine {
         console.error('Error in auth state machine listener:', error)
       }
     })
+  }
+
+  // Public methods for auth-service.ts
+  public subscribe(listener: (state: AuthState, context: AuthContext) => void): () => void {
+    this.listeners.add(listener)
+    return () => this.listeners.delete(listener)
+  }
+
+  public transition(event: AuthEvent, payload?: any): void {
+    this.send(event, payload)
+  }
+
+  public getError(): string | null {
+    return this.context.error
+  }
+
+  public reset(): void {
+    this.send('RESET')
+  }
+
+
+  public getRetryDelay(): number {
+    return this.config.retryDelay * Math.pow(2, this.context.retryCount - 1)
+  }
+
+  public getStateHistory(): AuthState[] {
+    return [this.state] // Simplified for now
   }
 }
 

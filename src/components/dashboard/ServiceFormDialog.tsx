@@ -9,7 +9,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card, CardContent } from '@/components/ui/card';
 import { 
   Upload, 
-  X, 
   Clock, 
   Euro, 
   Image as ImageIcon,

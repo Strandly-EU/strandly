@@ -61,9 +61,10 @@ export const directusApi = {
   async fetchStylists(): Promise<PwaStylist[]> {
     console.log('🔄 Migrating fetchStylists to unified API...');
     try {
-      const stylists = await unifiedDirectusApi.search.searchStylists({
+      const response = await unifiedDirectusApi.search.searchStylists({
         limit: 50
       });
+      const stylists = response.data || [];
       console.log(`✅ Fetched ${stylists.length} stylists from unified API`);
       return stylists;
     } catch (error) {
@@ -80,10 +81,10 @@ export const directusApi = {
     console.log(`🔄 Migrating fetchStylist(${id}) to unified API...`);
     try {
       // Accept multiple identifier types; unified API handles resolution
-      const stylist = await unifiedDirectusApi.stylists.getPublicStylistProfile(String(id));
-      if (stylist) {
+      const response = await unifiedDirectusApi.stylists.getPublicStylistProfile(String(id));
+      if (response && response.data) {
         console.log(`✅ Fetched stylist ${id} from unified API`);
-        return stylist;
+        return response.data;
       }
       return null;
     } catch (error) {
@@ -98,7 +99,8 @@ export const directusApi = {
   async fetchFeaturedStylists(): Promise<PwaStylist[]> {
     console.log('🔄 Migrating fetchFeaturedStylists to unified API...');
     try {
-      const featuredStylists = await unifiedDirectusApi.search.getFeaturedStylists(10);
+      const response = await unifiedDirectusApi.search.getFeaturedStylists(10);
+      const featuredStylists = response.data || [];
       console.log(`✅ Fetched ${featuredStylists.length} featured stylists from unified API`);
       return featuredStylists;
     } catch (error) {
@@ -193,7 +195,7 @@ export const transformUnifiedToLegacy = (stylist: StylistWithUser): any => {
     social_facebook: stylist.social_links?.facebook,
     availability: stylist.availability,
     portfolio: [],
-    skills: stylist.specialties?.map((specialty, index) => ({
+    skills: stylist.specialties?.map((specialty: any, index: number) => ({
       id: index,
       stylists_id: stylist.id,
       services_id: {

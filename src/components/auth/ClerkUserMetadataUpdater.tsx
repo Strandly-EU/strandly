@@ -73,10 +73,10 @@ export const ClerkUserMetadataUpdater = ({ children }: { children: React.ReactNo
 
           // Then update public metadata
           await user.update({
-            publicMetadata: {
-              ...user.publicMetadata,
-              userType: userType
-            }
+            // publicMetadata: {
+            //   ...user.publicMetadata,
+            //   userType: userType
+            // }
           });
           console.log('✅ [ClerkUserMetadataUpdater] userType set successfully in both metadata');
         } catch (error) {

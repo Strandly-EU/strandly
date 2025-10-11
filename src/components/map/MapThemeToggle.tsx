@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown, Sun, Moon, Map, Satellite, Mountain, Palette, Scroll, Circle, Building, Waves, TreePine, Sunrise } from 'lucide-react';
-import { mapThemes, MapTheme } from '../../lib/mapThemes';
+import { mapThemes } from '../../lib/mapThemes';
 
 interface MapThemeToggleProps {
   currentTheme: any;

@@ -109,33 +109,33 @@ export class SyncErrorHandler {
   /**
    * Log sync error with context
    */
-  private static async logSyncError(error: any, context: SyncContext): Promise<void> {
-    const errorLog = {
-      error: error.message || error.toString(),
-      context,
-      timestamp: new Date().toISOString(),
-      stack: error.stack
-    };
-    
-    // Log to console
-    console.error('Sync Error:', errorLog);
-    
-    // Log to external service (implement based on your logging solution)
-    await this.logToExternalService(errorLog);
-  }
+  // private static async _logSyncError(error: any, context: SyncContext): Promise<void> {
+  //   const errorLog = {
+  //     error: error.message || error.toString(),
+  //     context,
+  //     timestamp: new Date().toISOString(),
+  //     stack: error.stack
+  //   };
+  //   
+  //   // Log to console
+  //   console.error('Sync Error:', errorLog);
+  //   
+  //   // Log to external service (implement based on your logging solution)
+  //   await this.logToExternalService(errorLog);
+  // }
   
   /**
    * Log to external service
    */
-  private static async logToExternalService(errorLog: any): Promise<void> {
-    try {
-      // Implement your preferred logging service
-      // Examples: Sentry, LogRocket, DataDog, etc.
-      console.log('📝 Logging to external service:', errorLog);
-    } catch (error) {
-      console.error('❌ Failed to log to external service:', error);
-    }
-  }
+  // private static async logToExternalService(errorLog: any): Promise<void> {
+  //   try {
+  //     // Implement your preferred logging service
+  //     // Examples: Sentry, LogRocket, DataDog, etc.
+  //     console.log('📝 Logging to external service:', errorLog);
+  //   } catch (error) {
+  //     console.error('❌ Failed to log to external service:', error);
+  //   }
+  // }
   
   /**
    * Notify admin of critical errors

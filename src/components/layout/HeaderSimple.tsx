@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Scissors, Menu, X, User, Search, Heart } from "lucide-react";
+import { Scissors, Menu, X } from "lucide-react";
 import { UserButton } from "@clerk/clerk-react";
 
 export const HeaderSimple = () => {

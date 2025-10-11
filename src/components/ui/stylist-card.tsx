@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, Star, Euro, Award, Clock, Users, CheckCircle } from "lucide-react";
+import { Heart, Star, Euro, Award, Users, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import type { Service } from "@/components/booking/BookingModal";
@@ -11,9 +11,12 @@ import { useFavorites } from "@/hooks/useFavorites";
 export interface Stylist {
   id: string;
   name?: string;
+  first_name?: string;
+  last_name?: string;
   profile?: {
     first_name?: string;
     last_name?: string;
+    avatar?: string;
   };
   business_name?: string;
   headline?: string;
@@ -36,6 +39,19 @@ export interface Stylist {
   years_experience?: number;
   total_bookings?: number;
   is_verified?: boolean;
+  // Additional properties used in components
+  social_whatsapp?: string;
+  social_facebook?: string;
+  social_instagram?: string;
+  social_website?: string;
+  business_address?: string;
+  business_phone?: string;
+  business_email?: string;
+  stylist_profile_picture_url?: string;
+  location_city?: string;
+  location_country?: string;
+  availability?: any;
+  is_featured?: boolean;
 }
 
 export interface StylistCardProps {

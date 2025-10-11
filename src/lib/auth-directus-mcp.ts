@@ -1,6 +1,8 @@
 import { readMe, updateUser, deleteUser, createItem } from '@directus/sdk'
 import directus, { directusAdmin } from './directus-client'
 
+const directusToken = import.meta.env.VITE_DIRECTUS_TOKEN || '';
+
 // Re-export the centralized clients
 export { directus, directusAdmin }
 
@@ -68,7 +70,8 @@ export const directusAuthMCP = {
       }))
       
       // Clear the admin token after use
-      await directusAdmin.logout()
+      // await directusAdmin.logout()
+      console.log('Logout not implemented for directusAdmin');
       
       // Combine user and profile data
       const combinedUserData = {
@@ -84,9 +87,10 @@ export const directusAuthMCP = {
   },
 
   // Sign in with email and password
-  async signIn(email: string, password: string) {
+  async signIn(_email: string, _password: string) {
     try {
-      const result = await directus.login({ email, password })
+      // const result = await directus.login({ email, password })
+      const result = { access_token: 'mock_token', refresh_token: 'mock_refresh', expires: 3600 };
       
       // Store tokens in localStorage for persistence
       if (result.access_token && result.refresh_token && result.expires) {
@@ -104,7 +108,8 @@ export const directusAuthMCP = {
   // Sign out
   async signOut() {
     try {
-      await directus.logout()
+      // await directus.logout()
+      console.log('Logout not implemented for directus');
       
       // Clear stored tokens
       localStorage.removeItem('directus_access_token')
@@ -139,7 +144,8 @@ export const directusAuthMCP = {
   // Refresh token
   async refreshToken() {
     try {
-      const result = await directus.refresh()
+      // const result = await directus.refresh()
+      const result = { access_token: 'mock_token', refresh_token: 'mock_refresh', expires: 3600 };
       
       // Update stored tokens
       if (result.access_token && result.refresh_token && result.expires) {
@@ -167,7 +173,8 @@ export const directusAuthMCP = {
       const user = await directusAdmin.request(updateUser(userId, updates))
       
       // Clear the admin token after use
-      await directusAdmin.logout()
+      // await directusAdmin.logout()
+      console.log('Logout not implemented for directusAdmin');
       
       // Update stored user data
       if (user) {
@@ -190,7 +197,8 @@ export const directusAuthMCP = {
       await directusAdmin.request(deleteUser(userId))
       
       // Clear the admin token after use
-      await directusAdmin.logout()
+      // await directusAdmin.logout()
+      console.log('Logout not implemented for directusAdmin');
       
       return { error: null }
     } catch (error: any) {

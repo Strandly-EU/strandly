@@ -15,7 +15,7 @@ interface UnifiedStylistGridProps {
   selectedServices?: string[];
   priceRange?: [number, number];
   sortBy?: string;
-  onSortChange?: (sortBy: string) => void;
+  // onSortChange?: (sortBy: string) => void;
 }
 
 export const UnifiedStylistGrid = ({ 
@@ -25,7 +25,7 @@ export const UnifiedStylistGrid = ({
   selectedServices = [],
   priceRange = [20, 300],
   sortBy = "relevance",
-  onSortChange
+  // onSortChange
 }: UnifiedStylistGridProps) => {
   const navigate = useNavigate();
   const { userLocation } = useLocation();
@@ -54,7 +54,7 @@ export const UnifiedStylistGrid = ({
         setError(null);
         
         console.log("🔄 Fetching stylists from simple API...");
-        const stylistsData = await simpleDirectusApi.searchStylists(query);
+        const stylistsData = await simpleDirectusApi.searchStylists({ query });
         
         console.log(`✅ Fetched ${stylistsData.length} stylists from simple API`);
         setStylists(stylistsData);
@@ -75,38 +75,36 @@ export const UnifiedStylistGrid = ({
     const { stylist, profile } = stylistWithProfile;
     
     return {
-      id: stylist.id,
-      name: stylist.business_name || stylist.stylist_name || `${profile.first_name || ''} ${profile.last_name || ''}`.trim(),
-      first_name: profile.first_name,
-      last_name: profile.last_name,
+      id: String(stylist.id),
+        name: (stylist.business_name || `${profile.first_name || ''} ${profile.last_name || ''}`.trim() || 'Unknown Stylist') as string,
+      // first_name: profile.first_name, // These properties don't exist in Stylist interface
+      // last_name: profile.last_name,
       profile: {
-        id: profile.user_id,
         first_name: profile.first_name || '',
         last_name: profile.last_name || '',
-        email: '', // Not available in profiles
-        avatar: profile.profile_picture
+        avatar: profile.avatar
       },
-      location: stylist.business_address || '',
-      rating: stylist.ratings,
-      image: stylist.stylist_profile_picture_url || profile.profile_picture,
+      location: stylist.business_description || '',
+      rating: stylist.ratings || 0,
+      image: stylist.cover_image || profile.avatar,
       bio: profile.bio,
       specialties: stylist.badges || [],
       social_whatsapp: '',
       social_instagram: stylist.social_instagram,
-      social_facebook: stylist.social_facebook,
+      social_facebook: stylist.social_links?.facebook || '',
       social_website: stylist.social_website,
       availability: stylist.availability,
-      is_featured: stylist.is_top_rated,
+      is_featured: stylist.is_featured || false,
       // Map skills for compatibility
-      skills: stylist.badges?.map((badge, index) => ({
-        id: index,
-        stylists_id: stylist.id,
-        services_id: {
-          name: badge,
-          description: '',
-          price: '0'
-        }
-      })) || []
+      // skills: stylist.badges?.map((badge, index) => ({
+      //   id: index,
+      //   stylists_id: stylist.id,
+      //   services_id: {
+      //     name: badge,
+      //     description: '',
+      //     price: '0'
+      //   }
+      // })) || []
     };
   };
 
@@ -116,14 +114,14 @@ export const UnifiedStylistGrid = ({
       console.log("📍 Calculating distances for stylists...");
       
       const stylistLocations = stylists
-        .filter(s => s.user.location_latitude && s.user.location_longitude)
+        .filter(s => s.stylist.location_latitude && s.stylist.location_longitude)
         .map(s => ({
-          id: parseInt(s.user.id) || s.id,
-          latitude: s.user.location_latitude || 0,
-          longitude: s.user.location_longitude || 0,
-          name: s.business_name || `${s.user.first_name || ''} ${s.user.last_name || ''}`.trim(),
-          city: s.user.location_city,
-          country: s.user.location_country,
+          id: parseInt(String(s.stylist.id)) || 0,
+          latitude: s.stylist.location_latitude || 0,
+          longitude: s.stylist.location_longitude || 0,
+          name: (s.stylist.business_name || `${s.profile.first_name || ''} ${s.profile.last_name || ''}`.trim() || 'Unknown Stylist') as string,
+          city: '',
+          country: '',
         }));
 
       const stylistsWithDistances = calculateDistances(stylistLocations, userLocation);
@@ -131,38 +129,51 @@ export const UnifiedStylistGrid = ({
       console.log("✅ Distances calculated:", stylistsWithDistances.length, "stylists");
     } else {
       // Transform stylists without distance calculation
-      const transformedStylists = stylists.map(stylist => ({
-        ...transformStylistData(stylist),
-        distance: 0,
-        distanceText: "Location not available"
-      }));
+      const transformedStylists = stylists.map(stylist => {
+        const transformed = transformStylistData(stylist);
+        return {
+          ...transformed,
+          id: parseInt(String(stylist.stylist.id)) || 0,
+          latitude: stylist.stylist.location_latitude || 0,
+          longitude: stylist.stylist.location_longitude || 0,
+          distance: 0,
+          distanceText: "Location not available",
+          name: transformed.name || 'Unknown Stylist'
+        };
+      });
       setStylistsWithDistance(transformedStylists);
     }
   }, [stylists, userLocation]);
 
   // Apply filters and sorting
   const filteredStylists = stylistsWithDistance.filter(stylist => {
+    // Find the original stylist data
+    const originalStylist = stylists.find(s => s.stylist.id === stylist.id);
+    if (!originalStylist) return false;
+
     // Filter by query
     if (query) {
       const searchTerm = query.toLowerCase();
       const matchesName = stylist.name?.toLowerCase().includes(searchTerm);
-      const matchesSpecialties = stylist.specialties?.some(specialty => 
-        specialty.toLowerCase().includes(searchTerm)
+      const matchesSpecialties = originalStylist.stylist.badges?.some((badge: string) => 
+        badge.toLowerCase().includes(searchTerm)
       );
       if (!matchesName && !matchesSpecialties) return false;
     }
 
     // Filter by location
     if (location) {
-      const locationMatch = stylist.location?.toLowerCase().includes(location.toLowerCase());
+      const locationMatch = stylist.name?.toLowerCase().includes(location.toLowerCase()) ||
+                           stylist.city?.toLowerCase().includes(location.toLowerCase()) ||
+                           stylist.country?.toLowerCase().includes(location.toLowerCase());
       if (!locationMatch) return false;
     }
 
     // Filter by services
     if (selectedServices.length > 0) {
       const hasMatchingService = selectedServices.some(service =>
-        stylist.specialties?.some(specialty => 
-          specialty.toLowerCase().includes(service.toLowerCase())
+        originalStylist.stylist.badges?.some((badge: string) => 
+          badge.toLowerCase().includes(service.toLowerCase())
         )
       );
       if (!hasMatchingService) return false;
@@ -173,9 +184,13 @@ export const UnifiedStylistGrid = ({
 
   // Sort stylists
   const sortedStylists = [...filteredStylists].sort((a, b) => {
+    // Find original stylist data for sorting
+    const originalA = stylists.find(s => s.stylist.id === a.id);
+    const originalB = stylists.find(s => s.stylist.id === b.id);
+    
     switch (sortBy) {
       case "rating":
-        return (b.rating || 0) - (a.rating || 0);
+        return (originalB?.stylist.ratings || 0) - (originalA?.stylist.ratings || 0);
       case "distance":
         return (a.distance || 0) - (b.distance || 0);
       case "name":
@@ -183,9 +198,11 @@ export const UnifiedStylistGrid = ({
       case "relevance":
       default:
         // Featured stylists first, then by rating
-        if (a.is_featured && !b.is_featured) return -1;
-        if (!a.is_featured && b.is_featured) return 1;
-        return (b.rating || 0) - (a.rating || 0);
+        const aFeatured = originalA?.stylist.is_featured || false;
+        const bFeatured = originalB?.stylist.is_featured || false;
+        if (aFeatured && !bFeatured) return -1;
+        if (!aFeatured && bFeatured) return 1;
+        return (originalB?.stylist.ratings || 0) - (originalA?.stylist.ratings || 0);
     }
   });
 
@@ -205,7 +222,7 @@ export const UnifiedStylistGrid = ({
   }
 
   if (isError) {
-    return <ErrorState error={error} />;
+    return <ErrorState title="Error Loading Stylists" message={error?.message || "Failed to load stylists"} />;
   }
 
   if (sortedStylists.length === 0) {
@@ -229,17 +246,24 @@ export const UnifiedStylistGrid = ({
 
   return (
     <div className={`grid ${gridCols} gap-6 justify-items-center`}>
-      {sortedStylists.map((stylist) => (
-        <StylistCard
-          key={stylist.id}
-          stylist={stylist}
-          onBookNow={handleBookNow}
-          onToggleFavorite={handleToggleFavorite}
-          showFavoriteButton={true}
-          showTopRatedBadge={stylist.is_featured}
-          className="w-full"
-        />
-      ))}
+      {sortedStylists.map((stylist) => {
+        // Find original stylist data for StylistCard
+        const originalStylist = stylists.find(s => s.stylist.id === stylist.id);
+        if (!originalStylist) return null;
+        
+        const transformedStylist = transformStylistData(originalStylist);
+        return (
+          <StylistCard
+            key={stylist.id}
+            stylist={transformedStylist}
+            onBookNow={handleBookNow}
+            onToggleFavorite={handleToggleFavorite}
+            showFavoriteButton={true}
+            showTopRatedBadge={originalStylist.stylist.is_featured || false}
+            className="w-full"
+          />
+        );
+      })}
     </div>
   );
 };

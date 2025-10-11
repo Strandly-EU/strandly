@@ -57,6 +57,17 @@ export const HybridAuthProvider: React.FC<HybridAuthProviderProps> = ({ children
   const [supabaseUser, setSupabaseUser] = useState<SupabaseUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const showLoginError = (message: string) => {
+    console.error('Login error:', message);
+    // You can add toast notification here if needed
+  };
+
+  const loadDirectusProfile = async (userId: string, email: string) => {
+    // Placeholder implementation
+    console.log('Loading Directus profile for:', userId, email);
+    return null;
+  };
+
   
   const toastNotifications = useToastSimple();
 
@@ -71,6 +82,7 @@ export const HybridAuthProvider: React.FC<HybridAuthProviderProps> = ({ children
         lastName: supabaseUser.user_metadata?.last_name || supabaseUser.user_metadata?.full_name?.split(' ').slice(1).join(' ') || "",
         userType: supabaseUser.user_metadata?.user_type || "client",
         isVerified: supabaseUser.email_confirmed_at ? true : false,
+        supabaseId: supabaseUser.id,
         createdAt: supabaseUser.created_at,
         profileLoaded: true,
       };
@@ -219,7 +231,7 @@ export const HybridAuthProvider: React.FC<HybridAuthProviderProps> = ({ children
   const signInWithGoogle = async () => {
     setIsLoading(true);
     try {
-      const { data, error } = await supabase.auth.signInWithOAuth({
+      const { data: _data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
           redirectTo: `${window.location.origin}/auth/callback`
@@ -239,7 +251,7 @@ export const HybridAuthProvider: React.FC<HybridAuthProviderProps> = ({ children
   const signInWithFacebook = async () => {
     setIsLoading(true);
     try {
-      const { data, error } = await supabase.auth.signInWithOAuth({
+      const { data: _data, error } = await supabase.auth.signInWithOAuth({
         provider: 'facebook',
         options: {
           redirectTo: `${window.location.origin}/auth/callback`

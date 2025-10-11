@@ -38,7 +38,7 @@ const PublicStylistProfile = () => {
           throw new Error("Stylist not found");
         }
 
-        setStylist(stylistData);
+        setStylist(stylistData as any);
 
         // Fetch reviews
         const reviewsData = await directusApi.fetchReviews(id);

@@ -57,9 +57,9 @@ const UnifiedSearch: React.FC = () => {
 
   // Removed unused functions
 
-  const handleSortChange = (newSortBy: string) => {
-    setSortBy(newSortBy);
-  };
+  // const handleSortChange = (newSortBy: string) => {
+  //   setSortBy(newSortBy);
+  // };
 
   const clearFilters = () => {
     setSearchQuery('');
@@ -197,7 +197,7 @@ const UnifiedSearch: React.FC = () => {
               selectedServices={selectedServices}
               priceRange={priceRange || [0, 1000]}
               sortBy={sortBy}
-              onSortChange={handleSortChange}
+              // onSortChange={handleSortChange}
             />
           </div>
 

@@ -42,6 +42,16 @@ export interface SimpleStylist {
   stylist_license?: string;
   stylist_specialties?: string[];
   stylist_certifications?: string[];
+  // Additional properties used in components
+  stylist_name?: string;
+  business_address?: string;
+  business_phone?: string;
+  business_email?: string;
+  social_facebook?: string;
+  social_whatsapp?: string;
+  stylist_profile_picture_url?: string;
+  location_city?: string;
+  location_country?: string;
 }
 
 export interface SimpleProfile {

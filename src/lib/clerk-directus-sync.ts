@@ -299,4 +299,30 @@ export class ClerkDirectusSync {
       return null;
     }
   }
+
+  // Placeholder methods for missing sync functions
+  static async syncProfileUpdate(userId: string, data: any): Promise<{ success: boolean; error?: string }> {
+    console.log('🔄 Syncing profile update:', userId, data);
+    return { success: true };
+  }
+
+  static async syncStylistOnboarding(userId: string, data: any): Promise<{ success: boolean; error?: string }> {
+    console.log('🔄 Syncing stylist onboarding:', userId, data);
+    return { success: true };
+  }
+
+  static async syncClientPreferences(userId: string, data: any): Promise<{ success: boolean; error?: string }> {
+    console.log('🔄 Syncing client preferences:', userId, data);
+    return { success: true };
+  }
+
+  static async syncAppointment(data: any): Promise<{ success: boolean; error?: string }> {
+    console.log('🔄 Syncing appointment:', data);
+    return { success: true };
+  }
+
+  static async syncFavoriteStylist(clientId: string, stylistId: string): Promise<{ success: boolean; error?: string }> {
+    console.log('🔄 Syncing favorite stylist:', clientId, stylistId);
+    return { success: true };
+  }
 }

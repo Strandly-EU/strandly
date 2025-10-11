@@ -3,7 +3,14 @@ import { PwaStylist } from "./directus";
 // Fallback data for when the API is unavailable
 export const fallbackStylists: PwaStylist[] = [
   {
-    id: 1,
+    id: "1",
+    user_id: "1",
+    user: {
+      id: "1",
+      email: "stylist1@example.com",
+      first_name: "Aisha",
+      last_name: "Johnson"
+    },
     ratings: 4.9,
     bio: "Professional Afro hair stylist with over 8 years of experience specializing in natural hair care, braiding, and protective styles.",
     badges: ["Natural Hair Expert", "Braiding Specialist", "Protective Styles"],
@@ -11,12 +18,11 @@ export const fallbackStylists: PwaStylist[] = [
     location_address: "123 Hair Street",
     location_city: "London",
     location_country: "United Kingdom",
-    location_latitude: "51.5074",
-    location_longitude: "-0.1278",
+    location_latitude: 51.5074,
+    location_longitude: -0.1278,
     social_instagram: "hairbyamara",
     social_facebook: "amarahair",
     social_website: "https://amarahair.com",
-    booking_url: "https://calendly.com/amarahair",
     is_featured: true,
     availability: {
       monday: { start: "09:00", end: "18:00" },
@@ -27,22 +33,26 @@ export const fallbackStylists: PwaStylist[] = [
       saturday: { start: "10:00", end: "16:00" },
       sunday: "closed"
     },
-    service_group_order: ["Hair Treatments", "Natural Hair Styling", "Braiding"],
     skills: [1, 2, 3],
-    portfolio: [
-      "/assets/braiding-service.jpg",
-      "/assets/hair-dyeing.jpg", 
-      "/assets/wig-installation.jpg",
-      "/assets/hero-image.png"
-    ],
+    // portfolio: [
+    //   "/assets/braiding-service.jpg",
+    //   "/assets/hair-dyeing.jpg", 
+    //   "/assets/wig-installation.jpg",
+    //   "/assets/hero-image.png"
+    // ],
     profile: {
-      first_name: "Amara",
-      last_name: "Johnson",
       avatar: "/assets/hero-image.png"
     }
   },
   {
-    id: 2,
+    id: "2",
+    user_id: "2",
+    user: {
+      id: "2",
+      email: "stylist2@example.com",
+      first_name: "Kemi",
+      last_name: "Adebayo"
+    },
     ratings: 4.8,
     bio: "Expert in loc maintenance, twists, and natural hair treatments. Passionate about healthy hair care and styling.",
     badges: ["Loc Specialist", "Natural Hair Care", "Hair Treatments"],
@@ -50,11 +60,10 @@ export const fallbackStylists: PwaStylist[] = [
     location_address: "456 Style Avenue",
     location_city: "Manchester",
     location_country: "United Kingdom",
-    location_latitude: "53.4808",
-    location_longitude: "-2.2426",
+    location_latitude: 53.4808,
+    location_longitude: -2.2426,
     social_instagram: "naturallocks",
     social_whatsapp: "+44123456789",
-    booking_url: "https://wa.me/44123456789",
     is_featured: true,
     availability: {
       monday: { start: "10:00", end: "19:00" },
@@ -65,21 +74,25 @@ export const fallbackStylists: PwaStylist[] = [
       saturday: { start: "09:00", end: "17:00" },
       sunday: "closed"
     },
-    service_group_order: ["Locs & Dreadlocks", "Protective Styles", "Hair Treatments"],
     skills: [4, 5, 6],
-    portfolio: [
-      "/assets/braiding-service.jpg",
-      "/assets/hair-dyeing.jpg",
-      "/assets/wig-installation.jpg"
-    ],
+    // portfolio: [
+    //   "/assets/braiding-service.jpg",
+    //   "/assets/hair-dyeing.jpg",
+    //   "/assets/wig-installation.jpg"
+    // ],
     profile: {
-      first_name: "Zara",
-      last_name: "Williams",
       avatar: "/assets/braiding-service.jpg"
     }
   },
   {
-    id: 3,
+    id: "3",
+    user_id: "3",
+    user: {
+      id: "3",
+      email: "stylist3@example.com",
+      first_name: "Zara",
+      last_name: "Williams"
+    },
     ratings: 4.7,
     bio: "Specialist in braiding, weaving, and protective styles. Creating beautiful, long-lasting styles for all hair types.",
     badges: ["Braiding Expert", "Weaving Specialist", "Protective Styles"],
@@ -87,12 +100,10 @@ export const fallbackStylists: PwaStylist[] = [
     location_address: "789 Beauty Lane",
     location_city: "Birmingham",
     location_country: "United Kingdom",
-    location_latitude: "52.4862",
-    location_longitude: "-1.8904",
+    location_latitude: 52.4862,
+    location_longitude: -1.8904,
     social_instagram: "braidsbykemi",
-    social_tiktok: "kembraids",
     social_website: "https://kembraids.com",
-    booking_url: "https://kembraids.com/book",
     is_featured: true,
     availability: {
       monday: "closed",
@@ -103,12 +114,9 @@ export const fallbackStylists: PwaStylist[] = [
       saturday: { start: "10:00", end: "18:00" },
       sunday: { start: "12:00", end: "16:00" }
     },
-    service_group_order: ["Braiding", "Hair Extensions", "Protective Styles"],
     skills: [7, 8, 9],
-    portfolio: ["braid1.jpg", "braid2.jpg", "weave1.jpg"],
+    // portfolio: ["braid1.jpg", "braid2.jpg", "weave1.jpg"],
     profile: {
-      first_name: "Kemi",
-      last_name: "Adebayo",
       avatar: "/assets/wig-installation.jpg"
     }
   }

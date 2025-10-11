@@ -47,24 +47,24 @@ export class AuthService {
   // Initialize authentication
   async initialize(): Promise<AuthResult> {
     try {
-      this.stateMachine.transition('INIT');
+      this.stateMachine.transition('AUTHENTICATE');
       
       // Check for existing session
       const token = this.getStoredToken();
       if (token) {
         const user = await this.validateToken(token);
         if (user) {
-          this.stateMachine.transition('LOGIN_SUCCESS', { user });
+          this.stateMachine.transition('AUTHENTICATE_SUCCESS', { user });
           this.scheduleTokenRefresh();
           return { success: true, user };
         }
       }
       
-      this.stateMachine.transition('LOGIN_FAILED', { error: 'No valid session found' });
+      this.stateMachine.transition('AUTHENTICATE_FAILURE', { error: 'No valid session found' });
       return { success: false, error: 'No valid session found' };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Initialization failed';
-      this.stateMachine.transition('ERROR', { error: errorMessage });
+      this.stateMachine.transition('AUTHENTICATE_FAILURE', { error: errorMessage });
       return { success: false, error: errorMessage };
     }
   }
@@ -74,7 +74,7 @@ export class AuthService {
     const { email, password } = credentials;
     
     try {
-      this.stateMachine.transition('INIT');
+      this.stateMachine.transition('AUTHENTICATE');
       
       // Validate input
       if (!email || !password) {
@@ -89,12 +89,12 @@ export class AuthService {
         this.scheduleTokenRefresh();
         return result;
       } else {
-        this.stateMachine.transition('LOGIN_FAILED', { error: result.error || 'Login failed' });
+        this.stateMachine.transition('AUTHENTICATE_FAILURE', { error: result.error || 'Login failed' });
         return result;
       }
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Login failed';
-      this.stateMachine.transition('ERROR', { error: errorMessage });
+      this.stateMachine.transition('AUTHENTICATE_FAILURE', { error: errorMessage });
       return { success: false, error: errorMessage };
     }
   }
@@ -144,20 +144,20 @@ export class AuthService {
       }
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Token refresh failed';
-      this.stateMachine.transition('REFRESH_FAILED', { error: errorMessage });
+      this.stateMachine.transition('REFRESH_FAILURE', { error: errorMessage });
       return { success: false, error: errorMessage };
     }
   }
 
   // Check if user is authenticated
   isAuthenticated(): boolean {
-    const { state } = this.stateMachine.getState();
+    const state = this.stateMachine.getState();
     return state === 'authenticated';
   }
 
   // Get current user
   getCurrentUser(): User | null {
-    const { context } = this.stateMachine.getState();
+    const context = this.stateMachine.getContext();
     return context.user;
   }
 
@@ -188,14 +188,14 @@ export class AuthService {
         if (attempt < this.config.maxRetries && this.stateMachine.shouldRetry()) {
           const delay = this.calculateRetryDelay(attempt);
           await this.delay(delay);
-          this.stateMachine.transition('RETRY');
+          this.stateMachine.transition('AUTHENTICATE');
         } else {
           break;
         }
       }
     }
     
-    this.stateMachine.transition('MAX_RETRIES_EXCEEDED');
+    this.stateMachine.transition('AUTHENTICATE_FAILURE');
     return { 
       success: false, 
       error: lastError || 'Login failed after maximum retries',
@@ -284,7 +284,7 @@ export class AuthService {
     this.refreshTimeout = setTimeout(() => {
       this.refreshToken().catch(error => {
         console.error('Token refresh failed:', error);
-        this.stateMachine.transition('REFRESH_FAILED', { error: error.message });
+        this.stateMachine.transition('REFRESH_FAILURE', { error: error.message });
       });
     }, 50 * 60 * 1000);
   }
@@ -327,13 +327,13 @@ export class AuthService {
 
   // Circuit breaker status
   isCircuitOpen(): boolean {
-    const { context } = this.stateMachine.getState();
-    return context.circuitBreakerState === 'open';
+    const context = this.stateMachine.getContext();
+    return context.circuitBreakerOpen;
   }
 
   // Get retry information
   getRetryInfo(): { canRetry: boolean; retryAfter: number; attemptsLeft: number } {
-    const { context } = this.stateMachine.getState();
+    const context = this.stateMachine.getContext();
     return {
       canRetry: this.stateMachine.shouldRetry(),
       retryAfter: this.stateMachine.getRetryDelay(),
@@ -343,11 +343,11 @@ export class AuthService {
 
   // Get state machine statistics
   getStats(): { transitionCount: number; stateHistory: AuthState[]; consecutiveFailures: number } {
-    const { context } = this.stateMachine.getState();
+    const context = this.stateMachine.getContext();
     return {
-      transitionCount: context.transitionCount,
+      transitionCount: context.retryCount, // Using retryCount as proxy for transitionCount
       stateHistory: this.stateMachine.getStateHistory(),
-      consecutiveFailures: context.consecutiveFailures
+      consecutiveFailures: context.retryCount
     };
   }
 }

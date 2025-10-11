@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
 import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
 import { secureDirectusApi, validateData, sanitizeData, handleApiError } from "@/lib/secure-directus-api";
 import { useSecureAuth } from "@/contexts/SecureAuthContext";
@@ -20,7 +19,7 @@ interface SecureStylistGridProps {
   selectedServices?: string[];
   priceRange?: [number, number];
   sortBy?: string;
-  onSortChange?: (sortBy: string) => void;
+  // onSortChange?: (sortBy: string) => void;
 }
 
 export const SecureStylistGrid = ({ 
@@ -30,11 +29,11 @@ export const SecureStylistGrid = ({
   selectedServices = [],
   priceRange = [20, 300],
   sortBy = "relevance",
-  onSortChange
+  // onSortChange
 }: SecureStylistGridProps) => {
   const navigate = useNavigate();
   const { userLocation } = useLocation();
-  const { user, hasPermission } = useSecureAuth();
+  const { hasPermission } = useSecureAuth();
   const [stylistsWithDistance, setStylistsWithDistance] = useState<StylistWithDistance[]>([]);
   const [error, setError] = useState<string | null>(null);
   
@@ -168,7 +167,7 @@ export const SecureStylistGrid = ({
 
     const stylistWithDistance = stylistsWithDistance.find(sd => sd.id.toString() === sanitizedStylist.id.toString());
 
-    const servicePrices = services.map(svc => svc.price).filter(price => price > 0);
+    const servicePrices = services.map(svc => typeof svc.price === 'string' ? parseFloat(svc.price) : svc.price).filter(price => price > 0);
     const minPrice = servicePrices.length > 0 ? Math.min(...servicePrices) : 0;
     const maxPrice = servicePrices.length > 0 ? Math.max(...servicePrices) : 0;
     const priceRange = minPrice > 0 && maxPrice > 0 ?
@@ -226,7 +225,7 @@ export const SecureStylistGrid = ({
     }
 
     if (priceRange[0] > 0 || priceRange[1] < 1000) {
-      const stylistPrices = stylist.services?.map(service => service.price).filter(price => price > 0) || [];
+      const stylistPrices = stylist.services?.map(service => typeof service.price === 'string' ? parseFloat(service.price) : service.price).filter(price => price > 0) || [];
       if (stylistPrices.length === 0) return false;
       
       const minStylistPrice = Math.min(...stylistPrices);
@@ -248,12 +247,12 @@ export const SecureStylistGrid = ({
       case "rating":
         return (b.rating || 0) - (a.rating || 0);
       case "price-low":
-        const aMinPrice = Math.min(...(a.services?.map(s => s.price).filter(p => p > 0) || [0]));
-        const bMinPrice = Math.min(...(b.services?.map(s => s.price).filter(p => p > 0) || [0]));
+        const aMinPrice = Math.min(...(a.services?.map(s => typeof s.price === 'string' ? parseFloat(s.price) : s.price).filter(p => p > 0) || [0]));
+        const bMinPrice = Math.min(...(b.services?.map(s => typeof s.price === 'string' ? parseFloat(s.price) : s.price).filter(p => p > 0) || [0]));
         return aMinPrice - bMinPrice;
       case "price-high":
-        const aMaxPrice = Math.max(...(a.services?.map(s => s.price).filter(p => p > 0) || [0]));
-        const bMaxPrice = Math.max(...(b.services?.map(s => s.price).filter(p => p > 0) || [0]));
+        const aMaxPrice = Math.max(...(a.services?.map(s => typeof s.price === 'string' ? parseFloat(s.price) : s.price).filter(p => p > 0) || [0]));
+        const bMaxPrice = Math.max(...(b.services?.map(s => typeof s.price === 'string' ? parseFloat(s.price) : s.price).filter(p => p > 0) || [0]));
         return bMaxPrice - aMaxPrice;
       default:
         return 0;

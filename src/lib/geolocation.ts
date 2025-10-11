@@ -41,7 +41,7 @@ export const calculateDistances = (stylistLocations: Array<{
       id: stylist.id,
       latitude: stylist.latitude,
       longitude: stylist.longitude,
-      name: stylist.name,
+      name: stylist.name || 'Unknown Stylist',
       city: stylist.city,
       country: stylist.country,
       distance,

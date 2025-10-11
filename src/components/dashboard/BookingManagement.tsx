@@ -1,41 +1,35 @@
 import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   Calendar, 
   Clock, 
-  User, 
-  Phone, 
-  Mail, 
-  MapPin,
   CheckCircle,
   XCircle,
   AlertCircle,
-  Filter,
   Search,
   MoreVertical
 } from 'lucide-react';
 import { useStylistData } from '@/hooks/useStylistData';
 import { useBookings } from '@/hooks/useBookings';
-import { useToastSimple } from '@/hooks/use-toast-simple';
 
-interface Booking {
-  id: string;
-  client_name: string;
-  client_email: string;
-  client_phone: string;
-  service_name: string;
-  service_duration: number;
-  service_price: string;
-  booking_date: string;
-  booking_time: string;
-  status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
-  notes?: string;
-  location?: string;
-  created_at: string;
-}
+// interface Booking {
+//   id: string;
+//   client_name: string;
+//   client_email: string;
+//   client_phone: string;
+//   service_name: string;
+//   service_duration: number;
+//   service_price: string;
+//   booking_date: string;
+//   booking_time: string;
+//   status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
+//   notes?: string;
+//   location?: string;
+//   created_at: string;
+// }
 
 const BookingManagement: React.FC = () => {
   const { stylistData } = useStylistData();
@@ -46,10 +40,10 @@ const BookingManagement: React.FC = () => {
   const {
     bookings = [],
     loading,
-    error,
+    // error,
     updateBookingStatus,
     stats,
-    isUpdating
+    // isUpdating
   } = useBookings(stylistData?.stylist.id || 0);
 
   const filteredBookings = bookings.filter(booking => {

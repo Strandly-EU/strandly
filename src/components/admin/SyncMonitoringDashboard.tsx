@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { SyncErrorHandler } from '@/lib/sync-error-handler';
-import { ClerkDirectusSync } from '@/lib/clerk-directus-sync';
 import { RefreshCw, AlertTriangle, CheckCircle, Clock, XCircle } from 'lucide-react';
 
 interface SyncStatistics {

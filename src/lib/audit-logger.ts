@@ -28,6 +28,7 @@ export interface SecurityEvent {
   ip_address?: string;
   user_agent?: string;
   metadata?: Record<string, any>;
+  timestamp?: string;
 }
 
 class AuditLogger {

@@ -86,11 +86,12 @@ export class SyncStatusMonitor {
    */
   static async getSyncStatus(clerkUserId: string): Promise<SyncStatus | null> {
     try {
-      const status = await directus.request(readItems('sync_status', {
+      const response = await directus.request(readItems('sync_status', {
         filter: { clerk_user_id: { _eq: clerkUserId } }
       }));
 
-      return status.length > 0 ? status[0] : null;
+      const status = Array.isArray(response) ? response : [];
+      return status.length > 0 ? (status[0] as SyncStatus) : null;
     } catch (error) {
       console.error('❌ Failed to get sync status:', error);
       return null;
@@ -102,14 +103,15 @@ export class SyncStatusMonitor {
    */
   static async getFailedSyncs(): Promise<SyncStatus[]> {
     try {
-      const failedSyncs = await directus.request(readItems('sync_status', {
+      const response = await directus.request(readItems('sync_status', {
         filter: { 
           sync_status: { _eq: 'failed' },
           retry_count: { _lt: 3 } // Only retry up to 3 times
         }
       }));
 
-      return failedSyncs;
+      const failedSyncs = Array.isArray(response) ? response : [];
+      return failedSyncs as SyncStatus[];
     } catch (error) {
       console.error('❌ Failed to get failed syncs:', error);
       return [];

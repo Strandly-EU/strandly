@@ -40,8 +40,8 @@ export function useEnterpriseAuth(config: AuthServiceConfig): UseEnterpriseAuthR
   
   // Subscribe to state changes
   useEffect(() => {
-    const unsubscribe = authService.subscribe((newState, context) => {
-      setState({ state: newState, context });
+    const unsubscribe = authService.subscribe((newState, _context) => {
+      setState(newState);
     });
     
     return () => {

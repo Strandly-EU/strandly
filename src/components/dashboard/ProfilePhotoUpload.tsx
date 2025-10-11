@@ -4,10 +4,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { 
   User, 
   Camera, 
-  Upload, 
   X, 
-  Loader2,
-  Check
+  Loader2
 } from 'lucide-react';
 import { useToastSimple } from '@/hooks/use-toast-simple';
 import { useUser } from '@clerk/clerk-react';

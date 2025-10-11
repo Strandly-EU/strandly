@@ -1,13 +1,13 @@
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Heart, Search, Star, Users, Award, CheckCircle } from 'lucide-react';
+import { Heart, Search, Users, CheckCircle } from 'lucide-react';
 import { useFavorites } from '@/hooks/useFavorites';
 import { StylistCard } from '@/components/ui/stylist-card';
 import { useNavigate } from 'react-router-dom';
 
 const FavoritesPage: React.FC = () => {
-  const { favorites, loading, refetch } = useFavorites();
+  const { favorites, loading } = useFavorites();
   const navigate = useNavigate();
 
   if (loading) {
