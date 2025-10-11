@@ -1,21 +1,15 @@
 import { useState } from "react";
-import { useUnifiedAuth } from "@/contexts/UnifiedAuthContext";
+import { useUser } from "@clerk/clerk-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useQuery } from "@tanstack/react-query";
 import directus, { readItems } from "@/lib/directus-client";
 import { 
   Calendar, 
   Clock, 
   MapPin, 
-  User, 
-  Phone, 
-  Mail, 
-  Scissors, 
   Star,
-  Filter,
   Search,
   MoreVertical,
   CheckCircle,
@@ -49,52 +43,6 @@ interface Booking {
   appointment_date?: string;
 }
 
-const mockBookings: Booking[] = [
-  {
-    id: "1",
-    clientName: "Sarah Adebayo",
-    clientEmail: "sarah@example.com",
-    clientPhone: "+49 123 456 789",
-    service: "Box Braids",
-    date: "2024-01-15",
-    time: "10:00",
-    duration: 180,
-    location: "Berlin, Germany",
-    status: "confirmed",
-    price: 120,
-    notes: "Medium length, natural hair"
-  },
-  {
-    id: "2",
-    clientName: "Amara Okoye",
-    clientEmail: "amara@example.com",
-    clientPhone: "+49 987 654 321",
-    service: "Wig Installation",
-    date: "2024-01-18",
-    time: "14:00",
-    duration: 120,
-    location: "Munich, Germany",
-    status: "pending",
-    price: 150,
-    notes: "First time client"
-  },
-  {
-    id: "3",
-    clientName: "Zara Johnson",
-    clientEmail: "zara@example.com",
-    clientPhone: "+49 555 123 456",
-    service: "Cornrows",
-    date: "2024-01-12",
-    time: "09:00",
-    duration: 90,
-    location: "Hamburg, Germany",
-    status: "completed",
-    price: 80,
-    notes: "Regular client",
-    rating: 5,
-    review: "Amazing work! Will definitely book again."
-  }
-];
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -127,36 +75,29 @@ const getStatusIcon = (status: string) => {
 };
 
 export default function Bookings() {
-  const { user } = useUnifiedAuth();
+  const { user } = useUser();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
+  // Get user type from localStorage
+  const userType = localStorage.getItem('user_type') as 'client' | 'stylist' | null;
+  
   // Fetch user's appointments/bookings from Directus
   const { data: bookingsData, isLoading: bookingsLoading, error: bookingsError } = useQuery({
-    queryKey: ['user-bookings', user?.directusId],
+    queryKey: ['user-bookings', user?.id],
     queryFn: async () => {
-      if (!user?.directusId) return [];
+      if (!user?.id) return [];
       
-      const appointments = await directus.request(readItems('appointments', {
-        filter: { 
-          _or: [
-            { customer_id: { _eq: parseInt(user.directusId) } },
-            { stylist_id: { _eq: parseInt(user.directusId) } }
-          ]
-        },
-        fields: ['*', 'customer_id.*', 'stylist_id.*'],
-        sort: ['-appointment_date']
-      }));
-      
-      return appointments || [];
+      // For now, return empty array since we need to implement proper user ID mapping
+      return [];
     },
-    enabled: !!user?.directusId
+    enabled: !!user?.id
   });
 
   // Transform Directus data to Booking interface
   const transformedBookings: Booking[] = bookingsData?.map((appointment: any) => {
     const appointmentDate = new Date(appointment.appointment_date);
-    const isStylist = user?.userType === 'stylist';
+    const isStylist = userType === 'stylist';
     
     return {
       id: appointment.id.toString(),
@@ -192,7 +133,7 @@ export default function Bookings() {
     return matchesSearch && matchesStatus;
   });
 
-  const isStylist = user?.userType === 'stylist';
+  const isStylist = userType === 'stylist';
 
   return (
     <div className="min-h-screen bg-background">

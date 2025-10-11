@@ -11,7 +11,10 @@ export default function CardTest() {
       image: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=400&h=400&fit=crop&crop=face",
       isTopRated: true,
       isFavorite: false,
-      services: ["Natural Hair Care", "Protective Styling"],
+      services: [
+        { id: "1", name: "Natural Hair Care", price: 45, duration: 60, description: "Natural hair care service" },
+        { id: "2", name: "Protective Styling", price: 80, duration: 120, description: "Protective styling service" }
+      ],
       experience: "5+ years",
       priceRange: "€45-€80"
     },
@@ -23,7 +26,10 @@ export default function CardTest() {
       image: "https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?w=400&h=400&fit=crop&crop=face",
       isTopRated: true,
       isFavorite: true,
-      services: ["Box Braids", "Cornrows"],
+      services: [
+        { id: "3", name: "Box Braids", price: 120, duration: 180, description: "Professional box braids" },
+        { id: "4", name: "Cornrows", price: 60, duration: 90, description: "Traditional cornrows" }
+      ],
       experience: "3+ years",
       priceRange: "€60-€100"
     },
@@ -35,7 +41,10 @@ export default function CardTest() {
       image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&h=400&fit=crop&crop=face",
       isTopRated: false,
       isFavorite: false,
-      services: ["Braids", "Wig Installation"],
+      services: [
+        { id: "5", name: "Braids", price: 100, duration: 150, description: "Various braiding styles" },
+        { id: "6", name: "Wig Installation", price: 80, duration: 120, description: "Professional wig installation" }
+      ],
       experience: "7+ years",
       priceRange: "€50-€90"
     }
@@ -46,8 +55,8 @@ export default function CardTest() {
     alert(`Viewing profile for ${stylist.name}`);
   };
 
-  const handleToggleFavorite = (stylistId: string) => {
-
+  const handleToggleFavorite = (_stylistId: string) => {
+    // Handle favorite toggle
   };
 
   return (

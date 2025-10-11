@@ -5,10 +5,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ArrowLeft, Eye, EyeOff, CheckCircle, Loader2 } from "lucide-react";
-import { useUnifiedAuth } from "@/contexts/UnifiedAuthContext";
+import { useClerk } from "@clerk/clerk-react";
 
 const ResetPassword = () => {
-  const { resetPassword } = useUnifiedAuth();
+  const { resetPassword } = useClerk();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({

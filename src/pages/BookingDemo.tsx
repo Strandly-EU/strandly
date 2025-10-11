@@ -59,7 +59,7 @@ const BookingDemo = () => {
   const transformStylistData = (stylistWithProfile: StylistWithProfileData) => {
     const { stylist, profile } = stylistWithProfile;
     return {
-      id: parseInt(stylist.id) || Math.random(),
+      id: stylist.id || Math.random().toString(),
       name: stylist.business_name || stylist.stylist_name || `${profile.first_name || ''} ${profile.last_name || ''}`.trim(),
       location: stylist.business_address || '',
       rating: stylist.ratings || 0,
@@ -69,7 +69,7 @@ const BookingDemo = () => {
       priceRange: "€30-€160",
       specialties: stylist.badges || [],
       tags: stylist.badges ? ["Top Rated"] : [],
-      bio: profile.bio || stylist.experience_description || "Professional hairstylist"
+      bio: profile.bio || stylist.bio || "Professional hairstylist"
     };
   };
 
@@ -93,7 +93,7 @@ const BookingDemo = () => {
           <div className="flex justify-center gap-4">
             <BookingButton
               stylist={stylists.length > 0 ? transformStylistData(stylists[0]) : {
-                id: 0,
+                id: "0",
                 name: "No stylist available",
                 location: "",
                 rating: 0,
@@ -110,7 +110,7 @@ const BookingDemo = () => {
             />
             <BookingButton
               stylist={stylists.length > 0 ? transformStylistData(stylists[0]) : {
-                id: 0,
+                id: "0",
                 name: "No stylist available",
                 location: "",
                 rating: 0,
@@ -127,7 +127,7 @@ const BookingDemo = () => {
             />
             <BookingButton
               stylist={stylists.length > 0 ? transformStylistData(stylists[0]) : {
-                id: 0,
+                id: "0",
                 name: "No stylist available",
                 location: "",
                 rating: 0,

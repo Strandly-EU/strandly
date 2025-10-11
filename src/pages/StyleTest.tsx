@@ -11,7 +11,10 @@ export default function StyleTest() {
     image: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=400&h=400&fit=crop&crop=face",
     isTopRated: true,
     isFavorite: false,
-    services: ["Test Service 1", "Test Service 2"],
+    services: [
+      { id: "1", name: "Test Service 1", price: 50, duration: 60, description: "Test service description" },
+      { id: "2", name: "Test Service 2", price: 75, duration: 90, description: "Another test service" }
+    ],
     experience: "5+ years",
     priceRange: "€50-€100"
   };
