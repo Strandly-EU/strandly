@@ -43,8 +43,7 @@ export function useFavorites() {
       
       // Get user profile with favorite_stylists
       const profiles = await simpleDirectusApi.readItems('user_profiles', {
-        filter: { id: { _eq: user.id } },
-        fields: ['favorite_stylists']
+        filter: { id: { _eq: user.id } }
       });
 
       if (profiles && profiles.length > 0) {
@@ -55,8 +54,7 @@ export function useFavorites() {
           const stylistPromises = favoriteStylistIds.map(async (stylistId: string) => {
             try {
               const stylists = await simpleDirectusApi.readItems('stylist_profiles', {
-                filter: { id: { _eq: stylistId } },
-                fields: ['id', 'first_name', 'last_name', 'business_name', 'headline', 'ratings', 'total_reviews', 'cover_image', 'specialities', 'is_online', 'is_verified', 'bio', 'years_experience', 'total_bookings']
+                filter: { id: { _eq: stylistId } }
               });
               return stylists && stylists.length > 0 ? stylists[0] : null;
             } catch (error) {
@@ -95,7 +93,6 @@ export function useFavorites() {
       // Get current user profile
       const profiles = await simpleDirectusApi.readItems('user_profiles', {
         filter: { id: { _eq: user.id } },
-        fields: ['favorite_stylists']
       });
 
       if (profiles && profiles.length > 0) {
@@ -111,7 +108,7 @@ export function useFavorites() {
         const updatedFavorites = [...currentFavorites, stylistId];
         
         // Update user profile
-        await simpleDirectusApi.updateItem('user_profiles', user.id, {
+        await simpleDirectusApi.updateUserProfile(user.id, {
           favorite_stylists: updatedFavorites
         });
 
@@ -142,7 +139,6 @@ export function useFavorites() {
       // Get current user profile
       const profiles = await simpleDirectusApi.readItems('user_profiles', {
         filter: { id: { _eq: user.id } },
-        fields: ['favorite_stylists']
       });
 
       if (profiles && profiles.length > 0) {
@@ -155,10 +151,10 @@ export function useFavorites() {
         }
 
         // Remove from favorites array
-        const updatedFavorites = currentFavorites.filter(id => id !== stylistId);
+        const updatedFavorites = currentFavorites.filter((id: string) => id !== stylistId);
         
         // Update user profile
-        await simpleDirectusApi.updateItem('user_profiles', user.id, {
+        await simpleDirectusApi.updateUserProfile(user.id, {
           favorite_stylists: updatedFavorites
         });
 

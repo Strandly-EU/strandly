@@ -1,7 +1,7 @@
 import { useState, useContext } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Scissors, Menu, X, LogOut, User, Settings } from "lucide-react";
+import { Scissors, Menu, X } from "lucide-react";
 import { UserButton, useAuth, useUser } from "@clerk/clerk-react";
 import { UnifiedAuthContext } from "@/contexts/UnifiedAuthContext";
 
@@ -15,7 +15,6 @@ export const HeaderSimple = () => {
   // Safely get unified auth context (may be undefined if provider not available)
   const unifiedAuthContext = useContext(UnifiedAuthContext);
   const unifiedUser = unifiedAuthContext?.user || null;
-  const authLoading = unifiedAuthContext?.isLoading || false;
   
   const isClientRoute = location.pathname.startsWith('/client') || 
                        location.pathname.startsWith('/discovery') || 

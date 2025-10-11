@@ -102,7 +102,7 @@ const FavoritesPage: React.FC = () => {
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">Verified Stylists</p>
                   <p className="text-2xl font-bold text-foreground">
-                    {favorites.filter(fav => fav.stylist?.is_verified).length}
+                    {favorites.filter(fav => fav.is_verified).length}
                   </p>
                 </div>
               </div>
@@ -118,7 +118,7 @@ const FavoritesPage: React.FC = () => {
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">Business Accounts</p>
                   <p className="text-2xl font-bold text-foreground">
-                    {favorites.filter(fav => fav.stylist?.business_name).length}
+                    {favorites.filter(fav => fav.business_name).length}
                   </p>
                 </div>
               </div>
@@ -129,27 +129,25 @@ const FavoritesPage: React.FC = () => {
         {/* Favorites Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
           {favorites.map((favorite) => {
-            const stylist = favorite.stylist;
-            if (!stylist) return null;
 
             return (
               <StylistCard
                 key={favorite.id}
                 stylist={{
-                  id: stylist.id,
-                  name: stylist.business_name || `${stylist.first_name || ''} ${stylist.last_name || ''}`.trim(),
-                  business_name: stylist.business_name,
-                  headline: stylist.headline,
-                  rating: stylist.ratings,
-                  total_reviews: stylist.total_reviews,
-                  image: stylist.cover_image ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${stylist.cover_image}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}` : undefined,
-                  isBusiness: Boolean(stylist.business_name),
-                  isOnline: stylist.is_online,
-                  is_verified: stylist.is_verified,
-                  specialties: stylist.specialities,
-                  bio: stylist.bio,
-                  years_experience: stylist.years_experience,
-                  total_bookings: stylist.total_bookings,
+                  id: favorite.id,
+                  name: favorite.business_name || `${favorite.first_name || ''} ${favorite.last_name || ''}`.trim(),
+                  business_name: favorite.business_name,
+                  headline: favorite.headline,
+                  rating: favorite.ratings,
+                  total_reviews: favorite.total_reviews,
+                  image: favorite.cover_image ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${favorite.cover_image}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}` : undefined,
+                  isBusiness: Boolean(favorite.business_name),
+                  isOnline: favorite.is_online,
+                  is_verified: favorite.is_verified,
+                  specialties: favorite.specialities,
+                  bio: favorite.bio,
+                  years_experience: favorite.years_experience,
+                  total_bookings: favorite.total_bookings,
                 }}
                 showFavoriteButton={true}
                 showTopRatedBadge={true}
