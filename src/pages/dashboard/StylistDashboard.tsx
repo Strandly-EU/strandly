@@ -307,41 +307,41 @@ const StylistDashboard: React.FC = () => {
     );
   }
 
-  // Development mode: create mock data
+  // Development mode: create mock data with realistic empty states for new users
   const mockStylistData = isDevelopmentMode ? {
     stylist: {
       id: 1,
       user_id: 1,
       clerk_user_id: 'dev-clerk-1',
-      business_name: 'Test Stylist Studio',
-      headline: 'Professional Afro Hair Stylist',
-      bio: 'Specializing in natural hair care and styling for over 5 years.',
-      phone_number: '+1234567890',
-      social_instagram: '@teststylist',
-      social_website: 'https://teststylist.com',
-      cover_image: undefined,
-      portfolio: [],
-      ratings: 4.8,
-      total_revenue: 15000,
-      total_bookings: 120,
-      total_reviews: 25,
-      status: 'published' as const,
-      is_verified: true,
-      is_featured: false,
-      is_online: true,
-      years_experience: 5,
-      specialities: ['Natural Hair', 'Protective Styles', 'Color'],
-      badges: ['Verified', 'Top Rated'],
+      business_name: undefined, // New user - no business name yet
+      headline: undefined, // New user - no headline yet
+      bio: undefined, // New user - no bio yet
+      phone_number: undefined, // New user - no phone yet
+      social_instagram: undefined, // New user - no social media yet
+      social_website: undefined, // New user - no website yet
+      cover_image: undefined, // New user - no cover image yet
+      portfolio: [], // New user - empty portfolio
+      ratings: 0, // New user - no ratings yet
+      total_revenue: 0, // New user - no revenue yet
+      total_bookings: 0, // New user - no bookings yet
+      total_reviews: 0, // New user - no reviews yet
+      status: 'draft' as const, // New user - profile not published yet
+      is_verified: false, // New user - not verified yet
+      is_featured: false, // New user - not featured yet
+      is_online: false, // New user - not online yet
+      years_experience: 0, // New user - no experience entered yet
+      specialities: [], // New user - no specialties yet
+      badges: [], // New user - no badges yet
       account_type: 'business' as const,
-      availability: {
-        monday: { open: '09:00', close: '17:00', closed: false },
-        tuesday: { open: '09:00', close: '17:00', closed: false },
-        wednesday: { open: '09:00', close: '17:00', closed: false },
-        thursday: { open: '09:00', close: '17:00', closed: false },
-        friday: { open: '09:00', close: '17:00', closed: false },
-        saturday: { open: '10:00', close: '15:00', closed: false },
-        sunday: { open: '10:00', close: '15:00', closed: true }
-      }
+      availability: undefined, // New user - no availability set yet
+      location_address: undefined, // New user - no address yet
+      location_latitude: undefined, // New user - no location yet
+      location_longitude: undefined, // New user - no location yet
+      price_range: undefined, // New user - no price range set yet
+      languages: [], // New user - no languages set yet
+      certifications: [], // New user - no certifications yet
+      response_time: undefined, // New user - no response time set yet
+      last_active: undefined // New user - never been active yet
     },
     profile: {
       id: 'dev-profile-1',
@@ -349,10 +349,29 @@ const StylistDashboard: React.FC = () => {
       first_name: 'Test',
       last_name: 'Stylist',
       email: 'test@stylist.com',
-      phone_number: '+1234567890',
-      date_created: new Date().toISOString()
+      phone_number: undefined, // New user - no phone yet
+      date_created: new Date().toISOString(),
+      date_of_birth: undefined, // New user - no DOB yet
+      preferred_language: 'en', // Default to English
+      timezone: 'Europe/Berlin', // Default timezone
+      avatar: undefined, // New user - no avatar yet
+      last_login: undefined // New user - never logged in yet
     }
   } : stylistData;
+
+  // Helper function to check if a field has meaningful data
+  const hasData = (value: any): boolean => {
+    if (value === null || value === undefined) return false;
+    if (typeof value === 'string') return value.trim().length > 0;
+    if (Array.isArray(value)) return value.length > 0;
+    if (typeof value === 'object') return Object.keys(value).length > 0;
+    return true;
+  };
+
+  // Helper function to get display value or empty state message
+  // const getDisplayValue = (value: any, emptyMessage: string): string => {
+  //   return hasData(value) ? value : emptyMessage;
+  // };
 
   // Ensure mockStylistData is never null
   if (!mockStylistData) {
@@ -526,8 +545,14 @@ const StylistDashboard: React.FC = () => {
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">Rating</p>
                   <p className="text-2xl font-bold text-foreground">
-                    {(mockStylistData.stylist.ratings || 0).toFixed(1)}
+                    {hasData(mockStylistData.stylist.ratings) && mockStylistData.stylist.ratings > 0 
+                      ? mockStylistData.stylist.ratings.toFixed(1)
+                      : 'N/A'
+                    }
                   </p>
+                  {!hasData(mockStylistData.stylist.ratings) || mockStylistData.stylist.ratings === 0 ? (
+                    <p className="text-xs text-muted-foreground mt-1 opacity-75">Complete bookings to get rated</p>
+                  ) : null}
                 </div>
               </div>
             </CardContent>
@@ -542,8 +567,14 @@ const StylistDashboard: React.FC = () => {
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">Total Revenue</p>
                   <p className="text-2xl font-bold text-foreground">
-                    €{mockStylistData.stylist.total_revenue || 0}
+                    {hasData(mockStylistData.stylist.total_revenue) && (mockStylistData.stylist.total_revenue || 0) > 0 
+                      ? `€${mockStylistData.stylist.total_revenue}`
+                      : '€0.00'
+                    }
                   </p>
+                  {!hasData(mockStylistData.stylist.total_revenue) || mockStylistData.stylist.total_revenue === 0 ? (
+                    <p className="text-xs text-muted-foreground mt-1 opacity-75">Start booking to earn revenue</p>
+                  ) : null}
                 </div>
               </div>
             </CardContent>
@@ -556,10 +587,13 @@ const StylistDashboard: React.FC = () => {
                   <Calendar className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Number of Bookings</p>
+                  <p className="text-sm font-medium text-muted-foreground">Total Bookings</p>
                   <p className="text-2xl font-bold text-foreground">
                     {mockStylistData.stylist.total_bookings || 0}
                   </p>
+                  {!hasData(mockStylistData.stylist.total_bookings) || mockStylistData.stylist.total_bookings === 0 ? (
+                    <p className="text-xs text-muted-foreground mt-1 opacity-75">Complete your profile to get bookings</p>
+                  ) : null}
                 </div>
               </div>
             </CardContent>
@@ -638,8 +672,13 @@ const StylistDashboard: React.FC = () => {
                     ) : (
                       <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
                         <p className="text-foreground font-medium">
-                          {mockStylistData.stylist.business_name || (
-                            <span className="text-muted-foreground italic">Add your business name</span>
+                          {hasData(mockStylistData.stylist.business_name) ? (
+                            mockStylistData.stylist.business_name
+                          ) : (
+                            <span className="text-muted-foreground italic flex items-center gap-2 opacity-75">
+                              <User className="w-4 h-4" />
+                              Add your business name to get started
+                            </span>
                           )}
                         </p>
                       </div>
@@ -658,8 +697,13 @@ const StylistDashboard: React.FC = () => {
                     ) : (
                       <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
                         <p className="text-foreground font-medium">
-                          {mockStylistData.stylist.headline || (
-                            <span className="text-muted-foreground italic">Add a catchy headline</span>
+                          {hasData(mockStylistData.stylist.headline) ? (
+                            mockStylistData.stylist.headline
+                          ) : (
+                            <span className="text-muted-foreground italic flex items-center gap-2 opacity-75">
+                              <Star className="w-4 h-4" />
+                              Create a compelling headline to attract clients
+                            </span>
                           )}
                         </p>
                       </div>
@@ -678,8 +722,13 @@ const StylistDashboard: React.FC = () => {
                     ) : (
                       <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20 min-h-[100px]">
                         <p className="text-foreground font-medium">
-                          {mockStylistData.stylist.bio || (
-                            <span className="text-muted-foreground italic">Write a brief description about yourself</span>
+                          {hasData(mockStylistData.stylist.bio) ? (
+                            mockStylistData.stylist.bio
+                          ) : (
+                            <span className="text-muted-foreground italic flex items-center gap-2 opacity-75">
+                              <User className="w-4 h-4" />
+                              Share your story and expertise with potential clients
+                            </span>
                           )}
                         </p>
                       </div>
@@ -689,9 +738,17 @@ const StylistDashboard: React.FC = () => {
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-foreground">Status</label>
                     <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
-                      <Badge variant={mockStylistData.stylist.status === 'published' ? 'default' : 'secondary'} className="text-sm">
-                        {mockStylistData.stylist.status || 'draft'}
-                      </Badge>
+                      <div className="flex items-center justify-between">
+                        <span className="text-foreground">Profile Status</span>
+                        <Badge variant={mockStylistData.stylist.status === 'published' ? 'default' : 'secondary'} className="text-sm">
+                          {mockStylistData.stylist.status || 'draft'}
+                        </Badge>
+                      </div>
+                      {mockStylistData.stylist.status !== 'published' && (
+                        <p className="text-xs text-muted-foreground mt-2 opacity-75">
+                          Complete your profile to publish and start receiving bookings
+                        </p>
+                      )}
                     </div>
                   </div>
                 </CardContent>
@@ -711,6 +768,11 @@ const StylistDashboard: React.FC = () => {
                           {mockStylistData.stylist.is_verified ? 'Yes' : 'No'}
                         </Badge>
                       </div>
+                      {!mockStylistData.stylist.is_verified && (
+                        <p className="text-xs text-muted-foreground mt-2 opacity-75">
+                          Complete verification to build trust with clients
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -723,6 +785,11 @@ const StylistDashboard: React.FC = () => {
                           {mockStylistData.stylist.is_featured ? 'Yes' : 'No'}
                         </Badge>
                       </div>
+                      {!mockStylistData.stylist.is_featured && (
+                        <p className="text-xs text-muted-foreground mt-2 opacity-75">
+                          Build your reputation to become featured
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -731,9 +798,16 @@ const StylistDashboard: React.FC = () => {
                     <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
                       <div className="flex items-center justify-between">
                         <span className="text-foreground">Years Experience</span>
-                        <Badge variant="outline" className="text-sm">
-                          {mockStylistData.stylist.years_experience || 0} years
-                        </Badge>
+                        {hasData(mockStylistData.stylist.years_experience) && (mockStylistData.stylist.years_experience || 0) > 0 ? (
+                          <Badge variant="outline" className="text-sm">
+                            {mockStylistData.stylist.years_experience} years
+                          </Badge>
+                        ) : (
+                          <span className="text-muted-foreground italic text-sm flex items-center gap-2 opacity-75">
+                            <User className="w-4 h-4" />
+                            Add your experience
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -742,14 +816,17 @@ const StylistDashboard: React.FC = () => {
                     <label className="text-sm font-medium text-foreground">Specialties</label>
                     <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
                       <div className="flex flex-wrap gap-2">
-                        {mockStylistData.stylist.specialities && mockStylistData.stylist.specialities.length > 0 ? (
-                          mockStylistData.stylist.specialities.map((specialty, index) => (
+                        {hasData(mockStylistData.stylist.specialities) ? (
+                          (mockStylistData.stylist.specialities || []).map((specialty, index) => (
                             <Badge key={index} variant="outline" className="bg-accent/20 text-accent-foreground border-accent text-sm">
                               {specialty}
                             </Badge>
                           ))
                         ) : (
-                          <span className="text-muted-foreground italic text-sm">Add your specialties</span>
+                          <span className="text-muted-foreground italic text-sm flex items-center gap-2 opacity-75">
+                            <Settings className="w-4 h-4" />
+                            Add your hair specialties to showcase your expertise
+                          </span>
                         )}
                       </div>
                     </div>
@@ -759,14 +836,17 @@ const StylistDashboard: React.FC = () => {
                     <label className="text-sm font-medium text-foreground">Badges</label>
                     <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
                       <div className="flex flex-wrap gap-2">
-                        {mockStylistData.stylist.badges && mockStylistData.stylist.badges.length > 0 ? (
-                          mockStylistData.stylist.badges.map((badge, index) => (
+                        {hasData(mockStylistData.stylist.badges) ? (
+                          (mockStylistData.stylist.badges || []).map((badge, index) => (
                             <Badge key={index} variant="outline" className="bg-primary/20 text-primary-foreground border-primary text-sm">
                               {badge}
                             </Badge>
                           ))
                         ) : (
-                          <span className="text-muted-foreground italic text-sm">Earn badges by completing tasks</span>
+                          <span className="text-muted-foreground italic text-sm flex items-center gap-2 opacity-75">
+                            <Star className="w-4 h-4" />
+                            Complete your profile to earn achievement badges
+                          </span>
                         )}
                       </div>
                     </div>
@@ -826,12 +906,12 @@ const StylistDashboard: React.FC = () => {
                     </div>
                   ) : (
                     <div className="p-4 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
-                      {mockStylistData.profile.phone_number ? (
+                      {hasData(mockStylistData.profile.phone_number) ? (
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
                             <span className="text-foreground font-medium">{mockStylistData.profile.phone_number}</span>
                             <a 
-                              href={`https://wa.me/${mockStylistData.profile.phone_number.replace(/[^0-9]/g, '')}`}
+                              href={`https://wa.me/${(mockStylistData.profile.phone_number || '').replace(/[^0-9]/g, '')}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-2 px-3 py-1 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700 transition-colors"
@@ -847,7 +927,10 @@ const StylistDashboard: React.FC = () => {
                       ) : (
                         <div className="text-center py-4">
                           <Phone className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-                          <p className="text-muted-foreground italic">Add your phone number to enable WhatsApp Business</p>
+                          <p className="text-muted-foreground italic flex items-center justify-center gap-2 opacity-75">
+                            <Phone className="w-4 h-4" />
+                            Add your phone number to enable WhatsApp Business
+                          </p>
                         </div>
                       )}
                     </div>
@@ -941,7 +1024,7 @@ const StylistDashboard: React.FC = () => {
                     </div>
                   ) : (
                     <div className="p-4 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
-                      {mockStylistData.stylist.availability ? (
+                      {hasData(mockStylistData.stylist.availability) ? (
                         <div className="space-y-3">
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             {Object.entries(
@@ -961,7 +1044,10 @@ const StylistDashboard: React.FC = () => {
                       ) : (
                         <div className="text-center py-4">
                           <Clock className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-                          <p className="text-muted-foreground italic">Set your business hours to let clients know when you're available</p>
+                          <p className="text-muted-foreground italic flex items-center justify-center gap-2 opacity-75">
+                            <Clock className="w-4 h-4" />
+                            Set your business hours to let clients know when you're available
+                          </p>
                         </div>
                       )}
                     </div>
@@ -1030,9 +1116,9 @@ const StylistDashboard: React.FC = () => {
                     </div>
                   ) : (
                     <div className="p-4 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
-                      {mockStylistData.stylist.social_instagram || mockStylistData.stylist.social_website ? (
+                      {hasData(mockStylistData.stylist.social_instagram) || hasData(mockStylistData.stylist.social_website) ? (
                         <div className="space-y-3">
-                          {mockStylistData.stylist.social_instagram && (
+                          {hasData(mockStylistData.stylist.social_instagram) && (
                             <div className="flex items-center justify-between p-3 bg-background rounded-lg border border-[#6B3F1D]/10">
                               <div className="flex items-center gap-3">
                                 <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
@@ -1041,7 +1127,7 @@ const StylistDashboard: React.FC = () => {
                                 <span className="text-foreground font-medium">Instagram</span>
                               </div>
                               <a 
-                                href={mockStylistData.stylist.social_instagram.startsWith('http') ? mockStylistData.stylist.social_instagram : `https://instagram.com/${mockStylistData.stylist.social_instagram}`}
+                                href={(mockStylistData.stylist.social_instagram || '').startsWith('http') ? mockStylistData.stylist.social_instagram : `https://instagram.com/${mockStylistData.stylist.social_instagram}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="text-primary hover:underline text-sm"
@@ -1050,7 +1136,7 @@ const StylistDashboard: React.FC = () => {
                               </a>
                             </div>
                           )}
-                          {mockStylistData.stylist.social_website && (
+                          {hasData(mockStylistData.stylist.social_website) && (
                             <div className="flex items-center justify-between p-3 bg-background rounded-lg border border-[#6B3F1D]/10">
                               <div className="flex items-center gap-3">
                                 <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
@@ -1072,7 +1158,10 @@ const StylistDashboard: React.FC = () => {
                       ) : (
                         <div className="text-center py-4">
                           <Globe className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-                          <p className="text-muted-foreground italic">Add your social media links to connect with clients</p>
+                          <p className="text-muted-foreground italic flex items-center justify-center gap-2 opacity-75">
+                            <Globe className="w-4 h-4" />
+                            Add your social media links to connect with clients
+                          </p>
                         </div>
                       )}
                     </div>
@@ -1082,14 +1171,14 @@ const StylistDashboard: React.FC = () => {
             </Card>
 
             {/* Portfolio Images */}
-            {mockStylistData.stylist.portfolio && mockStylistData.stylist.portfolio.length > 0 && (
-              <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
-                <CardHeader>
-                  <CardTitle className="text-xl font-display text-foreground">Portfolio Images</CardTitle>
-                </CardHeader>
-                <CardContent>
+            <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+              <CardHeader>
+                <CardTitle className="text-xl font-display text-foreground">Portfolio Images</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {hasData(mockStylistData.stylist.portfolio) ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {mockStylistData.stylist.portfolio.map((image: any, index: number) => (
+                    {((mockStylistData.stylist.portfolio || []) as any[]).map((image: any, index: number) => (
                       <div key={index} className="relative group">
                         <img
                           src={`${import.meta.env.VITE_DIRECTUS_URL}/assets/${image.directus_files_id || image.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`}
@@ -1103,17 +1192,31 @@ const StylistDashboard: React.FC = () => {
                       </div>
                     ))}
                   </div>
-                </CardContent>
-              </Card>
-            )}
+                ) : (
+                  <div className="text-center py-8">
+                    <div className="w-16 h-16 bg-[#6B3F1D]/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Eye className="w-8 h-8 text-[#6B3F1D]" />
+                    </div>
+                    <h3 className="text-lg font-medium text-foreground mb-2">No Portfolio Images Yet</h3>
+                    <p className="text-muted-foreground mb-4 opacity-75">
+                      Showcase your best work to attract more clients
+                    </p>
+                    <Button variant="outline" className="flex items-center gap-2">
+                      <Eye className="w-4 h-4" />
+                      Upload Portfolio Images
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
 
             {/* Cover Image */}
-            {mockStylistData.stylist.cover_image && (
-              <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
-                <CardHeader>
-                  <CardTitle className="text-xl font-display text-foreground">Cover Image</CardTitle>
-                </CardHeader>
-                <CardContent>
+            <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+              <CardHeader>
+                <CardTitle className="text-xl font-display text-foreground">Cover Image</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {hasData(mockStylistData.stylist.cover_image) ? (
                   <div className="flex justify-center">
                     <img
                       src={`${import.meta.env.VITE_DIRECTUS_URL}/assets/${typeof mockStylistData.stylist.cover_image === 'string' ? mockStylistData.stylist.cover_image : (mockStylistData.stylist.cover_image as any)?.directus_files_id || (mockStylistData.stylist.cover_image as any)?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`}
@@ -1125,14 +1228,28 @@ const StylistDashboard: React.FC = () => {
                       }}
                     />
                   </div>
-                </CardContent>
-              </Card>
-            )}
+                ) : (
+                  <div className="text-center py-8">
+                    <div className="w-16 h-16 bg-[#6B3F1D]/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <User className="w-8 h-8 text-[#6B3F1D]" />
+                    </div>
+                    <h3 className="text-lg font-medium text-foreground mb-2">No Cover Image</h3>
+                    <p className="text-muted-foreground mb-4 opacity-75">
+                      Add a professional cover image to make your profile stand out
+                    </p>
+                    <Button variant="outline" className="flex items-center gap-2">
+                      <User className="w-4 h-4" />
+                      Upload Cover Image
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="services" className="space-y-6">
             <ServiceManagement 
-              stylistData={mockStylistData} 
+              stylistData={mockStylistData as any} 
               onUpdate={() => window.location.reload()} 
             />
           </TabsContent>

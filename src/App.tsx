@@ -20,8 +20,14 @@ import EditClientProfile from "./pages/EditClientProfile";
 // New simplified auth pages
 import ClientSignIn from "./pages/auth/ClientSignIn";
 import StylistSignIn from "./pages/auth/StylistSignIn";
+import SignInChooser from "./pages/auth/SignInChooser";
 import ClientDashboard from "./pages/client/ClientDashboard";
 import StylistDashboard from "./pages/dashboard/StylistDashboard";
+
+// Signup pages
+import SignUpChooserPage from "./pages/SignUpChooserPage";
+import SignUpClientPage from "./pages/SignUpClientPage";
+import SignupPage from "./pages/onboarding/stylist/SignupPage";
 
 // New simplified auth contexts and routes
 import { ClientAuthProvider } from "./contexts/ClientAuthContext";
@@ -48,8 +54,14 @@ function App() {
                 <Route path="/blog/:slug" element={<BlogPost />} />
                 <Route path="/settings" element={<Settings />} />
                 
-                {/* Client Authentication Routes */}
+                {/* Authentication Routes */}
+                <Route path="/sign-in" element={<SignInChooser />} />
                 <Route path="/client/sign-in" element={<ClientSignIn />} />
+                
+                {/* Signup Routes */}
+                <Route path="/signup" element={<SignUpChooserPage />} />
+                <Route path="/signup/client" element={<SignUpClientPage />} />
+                <Route path="/signup/stylist" element={<SignupPage />} />
                 <Route 
                   path="/discovery" 
                   element={

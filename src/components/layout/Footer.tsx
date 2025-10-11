@@ -8,7 +8,7 @@ export const Footer = () => {
     <footer className="bg-primary text-primary-foreground">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {/* Newsletter Section */}
-        <div className="py-12 border-b border-primary-foreground/20">
+        {/* <div className="py-12 border-b border-primary-foreground/20">
           <div className="max-w-2xl mx-auto text-center">
             <h3 className="text-2xl font-prata mb-4">
               Take Your Stylist Search Anywhere
@@ -26,7 +26,7 @@ export const Footer = () => {
               Download the App
             </Button>
           </div>
-        </div>
+        </div> */}
 
         {/* Footer Links */}
         <div className="py-12">

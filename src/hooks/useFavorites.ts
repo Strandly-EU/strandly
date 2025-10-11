@@ -1,29 +1,24 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useUser } from '@clerk/clerk-react';
-// import { simpleDirectusApi } from '@/lib/simple-directus-api'; // Not used in this hook
+import { simpleDirectusApi } from '@/lib/simple-directus-api';
 import { useToastSimple } from '@/hooks/use-toast-simple';
 
 export interface FavoriteStylist {
   id: string;
-  stylist_id: string;
-  client_id: string;
-  date_created: string;
-  stylist?: {
-    id: string;
-    first_name?: string;
-    last_name?: string;
-    business_name?: string;
-    headline?: string;
-    ratings: number;
-    total_reviews: number;
-    cover_image?: string;
-    specialities?: string[];
-    is_online?: boolean;
-    is_verified?: boolean;
-    bio?: string;
-    years_experience?: number;
-    total_bookings?: number;
-  };
+  first_name?: string;
+  last_name?: string;
+  business_name?: string;
+  headline?: string;
+  ratings?: number;
+  total_reviews?: number;
+  cover_image?: string;
+  specialities?: string[];
+  is_online?: boolean;
+  is_verified?: boolean;
+  bio?: string;
+  years_experience?: number;
+  total_bookings?: number;
+  date_added?: string;
 }
 
 export function useFavorites() {
@@ -32,9 +27,10 @@ export function useFavorites() {
   const [favorites, setFavorites] = useState<FavoriteStylist[]>([]);
   const [loading, setLoading] = useState(true);
   const [isToggling, setIsToggling] = useState<string | null>(null);
+  const [hasError, setHasError] = useState(false);
 
-  // Fetch user's favorite stylists
-  const fetchFavorites = async () => {
+  // Fetch user's favorite stylists from user_profiles table
+  const fetchFavorites = useCallback(async () => {
     if (!user?.id) {
       setFavorites([]);
       setLoading(false);
@@ -43,46 +39,49 @@ export function useFavorites() {
 
     try {
       setLoading(true);
+      setHasError(false);
       
-      // Add timeout to prevent infinite loading
-      const timeoutId = setTimeout(() => {
-        console.error('❌ Favorites fetch timeout');
-        setFavorites([]);
-        setLoading(false);
-      }, 10000); // 10 second timeout
-      
-      const response = await fetch(
-        `${import.meta.env.VITE_DIRECTUS_URL || '/api'}/items/client_favorites?filter[client_id][_eq]=${user.id}&fields=*,stylist_id.*`,
-        {
-          headers: {
-            'Authorization': `Bearer ${import.meta.env.VITE_DIRECTUS_TOKEN}`,
-            'Content-Type': 'application/json',
-          },
+      // Get user profile with favorite_stylists
+      const profiles = await simpleDirectusApi.readItems('user_profiles', {
+        filter: { id: { _eq: user.id } },
+        fields: ['favorite_stylists']
+      });
+
+      if (profiles && profiles.length > 0) {
+        const favoriteStylistIds = profiles[0].favorite_stylists || [];
+        
+        if (favoriteStylistIds.length > 0) {
+          // Fetch full stylist data for each favorite
+          const stylistPromises = favoriteStylistIds.map(async (stylistId: string) => {
+            try {
+              const stylists = await simpleDirectusApi.readItems('stylist_profiles', {
+                filter: { id: { _eq: stylistId } },
+                fields: ['id', 'first_name', 'last_name', 'business_name', 'headline', 'ratings', 'total_reviews', 'cover_image', 'specialities', 'is_online', 'is_verified', 'bio', 'years_experience', 'total_bookings']
+              });
+              return stylists && stylists.length > 0 ? stylists[0] : null;
+            } catch (error) {
+              console.warn(`Failed to fetch stylist ${stylistId}:`, error);
+              return null;
+            }
+          });
+
+          const stylists = await Promise.all(stylistPromises);
+          const validStylists = stylists.filter(stylist => stylist !== null);
+          setFavorites(validStylists);
+        } else {
+          setFavorites([]);
         }
-      );
-
-      clearTimeout(timeoutId); // Clear timeout on success
-
-      if (response.ok) {
-        const data = await response.json();
-        setFavorites(data.data || []);
-      } else if (response.status === 500) {
-        // Collection might not exist yet, silently handle this
-        console.log('Favorites collection not available yet, using empty array');
-        setFavorites([]);
       } else {
-        console.error('Failed to fetch favorites:', response.status, response.statusText);
-        // Don't show error toast for favorites as it's not critical
         setFavorites([]);
       }
     } catch (error) {
       console.error('Error fetching favorites:', error);
-      // Don't show error toast for favorites as it's not critical
       setFavorites([]);
+      setHasError(true);
     } finally {
       setLoading(false);
     }
-  };
+  }, [user?.id]);
 
   // Add stylist to favorites
   const addToFavorites = async (stylistId: string) => {
@@ -93,25 +92,34 @@ export function useFavorites() {
 
     setIsToggling(stylistId);
     try {
-      const response = await fetch(`${import.meta.env.VITE_DIRECTUS_URL || '/api'}/items/client_favorites`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${import.meta.env.VITE_DIRECTUS_TOKEN}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          client_id: user.id,
-          stylist_id: stylistId,
-        }),
+      // Get current user profile
+      const profiles = await simpleDirectusApi.readItems('user_profiles', {
+        filter: { id: { _eq: user.id } },
+        fields: ['favorite_stylists']
       });
 
-      if (response.ok) {
+      if (profiles && profiles.length > 0) {
+        const currentFavorites = profiles[0].favorite_stylists || [];
+        
+        // Check if already favorited
+        if (currentFavorites.includes(stylistId)) {
+          showError('Stylist is already in your favorites');
+          return false;
+        }
+
+        // Add to favorites array
+        const updatedFavorites = [...currentFavorites, stylistId];
+        
+        // Update user profile
+        await simpleDirectusApi.updateItem('user_profiles', user.id, {
+          favorite_stylists: updatedFavorites
+        });
+
         await fetchFavorites();
         showSuccess('Added to favorites!');
         return true;
       } else {
-        const errorData = await response.json();
-        throw new Error(errorData.errors?.[0]?.message || 'Failed to add to favorites');
+        throw new Error('User profile not found');
       }
     } catch (error) {
       console.error('Error adding to favorites:', error);
@@ -131,28 +139,34 @@ export function useFavorites() {
 
     setIsToggling(stylistId);
     try {
-      // Find the favorite record
-      const favorite = favorites.find(fav => fav.stylist_id === stylistId);
-      if (!favorite) {
-        throw new Error('Favorite not found');
-      }
+      // Get current user profile
+      const profiles = await simpleDirectusApi.readItems('user_profiles', {
+        filter: { id: { _eq: user.id } },
+        fields: ['favorite_stylists']
+      });
 
-      const response = await fetch(
-        `${import.meta.env.VITE_DIRECTUS_URL || '/api'}/items/client_favorites/${favorite.id}`,
-        {
-          method: 'DELETE',
-          headers: {
-            'Authorization': `Bearer ${import.meta.env.VITE_DIRECTUS_TOKEN}`,
-          },
+      if (profiles && profiles.length > 0) {
+        const currentFavorites = profiles[0].favorite_stylists || [];
+        
+        // Check if favorited
+        if (!currentFavorites.includes(stylistId)) {
+          showError('Stylist is not in your favorites');
+          return false;
         }
-      );
 
-      if (response.ok) {
+        // Remove from favorites array
+        const updatedFavorites = currentFavorites.filter(id => id !== stylistId);
+        
+        // Update user profile
+        await simpleDirectusApi.updateItem('user_profiles', user.id, {
+          favorite_stylists: updatedFavorites
+        });
+
         await fetchFavorites();
         showSuccess('Removed from favorites');
         return true;
       } else {
-        throw new Error('Failed to remove from favorites');
+        throw new Error('User profile not found');
       }
     } catch (error) {
       console.error('Error removing from favorites:', error);
@@ -165,7 +179,7 @@ export function useFavorites() {
 
   // Toggle favorite status
   const toggleFavorite = async (stylistId: string) => {
-    const isFavorited = favorites.some(fav => fav.stylist_id === stylistId);
+    const isFavorited = favorites.some(fav => fav.id === stylistId);
     
     if (isFavorited) {
       return await removeFromFavorites(stylistId);
@@ -176,18 +190,19 @@ export function useFavorites() {
 
   // Check if stylist is favorited
   const isFavorited = (stylistId: string) => {
-    return favorites.some(fav => fav.stylist_id === stylistId);
+    return favorites.some(fav => fav.id === stylistId);
   };
 
   // Load favorites on mount
   useEffect(() => {
     fetchFavorites();
-  }, [user?.id]);
+  }, [fetchFavorites]);
 
   return {
     favorites,
     loading,
     isToggling,
+    hasError,
     addToFavorites,
     removeFromFavorites,
     toggleFavorite,

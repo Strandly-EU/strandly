@@ -25,7 +25,7 @@ interface UnifiedAuthContextType {
   hasRole: (role: string) => boolean;
 }
 
-const UnifiedAuthContext = createContext<UnifiedAuthContextType | undefined>(undefined);
+export const UnifiedAuthContext = createContext<UnifiedAuthContextType | undefined>(undefined);
 
 export const useUnifiedAuth = () => {
   const context = useContext(UnifiedAuthContext);

@@ -1,13 +1,21 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Scissors, Menu, X } from "lucide-react";
-import { UserButton } from "@clerk/clerk-react";
+import { Scissors, Menu, X, LogOut, User, Settings } from "lucide-react";
+import { UserButton, useAuth, useUser } from "@clerk/clerk-react";
+import { UnifiedAuthContext } from "@/contexts/UnifiedAuthContext";
 
 export const HeaderSimple = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { isSignedIn } = useAuth();
+  const { user: clerkUser } = useUser();
+  
+  // Safely get unified auth context (may be undefined if provider not available)
+  const unifiedAuthContext = useContext(UnifiedAuthContext);
+  const unifiedUser = unifiedAuthContext?.user || null;
+  const authLoading = unifiedAuthContext?.isLoading || false;
   
   const isClientRoute = location.pathname.startsWith('/client') || 
                        location.pathname.startsWith('/discovery') || 
@@ -43,12 +51,28 @@ export const HeaderSimple = () => {
   ];
 
   const getNavigationItems = () => {
-    if (isStylistRoute) {
-      return [...navigationItems, ...stylistNavigationItems];
-    } else if (isClientRoute) {
-      return [...navigationItems, ...clientNavigationItems];
+    const baseItems = [...navigationItems];
+    
+    if (isSignedIn) {
+      // If we have unified user data, use it
+      if (unifiedUser) {
+        if (unifiedUser.userType === 'stylist') {
+          return [...baseItems, ...stylistNavigationItems];
+        } else if (unifiedUser.userType === 'client') {
+          return [...baseItems, ...clientNavigationItems];
+        }
+      }
+      
+      // Fallback to route-based navigation for authenticated users without unified data
+      if (isStylistRoute) {
+        return [...baseItems, ...stylistNavigationItems];
+      } else if (isClientRoute) {
+        return [...baseItems, ...clientNavigationItems];
+      }
     }
-    return navigationItems;
+    
+    // For unauthenticated users, show basic navigation
+    return baseItems;
   };
 
   return (
@@ -85,35 +109,52 @@ export const HeaderSimple = () => {
 
           {/* Auth Section */}
           <div className="flex items-center space-x-4">
-            {/* Sign In Buttons */}
-            <div className="hidden md:flex space-x-2">
-              <Button
-                variant="hero-outline"
-                size="sm"
-                onClick={() => navigate('/client/sign-in')}
-                className="text-sm"
-              >
-                Client Sign In
-              </Button>
-              <Button
-                variant="hero"
-                size="sm"
-                onClick={() => navigate('/stylist/sign-in')}
-                className="text-sm"
-              >
-                Stylist Sign In
-              </Button>
-            </div>
+            {isSignedIn ? (
+              /* Authenticated User Section */
+              <div className="flex items-center space-x-3">
+                {/* User Info */}
+                {unifiedUser && (
+                  <div className="hidden md:flex items-center space-x-2 text-sm">
+                    <span className="text-muted-foreground">
+                      Welcome, {unifiedUser.firstName || clerkUser?.firstName || 'User'}
+                    </span>
+                    <span className="px-2 py-1 bg-primary/10 text-primary rounded-full text-xs font-medium">
+                      {unifiedUser.userType === 'stylist' ? 'Stylist' : 'Client'}
+                    </span>
+                  </div>
+                )}
 
-            {/* User Button (when authenticated) */}
-            <UserButton
-              afterSignOutUrl="/"
-              appearance={{
-                elements: {
-                  avatarBox: "w-8 h-8",
-                }
-              }}
-            />
+                {/* User Button */}
+                <UserButton
+                  afterSignOutUrl="/"
+                  appearance={{
+                    elements: {
+                      avatarBox: "w-8 h-8",
+                    }
+                  }}
+                />
+              </div>
+            ) : (
+              /* Unauthenticated User Section */
+              <div className="hidden md:flex space-x-2">
+                <Button
+                  variant="hero-outline"
+                  size="sm"
+                  onClick={() => navigate('/client/sign-in')}
+                  className="text-sm"
+                >
+                  Client Sign In
+                </Button>
+                <Button
+                  variant="hero"
+                  size="sm"
+                  onClick={() => navigate('/stylist/sign-in')}
+                  className="text-sm"
+                >
+                  Stylist Sign In
+                </Button>
+              </div>
+            )}
 
             {/* Mobile menu button */}
             <Button
@@ -142,29 +183,52 @@ export const HeaderSimple = () => {
                 </Link>
               ))}
               
+              {/* Mobile Auth Section */}
               <div className="pt-4 space-y-2">
-                <Button
-                  variant="hero-outline"
-                  size="sm"
-                  onClick={() => {
-                    navigate('/client/sign-in');
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className="w-full"
-                >
-                  Client Sign In
-                </Button>
-                <Button
-                  variant="hero"
-                  size="sm"
-                  onClick={() => {
-                    navigate('/stylist/sign-in');
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className="w-full"
-                >
-                  Stylist Sign In
-                </Button>
+                {isSignedIn ? (
+                  <div className="space-y-2">
+                    {unifiedUser && (
+                      <div className="px-3 py-2 text-sm text-muted-foreground">
+                        Welcome, {unifiedUser.firstName || clerkUser?.firstName || 'User'}
+                      </div>
+                    )}
+                    <div className="px-3 py-2">
+                      <UserButton
+                        afterSignOutUrl="/"
+                        appearance={{
+                          elements: {
+                            avatarBox: "w-8 h-8",
+                          }
+                        }}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <Button
+                      variant="hero-outline"
+                      size="sm"
+                      onClick={() => {
+                        navigate('/client/sign-in');
+                        setIsMobileMenuOpen(false);
+                      }}
+                      className="w-full"
+                    >
+                      Client Sign In
+                    </Button>
+                    <Button
+                      variant="hero"
+                      size="sm"
+                      onClick={() => {
+                        navigate('/stylist/sign-in');
+                        setIsMobileMenuOpen(false);
+                      }}
+                      className="w-full"
+                    >
+                      Stylist Sign In
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
           </div>

@@ -91,8 +91,8 @@ export const ClerkProviderWithNavigate = ({ children }: ClerkProviderWithNavigat
       appearance={strandlyTheme}
       signInUrl="/client/sign-in"
       signUpUrl="/sign-up"
-      signUpFallbackRedirectUrl="/onboarding/stylist/complete"
-      signInFallbackRedirectUrl="/"
+      signUpFallbackRedirectUrl="/stylist/dashboard"
+      signInFallbackRedirectUrl="/stylist/dashboard"
     >
       {children}
     </ClerkProvider>
