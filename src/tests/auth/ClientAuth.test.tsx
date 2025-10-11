@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ClerkProvider } from '@clerk/clerk-react';
 import { BrowserRouter } from 'react-router-dom';
-import { vi } from 'vitest';
+import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ClientAuthProvider, useClientAuth } from '../../contexts/ClientAuthContext';
 import ClientSignIn from '../../pages/auth/ClientSignIn';
 import ClientDashboard from '../../pages/client/ClientDashboard';
@@ -22,7 +22,28 @@ vi.mock('@clerk/clerk-react', () => ({
     user: mockClerkUser,
     isLoaded: mockClerkLoaded,
   }),
+  useAuth: () => ({
+    isSignedIn: false,
+    signIn: vi.fn(),
+    signOut: vi.fn(),
+  }),
   ClerkProvider: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  UserButton: ({ afterSignOutUrl, appearance }: any) => (
+    <div 
+      data-testid="user-button"
+      data-after-sign-out-url={afterSignOutUrl}
+      data-appearance={JSON.stringify(appearance)}
+    >
+      User Button
+    </div>
+  ),
+  SignIn: ({ afterSignInUrl, afterSignUpUrl }: { afterSignInUrl: string; afterSignUpUrl: string }) => (
+    <div data-testid="clerk-signin">
+      <div>Sign In Component</div>
+      <div>After Sign In: {afterSignInUrl}</div>
+      <div>After Sign Up: {afterSignUpUrl}</div>
+    </div>
+  ),
 }));
 
 // Mock simple-directus-api
@@ -48,21 +69,19 @@ const TestWrapper = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ClerkProvider publishableKey="pk_test_mock">
-        <BrowserRouter>
-          {children}
-        </BrowserRouter>
-      </ClerkProvider>
+      <BrowserRouter>
+        {children}
+      </BrowserRouter>
     </QueryClientProvider>
   );
 };
 
 describe('Client Authentication', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
-  test('renders client sign-in page correctly', () => {
+  it('renders client sign-in page correctly', () => {
     render(
       <TestWrapper>
         <ClientSignIn />
@@ -74,7 +93,7 @@ describe('Client Authentication', () => {
     expect(screen.getByText('Are you a stylist?')).toBeInTheDocument();
   });
 
-  test('client auth context provides user data', async () => {
+  it('client auth context provides user data', async () => {
     const TestComponent = () => {
       const { user, isLoading } = useClientAuth();
       
@@ -103,7 +122,7 @@ describe('Client Authentication', () => {
     });
   });
 
-  test('client dashboard renders with user data', async () => {
+  it('client dashboard renders with user data', async () => {
     render(
       <TestWrapper>
         <ClientAuthProvider>
@@ -118,7 +137,7 @@ describe('Client Authentication', () => {
     });
   });
 
-  test('handles authentication errors gracefully', async () => {
+  it('handles authentication errors gracefully', async () => {
     const { simpleDirectusApi } = await import('../../lib/simple-directus-api');
     vi.mocked(simpleDirectusApi.createOrGetClientProfile).mockRejectedValueOnce(new Error('API Error'));
 

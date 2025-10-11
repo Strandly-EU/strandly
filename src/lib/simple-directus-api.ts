@@ -115,9 +115,7 @@ const directus = createDirectus(DIRECTUS_URL)
 export const simpleDirectusApi = {
   async readItems(collection: string, query: { filter: object }): Promise<any[]> {
     try {
-      const response = await directus.request(readItems(collection, {
-        filter: query.filter
-      }));
+      const response = await directus.request(readItems(collection, query));
       return response || [];
     } catch (error) {
       console.error(`❌ Failed to read items from ${collection}:`, error);
@@ -143,6 +141,29 @@ export const simpleDirectusApi = {
       return response;
     } catch (error) {
       console.error('❌ Failed to create user profile:', error);
+      throw error;
+    }
+  },
+
+  // Overloaded function for stylist-specific creation
+  async createUserProfile(userData: {
+    id: string;
+    email: string;
+    first_name: string;
+    last_name: string;
+    user_type: 'stylist';
+    status: string;
+  }): Promise<any> {
+    try {
+      console.log('🔄 Creating stylist user profile:', userData);
+      const response = await directus.request(createItem('user_profiles', {
+        ...userData,
+        phone_number: '', // Default empty phone for stylist
+      }));
+      console.log('✅ Stylist user profile created:', response);
+      return response;
+    } catch (error) {
+      console.error('❌ Failed to create stylist user profile:', error);
       throw error;
     }
   },
@@ -908,6 +929,22 @@ export const simpleDirectusApi = {
     } catch (error) {
       console.error('❌ Failed to create user profile:', error);
       return null;
+    }
+  },
+
+  async updateStylistLocation(stylistId: string, location: any): Promise<any> {
+    try {
+      console.log('🔄 Updating stylist location:', stylistId);
+      const response = await directus.request(updateItem('stylist_profiles', stylistId, {
+        location_latitude: location.latitude,
+        location_longitude: location.longitude,
+        business_address: location.address
+      }));
+      console.log('✅ Stylist location updated:', response);
+      return response;
+    } catch (error) {
+      console.error('❌ Failed to update stylist location:', error);
+      throw error;
     }
   }
 };

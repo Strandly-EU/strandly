@@ -13,6 +13,11 @@ vi.mock('@clerk/clerk-react', () => ({
     user: null,
     isLoaded: true,
   }),
+  useAuth: () => ({
+    isSignedIn: false,
+    signIn: vi.fn(),
+    signOut: vi.fn(),
+  }),
   ClerkProvider: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   SignIn: ({ afterSignInUrl, afterSignUpUrl }: { afterSignInUrl: string; afterSignUpUrl: string }) => (
     <div data-testid="clerk-signin">

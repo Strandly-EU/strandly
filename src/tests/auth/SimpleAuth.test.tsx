@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter } from 'react-router-dom';
 import App from '../../App';
 
 // Mock Clerk completely
@@ -10,8 +9,22 @@ vi.mock('@clerk/clerk-react', () => ({
     user: null,
     isLoaded: true,
   }),
+  useAuth: () => ({
+    isSignedIn: false,
+    signIn: vi.fn(),
+    signOut: vi.fn(),
+  }),
   ClerkProvider: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   ClerkProviderWithNavigate: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  UserButton: ({ afterSignOutUrl, appearance }: any) => (
+    <div 
+      data-testid="user-button"
+      data-after-sign-out-url={afterSignOutUrl}
+      data-appearance={JSON.stringify(appearance)}
+    >
+      User Button
+    </div>
+  ),
   SignIn: ({ afterSignInUrl, afterSignUpUrl }: { afterSignInUrl: string; afterSignUpUrl: string }) => (
     <div data-testid="clerk-signin">
       <div>Sign In Component</div>
@@ -52,9 +65,7 @@ const TestWrapper = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        {children}
-      </BrowserRouter>
+      {children}
     </QueryClientProvider>
   );
 };
@@ -67,7 +78,8 @@ describe('Simple Authentication System', () => {
       </TestWrapper>
     );
 
-    expect(screen.getByText('Strandly')).toBeInTheDocument();
+    // Use getAllByText and check that at least one exists
+    expect(screen.getAllByText('Strandly')).toHaveLength(2);
   });
 
   it('shows client and stylist sign-in buttons', () => {
@@ -81,16 +93,16 @@ describe('Simple Authentication System', () => {
     expect(screen.getByText('Stylist Sign In')).toBeInTheDocument();
   });
 
-  it('has proper navigation structure', () => {
-    render(
-      <TestWrapper>
-        <App />
-      </TestWrapper>
-    );
+    it('has proper navigation structure', () => {
+      render(
+        <TestWrapper>
+          <App />
+        </TestWrapper>
+      );
 
-    // Check main navigation
-    expect(screen.getByText('Home')).toBeInTheDocument();
-    expect(screen.getByText('Search')).toBeInTheDocument();
-    expect(screen.getByText('Blog')).toBeInTheDocument();
-  });
+      // Check main navigation - use getAllByText for elements that appear multiple times
+      expect(screen.getAllByText('Home')).toHaveLength(2);
+      expect(screen.getByText('Search')).toBeInTheDocument();
+      expect(screen.getAllByText('Blog')).toHaveLength(2);
+    });
 });

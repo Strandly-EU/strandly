@@ -81,7 +81,7 @@ export const ClerkProviderWithNavigate = ({ children }: ClerkProviderWithNavigat
       return;
     }
     navigate(to, { replace });
-  };
+   };
 
   return (
     <ClerkProvider

@@ -1,11 +1,12 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ClerkProvider } from '@clerk/clerk-react';
+import { ClerkProvider, useUser } from '@clerk/clerk-react';
 import { BrowserRouter, MemoryRouter } from 'react-router-dom';
+import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { ClientRoute } from '../../components/auth/ClientRoute';
 import { StylistRouteSimple } from '../../components/auth/StylistRouteSimple';
 import { ClientAuthProvider } from '../../contexts/ClientAuthContext';
-import { StylistAuthProvider } from '../../contexts/StylistAuthContext';
+import { StylistAuthProvider, useStylistAuth } from '../../contexts/StylistAuthContext';
 
 // Mock Clerk
 const mockClerkUser = {
@@ -17,33 +18,68 @@ const mockClerkUser = {
 
 const mockClerkLoaded = true;
 
-jest.mock('@clerk/clerk-react', () => ({
-  ...jest.requireActual('@clerk/clerk-react'),
-  useUser: () => ({
+vi.mock('@clerk/clerk-react', () => ({
+  ...vi.importActual('@clerk/clerk-react'),
+  useUser: vi.fn(() => ({
     user: mockClerkUser,
     isLoaded: mockClerkLoaded,
+  })),
+  useAuth: () => ({
+    isSignedIn: false,
+    signIn: vi.fn(),
+    signOut: vi.fn(),
   }),
+  ClerkProvider: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  UserButton: ({ afterSignOutUrl, appearance }: any) => (
+    <div 
+      data-testid="user-button"
+      data-after-sign-out-url={afterSignOutUrl}
+      data-appearance={JSON.stringify(appearance)}
+    >
+      User Button
+    </div>
+  ),
+  SignIn: ({ afterSignInUrl, afterSignUpUrl }: { afterSignInUrl: string; afterSignUpUrl: string }) => (
+    <div data-testid="clerk-signin">
+      <div>Sign In Component</div>
+      <div>After Sign In: {afterSignInUrl}</div>
+      <div>After Sign Up: {afterSignUpUrl}</div>
+    </div>
+  ),
 }));
 
 // Mock simple-directus-api
-jest.mock('../../lib/simple-directus-api', () => ({
+vi.mock('../../lib/simple-directus-api', () => ({
   simpleDirectusApi: {
-    createOrGetClientProfile: jest.fn().mockResolvedValue({
+    createOrGetClientProfile: vi.fn().mockResolvedValue({
       id: 'user_test123',
       email: 'john@example.com',
       first_name: 'John',
       last_name: 'Doe',
       user_type: 'client',
     }),
-    createUserProfile: jest.fn().mockResolvedValue({
+    createUserProfile: vi.fn().mockResolvedValue({
       id: 'user_stylist123',
       email: 'jane@example.com',
       first_name: 'Jane',
       last_name: 'Smith',
       user_type: 'stylist',
     }),
-    getStylists: jest.fn().mockResolvedValue([]),
+    getStylists: vi.fn().mockResolvedValue([]),
   },
+}));
+
+// Mock StylistAuthProvider
+vi.mock('../../contexts/StylistAuthContext', () => ({
+  StylistAuthProvider: ({ children }: { children: React.ReactNode }) => children,
+  useStylistAuth: vi.fn(() => ({
+    user: null,
+    isLoading: true,
+    error: null,
+    refetch: vi.fn(),
+    hasPermission: vi.fn(() => true),
+    hasRole: vi.fn(() => true),
+  })),
 }));
 
 const TestWrapper = ({ children }: { children: React.ReactNode }) => {
@@ -56,21 +92,17 @@ const TestWrapper = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ClerkProvider publishableKey="pk_test_mock">
-        <BrowserRouter>
-          {children}
-        </BrowserRouter>
-      </ClerkProvider>
+      {children}
     </QueryClientProvider>
   );
 };
 
 describe('Route Guards', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
-  test('ClientRoute shows loading state initially', () => {
+  it('ClientRoute shows loading state initially', () => {
     render(
       <TestWrapper>
         <ClientAuthProvider>
@@ -84,7 +116,7 @@ describe('Route Guards', () => {
     expect(screen.getByText('Loading...')).toBeInTheDocument();
   });
 
-  test('ClientRoute renders protected content when authenticated', async () => {
+  it('ClientRoute renders protected content when authenticated', async () => {
     render(
       <TestWrapper>
         <ClientAuthProvider>
@@ -100,9 +132,9 @@ describe('Route Guards', () => {
     });
   });
 
-  test('ClientRoute redirects to sign-in when not authenticated', async () => {
+  it('ClientRoute redirects to sign-in when not authenticated', async () => {
     // Mock no user
-    jest.mocked(require('@clerk/clerk-react').useUser).mockReturnValue({
+    vi.mocked(useUser).mockReturnValue({
       user: null,
       isLoaded: true,
     });
@@ -125,7 +157,7 @@ describe('Route Guards', () => {
     });
   });
 
-  test('StylistRouteSimple shows loading state initially', () => {
+  it('StylistRouteSimple shows loading state initially', () => {
     render(
       <TestWrapper>
         <StylistAuthProvider>
@@ -139,7 +171,29 @@ describe('Route Guards', () => {
     expect(screen.getByText('Loading...')).toBeInTheDocument();
   });
 
-  test('StylistRouteSimple renders protected content when authenticated', async () => {
+  it('StylistRouteSimple renders protected content when authenticated', async () => {
+    // Mock authenticated user
+    vi.mocked(useStylistAuth).mockReturnValue({
+      user: {
+        id: 'stylist_123',
+        email: 'stylist@example.com',
+        firstName: 'Stylist',
+        lastName: 'User',
+        userType: 'stylist',
+        directusId: 'stylist_123',
+        phone: '+1234567890',
+        avatar: null,
+        bio: 'Professional stylist',
+        isVerified: true,
+        status: 'active',
+      },
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+      hasPermission: vi.fn(() => true),
+      hasRole: vi.fn(() => true),
+    });
+
     render(
       <TestWrapper>
         <StylistAuthProvider>
@@ -155,11 +209,15 @@ describe('Route Guards', () => {
     });
   });
 
-  test('StylistRouteSimple redirects to sign-in when not authenticated', async () => {
-    // Mock no user
-    jest.mocked(require('@clerk/clerk-react').useUser).mockReturnValue({
+  it('StylistRouteSimple redirects to sign-in when not authenticated', async () => {
+    // Mock no user for StylistAuth
+    vi.mocked(useStylistAuth).mockReturnValue({
       user: null,
-      isLoaded: true,
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+      hasPermission: vi.fn(() => true),
+      hasRole: vi.fn(() => true),
     });
 
     render(
