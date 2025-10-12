@@ -106,3 +106,4 @@ const AuthLanding: React.FC = () => {
 };
 
 export default AuthLanding;
+

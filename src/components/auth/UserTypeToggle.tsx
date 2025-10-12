@@ -45,3 +45,4 @@ export const UserTypeToggle: React.FC<UserTypeToggleProps> = ({
     </div>
   );
 };
+

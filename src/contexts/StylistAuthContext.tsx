@@ -50,57 +50,31 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
       setIsLoading(true);
       setError(null);
 
-      // Try to create user profile, but don't fail if it doesn't work
-      let userProfile = null;
-      try {
-        userProfile = await simpleDirectusApi.createUserProfile({
-          id: clerkUser.id,
-          email: clerkUser.primaryEmailAddress?.emailAddress || '',
-          first_name: clerkUser.firstName || '',
-          last_name: clerkUser.lastName || '',
-          user_type: 'stylist',
-          status: 'active',
-          phone_number: '',
-        });
-      } catch (profileError: any) {
-        // Check if it's a 403 permission error
-        if (profileError?.response?.status === 403) {
-          console.warn('⚠️ Permission denied: API token lacks create permissions for user_profiles');
-          console.warn('⚠️ This is likely a backend configuration issue');
-          console.warn('⚠️ Stylist can still proceed with authentication');
-        } else {
-          console.warn('⚠️ Could not create user profile in Directus:', profileError);
-        }
-        // Continue without failing - this allows onboarding to proceed
-      }
-
-      // Set user data even if profile creation failed
-      setUser({
+      // Create or get user profile
+      const userProfile = await simpleDirectusApi.createUserProfile({
         id: clerkUser.id,
         email: clerkUser.primaryEmailAddress?.emailAddress || '',
-        firstName: clerkUser.firstName || '',
-        lastName: clerkUser.lastName || '',
-        userType: 'stylist',
-        stylist: null, // Will be created during onboarding
-        profile: null, // Will be created during onboarding
+        first_name: clerkUser.firstName || '',
+        last_name: clerkUser.lastName || '',
+        user_type: 'stylist',
+        status: 'active',
+        phone_number: '', // Add missing phone_number property
       });
 
-      // Try to get existing stylist data if profile was created successfully
       if (userProfile) {
-        try {
-          const stylists = await simpleDirectusApi.getStylists();
-          const stylistData = stylists.find(s => s.stylist.clerk_user_id === clerkUser.id);
-          
-          if (stylistData) {
-            setUser(prev => prev ? {
-              ...prev,
-              stylist: stylistData.stylist,
-              profile: stylistData.profile,
-            } : null);
-          }
-        } catch (stylistError) {
-          console.warn('⚠️ Could not fetch stylist data:', stylistError);
-        }
+        // Get stylist profile
+        const stylists = await simpleDirectusApi.getStylists();
+        const stylistData = stylists.find(s => s.stylist.clerk_user_id === clerkUser.id);
+
+        setUser({
+          id: clerkUser.id,
+          email: clerkUser.primaryEmailAddress?.emailAddress || '',
+          firstName: clerkUser.firstName || '',
+          lastName: clerkUser.lastName || '',
+          userType: 'stylist',
+          stylist: stylistData?.stylist || null,
+          profile: stylistData?.profile || null,
+        });
       }
     } catch (err) {
       console.error('❌ Stylist auth error:', err);

@@ -91,3 +91,4 @@ VITE_DIRECTUS_TOKEN=your_token_with_create_permissions
 # OR
 VITE_DIRECTUS_STATIC_TOKEN=your_static_token_with_create_permissions
 ```
+
