@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '@clerk/clerk-react';
 import { simpleDirectusApi } from '@/lib/simple-directus-api';
+import { useAuthStateLock } from '@/hooks/useAuthStateLock';
 
 interface OnboardingRedirectProps {
   children: React.ReactNode;
@@ -13,6 +14,7 @@ export const OnboardingRedirect: React.FC<OnboardingRedirectProps> = ({ children
   const { user } = useUser();
   const navigate = useNavigate();
   const [isChecking, setIsChecking] = useState(true);
+  const { canPerformAction, recordAction, isAuthStateLocked } = useAuthStateLock();
 
   useEffect(() => {
     const checkOnboardingStatus = async () => {
@@ -20,6 +22,22 @@ export const OnboardingRedirect: React.FC<OnboardingRedirectProps> = ({ children
         setIsChecking(false);
         return;
       }
+
+      // Check if auth state is locked
+      if (isAuthStateLocked()) {
+        console.warn('🔒 OnboardingRedirect: Auth state is locked, allowing access');
+        setIsChecking(false);
+        return;
+      }
+
+      // Check if we can perform this action
+      if (!canPerformAction('checkOnboardingStatus')) {
+        console.warn('🔒 OnboardingRedirect: Action blocked by auth state lock');
+        setIsChecking(false);
+        return;
+      }
+
+      recordAction('checkOnboardingStatus');
 
       try {
         if (userType === 'stylist') {

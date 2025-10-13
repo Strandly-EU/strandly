@@ -2,9 +2,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, Upload, CheckCircle, AlertCircle, X } from 'lucide-react';
+import { useUser } from '@clerk/clerk-react';
 
 const ImagesPage = () => {
   const navigate = useNavigate();
+  const { user } = useUser();
   const [coverImage, setCoverImage] = useState<File | null>(null);
   const [portfolio, setPortfolio] = useState<File[]>([]);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -129,9 +131,27 @@ const ImagesPage = () => {
       console.log('💾 Saving updated data to localStorage:', updatedData);
       localStorage.setItem('stylistOnboardingData', JSON.stringify(updatedData));
       
-             console.log('🧭 Onboarding complete, navigating to Clerk signup...');
-             // Navigate to Clerk signup - onboarding data is ready
-             navigate('/onboarding/stylist/signup');
+      // Set user type in localStorage as backup
+      localStorage.setItem('user_type', 'stylist');
+      
+      // If user is already signed in, set user type in metadata
+      if (user) {
+        try {
+          await user.update({
+            unsafeMetadata: {
+              ...user.unsafeMetadata,
+              userType: 'stylist'
+            }
+          });
+          console.log('✅ User type set to stylist in Clerk metadata');
+        } catch (error) {
+          console.warn('⚠️ Failed to set user type in Clerk metadata:', error);
+        }
+      }
+      
+      console.log('🧭 Onboarding complete, navigating to Clerk signup...');
+      // Navigate to Clerk signup - onboarding data is ready
+      navigate('/onboarding/stylist/signup');
       
     } catch (error: any) {
       console.error('❌ Failed to save images:', error);

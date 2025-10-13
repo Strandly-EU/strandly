@@ -3,10 +3,12 @@ import { useUser } from '@clerk/clerk-react';
 import { StylistWithProfileData, simpleDirectusApi } from '@/lib/simple-directus-api';
 import { unifiedDirectusApi } from '@/lib/unified-directus-api';
 import { useToastSimple } from '@/hooks/use-toast-simple';
+import { useUserTypeDetection } from '@/hooks/useUserTypeDetection';
 
 export const useStylistData = () => {
   const { user } = useUser();
   const { showError } = useToastSimple();
+  const { detectUserType, ensureUserType } = useUserTypeDetection();
   const [stylistData, setStylistData] = useState<StylistWithProfileData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -17,17 +19,44 @@ export const useStylistData = () => {
       return;
     }
 
-    // Check if user is a stylist - check multiple sources
-    const userType = user.unsafeMetadata?.user_type || 
-                    user.publicMetadata?.user_type || 
-                    localStorage.getItem('user_type');
+    // Use the new user type detection system
+    let userType = detectUserType();
     
     console.log('🔍 useStylistData: User type check:', { 
-      unsafeMetadata: user.unsafeMetadata?.user_type,
-      publicMetadata: user.publicMetadata?.user_type,
-      localStorage: localStorage.getItem('user_type'),
-      final: userType
+      detectedType: userType,
+      unsafeMetadataUserType: user.unsafeMetadata?.userType,
+      unsafeMetadataUser_type: user.unsafeMetadata?.user_type,
+      publicMetadataUserType: user.publicMetadata?.userType,
+      publicMetadataUser_type: user.publicMetadata?.user_type,
+      localStorage: localStorage.getItem('user_type')
     });
+    
+    // If no user type detected, try to ensure it's set
+    if (!userType) {
+      console.log('🔍 useStylistData: No user type detected, attempting to ensure...');
+      userType = await ensureUserType();
+    }
+    
+    // Additional check: if still no user type, check if user has stylist onboarding data
+    if (!userType) {
+      const stylistOnboardingData = localStorage.getItem('stylistOnboardingData');
+      if (stylistOnboardingData) {
+        console.log('🔍 useStylistData: Found stylist onboarding data, treating as stylist');
+        userType = 'stylist';
+        // Set user type in metadata for future use
+        try {
+          await user.update({
+            unsafeMetadata: {
+              ...user.unsafeMetadata,
+              userType: 'stylist'
+            }
+          });
+          console.log('✅ User type set to stylist based on onboarding data');
+        } catch (error) {
+          console.warn('⚠️ Failed to set user type in metadata:', error);
+        }
+      }
+    }
     
     if (userType !== 'stylist') {
       console.log('🔍 useStylistData: User is not a stylist:', userType);

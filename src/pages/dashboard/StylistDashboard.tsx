@@ -26,6 +26,7 @@ import { useStylistData } from '@/hooks/useStylistData';
 import { useToastSimple } from '@/hooks/use-toast-simple';
 import { useUser, useClerk } from '@clerk/clerk-react';
 import { useStylistAuth } from '@/contexts/StylistAuthContext';
+import { useAuthStateLock } from '@/hooks/useAuthStateLock';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 // import { ProfileManagement } from '@/components/dashboard/ProfileManagement';
 import ServiceManagement from '@/components/dashboard/ServiceManagement';
@@ -43,6 +44,7 @@ const StylistDashboard: React.FC = () => {
   const { user: stylistUser, isLoading: isStylistAuthLoading } = useStylistAuth();
   const { stylistData, loading, updateStylistData } = useStylistData();
   const { showSuccess, showError } = useToastSimple();
+  const { canPerformAction, recordAction, isAuthStateLocked } = useAuthStateLock();
   const [activeTab, setActiveTab] = useState('business');
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -251,10 +253,40 @@ const StylistDashboard: React.FC = () => {
   };
 
   // Additional protection: ensure user is a stylist (allow in development mode)
+  useEffect(() => {
+    if (!stylistUser && import.meta.env.PROD) {
+      // Check if auth state is locked to prevent infinite loops
+      if (isAuthStateLocked()) {
+        console.warn('🔒 StylistDashboard: Auth state is locked, allowing access to prevent infinite loop');
+        return; // Allow access to prevent infinite loop
+      } else if (canPerformAction('redirectToSignIn')) {
+        console.log('🚫 StylistDashboard: User is not authenticated as stylist, redirecting to sign-in');
+        recordAction('redirectToSignIn');
+        navigate('/stylist/sign-in', { replace: true });
+      } else {
+        console.warn('🔒 StylistDashboard: Redirect blocked by auth state lock');
+        // Allow access to prevent infinite loop
+      }
+    }
+  }, [stylistUser, navigate, isAuthStateLocked, canPerformAction, recordAction]);
+
+  // Show loading state while checking authentication
   if (!stylistUser && import.meta.env.PROD) {
-    console.log('🚫 StylistDashboard: User is not authenticated as stylist, redirecting to sign-in');
-    navigate('/stylist/sign-in', { replace: true });
-    return null;
+    // Check if user has stylist onboarding data as fallback
+    const stylistOnboardingData = localStorage.getItem('stylistOnboardingData');
+    if (stylistOnboardingData) {
+      console.log('🔍 StylistDashboard: Found stylist onboarding data, allowing access as fallback');
+      // Allow access even if not recognized as stylist
+    } else {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-background">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Checking authentication...</p>
+          </div>
+        </div>
+      );
+    }
   }
 
   // Development mode: show test data if no user
