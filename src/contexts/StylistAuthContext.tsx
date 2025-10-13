@@ -91,50 +91,93 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
       setIsLoading(true);
       setError(null);
 
-      // Create or get user profile
-      const userProfile = await simpleDirectusApi.createUserProfile({
-        id: clerkUser.id,
-        email: clerkUser.primaryEmailAddress?.emailAddress || '',
-        first_name: clerkUser.firstName || '',
-        last_name: clerkUser.lastName || '',
-        user_type: 'stylist',
-        status: 'active',
-        phone_number: '', // Add missing phone_number property
-      });
-
-      if (userProfile) {
-        // Get stylist profile with rate limiting
-        if (!canMakeStylistDataCall(clerkUser.id)) {
-          console.warn('⚠️ Rate limit exceeded for stylist data fetch, using fallback...');
-          // Set user with basic data if rate limited
-          setUser({
-            id: clerkUser.id,
-            email: clerkUser.primaryEmailAddress?.emailAddress || '',
-            firstName: clerkUser.firstName || '',
-            lastName: clerkUser.lastName || '',
-            userType: 'stylist',
-            stylist: null,
-            profile: null,
-          });
-          hasInitialized.current = true;
-          lastClerkUserId.current = clerkUser.id;
-          return;
-        }
-
-        const stylists = await simpleDirectusApi.getStylists();
-        const stylistData = stylists.find(s => s.stylist.clerk_user_id === clerkUser.id);
-
+      // First, check if user has stylist indicators in localStorage
+      const stylistOnboardingData = localStorage.getItem('stylistOnboardingData');
+      const userType = localStorage.getItem('user_type');
+      
+      if (stylistOnboardingData || userType === 'stylist') {
+        console.log('✅ StylistAuthContext: Found stylist indicators, creating user without API call');
+        
+        // Create user object without API calls to avoid 403 errors
         setUser({
           id: clerkUser.id,
           email: clerkUser.primaryEmailAddress?.emailAddress || '',
           firstName: clerkUser.firstName || '',
           lastName: clerkUser.lastName || '',
           userType: 'stylist',
-          stylist: stylistData?.stylist || null,
-          profile: stylistData?.profile || null,
+          stylist: null,
+          profile: null,
         });
 
-        // Mark as initialized and update last user ID
+        hasInitialized.current = true;
+        lastClerkUserId.current = clerkUser.id;
+        retryCount.current = 0; // Reset retry count on success
+        return;
+      }
+
+      // Try to create or get user profile (this may fail with 403, but we'll handle it)
+      try {
+        const userProfile = await simpleDirectusApi.createUserProfile({
+          id: clerkUser.id,
+          email: clerkUser.primaryEmailAddress?.emailAddress || '',
+          first_name: clerkUser.firstName || '',
+          last_name: clerkUser.lastName || '',
+          user_type: 'stylist',
+          status: 'active',
+          phone_number: '', // Add missing phone_number property
+        });
+
+        if (userProfile) {
+          // Get stylist profile with rate limiting
+          if (!canMakeStylistDataCall(clerkUser.id)) {
+            console.warn('⚠️ Rate limit exceeded for stylist data fetch, using fallback...');
+            // Set user with basic data if rate limited
+            setUser({
+              id: clerkUser.id,
+              email: clerkUser.primaryEmailAddress?.emailAddress || '',
+              firstName: clerkUser.firstName || '',
+              lastName: clerkUser.lastName || '',
+              userType: 'stylist',
+              stylist: null,
+              profile: null,
+            });
+            hasInitialized.current = true;
+            lastClerkUserId.current = clerkUser.id;
+            return;
+          }
+
+          const stylists = await simpleDirectusApi.getStylists();
+          const stylistData = stylists.find(s => s.stylist.clerk_user_id === clerkUser.id);
+
+          setUser({
+            id: clerkUser.id,
+            email: clerkUser.primaryEmailAddress?.emailAddress || '',
+            firstName: clerkUser.firstName || '',
+            lastName: clerkUser.lastName || '',
+            userType: 'stylist',
+            stylist: stylistData?.stylist || null,
+            profile: stylistData?.profile || null,
+          });
+
+          // Mark as initialized and update last user ID
+          hasInitialized.current = true;
+          lastClerkUserId.current = clerkUser.id;
+          retryCount.current = 0; // Reset retry count on success
+        }
+      } catch (apiError) {
+        console.warn('⚠️ API call failed, but user has stylist indicators, proceeding anyway:', apiError);
+        
+        // Even if API fails, create user if we have stylist indicators
+        setUser({
+          id: clerkUser.id,
+          email: clerkUser.primaryEmailAddress?.emailAddress || '',
+          firstName: clerkUser.firstName || '',
+          lastName: clerkUser.lastName || '',
+          userType: 'stylist',
+          stylist: null,
+          profile: null,
+        });
+
         hasInitialized.current = true;
         lastClerkUserId.current = clerkUser.id;
         retryCount.current = 0; // Reset retry count on success

@@ -36,7 +36,7 @@ export const useUserTypeDetection = () => {
     if (stylistOnboardingData) {
       try {
         const data = JSON.parse(stylistOnboardingData);
-        if (data.account_type === 'Individual Stylist' || data.account_type === 'Business/Salon') {
+        if (data.account_type === 'Individual Stylist' || data.account_type === 'Business/Salon' || data.user_type === 'stylist') {
           console.log('✅ User type detected from stylist onboarding data:', 'stylist');
           return 'stylist';
         }

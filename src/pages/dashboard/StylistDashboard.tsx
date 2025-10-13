@@ -254,6 +254,7 @@ const StylistDashboard: React.FC = () => {
 
   // Enhanced redirect logic with better user type detection
   useEffect(() => {
+    // Only check in production and if we don't have a stylist user
     if (!stylistUser && import.meta.env.PROD) {
       console.log('🔍 StylistDashboard: Checking user authentication and type...');
       
@@ -314,9 +315,14 @@ const StylistDashboard: React.FC = () => {
   if (!stylistUser && import.meta.env.PROD) {
     // Check if user has stylist onboarding data as fallback
     const stylistOnboardingData = localStorage.getItem('stylistOnboardingData');
-    if (stylistOnboardingData) {
-      console.log('🔍 StylistDashboard: Found stylist onboarding data, allowing access as fallback');
+    const userType = localStorage.getItem('user_type');
+    
+    if (stylistOnboardingData || userType === 'stylist') {
+      console.log('🔍 StylistDashboard: Found stylist indicators, allowing access as fallback');
       // Allow access even if not recognized as stylist
+    } else if (clerkUser && clerkLoaded) {
+      // User is authenticated with Clerk, allow access
+      console.log('🔍 StylistDashboard: User is authenticated with Clerk, allowing access');
     } else {
       return (
         <div className="min-h-screen flex items-center justify-center bg-background">

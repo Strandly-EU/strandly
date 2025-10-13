@@ -4,7 +4,9 @@ import { cleanupTurnstile } from '@/lib/turnstile-cleanup';
 
 const SignupPage = () => {
   const [isMounted, setIsMounted] = useState(false);
+  const [isSignupComplete, setIsSignupComplete] = useState(false);
   const signupContainerRef = useRef<HTMLDivElement>(null);
+  const turnstileCleanupInterval = useRef<NodeJS.Timeout | null>(null);
 
   // Prevent multiple Turnstile rendering
   useEffect(() => {
@@ -13,24 +15,45 @@ const SignupPage = () => {
     // Clean up any existing Turnstile widgets on mount
     cleanupTurnstile();
 
+    // Set up continuous cleanup to prevent multiple Turnstile instances
+    turnstileCleanupInterval.current = setInterval(() => {
+      cleanupTurnstile();
+    }, 1000);
+
     // Clean up on unmount
     return () => {
       cleanupTurnstile();
+      if (turnstileCleanupInterval.current) {
+        clearInterval(turnstileCleanupInterval.current);
+      }
     };
   }, []);
 
   // Prevent multiple SignUp component renders
   useEffect(() => {
-    if (signupContainerRef.current) {
+    if (signupContainerRef.current && !isSignupComplete) {
       // Clear any existing content
       signupContainerRef.current.innerHTML = '';
     }
-  }, []);
+  }, [isSignupComplete]);
 
   // Handle signup success - will be handled by Clerk's afterSignUpUrl
   useEffect(() => {
     // Set user type in localStorage when component mounts (as backup)
     localStorage.setItem('user_type', 'stylist');
+    
+    // Set up a listener for signup completion
+    const handleSignupComplete = () => {
+      setIsSignupComplete(true);
+      console.log('✅ Signup completed successfully');
+    };
+
+    // Listen for Clerk signup completion events
+    window.addEventListener('clerk:signup:complete', handleSignupComplete);
+    
+    return () => {
+      window.removeEventListener('clerk:signup:complete', handleSignupComplete);
+    };
   }, []);
 
   return (
@@ -42,9 +65,9 @@ const SignupPage = () => {
           <div 
             ref={signupContainerRef}
             className="clerk-signup-wrapper"
-            key="signup-container"
+            key={`signup-container-${isMounted ? 'mounted' : 'unmounted'}`}
           >
-            {isMounted && (
+            {isMounted && !isSignupComplete && (
               <SignUp 
                 fallbackRedirectUrl="/stylist/dashboard"
                 afterSignUpUrl="/stylist/dashboard"
@@ -58,7 +81,22 @@ const SignupPage = () => {
                 unsafeMetadata={{
                   userType: 'stylist'
                 }}
+                onSignUpSuccess={() => {
+                  console.log('✅ Clerk signup successful');
+                  setIsSignupComplete(true);
+                  // Ensure user type is set
+                  localStorage.setItem('user_type', 'stylist');
+                }}
+                onSignUpError={(error) => {
+                  console.error('❌ Clerk signup error:', error);
+                }}
               />
+            )}
+            {isSignupComplete && (
+              <div className="text-center p-6">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+                <p className="text-foreground">Completing your signup...</p>
+              </div>
             )}
           </div>
           
