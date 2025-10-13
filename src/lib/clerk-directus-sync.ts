@@ -1,7 +1,17 @@
 // Clerk-Directus synchronization service using fetch API
 
 // Directus configuration
-const DIRECTUS_URL = '/api'; // Always use the proxy in production
+// Create proper URL for Directus SDK
+const getDirectusUrl = () => {
+  // In development, use the full URL
+  if (import.meta.env.DEV) {
+    return import.meta.env.VITE_DIRECTUS_URL || 'http://localhost:8055';
+  }
+  // In production, use the proxy path but construct a proper URL
+  return window.location.origin + '/api';
+};
+
+const DIRECTUS_URL = getDirectusUrl();
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN;
 
 console.log('🔧 Clerk-Directus Sync Config:', {
