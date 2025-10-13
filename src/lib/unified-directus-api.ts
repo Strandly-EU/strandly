@@ -101,7 +101,7 @@ export interface ClientProfile {
 }
 
 // Directus configuration
-const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || '/api';
+const DIRECTUS_URL = '/api'; // Always use the proxy in production
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN;
 
 if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {

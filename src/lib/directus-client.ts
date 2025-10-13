@@ -1,6 +1,6 @@
 import { createDirectus, rest, readItems, createItem, updateItem, deleteItem, uploadFiles, staticToken } from '@directus/sdk';
 
-const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || "/api";
+const DIRECTUS_URL = '/api'; // Always use the proxy in production
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || '';
 
 const directus = createDirectus(DIRECTUS_URL).with(rest());

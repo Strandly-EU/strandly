@@ -1,6 +1,7 @@
-import React, { createContext, useContext, ReactNode, useEffect, useState } from 'react';
+import React, { createContext, useContext, ReactNode, useEffect, useState, useCallback, useRef } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { simpleDirectusApi } from '@/lib/simple-directus-api';
+import { canMakeUserProfileCall, canMakeStylistDataCall } from '@/lib/rate-limiter';
 
 interface StylistUser {
   id: string;
@@ -38,15 +39,36 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
   const [user, setUser] = useState<StylistUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isFetching, setIsFetching] = useState(false);
+  const hasInitialized = useRef(false);
+  const lastClerkUserId = useRef<string | null>(null);
+  const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
 
-  const fetchStylistUser = async () => {
-    if (!clerkUser) {
+  const fetchStylistUser = useCallback(async () => {
+    if (!clerkUser || !clerkLoaded) {
       setUser(null);
       setIsLoading(false);
       return;
     }
 
+    // Prevent concurrent calls
+    if (isFetching) {
+      return;
+    }
+
+    // Prevent duplicate calls for the same user
+    if (lastClerkUserId.current === clerkUser.id && hasInitialized.current) {
+      return;
+    }
+
+    // Rate limiting check
+    if (!canMakeUserProfileCall(clerkUser.id)) {
+      console.warn('⚠️ Rate limit exceeded for user profile creation, skipping...');
+      return;
+    }
+
     try {
+      setIsFetching(true);
       setIsLoading(true);
       setError(null);
 
@@ -62,7 +84,24 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
       });
 
       if (userProfile) {
-        // Get stylist profile
+        // Get stylist profile with rate limiting
+        if (!canMakeStylistDataCall(clerkUser.id)) {
+          console.warn('⚠️ Rate limit exceeded for stylist data fetch, using fallback...');
+          // Set user with basic data if rate limited
+          setUser({
+            id: clerkUser.id,
+            email: clerkUser.primaryEmailAddress?.emailAddress || '',
+            firstName: clerkUser.firstName || '',
+            lastName: clerkUser.lastName || '',
+            userType: 'stylist',
+            stylist: null,
+            profile: null,
+          });
+          hasInitialized.current = true;
+          lastClerkUserId.current = clerkUser.id;
+          return;
+        }
+
         const stylists = await simpleDirectusApi.getStylists();
         const stylistData = stylists.find(s => s.stylist.clerk_user_id === clerkUser.id);
 
@@ -75,6 +114,10 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
           stylist: stylistData?.stylist || null,
           profile: stylistData?.profile || null,
         });
+
+        // Mark as initialized and update last user ID
+        hasInitialized.current = true;
+        lastClerkUserId.current = clerkUser.id;
       }
     } catch (err) {
       console.error('❌ Stylist auth error:', err);
@@ -82,14 +125,36 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
       setUser(null);
     } finally {
       setIsLoading(false);
+      setIsFetching(false);
     }
-  };
+  }, [clerkUser, clerkLoaded, isFetching]);
 
   useEffect(() => {
-    if (clerkLoaded) {
-      fetchStylistUser();
+    // Clear any existing timeout
+    if (debounceTimeout.current) {
+      clearTimeout(debounceTimeout.current);
     }
-  }, [clerkUser, clerkLoaded]);
+
+    if (clerkLoaded && clerkUser) {
+      // Debounce the fetch call by 500ms
+      debounceTimeout.current = setTimeout(() => {
+        fetchStylistUser();
+      }, 500);
+    } else if (clerkLoaded && !clerkUser) {
+      // User signed out
+      setUser(null);
+      setIsLoading(false);
+      hasInitialized.current = false;
+      lastClerkUserId.current = null;
+    }
+
+    // Cleanup timeout on unmount
+    return () => {
+      if (debounceTimeout.current) {
+        clearTimeout(debounceTimeout.current);
+      }
+    };
+  }, [clerkLoaded, clerkUser?.id, fetchStylistUser]); // Only depend on clerkUser.id, not the entire object
 
   return (
     <StylistAuthContext.Provider

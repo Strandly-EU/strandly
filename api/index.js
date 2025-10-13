@@ -6,6 +6,8 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const Clerk = require('@clerk/express');
 const { createClient } = require('@supabase/supabase-js');
+const fetch = require('node-fetch');
+const jwt = require('jsonwebtoken');
 
 const app = express();
 
@@ -40,7 +42,8 @@ app.use(cors({
     'http://localhost:3000',
     'http://localhost:5173',
     'https://strandly.netlify.app',
-    'https://strandly.vercel.app'
+    'https://strandly.vercel.app',
+    'https://strandly-app.onrender.com'
   ],
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -73,6 +76,41 @@ const limiter = rateLimit({
 
 app.use(limiter);
 
+
+// Directus proxy endpoint
+app.use('/api/items/*', async (req, res) => {
+  try {
+    const directusUrl = process.env.DIRECTUS_URL || 'https://strandly.onrender.com';
+    const directusToken = process.env.DIRECTUS_TOKEN;
+    
+    const path = req.path.replace('/api', '');
+    const url = new URL(`${directusUrl}${path}`);
+    
+    // Add query parameters
+    Object.keys(req.query).forEach(key => {
+      url.searchParams.set(key, req.query[key]);
+    });
+    
+    if (directusToken) {
+      url.searchParams.set('access_token', directusToken);
+    }
+    
+    const response = await fetch(url.toString(), {
+      method: req.method,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': req.headers.authorization || '',
+      },
+      body: req.method !== 'GET' ? JSON.stringify(req.body) : undefined,
+    });
+    
+    const data = await response.json();
+    res.status(response.status).json(data);
+  } catch (error) {
+    console.error('Directus proxy error:', error);
+    res.status(500).json({ error: 'Proxy error' });
+  }
+});
 
 // The webhook needs the raw body, so we define it before the body parser
 app.post('/api/enhanced-clerk-webhook', async (req, res) => {

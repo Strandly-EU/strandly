@@ -1,6 +1,7 @@
-import React, { createContext, useContext, ReactNode, useEffect, useState } from 'react';
+import React, { createContext, useContext, ReactNode, useEffect, useState, useCallback, useRef } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { simpleDirectusApi } from '@/lib/simple-directus-api';
+import { canMakeUserProfileCall } from '@/lib/rate-limiter';
 
 interface ClientUser {
   id: string;
@@ -38,9 +39,12 @@ export const ClientAuthProvider: React.FC<ClientAuthProviderProps> = ({ children
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isFetching, setIsFetching] = useState(false);
+  const hasInitialized = useRef(false);
+  const lastClerkUserId = useRef<string | null>(null);
+  const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
 
-  const fetchClientUser = async () => {
-    if (!clerkUser) {
+  const fetchClientUser = useCallback(async () => {
+    if (!clerkUser || !clerkLoaded) {
       setUser(null);
       setIsLoading(false);
       return;
@@ -48,6 +52,17 @@ export const ClientAuthProvider: React.FC<ClientAuthProviderProps> = ({ children
 
     // Prevent concurrent calls
     if (isFetching) {
+      return;
+    }
+
+    // Prevent duplicate calls for the same user
+    if (lastClerkUserId.current === clerkUser.id && hasInitialized.current) {
+      return;
+    }
+
+    // Rate limiting check
+    if (!canMakeUserProfileCall(clerkUser.id)) {
+      console.warn('⚠️ Rate limit exceeded for client profile creation, skipping...');
       return;
     }
 
@@ -75,6 +90,10 @@ export const ClientAuthProvider: React.FC<ClientAuthProviderProps> = ({ children
           userType: 'client',
           directusId: clientProfile.id,
         });
+
+        // Mark as initialized and update last user ID
+        hasInitialized.current = true;
+        lastClerkUserId.current = clerkUser.id;
       }
     } catch (err) {
       console.error('❌ Client auth error:', err);
@@ -84,13 +103,34 @@ export const ClientAuthProvider: React.FC<ClientAuthProviderProps> = ({ children
       setIsLoading(false);
       setIsFetching(false);
     }
-  };
+  }, [clerkUser, clerkLoaded, isFetching]);
 
   useEffect(() => {
-    if (clerkLoaded) {
-      fetchClientUser();
+    // Clear any existing timeout
+    if (debounceTimeout.current) {
+      clearTimeout(debounceTimeout.current);
     }
-  }, [clerkUser, clerkLoaded]);
+
+    if (clerkLoaded && clerkUser) {
+      // Debounce the fetch call by 500ms
+      debounceTimeout.current = setTimeout(() => {
+        fetchClientUser();
+      }, 500);
+    } else if (clerkLoaded && !clerkUser) {
+      // User signed out
+      setUser(null);
+      setIsLoading(false);
+      hasInitialized.current = false;
+      lastClerkUserId.current = null;
+    }
+
+    // Cleanup timeout on unmount
+    return () => {
+      if (debounceTimeout.current) {
+        clearTimeout(debounceTimeout.current);
+      }
+    };
+  }, [clerkLoaded, clerkUser?.id, fetchClientUser]); // Only depend on clerkUser.id, not the entire object
 
   return (
     <ClientAuthContext.Provider
