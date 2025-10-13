@@ -51,8 +51,21 @@ const SignupPage = () => {
     // Listen for Clerk signup completion events
     window.addEventListener('clerk:signup:complete', handleSignupComplete);
     
+    // Also listen for navigation changes that might indicate signup completion
+    const handleNavigation = () => {
+      const currentPath = window.location.pathname;
+      if (currentPath.includes('/stylist/dashboard')) {
+        setIsSignupComplete(true);
+        console.log('✅ Signup completed - redirected to dashboard');
+      }
+    };
+
+    // Listen for popstate events (back/forward navigation)
+    window.addEventListener('popstate', handleNavigation);
+    
     return () => {
       window.removeEventListener('clerk:signup:complete', handleSignupComplete);
+      window.removeEventListener('popstate', handleNavigation);
     };
   }, []);
 
@@ -80,15 +93,6 @@ const SignupPage = () => {
                 }}
                 unsafeMetadata={{
                   userType: 'stylist'
-                }}
-                onSignUpSuccess={() => {
-                  console.log('✅ Clerk signup successful');
-                  setIsSignupComplete(true);
-                  // Ensure user type is set
-                  localStorage.setItem('user_type', 'stylist');
-                }}
-                onSignUpError={(error) => {
-                  console.error('❌ Clerk signup error:', error);
                 }}
               />
             )}
