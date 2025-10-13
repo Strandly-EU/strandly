@@ -40,7 +40,7 @@ import { ProfileCompletionBanner } from '@/components/dashboard/ProfileCompletio
 const StylistDashboard: React.FC = () => {
   const navigate = useNavigate();
   const { user: clerkUser } = useUser();
-  const { signOut, openUserProfile } = useClerk();
+  const { signOut, openUserProfile, loaded: clerkLoaded } = useClerk();
   const { user: stylistUser, isLoading: isStylistAuthLoading } = useStylistAuth();
   const { stylistData, loading, updateStylistData } = useStylistData();
   const { showSuccess, showError } = useToastSimple();

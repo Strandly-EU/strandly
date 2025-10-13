@@ -90,15 +90,10 @@ export const useUserTypeDetection = () => {
     try {
       console.log(`🔄 Setting user type to: ${userType}`);
 
-      // Update both unsafe and public metadata for better reliability
+      // Update unsafe metadata for better reliability
       await user.update({
         unsafeMetadata: {
           ...user.unsafeMetadata,
-          userType: userType,
-          user_type: userType // Also set the alternative key
-        },
-        publicMetadata: {
-          ...user.publicMetadata,
           userType: userType,
           user_type: userType // Also set the alternative key
         }
