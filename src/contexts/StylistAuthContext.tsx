@@ -43,6 +43,9 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
   const hasInitialized = useRef(false);
   const lastClerkUserId = useRef<string | null>(null);
   const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
+  const retryCount = useRef(0);
+  const maxRetries = 3;
+  const circuitBreaker = useRef(false);
 
   const fetchStylistUser = useCallback(async () => {
     if (!clerkUser || !clerkLoaded) {
@@ -58,6 +61,19 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
 
     // Prevent duplicate calls for the same user
     if (lastClerkUserId.current === clerkUser.id && hasInitialized.current) {
+      return;
+    }
+
+    // Check circuit breaker
+    if (circuitBreaker.current) {
+      console.warn('⚠️ Circuit breaker is open, stopping attempts');
+      return;
+    }
+
+    // Check retry limit
+    if (retryCount.current >= maxRetries) {
+      console.warn('⚠️ Maximum retry limit reached, opening circuit breaker');
+      circuitBreaker.current = true;
       return;
     }
 
@@ -118,16 +134,18 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
         // Mark as initialized and update last user ID
         hasInitialized.current = true;
         lastClerkUserId.current = clerkUser.id;
+        retryCount.current = 0; // Reset retry count on success
       }
     } catch (err) {
       console.error('❌ Stylist auth error:', err);
+      retryCount.current += 1; // Increment retry count on error
       setError('Failed to load stylist profile');
       setUser(null);
     } finally {
       setIsLoading(false);
       setIsFetching(false);
     }
-  }, [clerkUser, clerkLoaded, isFetching]);
+  }, [clerkUser?.id, clerkLoaded, isFetching]); // Remove clerkUser from dependencies to prevent infinite loops
 
   useEffect(() => {
     // Clear any existing timeout

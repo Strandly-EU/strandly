@@ -103,7 +103,7 @@ export const ClientAuthProvider: React.FC<ClientAuthProviderProps> = ({ children
       setIsLoading(false);
       setIsFetching(false);
     }
-  }, [clerkUser, clerkLoaded, isFetching]);
+  }, [clerkUser?.id, clerkLoaded, isFetching]); // Remove clerkUser from dependencies to prevent infinite loops
 
   useEffect(() => {
     // Clear any existing timeout
