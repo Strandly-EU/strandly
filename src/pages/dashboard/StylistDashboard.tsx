@@ -252,15 +252,55 @@ const StylistDashboard: React.FC = () => {
     }));
   };
 
-  // Additional protection: ensure user is a stylist (allow in development mode)
+  // Enhanced redirect logic with better user type detection
   useEffect(() => {
     if (!stylistUser && import.meta.env.PROD) {
+      console.log('🔍 StylistDashboard: Checking user authentication and type...');
+      
       // Check if auth state is locked to prevent infinite loops
       if (isAuthStateLocked()) {
         console.warn('🔒 StylistDashboard: Auth state is locked, allowing access to prevent infinite loop');
         return; // Allow access to prevent infinite loop
-      } else if (canPerformAction('redirectToSignIn')) {
-        console.log('🚫 StylistDashboard: User is not authenticated as stylist, redirecting to sign-in');
+      }
+
+      // Check for stylist onboarding data as strong indicator
+      const stylistOnboardingData = localStorage.getItem('stylistOnboardingData');
+      const userType = localStorage.getItem('user_type');
+      
+      if (stylistOnboardingData || userType === 'stylist') {
+        console.log('✅ StylistDashboard: Found stylist indicators, allowing access');
+        return; // Allow access based on stored data
+      }
+
+      // Check if user is authenticated with Clerk but not recognized as stylist
+      if (clerkUser && clerkLoaded) {
+        console.log('🔍 StylistDashboard: User is authenticated with Clerk but not recognized as stylist');
+        
+        // Try to set user type based on current route
+        if (canPerformAction('setUserType')) {
+          recordAction('setUserType');
+          // Set user type in Clerk metadata
+          clerkUser.update({
+            unsafeMetadata: {
+              ...clerkUser.unsafeMetadata,
+              userType: 'stylist'
+            }
+          }).then(() => {
+            console.log('✅ StylistDashboard: User type set to stylist in Clerk metadata');
+            // Set in localStorage as backup
+            localStorage.setItem('user_type', 'stylist');
+          }).catch((error) => {
+            console.warn('⚠️ StylistDashboard: Failed to set user type in Clerk metadata:', error);
+          });
+          
+          // Allow access while user type is being set
+          return;
+        }
+      }
+
+      // Only redirect if we can perform the action and no stylist indicators found
+      if (canPerformAction('redirectToSignIn')) {
+        console.log('🚫 StylistDashboard: No stylist indicators found, redirecting to sign-in');
         recordAction('redirectToSignIn');
         navigate('/stylist/sign-in', { replace: true });
       } else {
@@ -268,7 +308,7 @@ const StylistDashboard: React.FC = () => {
         // Allow access to prevent infinite loop
       }
     }
-  }, [stylistUser, navigate, isAuthStateLocked, canPerformAction, recordAction]);
+  }, [stylistUser, clerkUser, clerkLoaded, navigate, isAuthStateLocked, canPerformAction, recordAction]);
 
   // Show loading state while checking authentication
   if (!stylistUser && import.meta.env.PROD) {

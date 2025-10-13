@@ -9,6 +9,8 @@ export const useUserTypeDetection = () => {
   const detectUserType = useCallback((): 'stylist' | 'client' | null => {
     if (!user) return null;
 
+    console.log('🔍 Detecting user type for user:', user.id);
+
     // 1. Check metadata first (most reliable)
     const metadataUserType = user.unsafeMetadata?.userType || 
                             user.unsafeMetadata?.user_type || 
@@ -16,12 +18,14 @@ export const useUserTypeDetection = () => {
                             user.publicMetadata?.user_type;
     
     if (metadataUserType === 'stylist' || metadataUserType === 'client') {
+      console.log('✅ User type detected from Clerk metadata:', metadataUserType);
       return metadataUserType;
     }
 
     // 2. Check localStorage
     const localStorageUserType = localStorage.getItem('user_type');
     if (localStorageUserType === 'stylist' || localStorageUserType === 'client') {
+      console.log('✅ User type detected from localStorage:', localStorageUserType);
       return localStorageUserType;
     }
 
@@ -30,9 +34,19 @@ export const useUserTypeDetection = () => {
     const clientOnboardingData = localStorage.getItem('clientOnboardingData');
     
     if (stylistOnboardingData) {
-      return 'stylist';
+      try {
+        const data = JSON.parse(stylistOnboardingData);
+        if (data.account_type === 'Individual Stylist' || data.account_type === 'Business/Salon') {
+          console.log('✅ User type detected from stylist onboarding data:', 'stylist');
+          return 'stylist';
+        }
+      } catch (error) {
+        console.warn('⚠️ Error parsing stylist onboarding data:', error);
+      }
     }
+    
     if (clientOnboardingData) {
+      console.log('✅ User type detected from client onboarding data:', 'client');
       return 'client';
     }
 
@@ -40,14 +54,18 @@ export const useUserTypeDetection = () => {
     if (location.pathname.includes('/stylist') || 
         location.pathname.includes('/onboarding/stylist') ||
         location.pathname.includes('/edit-stylist-profile') ||
-        location.pathname.includes('/sign-up/stylist')) {
+        location.pathname.includes('/sign-up/stylist') ||
+        location.pathname.includes('/signup/stylist')) {
+      console.log('✅ User type detected from route (stylist):', 'stylist');
       return 'stylist';
     }
     
     if (location.pathname.includes('/client') || 
         location.pathname.includes('/onboarding/client') ||
         location.pathname.includes('/edit-client-profile') ||
-        location.pathname.includes('/sign-up/client')) {
+        location.pathname.includes('/sign-up/client') ||
+        location.pathname.includes('/signup/client')) {
+      console.log('✅ User type detected from route (client):', 'client');
       return 'client';
     }
 
@@ -58,9 +76,11 @@ export const useUserTypeDetection = () => {
                           user.unsafeMetadata?.isStylist === true;
     
     if (hasStylistData) {
+      console.log('✅ User type detected from profile data (stylist):', 'stylist');
       return 'stylist';
     }
 
+    console.log('❌ No user type detected');
     return null;
   }, [user, location.pathname]);
 
@@ -68,37 +88,79 @@ export const useUserTypeDetection = () => {
     if (!user) return false;
 
     try {
-      // Update unsafe metadata
+      console.log(`🔄 Setting user type to: ${userType}`);
+
+      // Update both unsafe and public metadata for better reliability
       await user.update({
         unsafeMetadata: {
           ...user.unsafeMetadata,
-          userType: userType
+          userType: userType,
+          user_type: userType // Also set the alternative key
+        },
+        publicMetadata: {
+          ...user.publicMetadata,
+          userType: userType,
+          user_type: userType // Also set the alternative key
         }
       });
 
-      // Also set in localStorage as backup
+      // Set in localStorage as backup
       localStorage.setItem('user_type', userType);
 
-      console.log(`✅ User type set to: ${userType}`);
+      // If setting as stylist, also ensure stylist onboarding data is present
+      if (userType === 'stylist') {
+        const stylistData = localStorage.getItem('stylistOnboardingData');
+        if (!stylistData) {
+          // Create minimal stylist data if not present
+          const minimalStylistData = {
+            account_type: 'Individual Stylist',
+            first_name: user.firstName || '',
+            last_name: user.lastName || '',
+            user_type: 'stylist'
+          };
+          localStorage.setItem('stylistOnboardingData', JSON.stringify(minimalStylistData));
+        }
+      }
+
+      console.log(`✅ User type successfully set to: ${userType}`);
       return true;
     } catch (error) {
       console.error('❌ Error setting user type:', error);
-      return false;
+      
+      // Fallback: at least set in localStorage
+      try {
+        localStorage.setItem('user_type', userType);
+        console.log(`⚠️ Fallback: User type set in localStorage only: ${userType}`);
+        return true;
+      } catch (localError) {
+        console.error('❌ Error setting user type in localStorage:', localError);
+        return false;
+      }
     }
   }, [user]);
 
   const ensureUserType = useCallback(async (): Promise<'stylist' | 'client' | null> => {
+    console.log('🔄 Ensuring user type is set...');
+    
     const detectedType = detectUserType();
     
     if (detectedType) {
+      console.log('✅ User type already detected:', detectedType);
       return detectedType;
     }
 
     // If no type detected, try to set based on current route
     const routeBasedType = location.pathname.includes('/stylist') ? 'stylist' : 'client';
+    console.log(`🔄 No user type detected, setting based on route: ${routeBasedType}`);
     
     const success = await setUserType(routeBasedType);
-    return success ? routeBasedType : null;
+    if (success) {
+      console.log(`✅ User type successfully ensured: ${routeBasedType}`);
+      return routeBasedType;
+    } else {
+      console.error('❌ Failed to ensure user type');
+      return null;
+    }
   }, [detectUserType, setUserType, location.pathname]);
 
   return {

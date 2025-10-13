@@ -19,9 +19,12 @@ export const OnboardingRedirect: React.FC<OnboardingRedirectProps> = ({ children
   useEffect(() => {
     const checkOnboardingStatus = async () => {
       if (!user?.id) {
+        console.log('🔍 OnboardingRedirect: No user ID, skipping check');
         setIsChecking(false);
         return;
       }
+
+      console.log(`🔍 OnboardingRedirect: Checking onboarding status for ${userType} user:`, user.id);
 
       // Check if auth state is locked
       if (isAuthStateLocked()) {
@@ -49,7 +52,14 @@ export const OnboardingRedirect: React.FC<OnboardingRedirectProps> = ({ children
 
             if (stylistProfiles.length === 0) {
               // No stylist profile found, but this could be due to API permissions
-              // Check if we're in a fallback state (API not working)
+              // Check if we have stylist onboarding data in localStorage as fallback
+              const stylistOnboardingData = localStorage.getItem('stylistOnboardingData');
+              if (stylistOnboardingData) {
+                console.log('✅ Found stylist onboarding data in localStorage, allowing access');
+                setIsChecking(false);
+                return;
+              }
+              
               console.warn('⚠️ No stylist profile found - this could be due to API permissions');
               console.warn('⚠️ Allowing access to dashboard - user can complete onboarding later');
               setIsChecking(false);
