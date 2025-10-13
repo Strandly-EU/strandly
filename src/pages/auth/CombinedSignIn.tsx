@@ -5,12 +5,14 @@ import SignInErrorBoundary from "@/components/auth/SignInErrorBoundary";
 import SignInLoading from "@/components/auth/SignInLoading";
 import AccessibilityTest from "@/components/auth/AccessibilityTest";
 import { UserTypeToggle } from "@/components/auth/UserTypeToggle";
+import { useNavigationLock } from "@/hooks/useNavigationLock";
 
 const CombinedSignIn: React.FC = () => {
   const navigate = useNavigate();
   const { isSignedIn } = useAuth();
   const { user } = useUser();
   const [userType, setUserType] = useState<"client" | "stylist">("client");
+  const { canNavigate, recordNavigation } = useNavigationLock();
 
   // Update user metadata when user type changes
   useEffect(() => {
@@ -37,9 +39,17 @@ const CombinedSignIn: React.FC = () => {
     if (isSignedIn) {
       const redirectUrl =
         userType === "client" ? "/discovery" : "/stylist/dashboard";
-      navigate(redirectUrl);
+      
+      // Check if navigation is allowed
+      if (canNavigate(redirectUrl)) {
+        console.log('🧭 CombinedSignIn: Navigating to', redirectUrl);
+        recordNavigation(redirectUrl);
+        navigate(redirectUrl);
+      } else {
+        console.warn('🔒 CombinedSignIn: Navigation blocked by lock');
+      }
     }
-  }, [isSignedIn, navigate, userType]);
+  }, [isSignedIn, navigate, userType, canNavigate, recordNavigation]);
 
   if (isSignedIn) {
     return (

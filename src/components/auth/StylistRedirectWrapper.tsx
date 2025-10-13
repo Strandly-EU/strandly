@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useUser } from '@clerk/clerk-react';
+import { useNavigationLock } from '@/hooks/useNavigationLock';
 
 interface StylistRedirectWrapperProps {
   children: React.ReactNode;
@@ -10,6 +11,7 @@ export const StylistRedirectWrapper: React.FC<StylistRedirectWrapperProps> = ({ 
   const { user } = useUser();
   const navigate = useNavigate();
   const location = useLocation();
+  const { canNavigate, recordNavigation } = useNavigationLock();
 
   useEffect(() => {
     const checkAndRedirect = () => {
@@ -24,8 +26,14 @@ export const StylistRedirectWrapper: React.FC<StylistRedirectWrapperProps> = ({ 
           
           // Only redirect if not already on the dashboard
           if (!isOnDashboard) {
-            console.log('🎯 Redirecting stylist to dashboard');
-            navigate('/dashboard', { replace: true });
+            const targetPath = '/dashboard';
+            if (canNavigate(targetPath)) {
+              console.log('🎯 Redirecting stylist to dashboard');
+              recordNavigation(targetPath);
+              navigate(targetPath, { replace: true });
+            } else {
+              console.warn('🔒 StylistRedirectWrapper: Navigation blocked by lock');
+            }
           }
         }
       } catch (error) {

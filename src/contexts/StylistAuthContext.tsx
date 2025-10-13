@@ -2,6 +2,7 @@ import React, { createContext, useContext, ReactNode, useEffect, useState, useCa
 import { useUser } from '@clerk/clerk-react';
 import { simpleDirectusApi } from '@/lib/simple-directus-api';
 import { canMakeUserProfileCall, canMakeStylistDataCall } from '@/lib/rate-limiter';
+import { useNavigationLock } from '@/hooks/useNavigationLock';
 
 interface StylistUser {
   id: string;
@@ -46,6 +47,7 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
   const retryCount = useRef(0);
   const maxRetries = 3;
   const circuitBreaker = useRef(false);
+  const { lockNavigation } = useNavigationLock();
 
   const fetchStylistUser = useCallback(async () => {
     if (!clerkUser || !clerkLoaded) {
@@ -74,6 +76,7 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
     if (retryCount.current >= maxRetries) {
       console.warn('⚠️ Maximum retry limit reached, opening circuit breaker');
       circuitBreaker.current = true;
+      lockNavigation(); // Lock navigation to prevent loops
       return;
     }
 
