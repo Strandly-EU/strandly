@@ -219,7 +219,8 @@ export const unifiedDirectusApi = {
         email: clerkUser.emailAddresses[0]?.emailAddress,
         first_name: clerkUser.firstName || '',
         last_name: clerkUser.lastName || '',
-        avatar: clerkUser.imageUrl,
+        // Don't set avatar field - it expects a UUID file reference, not a URL
+        // avatar: clerkUser.imageUrl,
         status: 'active',
         user_type: clerkUser.publicMetadata?.userType || clerkUser.unsafeMetadata?.userType || 'client'
       };

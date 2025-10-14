@@ -62,7 +62,7 @@ export const UserCreationDebugger = () => {
         email: clerkUser.emailAddresses[0]?.emailAddress || '',
         first_name: clerkUser.firstName || '',
         last_name: clerkUser.lastName || '',
-        avatar: clerkUser.imageUrl,
+        // avatar: clerkUser.imageUrl, // Don't set avatar field - it expects a UUID file reference, not a URL
         verified: clerkUser.emailAddresses.some(e => e.verification.status === 'verified'),
         date_created: new Date().toISOString(),
         role: 'client',

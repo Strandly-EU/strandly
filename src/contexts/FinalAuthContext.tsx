@@ -356,7 +356,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           last_name: clerkUser.lastName || '',
           user_type: userType,
           status: 'active',
-          avatar: clerkUser.imageUrl,
+          // avatar: clerkUser.imageUrl, // Don't set avatar field - it expects a UUID file reference, not a URL
           is_verified: clerkUser.emailAddresses.some(e => e.verification.status === 'verified'),
           created_at: clerkUser.createdAt?.toISOString() || new Date().toISOString(),
           last_login: new Date().toISOString(),
@@ -432,7 +432,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           firstName: clerkUser.firstName || '',
           lastName: clerkUser.lastName || '',
           userType: userType as 'client' | 'stylist', // Use detected user type
-          avatar: clerkUser.imageUrl,
+          // avatar: clerkUser.imageUrl, // Don't set avatar field - it expects a UUID file reference, not a URL
           isVerified: clerkUser.emailAddresses.some(e => e.verification.status === 'verified'),
           createdAt: clerkUser.createdAt?.toISOString() || new Date().toISOString(),
           directusId: directusId,
