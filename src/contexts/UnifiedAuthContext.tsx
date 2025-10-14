@@ -71,7 +71,7 @@ export const UnifiedAuthProvider: React.FC<UnifiedAuthProviderProps> = ({ childr
           userType: profile.user_type || 'client',
           directusId: profile.id,
           phone: profile.phone_number,
-          avatar: profile.avatar,
+          // avatar: profile.avatar, // Don't set avatar field - it expects a UUID file reference, not a URL
           bio: profile.bio,
           isVerified: profile.is_verified || false,
           status: profile.status || 'active'
