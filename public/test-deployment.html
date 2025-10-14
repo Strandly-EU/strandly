@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deployment Test - Strandly</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #e7cfb1;
+            color: #1a0f0a;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <h1>🚀 Strandly Deployment Test</h1>
+    
+    <div class="status info">
+        <strong>Current Time:</strong> <span id="current-time"></span>
+    </div>
+    
+    <div class="status info">
+        <strong>Build Version:</strong> <span id="build-version">Checking...</span>
+    </div>
+    
+    <div class="status info">
+        <strong>API Status:</strong> <span id="api-status">Checking...</span>
+    </div>
+    
+    <div class="status info">
+        <strong>Directus Connection:</strong> <span id="directus-status">Checking...</span>
+    </div>
+
+    <script>
+        // Update current time
+        document.getElementById('current-time').textContent = new Date().toLocaleString();
+        
+        // Check build version by trying to load the main JS file
+        fetch('/assets/index-B4xTY30i.js')
+            .then(response => {
+                if (response.ok) {
+                    document.getElementById('build-version').textContent = '✅ Latest build deployed (B4xTY30i)';
+                    document.getElementById('build-version').parentElement.className = 'status success';
+                } else {
+                    document.getElementById('build-version').textContent = '❌ Old build still active';
+                    document.getElementById('build-version').parentElement.className = 'status error';
+                }
+            })
+            .catch(() => {
+                document.getElementById('build-version').textContent = '❌ Error checking build';
+                document.getElementById('build-version').parentElement.className = 'status error';
+            });
+        
+        // Check API status
+        fetch('/api/health')
+            .then(response => {
+                if (response.ok) {
+                    document.getElementById('api-status').textContent = '✅ API responding';
+                    document.getElementById('api-status').parentElement.className = 'status success';
+                } else {
+                    document.getElementById('api-status').textContent = '❌ API not responding';
+                    document.getElementById('api-status').parentElement.className = 'status error';
+                }
+            })
+            .catch(() => {
+                document.getElementById('api-status').textContent = '❌ API error';
+                document.getElementById('api-status').parentElement.className = 'status error';
+            });
+        
+        // Check Directus connection
+        fetch('https://strandly.onrender.com/items/user_profiles?access_token=hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN')
+            .then(response => {
+                if (response.ok) {
+                    document.getElementById('directus-status').textContent = '✅ Directus connected';
+                    document.getElementById('directus-status').parentElement.className = 'status success';
+                } else {
+                    document.getElementById('directus-status').textContent = '❌ Directus error';
+                    document.getElementById('directus-status').parentElement.className = 'status error';
+                }
+            })
+            .catch(() => {
+                document.getElementById('directus-status').textContent = '❌ Directus connection failed';
+                document.getElementById('directus-status').parentElement.className = 'status error';
+            });
+    </script>
+</body>
+</html>
