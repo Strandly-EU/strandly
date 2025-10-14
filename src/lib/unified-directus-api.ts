@@ -107,8 +107,8 @@ const getDirectusUrl = () => {
   if (import.meta.env.DEV) {
     return import.meta.env.VITE_DIRECTUS_URL || 'http://localhost:8055';
   }
-  // In production, use the proxy path but construct a proper URL
-  return window.location.origin + '/api';
+  // In production, use the Directus server URL directly
+  return import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com';
 };
 
 const DIRECTUS_URL = getDirectusUrl();
