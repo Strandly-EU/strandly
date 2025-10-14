@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Loader2, Upload, CheckCircle, AlertCircle, X } from 'lucide-react';
 import { useUser } from '@clerk/clerk-react';
 import { retryImageUpload } from '@/lib/api-retry';
+import { SimpleSignupService } from '@/lib/simple-signup-service';
 
 const ImagesPage = () => {
   const navigate = useNavigate();
@@ -149,9 +150,46 @@ const ImagesPage = () => {
         }
       }
       
-      console.log('🧭 Onboarding complete, navigating to Clerk signup...');
-      // Navigate to Clerk signup - onboarding data is ready
-      navigate('/onboarding/stylist/signup');
+      // Check if user is already signed in with Clerk
+      if (user) {
+        console.log('✅ User already signed in, completing stylist profile creation...');
+        
+        // Create stylist profile directly since user is already signed in
+        try {
+          const stylistOnboardingData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
+          
+          // Use SimpleSignupService to create the stylist profile
+          const result = await SimpleSignupService.createStylistUser(user, {
+            first_name: stylistOnboardingData.first_name || user.firstName || '',
+            last_name: stylistOnboardingData.last_name || user.lastName || '',
+            phone_number: stylistOnboardingData.phone_number || '',
+            bio: stylistOnboardingData.bio || '',
+            head_line: stylistOnboardingData.head_line || '',
+            location: stylistOnboardingData.location || '',
+            location_details: stylistOnboardingData.location_details || null,
+            specialties: stylistOnboardingData.specialties || [],
+            cover_image: coverImage,
+            portfolio: portfolio,
+            user_type: 'stylist' as const,
+            experience: stylistOnboardingData.experience || ''
+          });
+          
+          if (result.success) {
+            console.log('✅ Stylist profile created successfully, navigating to dashboard...');
+            navigate('/stylist/dashboard');
+          } else {
+            console.error('❌ Failed to create stylist profile:', result.error);
+            setSyncError(result.error || 'Failed to create stylist profile');
+          }
+        } catch (error: any) {
+          console.error('❌ Error creating stylist profile:', error);
+          setSyncError(error.message || 'Failed to create stylist profile');
+        }
+      } else {
+        console.log('🧭 User not signed in, navigating to Clerk signup...');
+        // Navigate to Clerk signup - onboarding data is ready
+        navigate('/onboarding/stylist/signup');
+      }
       
     } catch (error: any) {
       console.error('❌ Failed to save images:', error);
