@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, Upload, CheckCircle, AlertCircle, X } from 'lucide-react';
 import { useUser } from '@clerk/clerk-react';
+import { retryImageUpload } from '@/lib/api-retry';
 
 const ImagesPage = () => {
   const navigate = useNavigate();
@@ -61,8 +62,6 @@ const ImagesPage = () => {
   };
 
   const uploadImageToDirectus = async (file: File): Promise<string> => {
-    const { retryImageUpload } = await import('../../lib/api-retry');
-    
     return retryImageUpload(async () => {
       const formData = new FormData();
       formData.append('file', file);
