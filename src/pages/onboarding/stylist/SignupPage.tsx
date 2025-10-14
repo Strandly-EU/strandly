@@ -83,7 +83,6 @@ const SignupPage = () => {
             {isMounted && !isSignupComplete && (
               <SignUp 
                 fallbackRedirectUrl="/stylist/dashboard"
-                afterSignUpUrl="/stylist/dashboard"
                 appearance={{
                   variables: {
                     colorPrimary: '#6B3F1D',
