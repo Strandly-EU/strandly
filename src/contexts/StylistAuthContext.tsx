@@ -3,6 +3,7 @@ import { useUser } from '@clerk/clerk-react';
 import { simpleDirectusApi } from '@/lib/simple-directus-api';
 import { canMakeUserProfileCall, canMakeStylistDataCall } from '@/lib/rate-limiter';
 import { useNavigationLock } from '@/hooks/useNavigationLock';
+import { retryUserProfileCall, retryStylistDataCall } from '@/lib/api-retry';
 
 interface StylistUser {
   id: string;
@@ -117,15 +118,17 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
 
       // Try to create or get user profile (this may fail with 403, but we'll handle it)
       try {
-        const userProfile = await simpleDirectusApi.createUserProfile({
-          id: clerkUser.id,
-          email: clerkUser.primaryEmailAddress?.emailAddress || '',
-          first_name: clerkUser.firstName || '',
-          last_name: clerkUser.lastName || '',
-          user_type: 'stylist',
-          status: 'active',
-          phone_number: '', // Add missing phone_number property
-        });
+        const userProfile = await retryUserProfileCall(() => 
+          simpleDirectusApi.createUserProfile({
+            id: clerkUser.id,
+            email: clerkUser.primaryEmailAddress?.emailAddress || '',
+            first_name: clerkUser.firstName || '',
+            last_name: clerkUser.lastName || '',
+            user_type: 'stylist',
+            status: 'active',
+            phone_number: '', // Add missing phone_number property
+          })
+        );
 
         if (userProfile) {
           // Get stylist profile with rate limiting
@@ -146,7 +149,7 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
             return;
           }
 
-          const stylists = await simpleDirectusApi.getStylists();
+          const stylists = await retryStylistDataCall(() => simpleDirectusApi.getStylists());
           const stylistData = stylists.find(s => s.stylist.clerk_user_id === clerkUser.id);
 
           setUser({

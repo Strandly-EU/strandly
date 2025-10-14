@@ -61,7 +61,9 @@ const ImagesPage = () => {
   };
 
   const uploadImageToDirectus = async (file: File): Promise<string> => {
-    try {
+    const { retryImageUpload } = await import('../../lib/api-retry');
+    
+    return retryImageUpload(async () => {
       const formData = new FormData();
       formData.append('file', file);
       
@@ -71,15 +73,14 @@ const ImagesPage = () => {
       });
       
       if (!response.ok) {
-        throw new Error(`Upload failed: ${response.statusText}`);
+        const error = new Error(`Upload failed: ${response.statusText}`);
+        (error as any).status = response.status;
+        throw error;
       }
       
       const result = await response.json();
       return result.data.id;
-    } catch (error) {
-      console.error('❌ Failed to upload image to Directus:', error);
-      throw error;
-    }
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

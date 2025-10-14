@@ -93,6 +93,8 @@ const SignupPage = () => {
                 unsafeMetadata={{
                   userType: 'stylist'
                 }}
+                afterSignUpUrl="/stylist/dashboard"
+                redirectUrl="/stylist/dashboard"
               />
             )}
             {isSignupComplete && (
