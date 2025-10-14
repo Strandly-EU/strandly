@@ -167,7 +167,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       firstName: hybridUser.firstName,
       lastName: hybridUser.lastName,
       userType: hybridUser.userType,
-      avatar: hybridUser.avatar,
+      // avatar: hybridUser.avatar, // Don't set avatar field - it expects a UUID file reference, not a URL
       isVerified: hybridUser.isVerified,
       createdAt: hybridUser.createdAt,
       lastLogin: hybridUser.lastLogin,
@@ -305,7 +305,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             firstName: me.first_name || me.profile?.first_name || "",
             lastName: me.last_name || me.profile?.last_name || "",
             userType: (me.role_key || me.role?.name || "client").toLowerCase().includes("stylist") ? "stylist" : "client",
-            avatar: me.avatar || me.profile?.avatar,
+            // avatar: me.avatar || me.profile?.avatar, // Don't set avatar field - it expects a UUID file reference, not a URL
             isVerified: Boolean(me.verified || me.isVerified),
             createdAt: me.date_created || new Date().toISOString(),
           };
@@ -504,7 +504,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           firstName: me.first_name || me.profile?.first_name || "",
           lastName: me.last_name || me.profile?.last_name || "",
           userType: (me.role_key || me.role?.name || "client").toLowerCase().includes("stylist") ? "stylist" : "client",
-          avatar: me.avatar || me.profile?.avatar,
+          // avatar: me.avatar || me.profile?.avatar, // Don't set avatar field - it expects a UUID file reference, not a URL
           isVerified: Boolean(me.verified),
           createdAt: me.date_created || new Date().toISOString(),
         };

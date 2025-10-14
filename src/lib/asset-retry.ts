@@ -102,13 +102,31 @@ export function loadAssetsWithRetry() {
 
   console.log('🔄 Render environment detected - enabling asset retry mechanism');
 
-  // Intercept fetch requests for assets
+  // Intercept fetch requests for assets only
   const originalFetch = window.fetch;
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input.toString();
     
-    // Only retry for asset requests
-    if (url.includes('/assets/') || url.includes('.js') || url.includes('.css')) {
+    // Only retry for static asset requests, not API calls
+    const isAssetRequest = url.includes('/assets/') || 
+                          url.includes('.js') || 
+                          url.includes('.css') ||
+                          url.includes('.png') ||
+                          url.includes('.jpg') ||
+                          url.includes('.jpeg') ||
+                          url.includes('.gif') ||
+                          url.includes('.svg') ||
+                          url.includes('.woff') ||
+                          url.includes('.woff2') ||
+                          url.includes('.ttf');
+    
+    // Don't retry API calls or data requests
+    const isApiRequest = url.includes('/api/') || 
+                        url.includes('/items/') ||
+                        url.includes('strandly.onrender.com') ||
+                        url.includes('directus');
+    
+    if (isAssetRequest && !isApiRequest) {
       return retryAssetLoad(async () => {
         const response = await originalFetch(input, init);
         if (!response.ok && response.status === 429) {
