@@ -15,7 +15,7 @@ app.use(helmet({
       styleSrc: ["'self'", "'unsafe-inline'"],
       scriptSrc: ["'self'"],
       imgSrc: ["'self'", "data:", "https:"],
-      connectSrc: ["'self'", "https://strandly.onrender.com"],
+      connectSrc: ["'self'", "https://api.clerk.dev", "https://*.clerk.accounts.dev", "https://strandly.onrender.com"],
     },
   },
 }));
