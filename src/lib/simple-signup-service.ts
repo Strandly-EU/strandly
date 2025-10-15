@@ -62,19 +62,18 @@ export class SimpleSignupService {
       const unifiedUser = await this.findOrCreateUser(clerkUser, onboardingData, 'stylist');
 
       const stylistProfile = await simpleDirectusApi.createStylistProfile({
-        clerk_user_id: unifiedUser.id,
+        clerk_user_id: clerkUser.id,
         business_name: `${onboardingData.first_name} ${onboardingData.last_name}`,
-        stylist_name: `${onboardingData.first_name} ${onboardingData.last_name}`,
-        business_address: onboardingData.location_details?.address || onboardingData.location,
-        business_phone: onboardingData.phone_number,
+        first_name: onboardingData.first_name,
+        last_name: onboardingData.last_name,
+        location_address: onboardingData.location_details?.address || onboardingData.location || '',
         ratings: 0,
-        badges: onboardingData.specialties,
-        bio: onboardingData.bio,
-        head_line: onboardingData.head_line,
+        badges: onboardingData.specialties || [],
+        bio: onboardingData.bio || '',
+        headline: onboardingData.head_line || '',
         is_featured: false,
         is_verified: false,
-        is_top_rated: false,
-        status: 'active',
+        status: 'published',
       });
 
       if (!stylistProfile) {

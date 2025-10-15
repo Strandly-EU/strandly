@@ -201,16 +201,15 @@ export const simpleDirectusApi = {
   async createStylistProfile(stylistData: {
     clerk_user_id: string;
     business_name: string;
-    stylist_name: string;
-    business_address: string;
-    business_phone: string;
+    first_name: string;
+    last_name: string;
+    location_address: string;
     ratings: number;
     badges: string[];
     bio: string;
-    head_line: string;
+    headline: string;
     is_featured: boolean;
     is_verified: boolean;
-    is_top_rated: boolean;
     status: string;
   }): Promise<any> {
     try {
