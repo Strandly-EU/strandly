@@ -21,7 +21,7 @@ export const useStylistData = () => {
     }
 
     // Use the new user type detection system
-    let userType = detectUserType();
+    let userType = await detectUserType();
     
     console.log('🔍 useStylistData: User type check:', { 
       detectedType: userType,

@@ -1,12 +1,13 @@
 import { useCallback } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { useLocation } from 'react-router-dom';
+import { robustDirectusApi } from '@/lib/robust-directus-api';
 
 export const useUserTypeDetection = () => {
   const { user } = useUser();
   const location = useLocation();
 
-  const detectUserType = useCallback((): 'stylist' | 'client' | null => {
+  const detectUserType = useCallback(async (): Promise<'stylist' | 'client' | null> => {
     if (!user) return null;
 
     console.log('🔍 Detecting user type for user:', user.id);
@@ -20,6 +21,28 @@ export const useUserTypeDetection = () => {
     if (metadataUserType === 'stylist' || metadataUserType === 'client') {
       console.log('✅ User type detected from Clerk metadata:', metadataUserType);
       return metadataUserType;
+    }
+
+    // 1.5. Check Directus profile as source of truth
+    try {
+      const userProfile = await robustDirectusApi.getUserByClerkId(user.id);
+      if (userProfile && userProfile.user_type) {
+        console.log('✅ User type detected from Directus profile:', userProfile.user_type);
+        // Update Clerk metadata to match Directus
+        if (userProfile.user_type !== metadataUserType) {
+          console.log('🔄 Updating Clerk metadata to match Directus profile');
+          await user.update({
+            unsafeMetadata: {
+              ...user.unsafeMetadata,
+              userType: userProfile.user_type,
+              user_type: userProfile.user_type
+            }
+          });
+        }
+        return userProfile.user_type;
+      }
+    } catch (error) {
+      console.warn('⚠️ Could not fetch user profile from Directus:', error);
     }
 
     // 2. Check localStorage
@@ -137,7 +160,7 @@ export const useUserTypeDetection = () => {
   const ensureUserType = useCallback(async (): Promise<'stylist' | 'client' | null> => {
     console.log('🔄 Ensuring user type is set...');
     
-    const detectedType = detectUserType();
+    const detectedType = await detectUserType();
     
     if (detectedType) {
       console.log('✅ User type already detected:', detectedType);

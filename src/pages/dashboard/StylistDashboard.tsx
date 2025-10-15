@@ -361,7 +361,16 @@ const StylistDashboard: React.FC = () => {
 
   if (!stylistData && !isDevelopmentMode) {
     // Check if user is detected as client but trying to access stylist dashboard
-    const detectedUserType = useUserTypeDetection().detectUserType();
+    const { detectUserType } = useUserTypeDetection();
+    const [detectedUserType, setDetectedUserType] = useState<'stylist' | 'client' | null>(null);
+    
+    useEffect(() => {
+      const checkUserType = async () => {
+        const userType = await detectUserType();
+        setDetectedUserType(userType);
+      };
+      checkUserType();
+    }, [detectUserType]);
     
     if (detectedUserType === 'client') {
       return (
