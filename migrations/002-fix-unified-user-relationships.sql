@@ -120,7 +120,7 @@ INSERT INTO stylist_profiles (
 )
 SELECT 
   u.id as clerk_user_id,
-  COALESCE(s.business_name, CONCAT(s.first_name, ' ', s.last_name, ' Studio')) as business_name,
+  COALESCE(s.business_name, CONCAT(s.first_name, ' ', s.last_name)) as business_name,
   CONCAT(s.first_name, ' ', s.last_name) as stylist_name,
   COALESCE(s.business_address, '') as business_address,
   COALESCE(s.business_phone, '') as business_phone,

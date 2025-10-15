@@ -118,7 +118,7 @@ export const useStylistData = () => {
           first_name: user.firstName,
           last_name: user.lastName,
           email: user.primaryEmailAddress?.emailAddress,
-          business_name: `${user.firstName}'s Hair Studio`,
+          business_name: `${user.firstName} ${user.lastName}`,
           bio: '',
           head_line: ''
         });

@@ -253,7 +253,7 @@ export const unifiedDirectusApi = {
       console.log('👤 Creating stylist profile...', { clerkUserId });
       const profileData = {
         clerk_user_id: clerkUserId,
-        business_name: data.business_name || `${data.first_name} ${data.last_name} Studio`,
+        business_name: data.business_name || `${data.first_name} ${data.last_name}`,
         stylist_name: `${data.first_name} ${data.last_name}`,
         business_address: data.business_address || '',
         business_phone: data.business_phone || '',

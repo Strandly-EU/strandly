@@ -134,7 +134,7 @@ function createFallbackStylistProfile(clerkUserId: string, data: any): RobustSty
   return {
     id: `fallback_stylist_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
     clerk_user_id: clerkUserId,
-    business_name: data.business_name || `${data.first_name} ${data.last_name} Studio`,
+    business_name: data.business_name || `${data.first_name} ${data.last_name}`,
     stylist_name: `${data.first_name} ${data.last_name}`,
     bio: data.bio || '',
     head_line: data.head_line || '',
@@ -258,7 +258,7 @@ export const robustDirectusApi = {
       try {
         const profileData = {
           clerk_user_id: clerkUserId,
-          business_name: data.business_name || `${data.first_name} ${data.last_name} Studio`,
+          business_name: data.business_name || `${data.first_name} ${data.last_name}`,
           stylist_name: `${data.first_name} ${data.last_name}`,
           business_address: data.business_address || '',
           business_phone: data.business_phone || '',

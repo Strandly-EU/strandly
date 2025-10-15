@@ -144,7 +144,7 @@ async function createStylistProfile(numericUserId, clerkId, userData) {
     await directus.request(createItem('stylist_profiles', {
       user_id: numericUserId,
       clerk_user_id: clerkId,
-      business_name: unsafe_metadata?.business_name || `${first_name} ${last_name} Studio`,
+      business_name: unsafe_metadata?.business_name || `${first_name} ${last_name}`,
       years_experience: unsafe_metadata?.years_experience || 0,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString()

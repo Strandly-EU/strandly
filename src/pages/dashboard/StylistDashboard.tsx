@@ -658,7 +658,7 @@ const StylistDashboard: React.FC = () => {
             isOnline={mockStylistData.stylist.is_online}
             onOnlineToggle={handleOnlineToggle}
             isUpdating={isUpdatingPhoto || isUpdatingOnline}
-            userName={`${mockStylistData.stylist.first_name || ''} ${mockStylistData.stylist.last_name || ''}`.trim() || clerkUser?.fullName || 'Stylist Name'}
+            userName={`${mockStylistData.profile?.first_name || ''} ${mockStylistData.profile?.last_name || ''}`.trim() || clerkUser?.fullName || 'Stylist Name'}
             userEmail={clerkUser?.primaryEmailAddress?.emailAddress || 'stylist@example.com'}
             userBio={mockStylistData.stylist.bio || ''}
           />
