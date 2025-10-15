@@ -266,19 +266,19 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
             <div className="space-y-4">
               {/* User Information */}
               <div className="space-y-2">
-                <h3 className="text-xl font-display text-foreground">
+                <h3 className="text-xl font-display font-bold text-[#6B3F1D]">
                   {userName || 'Stylist Name'}
                 </h3>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm font-semibold text-[#6B3F1D]">
                   {userEmail || 'stylist@example.com'}
                 </p>
                 {userBio && (
-                  <p className="text-sm text-foreground leading-relaxed">
+                  <p className="text-sm text-[#1a0f0a] leading-relaxed">
                     {userBio}
                   </p>
                 )}
                 {!userBio && (
-                  <p className="text-sm text-muted-foreground italic">
+                  <p className="text-sm text-[#6B3F1D]/70 italic">
                     Add your bio to tell clients about yourself and your expertise
                   </p>
                 )}
