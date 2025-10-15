@@ -123,27 +123,30 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
   }
 
   return (
-    <Card className="bg-amber-50 border-amber-200 mb-6">
+    <Card className="bg-[#6B3F1D] border-[#6B3F1D] mb-6 shadow-warm">
       <CardContent className="p-4">
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <div className="flex items-center space-x-3 mb-3">
-              <AlertCircle className="w-5 h-5 text-amber-600" />
+              <AlertCircle className="w-5 h-5 text-[#e7cfb1]" />
               <div>
-                <h3 className="font-medium text-amber-800">Complete Your Profile</h3>
-                <p className="text-sm text-amber-600">
+                <h3 className="font-medium text-[#e7cfb1]">Complete Your Profile</h3>
+                <p className="text-sm text-[#e7cfb1]/80">
                   {completion.percentage}% complete • {completion.completedFields} of {completion.totalFields} fields filled
                 </p>
               </div>
             </div>
             
             <div className="mb-3">
-              <Progress value={completion.percentage} className="h-2" />
+              <Progress 
+                value={completion.percentage} 
+                className="h-2 bg-[#e7cfb1]/20 [&>div]:bg-[#e7cfb1]" 
+              />
             </div>
 
             {!completion.isRequiredComplete && (
               <div className="mb-3">
-                <p className="text-sm text-amber-700 font-medium mb-2">
+                <p className="text-sm text-[#e7cfb1] font-medium mb-2">
                   Required fields missing:
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -155,7 +158,7 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
                         variant="outline"
                         size="sm"
                         onClick={() => handleEditField(field.key)}
-                        className="text-xs h-7 border-amber-300 text-amber-700 hover:bg-amber-100"
+                        className="text-xs h-7 border-[#e7cfb1]/30 text-[#e7cfb1] bg-[#e7cfb1]/10 hover:bg-[#e7cfb1]/20"
                       >
                         <Edit className="w-3 h-3 mr-1" />
                         {field.label}
@@ -167,7 +170,7 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
 
             {completion.isRequiredComplete && completion.missingFields.length > 0 && (
               <div>
-                <p className="text-sm text-amber-700 font-medium mb-2">
+                <p className="text-sm text-[#e7cfb1] font-medium mb-2">
                   Optional fields to improve your profile:
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -180,14 +183,14 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
                         variant="outline"
                         size="sm"
                         onClick={() => handleEditField(field.key)}
-                        className="text-xs h-7 border-amber-300 text-amber-700 hover:bg-amber-100"
+                        className="text-xs h-7 border-[#e7cfb1]/30 text-[#e7cfb1] bg-[#e7cfb1]/10 hover:bg-[#e7cfb1]/20"
                       >
                         <Edit className="w-3 h-3 mr-1" />
                         {field.label}
                       </Button>
                     ))}
                   {completion.missingFields.filter(field => !field.required).length > 3 && (
-                    <span className="text-xs text-amber-600 px-2 py-1">
+                    <span className="text-xs text-[#e7cfb1]/70 px-2 py-1">
                       +{completion.missingFields.filter(field => !field.required).length - 3} more
                     </span>
                   )}
@@ -200,7 +203,7 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
             variant="ghost"
             size="sm"
             onClick={handleDismiss}
-            className="text-amber-600 hover:text-amber-700 ml-2"
+            className="text-[#e7cfb1] hover:text-[#e7cfb1]/80 hover:bg-[#e7cfb1]/10 ml-2"
           >
             <X className="w-4 h-4" />
           </Button>
