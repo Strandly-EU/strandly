@@ -47,6 +47,7 @@ const StylistDashboard: React.FC = () => {
   const { stylistData, loading, updateStylistData } = useStylistData();
   const { showSuccess, showError } = useToastSimple();
   const { canPerformAction, recordAction, isAuthStateLocked } = useAuthStateLock();
+  const { userType, isLoading: isUserTypeLoading } = useUserTypeDetection();
   const [activeTab, setActiveTab] = useState('business');
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -379,56 +380,56 @@ const StylistDashboard: React.FC = () => {
     );
   }
 
-  if (!stylistData && !isDevelopmentMode) {
-    // Check if user is detected as client but trying to access stylist dashboard
-    const { detectUserType } = useUserTypeDetection();
-    const [detectedUserType, setDetectedUserType] = useState<'stylist' | 'client' | null>(null);
-    
-    useEffect(() => {
-      const checkUserType = async () => {
-        const userType = await detectUserType();
-        setDetectedUserType(userType);
-      };
-      checkUserType();
-    }, [detectUserType]);
-    
-    if (detectedUserType === 'client') {
-      return (
-        <div className="min-h-screen bg-background flex items-center justify-center">
-          <Card className="w-full max-w-md mx-4">
-            <CardHeader className="text-center">
-              <CardTitle className="text-2xl font-display text-foreground">
-                Switch to Stylist Mode
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-center space-y-4">
-              <p className="text-muted-foreground">
-                You're currently logged in as a client. To access the stylist dashboard, you need to switch to stylist mode.
-              </p>
-              <div className="space-y-3">
-                <Button 
-                  onClick={() => navigate('/onboarding/stylist/personal')}
-                  variant="hero"
-                  size="lg"
-                  className="w-full"
-                >
-                  Become a Stylist
-                </Button>
-                <Button 
-                  onClick={() => navigate('/client/dashboard')}
-                  variant="outline"
-                  size="lg"
-                  className="w-full"
-                >
-                  Go to Client Dashboard
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+  // Early returns for different states
+  if (isUserTypeLoading || loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-strandly-brown mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading your dashboard...</p>
         </div>
-      );
-    }
-    
+      </div>
+    );
+  }
+
+  if (userType === 'client' && !stylistData) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Card className="w-full max-w-md mx-4">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl font-display text-foreground">
+              Switch to Stylist Mode
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-center space-y-4">
+            <p className="text-muted-foreground">
+              You're currently logged in as a client. To access the stylist dashboard, you need to switch to stylist mode.
+            </p>
+            <div className="space-y-3">
+              <Button 
+                onClick={() => navigate('/onboarding/stylist/personal')}
+                variant="hero"
+                size="lg"
+                className="w-full"
+              >
+                Become a Stylist
+              </Button>
+              <Button 
+                onClick={() => navigate('/discovery')}
+                variant="outline"
+                size="lg"
+                className="w-full"
+              >
+                Go to Client Dashboard
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!stylistData && userType === 'stylist') {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Card className="w-full max-w-md mx-4">

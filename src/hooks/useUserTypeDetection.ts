@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { useLocation } from 'react-router-dom';
 import { robustDirectusApi } from '@/lib/robust-directus-api';
@@ -6,6 +6,8 @@ import { robustDirectusApi } from '@/lib/robust-directus-api';
 export const useUserTypeDetection = () => {
   const { user } = useUser();
   const location = useLocation();
+  const [userType, setUserTypeState] = useState<'stylist' | 'client' | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   const detectUserType = useCallback(async (): Promise<'stylist' | 'client' | null> => {
     if (!user) return null;
@@ -181,7 +183,33 @@ export const useUserTypeDetection = () => {
     }
   }, [detectUserType, setUserType, location.pathname]);
 
+  // Effect to detect user type on mount and when user changes
+  useEffect(() => {
+    const detectAndSetUserType = async () => {
+      if (!user) {
+        setUserTypeState(null);
+        setIsLoading(false);
+        return;
+      }
+
+      setIsLoading(true);
+      try {
+        const detectedType = await detectUserType();
+        setUserTypeState(detectedType);
+      } catch (error) {
+        console.error('Error detecting user type:', error);
+        setUserTypeState(null);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    detectAndSetUserType();
+  }, [user, detectUserType]);
+
   return {
+    userType,
+    isLoading,
     detectUserType,
     setUserType,
     ensureUserType

@@ -112,8 +112,7 @@ function App() {
                   } 
                 />
                 
-                {/* Stylist Authentication Routes */}
-                <Route path="/stylist/sign-in" element={<StylistSignIn />} />
+                {/* Stylist Routes */}
                 <Route 
                   path="/stylist/dashboard" 
                   element={
