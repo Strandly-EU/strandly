@@ -59,8 +59,6 @@ export class SimpleSignupService {
     try {
       console.log(`🔄 Creating stylist user and profile...`);
       
-      const unifiedUser = await this.findOrCreateUser(clerkUser, onboardingData, 'stylist');
-
       const stylistProfile = await simpleDirectusApi.createStylistProfile({
         clerk_user_id: clerkUser.id,
         business_name: `${onboardingData.first_name} ${onboardingData.last_name}`,
