@@ -16,6 +16,9 @@ interface ProfilePhotoUploadProps {
   isOnline?: boolean;
   onOnlineToggle?: (isOnline: boolean) => void;
   isUpdating?: boolean;
+  userName?: string;
+  userEmail?: string;
+  userBio?: string;
 }
 
 export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
@@ -23,7 +26,10 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
   onImageUpdate,
   isOnline = false,
   onOnlineToggle,
-  isUpdating = false
+  isUpdating = false,
+  userName,
+  userEmail,
+  userBio
 }) => {
   const { user } = useUser();
   const [isUploading, setIsUploading] = useState(false);
@@ -221,7 +227,7 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
   return (
     <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
       <CardContent className="p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+        <div className="flex flex-col sm:flex-row sm:items-start gap-6">
           {/* Profile Photo */}
           <div className="flex-shrink-0">
             <div className="relative">
@@ -255,20 +261,41 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
             </div>
           </div>
 
-          {/* Profile Actions */}
+          {/* Profile Information and Actions */}
           <div className="flex-1 min-w-0">
             <div className="space-y-4">
-              {/* Upload Actions */}
+              {/* User Information */}
+              <div className="space-y-2">
+                <h3 className="text-xl font-display text-foreground">
+                  {userName || 'Stylist Name'}
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  {userEmail || 'stylist@example.com'}
+                </p>
+                {userBio && (
+                  <p className="text-sm text-foreground leading-relaxed">
+                    {userBio}
+                  </p>
+                )}
+                {!userBio && (
+                  <p className="text-sm text-muted-foreground italic">
+                    Add your bio to tell clients about yourself and your expertise
+                  </p>
+                )}
+              </div>
+
+              {/* Upload Actions - Smaller Button */}
               <div className="flex flex-wrap gap-2">
                 <Button
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isUploading || isUpdating}
-                  className="bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white flex items-center gap-2"
+                  size="sm"
+                  className="bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white flex items-center gap-2 text-xs px-3 py-1.5"
                 >
                   {isUploading ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-3 h-3 animate-spin" />
                   ) : (
-                    <Camera className="w-4 h-4" />
+                    <Camera className="w-3 h-3" />
                   )}
                   {isUploading ? 'Uploading...' : 'Change Photo'}
                 </Button>
@@ -278,9 +305,10 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
                     onClick={handleRemoveImage}
                     disabled={isUploading || isUpdating}
                     variant="outline"
-                    className="border-red-300 text-red-600 hover:bg-red-50 flex items-center gap-2"
+                    size="sm"
+                    className="border-red-300 text-red-600 hover:bg-red-50 flex items-center gap-2 text-xs px-3 py-1.5"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-3 h-3" />
                     Remove
                   </Button>
                 )}
