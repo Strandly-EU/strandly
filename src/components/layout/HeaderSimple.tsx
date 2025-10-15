@@ -1,9 +1,10 @@
-import { useState, useContext } from "react";
+import React, { useState, useContext } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Scissors, Menu, X } from "lucide-react";
+import { Scissors, Menu, X, LayoutDashboard } from "lucide-react";
 import { UserButton, useAuth, useUser } from "@clerk/clerk-react";
 import { UnifiedAuthContext } from "@/contexts/UnifiedAuthContext";
+import { useUserTypeDetection } from "@/hooks/useUserTypeDetection";
 
 export const HeaderSimple = () => {
   const navigate = useNavigate();
@@ -11,10 +12,25 @@ export const HeaderSimple = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { isSignedIn } = useAuth();
   const { user: clerkUser } = useUser();
+  const { detectUserType } = useUserTypeDetection();
+  const [userType, setUserType] = useState<'stylist' | 'client' | null>(null);
   
   // Safely get unified auth context (may be undefined if provider not available)
   const unifiedAuthContext = useContext(UnifiedAuthContext);
   const unifiedUser = unifiedAuthContext?.user || null;
+
+  // Detect user type when component mounts or user changes
+  React.useEffect(() => {
+    if (isSignedIn && clerkUser) {
+      const checkUserType = async () => {
+        const detectedType = await detectUserType();
+        setUserType(detectedType);
+      };
+      checkUserType();
+    } else {
+      setUserType(null);
+    }
+  }, [isSignedIn, clerkUser, detectUserType]);
   
   const isClientRoute = location.pathname.startsWith('/client') || 
                        location.pathname.startsWith('/discovery') || 
@@ -42,11 +58,10 @@ export const HeaderSimple = () => {
   const clientNavigationItems = [
     { name: 'Discovery', href: '/discovery' },
     { name: 'Favorites', href: '/favorites' },
-    { name: 'Dashboard', href: '/client/dashboard' },
   ];
 
   const stylistNavigationItems = [
-    { name: 'Dashboard', href: '/stylist/dashboard' },
+    // Dashboard is now a special button next to avatar
   ];
 
   const getNavigationItems = () => {
@@ -111,6 +126,18 @@ export const HeaderSimple = () => {
             {isSignedIn ? (
               /* Authenticated User Section */
               <div className="flex items-center space-x-3">
+                {/* Stylist Dashboard Button */}
+                {userType === 'stylist' && (
+                  <Button
+                    onClick={() => navigate('/stylist/dashboard')}
+                    className="bg-[#e7cfb1] hover:bg-[#e7cfb1]/90 text-[#6B3F1D] border-2 border-[#6B3F1D] rounded-full px-4 py-2 font-medium transition-all duration-200 hover:shadow-md"
+                    size="sm"
+                  >
+                    <LayoutDashboard className="w-4 h-4 mr-2" />
+                    Dashboard
+                  </Button>
+                )}
+
                 {/* User Info */}
                 {unifiedUser && (
                   <div className="hidden md:flex items-center space-x-2 text-sm">
