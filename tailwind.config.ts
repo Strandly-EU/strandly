@@ -69,7 +69,7 @@ export default {
 				'caramel-gold': 'hsl(var(--caramel-gold))',
 				'soft-caramel': 'hsl(var(--soft-caramel))',
 				'strandly-gold': 'hsl(var(--strandly-gold))',
-				'strandly-brown': '#4B2E2B',
+				'strandly-brown': '#6B3F1D',
 				'reddish-brown': '#8B4513',
 				'brown-custom': '#8B4513',
 				'beige-custom': '#F5F5DC'

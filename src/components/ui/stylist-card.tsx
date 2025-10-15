@@ -162,7 +162,7 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
             <div className="absolute top-3 left-3">
               <Badge 
                 variant="default" 
-                className="bg-[#6B3F1D] text-white font-semibold text-xs px-2 py-1 shadow-soft"
+                className="bg-strandly-brown text-white font-semibold text-xs px-2 py-1 shadow-soft"
               >
                 BUSINESS
               </Badge>
@@ -292,12 +292,12 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
             <div className="space-y-2">
               <div className="flex flex-wrap gap-1">
                 {(stylist.specialties || stylist.services || []).slice(0, 3).map((item, index) => (
-                  <Badge key={index} variant="outline" className="font-body text-xs bg-[#6B3F1D]/10 text-[#6B3F1D] border-[#6B3F1D]/30">
+                  <Badge key={index} variant="outline" className="font-body text-xs bg-strandly-brown/10 text-strandly-brown border-strandly-brown/30">
                     {typeof item === 'string' ? item : item.name}
                   </Badge>
                 ))}
                 {(stylist.specialties || stylist.services || []).length > 3 && (
-                  <Badge variant="outline" className="font-body text-xs bg-[#6B3F1D]/10 text-[#6B3F1D] border-[#6B3F1D]/30">
+                  <Badge variant="outline" className="font-body text-xs bg-strandly-brown/10 text-strandly-brown border-strandly-brown/30">
                     +{(stylist.specialties || stylist.services || []).length - 3} more
                   </Badge>
                 )}

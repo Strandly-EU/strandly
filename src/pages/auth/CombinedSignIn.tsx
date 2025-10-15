@@ -130,14 +130,14 @@ const CombinedSignIn: React.FC = () => {
                     formFieldLabel:
                       "text-foreground font-semibold text-sm mb-4 block tracking-wide",
                     formFieldInput:
-                      "bg-[#f5f0e8] border-2 border-[#6B3F1D]/50 rounded-xl px-5 py-4 text-foreground placeholder:text-[#6B3F1D]/60 placeholder:font-normal focus:border-[#6B3F1D] focus:ring-4 focus:ring-[#6B3F1D]/15 focus:bg-[#faf8f5] transition-all duration-300 w-full shadow-sm",
+                      "bg-[#f5f0e8] border-2 border-strandly-brown/50 rounded-xl px-5 py-4 text-foreground placeholder:text-strandly-brown/60 placeholder:font-normal focus:border-strandly-brown focus:ring-4 focus:ring-strandly-brown/15 focus:bg-[#faf8f5] transition-all duration-300 w-full shadow-sm",
                     formButtonPrimary:
                       "bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-4 px-8 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5 text-lg",
                     footerActionText: "text-muted-foreground text-sm",
                     footerActionLink:
                       "text-primary hover:text-primary/80 font-medium transition-colors duration-200",
                     socialButtonsBlockButton:
-                      "bg-[#f5f0e8] border-2 border-[#6B3F1D]/50 text-foreground hover:bg-[#f0e8d8] hover:border-[#6B3F1D]/70 transition-all duration-300 rounded-xl py-4 shadow-sm hover:shadow-md hover:-translate-y-0.5",
+                      "bg-[#f5f0e8] border-2 border-strandly-brown/50 text-foreground hover:bg-[#f0e8d8] hover:border-strandly-brown/70 transition-all duration-300 rounded-xl py-4 shadow-sm hover:shadow-md hover:-translate-y-0.5",
                     dividerLine: "bg-border/30",
                     dividerText: "text-muted-foreground text-sm",
                     identityPreviewText: "text-foreground",

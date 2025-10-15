@@ -101,7 +101,7 @@ export const ProfileManagement: React.FC<ProfileManagementProps> = ({ stylistDat
   return (
     <div className="space-y-6">
       {/* Profile Overview */}
-      <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+      <Card className="bg-background border-strandly-brown/30 shadow-warm">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
           <CardTitle className="text-2xl font-display font-bold text-foreground">
             Profile Management
@@ -197,10 +197,10 @@ export const ProfileManagement: React.FC<ProfileManagementProps> = ({ stylistDat
                   value={formData.business_name}
                   onChange={(e) => handleInputChange('business_name', e.target.value)}
                   placeholder="Enter business name"
-                  className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                  className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
                 />
               ) : (
-                <p className="text-muted-foreground p-2 bg-[#e7cfb1] rounded-md">
+                <p className="text-muted-foreground p-2 bg-warm-beige rounded-md">
                   {stylistData.stylist.business_name || 'Not set'}
                 </p>
               )}
@@ -216,10 +216,10 @@ export const ProfileManagement: React.FC<ProfileManagementProps> = ({ stylistDat
                   value={formData.stylist_name}
                   onChange={(e) => handleInputChange('stylist_name', e.target.value)}
                   placeholder="Enter stylist name"
-                  className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                  className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
                 />
               ) : (
-                <p className="text-muted-foreground p-2 bg-[#e7cfb1] rounded-md">
+                <p className="text-muted-foreground p-2 bg-warm-beige rounded-md">
                   {stylistData.stylist.stylist_name || 'Not set'}
                 </p>
               )}
@@ -238,10 +238,10 @@ export const ProfileManagement: React.FC<ProfileManagementProps> = ({ stylistDat
                 onChange={(e) => handleInputChange('bio', e.target.value)}
                 placeholder="Tell clients about yourself and your expertise..."
                 rows={4}
-                className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
               />
             ) : (
-              <p className="text-muted-foreground p-3 bg-[#e7cfb1] rounded-md min-h-[100px]">
+              <p className="text-muted-foreground p-3 bg-warm-beige rounded-md min-h-[100px]">
                 {stylistData.stylist.bio || 'No bio added yet'}
               </p>
             )}
@@ -266,7 +266,7 @@ export const ProfileManagement: React.FC<ProfileManagementProps> = ({ stylistDat
                   <MapPin className="w-4 h-4" />
                   <span>Business Address</span>
                 </Label>
-                <p className="text-muted-foreground p-2 bg-[#e7cfb1] rounded-md">
+                <p className="text-muted-foreground p-2 bg-warm-beige rounded-md">
                   {stylistData.stylist.business_address || 'Not set'}
                 </p>
               </div>
@@ -283,10 +283,10 @@ export const ProfileManagement: React.FC<ProfileManagementProps> = ({ stylistDat
                   value={formData.business_phone}
                   onChange={(e) => handleInputChange('business_phone', e.target.value)}
                   placeholder="Enter phone number"
-                  className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                  className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
                 />
               ) : (
-                <p className="text-muted-foreground p-2 bg-[#e7cfb1] rounded-md">
+                <p className="text-muted-foreground p-2 bg-warm-beige rounded-md">
                   {stylistData.stylist.business_phone || 'Not set'}
                 </p>
               )}
@@ -308,10 +308,10 @@ export const ProfileManagement: React.FC<ProfileManagementProps> = ({ stylistDat
                     value={formData.social_instagram}
                     onChange={(e) => handleInputChange('social_instagram', e.target.value)}
                     placeholder="@username"
-                    className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                    className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
                   />
                 ) : (
-                  <p className="text-muted-foreground p-2 bg-[#e7cfb1] rounded-md">
+                  <p className="text-muted-foreground p-2 bg-warm-beige rounded-md">
                     {stylistData.stylist.social_instagram || 'Not set'}
                   </p>
                 )}
@@ -328,10 +328,10 @@ export const ProfileManagement: React.FC<ProfileManagementProps> = ({ stylistDat
                     value={formData.social_facebook}
                     onChange={(e) => handleInputChange('social_facebook', e.target.value)}
                     placeholder="Facebook page URL"
-                    className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                    className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
                   />
                 ) : (
-                  <p className="text-muted-foreground p-2 bg-[#e7cfb1] rounded-md">
+                  <p className="text-muted-foreground p-2 bg-warm-beige rounded-md">
                     {stylistData.stylist.social_facebook || 'Not set'}
                   </p>
                 )}
@@ -348,10 +348,10 @@ export const ProfileManagement: React.FC<ProfileManagementProps> = ({ stylistDat
                     value={formData.social_website}
                     onChange={(e) => handleInputChange('social_website', e.target.value)}
                     placeholder="Website URL"
-                    className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                    className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
                   />
                 ) : (
-                  <p className="text-muted-foreground p-2 bg-[#e7cfb1] rounded-md">
+                  <p className="text-muted-foreground p-2 bg-warm-beige rounded-md">
                     {stylistData.stylist.social_website || 'Not set'}
                   </p>
                 )}
@@ -362,7 +362,7 @@ export const ProfileManagement: React.FC<ProfileManagementProps> = ({ stylistDat
       </Card>
 
       {/* Portfolio Management */}
-      <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+      <Card className="bg-background border-strandly-brown/30 shadow-warm">
         <CardHeader>
           <CardTitle className="text-xl font-display font-semibold text-foreground flex items-center space-x-2">
             <ImageIcon className="w-5 h-5" />

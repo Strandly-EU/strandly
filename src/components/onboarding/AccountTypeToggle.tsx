@@ -14,14 +14,14 @@ export const AccountTypeToggle: React.FC<AccountTypeToggleProps> = ({
 }) => {
   return (
     <div className={`flex items-center justify-center space-x-2 sm:space-x-4 mb-6 sm:mb-8 ${className}`}>
-      <div className="flex bg-[#6B3F1D]/10 rounded-lg p-1 w-full sm:w-auto">
+      <div className="flex bg-strandly-brown/10 rounded-lg p-1 w-full sm:w-auto">
         <button
           type="button"
           onClick={() => onChange('individual')}
           className={`px-3 sm:px-6 py-2 sm:py-3 rounded-md text-xs sm:text-sm font-medium transition-all duration-200 flex items-center flex-1 sm:flex-none justify-center ${
             value === 'individual'
-              ? 'bg-[#6B3F1D] text-white shadow-sm'
-              : 'text-[#6B3F1D] hover:bg-[#6B3F1D]/5'
+              ? 'bg-strandly-brown text-white shadow-sm'
+              : 'text-strandly-brown hover:bg-strandly-brown/5'
           }`}
         >
           <User className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
@@ -33,8 +33,8 @@ export const AccountTypeToggle: React.FC<AccountTypeToggleProps> = ({
           onClick={() => onChange('business')}
           className={`px-3 sm:px-6 py-2 sm:py-3 rounded-md text-xs sm:text-sm font-medium transition-all duration-200 flex items-center flex-1 sm:flex-none justify-center ${
             value === 'business'
-              ? 'bg-[#6B3F1D] text-white shadow-sm'
-              : 'text-[#6B3F1D] hover:bg-[#6B3F1D]/5'
+              ? 'bg-strandly-brown text-white shadow-sm'
+              : 'text-strandly-brown hover:bg-strandly-brown/5'
           }`}
         >
           <Building className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />

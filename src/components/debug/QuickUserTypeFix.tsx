@@ -89,7 +89,7 @@ const QuickUserTypeFix = () => {
           <Button 
             onClick={handleFixUserType}
             disabled={isFixing}
-            className="w-full bg-[#6B3F1D] hover:bg-[#6B3F1D]/90"
+            className="w-full bg-strandly-brown hover:bg-strandly-brown/90"
           >
             {isFixing ? "Fixing..." : "Fix My User Type → Stylist"}
           </Button>

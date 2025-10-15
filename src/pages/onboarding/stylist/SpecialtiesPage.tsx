@@ -100,7 +100,7 @@ const SpecialtiesPage = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             {isLoading ? (
               <div className="flex items-center justify-center p-8">
-                <div className="flex items-center gap-2 text-[#6B3F1D]">
+                <div className="flex items-center gap-2 text-strandly-brown">
                   <Loader2 className="h-4 w-4 animate-spin" />
                   <span>Loading specialties...</span>
                 </div>
@@ -114,8 +114,8 @@ const SpecialtiesPage = () => {
               />
             )}
             <div className="flex justify-between">
-              <button type="button" onClick={() => navigate('/onboarding/stylist/personal')} className="p-3 bg-[#e7cfb1] border border-[#6B3F1D] text-[#6B3F1D] rounded-md hover:bg-[#e7cfb1]/80 transition-colors font-medium">Back</button>
-              <button type="submit" disabled={isLoading} className="p-3 bg-[#6B3F1D] text-white rounded-md hover:bg-[#6B3F1D]/90 transition-colors font-medium disabled:bg-gray-400 disabled:cursor-not-allowed">Next</button>
+              <button type="button" onClick={() => navigate('/onboarding/stylist/personal')} className="p-3 bg-warm-beige border border-strandly-brown text-strandly-brown rounded-md hover:bg-warm-beige/80 transition-colors font-medium">Back</button>
+              <button type="submit" disabled={isLoading} className="p-3 bg-strandly-brown text-white rounded-md hover:bg-strandly-brown/90 transition-colors font-medium disabled:bg-gray-400 disabled:cursor-not-allowed">Next</button>
             </div>
           </form>
         </div>

@@ -97,7 +97,7 @@ const ServiceManagement: React.FC<ServiceManagementProps> = ({
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-[#6B3F1D] mx-auto mb-4" />
+          <Loader2 className="w-8 h-8 animate-spin text-strandly-brown mx-auto mb-4" />
           <p className="text-muted-foreground">Loading services...</p>
         </div>
       </div>
@@ -116,7 +116,7 @@ const ServiceManagement: React.FC<ServiceManagementProps> = ({
           <Button
             onClick={() => window.location.reload()}
             variant="outline"
-            className="border-[#6B3F1D]/30 hover:bg-[#6B3F1D]/10"
+            className="border-strandly-brown/30 hover:bg-strandly-brown/10"
           >
             Try Again
           </Button>
@@ -138,7 +138,7 @@ const ServiceManagement: React.FC<ServiceManagementProps> = ({
         <Button
           onClick={handleAddService}
           disabled={isAdding}
-          className="bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white flex items-center gap-2 disabled:opacity-50"
+          className="bg-strandly-brown hover:bg-strandly-brown/90 text-white flex items-center gap-2 disabled:opacity-50"
         >
           {isAdding ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -151,11 +151,11 @@ const ServiceManagement: React.FC<ServiceManagementProps> = ({
 
       {/* Services List */}
       {servicesArray.length === 0 ? (
-        <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+        <Card className="bg-background border-strandly-brown/30 shadow-warm">
           <CardContent className="py-12">
             <div className="text-center">
-              <div className="w-16 h-16 bg-[#6B3F1D]/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Briefcase className="w-8 h-8 text-[#6B3F1D]" />
+              <div className="w-16 h-16 bg-strandly-brown/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Briefcase className="w-8 h-8 text-strandly-brown" />
               </div>
               <h3 className="text-lg font-display text-foreground mb-2">No Services Yet</h3>
               <p className="text-muted-foreground mb-6 max-w-md mx-auto">
@@ -164,7 +164,7 @@ const ServiceManagement: React.FC<ServiceManagementProps> = ({
               </p>
               <Button
                 onClick={handleAddService}
-                className="bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white"
+                className="bg-strandly-brown hover:bg-strandly-brown/90 text-white"
               >
                 <Plus className="w-4 h-4 mr-2" />
                 Add Your First Service
@@ -199,7 +199,7 @@ const ServiceManagement: React.FC<ServiceManagementProps> = ({
 
       {/* Stats Summary */}
       {servicesArray.length > 0 && (
-        <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+        <Card className="bg-background border-strandly-brown/30 shadow-warm">
           <CardContent className="p-6">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="text-center">

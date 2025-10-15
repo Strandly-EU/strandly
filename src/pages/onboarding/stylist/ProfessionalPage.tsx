@@ -72,11 +72,11 @@ const ProfessionalPage = () => {
           <h2 className="font-display text-2xl mb-4 text-center">Professional Information</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="head_line" className="block text-sm font-medium text-[#1a0f0a] mb-1">Headline</label>
-              <input id="head_line" type="text" name="head_line" value={formData.head_line} onChange={handleChange} className="w-full p-3 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none" />
+              <label htmlFor="head_line" className="block text-sm font-medium text-cocoa-brown mb-1">Headline</label>
+              <input id="head_line" type="text" name="head_line" value={formData.head_line} onChange={handleChange} className="w-full p-3 bg-warm-beige border border-strandly-brown/30 rounded-md focus:border-strandly-brown focus:ring-strandly-brown focus:outline-none" />
             </div>
             <div>
-              <label htmlFor="location" className="block text-sm font-medium text-[#1a0f0a] mb-1">Location (City, Country)</label>
+              <label htmlFor="location" className="block text-sm font-medium text-cocoa-brown mb-1">Location (City, Country)</label>
               <LocationInput
                 value={formData.location}
                 onChange={handleLocationChange}
@@ -84,11 +84,11 @@ const ProfessionalPage = () => {
                 placeholder="e.g., London, UK (optional)"
                 required={false}
               />
-              <p className="text-xs text-[#6B3F1D]/70 font-body mt-1">You can add your location later in your profile</p>
+              <p className="text-xs text-strandly-brown/70 font-body mt-1">You can add your location later in your profile</p>
             </div>
             <div>
-              <label htmlFor="experience" className="block text-sm font-medium text-[#1a0f0a] mb-1">Years of Experience *</label>
-              <select id="experience" name="experience" value={formData.experience} onChange={handleChange} required className="w-full p-3 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none">
+              <label htmlFor="experience" className="block text-sm font-medium text-cocoa-brown mb-1">Years of Experience *</label>
+              <select id="experience" name="experience" value={formData.experience} onChange={handleChange} required className="w-full p-3 bg-warm-beige border border-strandly-brown/30 rounded-md focus:border-strandly-brown focus:ring-strandly-brown focus:outline-none">
                 <option value="">Select experience level</option>
                 <option value="1-2 years">1-2 years</option>
                 <option value="3-5 years">3-5 years</option>
@@ -97,8 +97,8 @@ const ProfessionalPage = () => {
               </select>
             </div>
             <div className="flex justify-between">
-              <button type="button" onClick={() => navigate('/onboarding/stylist/personal')} className="p-3 bg-[#e7cfb1] border border-[#6B3F1D] text-[#6B3F1D] rounded-md hover:bg-[#e7cfb1]/80 transition-colors font-medium">Back</button>
-              <button type="submit" className="p-3 bg-[#6B3F1D] text-white rounded-md hover:bg-[#6B3F1D]/90 transition-colors font-medium">Next</button>
+              <button type="button" onClick={() => navigate('/onboarding/stylist/personal')} className="p-3 bg-warm-beige border border-strandly-brown text-strandly-brown rounded-md hover:bg-warm-beige/80 transition-colors font-medium">Back</button>
+              <button type="submit" className="p-3 bg-strandly-brown text-white rounded-md hover:bg-strandly-brown/90 transition-colors font-medium">Next</button>
             </div>
           </form>
         </div>

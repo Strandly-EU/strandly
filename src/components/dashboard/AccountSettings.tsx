@@ -311,7 +311,7 @@ const AccountSettings: React.FC = () => {
               <Button
                 onClick={handleSave}
                 disabled={isSaving}
-                className="bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white"
+                className="bg-strandly-brown hover:bg-strandly-brown/90 text-white"
               >
                 {isSaving ? (
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
@@ -324,7 +324,7 @@ const AccountSettings: React.FC = () => {
           ) : (
             <Button
               onClick={() => setIsEditing(true)}
-              className="bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white"
+              className="bg-strandly-brown hover:bg-strandly-brown/90 text-white"
             >
               <Edit className="w-4 h-4 mr-2" />
               Edit Profile
@@ -334,7 +334,7 @@ const AccountSettings: React.FC = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="bg-[#6B3F1D]/10">
+        <TabsList className="bg-strandly-brown/10">
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="account">Account</TabsTrigger>
           <TabsTrigger value="security">Security</TabsTrigger>
@@ -345,10 +345,10 @@ const AccountSettings: React.FC = () => {
 
         {/* Profile Tab */}
         <TabsContent value="profile" className="space-y-6">
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <User className="w-5 h-5 text-[#6B3F1D]" />
+                <User className="w-5 h-5 text-strandly-brown" />
                 Personal Information
               </CardTitle>
             </CardHeader>
@@ -425,7 +425,7 @@ const AccountSettings: React.FC = () => {
                   value={formData.bio}
                   onChange={(e) => handleInputChange('bio', e.target.value)}
                   disabled={!isEditing}
-                  className="w-full mt-1 p-3 border border-[#6B3F1D]/30 rounded-lg focus:ring-2 focus:ring-[#6B3F1D] focus:border-transparent resize-none"
+                  className="w-full mt-1 p-3 border border-strandly-brown/30 rounded-lg focus:ring-2 focus:ring-strandly-brown focus:border-transparent resize-none"
                   rows={4}
                   placeholder="Tell clients about yourself..."
                 />
@@ -433,10 +433,10 @@ const AccountSettings: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Globe className="w-5 h-5 text-[#6B3F1D]" />
+                <Globe className="w-5 h-5 text-strandly-brown" />
                 Business Information
               </CardTitle>
             </CardHeader>
@@ -482,10 +482,10 @@ const AccountSettings: React.FC = () => {
 
         {/* Account Tab - Clerk User Settings */}
         <TabsContent value="account" className="space-y-6">
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <UserCheck className="w-5 h-5 text-[#6B3F1D]" />
+                <UserCheck className="w-5 h-5 text-strandly-brown" />
                 Account Information
               </CardTitle>
             </CardHeader>
@@ -493,7 +493,7 @@ const AccountSettings: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <Label className="text-sm font-medium text-foreground">User ID</Label>
-                  <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                  <div className="p-3 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                     <p className="text-sm font-mono text-foreground">
                       {user?.id || 'Loading...'}
                     </p>
@@ -501,7 +501,7 @@ const AccountSettings: React.FC = () => {
                 </div>
                 <div>
                   <Label className="text-sm font-medium text-foreground">Account Type</Label>
-                  <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                  <div className="p-3 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                     <Badge variant="outline" className="text-sm">
                       {String(user?.publicMetadata?.user_type || 'Stylist')}
                     </Badge>
@@ -513,9 +513,9 @@ const AccountSettings: React.FC = () => {
                 <Label className="text-sm font-medium text-foreground">Email Addresses</Label>
                 <div className="space-y-2 mt-2">
                   {user?.emailAddresses?.map((email) => (
-                    <div key={email.id} className="flex items-center justify-between p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                    <div key={email.id} className="flex items-center justify-between p-3 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                       <div className="flex items-center gap-3">
-                        <Mail className="w-4 h-4 text-[#6B3F1D]" />
+                        <Mail className="w-4 h-4 text-strandly-brown" />
                         <span className="text-foreground">{email.emailAddress}</span>
                         {email.verification?.status === 'verified' && (
                           <Badge variant="default" className="text-xs">
@@ -536,9 +536,9 @@ const AccountSettings: React.FC = () => {
                 <Label className="text-sm font-medium text-foreground">Phone Numbers</Label>
                 <div className="space-y-2 mt-2">
                   {user?.phoneNumbers?.map((phone) => (
-                    <div key={phone.id} className="flex items-center justify-between p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                    <div key={phone.id} className="flex items-center justify-between p-3 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                       <div className="flex items-center gap-3">
-                        <Phone className="w-4 h-4 text-[#6B3F1D]" />
+                        <Phone className="w-4 h-4 text-strandly-brown" />
                         <span className="text-foreground">{phone.phoneNumber}</span>
                         {phone.verification?.status === 'verified' && (
                           <Badge variant="default" className="text-xs">
@@ -559,7 +559,7 @@ const AccountSettings: React.FC = () => {
 
               <div>
                 <Label className="text-sm font-medium text-foreground">Account Created</Label>
-                <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                <div className="p-3 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                   <p className="text-sm text-foreground">
                     {user?.createdAt ? new Date(user.createdAt).toLocaleDateString('en-US', {
                       year: 'numeric',
@@ -572,7 +572,7 @@ const AccountSettings: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-[#6B3F1D]/20">
+              <div className="pt-4 border-t border-strandly-brown/20">
                 <Button
                   onClick={handleOpenClerkProfile}
                   variant="outline"
@@ -585,17 +585,17 @@ const AccountSettings: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Key className="w-5 h-5 text-[#6B3F1D]" />
+                <Key className="w-5 h-5 text-strandly-brown" />
                 Authentication Methods
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-3">
                 {user?.externalAccounts?.map((account) => (
-                  <div key={account.id} className="flex items-center justify-between p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                  <div key={account.id} className="flex items-center justify-between p-3 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
                         <span className="text-white text-sm font-bold">
@@ -677,10 +677,10 @@ const AccountSettings: React.FC = () => {
 
         {/* Security Tab */}
         <TabsContent value="security" className="space-y-6">
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Lock className="w-5 h-5 text-[#6B3F1D]" />
+                <Lock className="w-5 h-5 text-strandly-brown" />
                 Change Password
               </CardTitle>
             </CardHeader>
@@ -730,7 +730,7 @@ const AccountSettings: React.FC = () => {
               <Button 
                 onClick={handleUpdatePassword}
                 disabled={isUpdatingPassword || !formData.new_password || !formData.confirm_password}
-                className="bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white"
+                className="bg-strandly-brown hover:bg-strandly-brown/90 text-white"
               >
                 {isUpdatingPassword ? (
                   <>
@@ -744,10 +744,10 @@ const AccountSettings: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Shield className="w-5 h-5 text-[#6B3F1D]" />
+                <Shield className="w-5 h-5 text-strandly-brown" />
                 Two-Factor Authentication
               </CardTitle>
             </CardHeader>
@@ -767,10 +767,10 @@ const AccountSettings: React.FC = () => {
 
         {/* Notifications Tab */}
         <TabsContent value="notifications" className="space-y-6">
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Bell className="w-5 h-5 text-[#6B3F1D]" />
+                <Bell className="w-5 h-5 text-strandly-brown" />
                 Notification Preferences
               </CardTitle>
             </CardHeader>
@@ -847,10 +847,10 @@ const AccountSettings: React.FC = () => {
 
         {/* Privacy Tab */}
         <TabsContent value="privacy" className="space-y-6">
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Eye className="w-5 h-5 text-[#6B3F1D]" />
+                <Eye className="w-5 h-5 text-strandly-brown" />
                 Privacy Settings
               </CardTitle>
             </CardHeader>
@@ -862,7 +862,7 @@ const AccountSettings: React.FC = () => {
                     id="profile_visibility"
                     value={formData.profile_visibility}
                     onChange={(e) => handleInputChange('profile_visibility', e.target.value)}
-                    className="w-full mt-1 p-3 border border-[#6B3F1D]/30 rounded-lg focus:ring-2 focus:ring-[#6B3F1D] focus:border-transparent"
+                    className="w-full mt-1 p-3 border border-strandly-brown/30 rounded-lg focus:ring-2 focus:ring-strandly-brown focus:border-transparent"
                   >
                     <option value="public">Public - Visible to everyone</option>
                     <option value="private">Private - Only visible to clients</option>
@@ -917,10 +917,10 @@ const AccountSettings: React.FC = () => {
 
         {/* Payment Tab */}
         <TabsContent value="payment" className="space-y-6">
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-[#6B3F1D]" />
+                <CreditCard className="w-5 h-5 text-strandly-brown" />
                 Payment Settings
               </CardTitle>
             </CardHeader>
@@ -932,7 +932,7 @@ const AccountSettings: React.FC = () => {
                     id="currency"
                     value={formData.currency}
                     onChange={(e) => handleInputChange('currency', e.target.value)}
-                    className="w-full mt-1 p-3 border border-[#6B3F1D]/30 rounded-lg focus:ring-2 focus:ring-[#6B3F1D] focus:border-transparent"
+                    className="w-full mt-1 p-3 border border-strandly-brown/30 rounded-lg focus:ring-2 focus:ring-strandly-brown focus:border-transparent"
                   >
                     <option value="EUR">EUR (€)</option>
                     <option value="USD">USD ($)</option>
@@ -954,7 +954,7 @@ const AccountSettings: React.FC = () => {
                 </div>
               </div>
               
-              <div className="pt-4 border-t border-[#6B3F1D]/20">
+              <div className="pt-4 border-t border-strandly-brown/20">
                 <Button variant="outline" className="w-full">
                   <CreditCard className="w-4 h-4 mr-2" />
                   Manage Payment Methods

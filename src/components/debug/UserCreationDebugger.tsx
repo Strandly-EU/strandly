@@ -100,23 +100,23 @@ export const UserCreationDebugger = () => {
     <div className="container mx-auto p-8 max-w-4xl">
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl font-bold text-[#1a0f0a]">
+          <CardTitle className="text-2xl font-bold text-cocoa-brown">
             User Creation Debugger
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Current Clerk User Info */}
-          <div className="bg-[#e7cfb1] p-4 rounded-lg">
-            <h3 className="font-semibold text-[#1a0f0a] mb-2">Current Clerk User:</h3>
+          <div className="bg-warm-beige p-4 rounded-lg">
+            <h3 className="font-semibold text-cocoa-brown mb-2">Current Clerk User:</h3>
             {clerkUser ? (
-              <div className="text-sm text-[#1a0f0a]/80">
+              <div className="text-sm text-cocoa-brown/80">
                 <p><strong>ID:</strong> {clerkUser.id}</p>
                 <p><strong>Email:</strong> {clerkUser.emailAddresses[0]?.emailAddress}</p>
                 <p><strong>Name:</strong> {clerkUser.firstName} {clerkUser.lastName}</p>
                 <p><strong>User Type:</strong> {String(clerkUser.unsafeMetadata?.userType || 'Not set')}</p>
               </div>
             ) : (
-              <p className="text-[#1a0f0a]/80">No Clerk user found</p>
+              <p className="text-cocoa-brown/80">No Clerk user found</p>
             )}
           </div>
 
@@ -125,7 +125,7 @@ export const UserCreationDebugger = () => {
             <Button 
               onClick={fetchDirectusUsers} 
               disabled={loading}
-              className="bg-[#6B3F1D] text-white hover:bg-[#6B3F1D]/90"
+              className="bg-strandly-brown text-white hover:bg-strandly-brown/90"
             >
               {loading ? 'Loading...' : 'Refresh Directus Users'}
             </Button>
@@ -133,7 +133,7 @@ export const UserCreationDebugger = () => {
               onClick={createTestUser} 
               disabled={loading || !clerkUser}
               variant="outline"
-              className="border-[#6B3F1D] text-[#6B3F1D] hover:bg-[#6B3F1D] hover:text-white"
+              className="border-strandly-brown text-strandly-brown hover:bg-strandly-brown hover:text-white"
             >
               Create Test User in Directus
             </Button>
@@ -148,27 +148,27 @@ export const UserCreationDebugger = () => {
 
           {/* Directus Users List */}
           <div>
-            <h3 className="font-semibold text-[#1a0f0a] mb-4">
+            <h3 className="font-semibold text-cocoa-brown mb-4">
               Directus Users ({directusUsers.length})
             </h3>
             {directusUsers.length === 0 ? (
-              <p className="text-[#1a0f0a]/80">No users found in Directus</p>
+              <p className="text-cocoa-brown/80">No users found in Directus</p>
             ) : (
               <div className="space-y-2">
                 {directusUsers.map((user) => (
-                  <div key={user.id} className="bg-white p-3 rounded border border-[#6B3F1D]/20">
+                  <div key={user.id} className="bg-white p-3 rounded border border-strandly-brown/20">
                     <div className="flex justify-between items-start">
                       <div>
-                        <p className="font-medium text-[#1a0f0a]">
+                        <p className="font-medium text-cocoa-brown">
                           {user.first_name} {user.last_name}
                         </p>
-                        <p className="text-sm text-[#1a0f0a]/80">{user.email}</p>
-                        <p className="text-xs text-[#1a0f0a]/60">
+                        <p className="text-sm text-cocoa-brown/80">{user.email}</p>
+                        <p className="text-xs text-cocoa-brown/60">
                           ID: {user.id} | Role: {user.role || 'Not set'} | 
                           Clerk ID: {user.clerk_user_id || 'Not linked'}
                         </p>
                       </div>
-                      <div className="text-xs text-[#1a0f0a]/60">
+                      <div className="text-xs text-cocoa-brown/60">
                         {new Date(user.date_created).toLocaleDateString()}
                       </div>
                     </div>

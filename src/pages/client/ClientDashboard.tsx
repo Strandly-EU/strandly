@@ -22,10 +22,10 @@ const ClientDashboard: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader className="pb-3">
               <CardTitle className="text-lg font-display flex items-center">
-                <Search className="h-5 w-5 mr-2 text-[#6B3F1D]" />
+                <Search className="h-5 w-5 mr-2 text-strandly-brown" />
                 Find Stylists
               </CardTitle>
             </CardHeader>
@@ -44,10 +44,10 @@ const ClientDashboard: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader className="pb-3">
               <CardTitle className="text-lg font-display flex items-center">
-                <Heart className="h-5 w-5 mr-2 text-[#6B3F1D]" />
+                <Heart className="h-5 w-5 mr-2 text-strandly-brown" />
                 Favorites
               </CardTitle>
             </CardHeader>
@@ -66,10 +66,10 @@ const ClientDashboard: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader className="pb-3">
               <CardTitle className="text-lg font-display flex items-center">
-                <Calendar className="h-5 w-5 mr-2 text-[#6B3F1D]" />
+                <Calendar className="h-5 w-5 mr-2 text-strandly-brown" />
                 Appointments
               </CardTitle>
             </CardHeader>
@@ -88,10 +88,10 @@ const ClientDashboard: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader className="pb-3">
               <CardTitle className="text-lg font-display flex items-center">
-                <User className="h-5 w-5 mr-2 text-[#6B3F1D]" />
+                <User className="h-5 w-5 mr-2 text-strandly-brown" />
                 Profile
               </CardTitle>
             </CardHeader>

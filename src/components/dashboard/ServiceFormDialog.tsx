@@ -196,7 +196,7 @@ export const ServiceFormDialog: React.FC<ServiceFormDialogProps> = ({
                 value={formData.name}
                 onChange={(e) => setFormData({...formData, name: e.target.value})}
                 placeholder="e.g., Braids Installation"
-                className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
               />
               {errors.name && (
                 <p className="text-xs text-destructive flex items-center gap-1">
@@ -215,7 +215,7 @@ export const ServiceFormDialog: React.FC<ServiceFormDialogProps> = ({
                 value={formData.currency}
                 onValueChange={(value) => setFormData({...formData, currency: value})}
               >
-                <SelectTrigger className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]">
+                <SelectTrigger className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -237,7 +237,7 @@ export const ServiceFormDialog: React.FC<ServiceFormDialogProps> = ({
               value={formData.description}
               onChange={(e) => setFormData({...formData, description: e.target.value})}
               placeholder="Describe your service in detail..."
-              className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D] min-h-[100px]"
+              className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown min-h-[100px]"
             />
             {errors.description && (
               <p className="text-xs text-destructive flex items-center gap-1">
@@ -263,7 +263,7 @@ export const ServiceFormDialog: React.FC<ServiceFormDialogProps> = ({
                   value={formData.price}
                   onChange={(e) => setFormData({...formData, price: e.target.value})}
                   placeholder="0.00"
-                  className="pl-10 bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                  className="pl-10 bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
                 />
               </div>
               {errors.price && (
@@ -288,7 +288,7 @@ export const ServiceFormDialog: React.FC<ServiceFormDialogProps> = ({
                   value={formData.duration_minutes}
                   onChange={(e) => setFormData({...formData, duration_minutes: e.target.value})}
                   placeholder="60"
-                  className="pl-10 bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                  className="pl-10 bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
                 />
               </div>
               {formData.duration_minutes && (
@@ -318,7 +318,7 @@ export const ServiceFormDialog: React.FC<ServiceFormDialogProps> = ({
                 value={formData.buffer_time_after}
                 onChange={(e) => setFormData({...formData, buffer_time_after: e.target.value})}
                 placeholder="15"
-                className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
               />
               {errors.buffer_time_after && (
                 <p className="text-xs text-destructive flex items-center gap-1">
@@ -340,7 +340,7 @@ export const ServiceFormDialog: React.FC<ServiceFormDialogProps> = ({
                 value={formData.display_order}
                 onChange={(e) => setFormData({...formData, display_order: e.target.value})}
                 placeholder="1"
-                className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
               />
             </div>
           </div>
@@ -350,17 +350,17 @@ export const ServiceFormDialog: React.FC<ServiceFormDialogProps> = ({
             <Label className="text-sm font-medium text-foreground">
               Cover Image
             </Label>
-            <Card className="border-[#6B3F1D]/30">
+            <Card className="border-strandly-brown/30">
               <CardContent className="p-4">
                 <div className="flex items-center gap-4">
                   {coverPreview ? (
                     <img
                       src={coverPreview}
                       alt="Cover preview"
-                      className="w-16 h-16 object-cover rounded-lg border border-[#6B3F1D]/20"
+                      className="w-16 h-16 object-cover rounded-lg border border-strandly-brown/20"
                     />
                   ) : (
-                    <div className="w-16 h-16 bg-[#6B3F1D]/10 rounded-lg flex items-center justify-center">
+                    <div className="w-16 h-16 bg-strandly-brown/10 rounded-lg flex items-center justify-center">
                       <ImageIcon className="w-6 h-6 text-muted-foreground" />
                     </div>
                   )}
@@ -374,7 +374,7 @@ export const ServiceFormDialog: React.FC<ServiceFormDialogProps> = ({
                     />
                     <label
                       htmlFor="cover-upload"
-                      className="inline-flex items-center gap-2 px-3 py-2 bg-[#6B3F1D]/10 text-[#6B3F1D] rounded-lg hover:bg-[#6B3F1D]/20 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-2 px-3 py-2 bg-strandly-brown/10 text-strandly-brown rounded-lg hover:bg-strandly-brown/20 transition-colors cursor-pointer"
                     >
                       <Upload className="w-4 h-4" />
                       {coverImage ? 'Change Image' : 'Upload Image'}
@@ -402,7 +402,7 @@ export const ServiceFormDialog: React.FC<ServiceFormDialogProps> = ({
               <Switch
                 checked={formData.price_is_from}
                 onCheckedChange={(checked) => setFormData({...formData, price_is_from: checked})}
-                className="data-[state=checked]:bg-[#6B3F1D]"
+                className="data-[state=checked]:bg-strandly-brown"
               />
             </div>
 
@@ -418,7 +418,7 @@ export const ServiceFormDialog: React.FC<ServiceFormDialogProps> = ({
               <Switch
                 checked={formData.requires_confirmation}
                 onCheckedChange={(checked) => setFormData({...formData, requires_confirmation: checked})}
-                className="data-[state=checked]:bg-[#6B3F1D]"
+                className="data-[state=checked]:bg-strandly-brown"
               />
             </div>
 
@@ -434,13 +434,13 @@ export const ServiceFormDialog: React.FC<ServiceFormDialogProps> = ({
               <Switch
                 checked={formData.is_active}
                 onCheckedChange={(checked) => setFormData({...formData, is_active: checked})}
-                className="data-[state=checked]:bg-[#6B3F1D]"
+                className="data-[state=checked]:bg-strandly-brown"
               />
             </div>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#6B3F1D]/10">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-strandly-brown/10">
             <Button
               type="button"
               variant="outline"
@@ -452,7 +452,7 @@ export const ServiceFormDialog: React.FC<ServiceFormDialogProps> = ({
             <Button
               type="submit"
               disabled={loading}
-              className="bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white"
+              className="bg-strandly-brown hover:bg-strandly-brown/90 text-white"
             >
               {loading ? (
                 <>

@@ -15,7 +15,7 @@ const FavoritesPage: React.FC = () => {
       <div className="min-h-screen bg-background py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#6B3F1D] mx-auto"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-strandly-brown mx-auto"></div>
             <p className="text-muted-foreground mt-4">Loading your favorites...</p>
           </div>
         </div>
@@ -28,8 +28,8 @@ const FavoritesPage: React.FC = () => {
       <div className="min-h-screen bg-background py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center py-12">
-            <div className="w-24 h-24 bg-[#6B3F1D]/10 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Heart className="w-12 h-12 text-[#6B3F1D]" />
+            <div className="w-24 h-24 bg-strandly-brown/10 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Heart className="w-12 h-12 text-strandly-brown" />
             </div>
             <h2 className="text-3xl font-display font-bold text-foreground mb-4">
               No Favorites Yet
@@ -41,7 +41,7 @@ const FavoritesPage: React.FC = () => {
               onClick={() => navigate('/search')}
               variant="hero"
               size="lg"
-              className="bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white"
+              className="bg-strandly-brown hover:bg-strandly-brown/90 text-white"
             >
               <Search className="w-5 h-5 mr-2" />
               Explore Stylists
@@ -79,11 +79,11 @@ const FavoritesPage: React.FC = () => {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-8">
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardContent className="p-4 sm:p-6">
               <div className="flex items-center space-x-3">
-                <div className="p-2 bg-[#6B3F1D]/10 rounded-lg">
-                  <Heart className="w-5 h-5 text-[#6B3F1D]" />
+                <div className="p-2 bg-strandly-brown/10 rounded-lg">
+                  <Heart className="w-5 h-5 text-strandly-brown" />
                 </div>
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">Total Favorites</p>
@@ -93,7 +93,7 @@ const FavoritesPage: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardContent className="p-4 sm:p-6">
               <div className="flex items-center space-x-3">
                 <div className="p-2 bg-green-500/10 rounded-lg">
@@ -109,7 +109,7 @@ const FavoritesPage: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardContent className="p-4 sm:p-6">
               <div className="flex items-center space-x-3">
                 <div className="p-2 bg-blue-500/10 rounded-lg">

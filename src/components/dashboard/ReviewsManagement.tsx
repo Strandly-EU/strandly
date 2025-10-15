@@ -102,7 +102,7 @@ const ReviewsManagement: React.FC = () => {
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
-          <div className="w-8 h-8 border-4 border-[#6B3F1D] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-8 h-8 border-4 border-strandly-brown border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-muted-foreground">Loading reviews...</p>
         </div>
       </div>
@@ -121,7 +121,7 @@ const ReviewsManagement: React.FC = () => {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+        <Card className="bg-background border-strandly-brown/30 shadow-warm">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -133,19 +133,19 @@ const ReviewsManagement: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+        <Card className="bg-background border-strandly-brown/30 shadow-warm">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Total Reviews</p>
                 <p className="text-2xl font-bold text-foreground">{stats.total}</p>
               </div>
-              <MessageCircle className="w-8 h-8 text-[#6B3F1D]" />
+              <MessageCircle className="w-8 h-8 text-strandly-brown" />
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+        <Card className="bg-background border-strandly-brown/30 shadow-warm">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -157,7 +157,7 @@ const ReviewsManagement: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+        <Card className="bg-background border-strandly-brown/30 shadow-warm">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -171,7 +171,7 @@ const ReviewsManagement: React.FC = () => {
       </div>
 
       {/* Rating Distribution */}
-      <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+      <Card className="bg-background border-strandly-brown/30 shadow-warm">
         <CardHeader>
           <CardTitle className="text-lg font-display">Rating Distribution</CardTitle>
         </CardHeader>
@@ -185,7 +185,7 @@ const ReviewsManagement: React.FC = () => {
                 </div>
                 <div className="flex-1 bg-gray-200 rounded-full h-2">
                   <div 
-                    className="bg-[#6B3F1D] h-2 rounded-full transition-all duration-300"
+                    className="bg-strandly-brown h-2 rounded-full transition-all duration-300"
                     style={{ width: `${percentage}%` }}
                   ></div>
                 </div>
@@ -199,7 +199,7 @@ const ReviewsManagement: React.FC = () => {
       </Card>
 
       {/* Filters and Search */}
-      <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+      <Card className="bg-background border-strandly-brown/30 shadow-warm">
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="flex-1">
@@ -210,13 +210,13 @@ const ReviewsManagement: React.FC = () => {
                   placeholder="Search reviews..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-[#6B3F1D]/30 rounded-lg focus:ring-2 focus:ring-[#6B3F1D] focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2 border border-strandly-brown/30 rounded-lg focus:ring-2 focus:ring-strandly-brown focus:border-transparent"
                 />
               </div>
             </div>
             <div className="flex gap-2">
               <Tabs value={filter} onValueChange={(value) => setFilter(value as any)}>
-                <TabsList className="bg-[#6B3F1D]/10">
+                <TabsList className="bg-strandly-brown/10">
                   <TabsTrigger value="all">All</TabsTrigger>
                   <TabsTrigger value="published">Published</TabsTrigger>
                   <TabsTrigger value="pending">Pending</TabsTrigger>
@@ -231,7 +231,7 @@ const ReviewsManagement: React.FC = () => {
       {/* Reviews List */}
       <div className="space-y-4">
         {filteredReviews.length === 0 ? (
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardContent className="py-12">
               <div className="text-center">
                 <MessageCircle className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
@@ -246,14 +246,14 @@ const ReviewsManagement: React.FC = () => {
           </Card>
         ) : (
           filteredReviews.map((review) => (
-            <Card key={review.id} className="bg-background border-[#6B3F1D]/30 shadow-warm">
+            <Card key={review.id} className="bg-background border-strandly-brown/30 shadow-warm">
               <CardContent className="p-6">
                 <div className="space-y-4">
                   {/* Review Header */}
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 bg-[#6B3F1D]/10 rounded-full flex items-center justify-center">
-                        <User className="w-5 h-5 text-[#6B3F1D]" />
+                      <div className="w-10 h-10 bg-strandly-brown/10 rounded-full flex items-center justify-center">
+                        <User className="w-5 h-5 text-strandly-brown" />
                       </div>
                       <div>
                         <div className="flex items-center gap-2 mb-1">
@@ -296,9 +296,9 @@ const ReviewsManagement: React.FC = () => {
 
                   {/* Review Response */}
                   {review.response && (
-                    <div className="bg-[#6B3F1D]/5 rounded-lg p-4 border-l-4 border-[#6B3F1D]">
+                    <div className="bg-strandly-brown/5 rounded-lg p-4 border-l-4 border-strandly-brown">
                       <div className="flex items-center gap-2 mb-2">
-                        <Reply className="w-4 h-4 text-[#6B3F1D]" />
+                        <Reply className="w-4 h-4 text-strandly-brown" />
                         <span className="text-sm font-medium text-foreground">Your Response</span>
                         <span className="text-xs text-muted-foreground">
                           {review.response_date && formatDate(review.response_date)}
@@ -309,12 +309,12 @@ const ReviewsManagement: React.FC = () => {
                   )}
 
                   {/* Action Buttons */}
-                  <div className="flex flex-wrap gap-2 pt-2 border-t border-[#6B3F1D]/20">
+                  <div className="flex flex-wrap gap-2 pt-2 border-t border-strandly-brown/20">
                     {!review.response && review.status === 'published' && (
                       <Button
                         onClick={() => setReplyingTo(review.id)}
                         size="sm"
-                        className="bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white"
+                        className="bg-strandly-brown hover:bg-strandly-brown/90 text-white"
                       >
                         <Reply className="w-4 h-4 mr-2" />
                         Reply
@@ -344,7 +344,7 @@ const ReviewsManagement: React.FC = () => {
                         value={replyText}
                         onChange={(e) => setReplyText(e.target.value)}
                         placeholder="Write your response..."
-                        className="w-full p-3 border border-[#6B3F1D]/30 rounded-lg focus:ring-2 focus:ring-[#6B3F1D] focus:border-transparent resize-none"
+                        className="w-full p-3 border border-strandly-brown/30 rounded-lg focus:ring-2 focus:ring-strandly-brown focus:border-transparent resize-none"
                         rows={3}
                       />
                       <div className="flex justify-end gap-2 mt-3">
@@ -361,7 +361,7 @@ const ReviewsManagement: React.FC = () => {
                         <Button
                           onClick={() => handleReply(review.id)}
                           size="sm"
-                          className="bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white"
+                          className="bg-strandly-brown hover:bg-strandly-brown/90 text-white"
                           disabled={!replyText.trim()}
                         >
                           Post Reply

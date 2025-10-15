@@ -89,7 +89,7 @@ export const HeaderSimple = () => {
   };
 
   return (
-    <header className="bg-background border-b border-[#6B3F1D]/30 sticky top-0 z-50">
+    <header className="bg-background border-b border-strandly-brown/30 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
@@ -101,7 +101,7 @@ export const HeaderSimple = () => {
                 onClick={handleScissorsClick}
                 className="p-0 h-auto hover:bg-transparent"
               >
-                <Scissors className="h-8 w-8 text-[#6B3F1D]" />
+                <Scissors className="h-8 w-8 text-strandly-brown" />
               </Button>
               <span className="text-2xl font-display text-foreground">Strandly</span>
             </Link>
@@ -113,7 +113,7 @@ export const HeaderSimple = () => {
               <Link
                 key={item.name}
                 to={item.href}
-                className="text-foreground hover:text-[#6B3F1D] transition-colors duration-200"
+                className="text-foreground hover:text-cocoa-brown transition-colors duration-200"
               >
                 {item.name}
               </Link>
@@ -129,7 +129,7 @@ export const HeaderSimple = () => {
                 {userType === 'stylist' && (
                   <Button
                     onClick={() => navigate('/stylist/dashboard')}
-                    className="bg-[#e7cfb1] hover:bg-[#e7cfb1]/90 text-[#6B3F1D] border-2 border-[#6B3F1D] rounded-full px-4 py-2 font-medium transition-all duration-200 hover:shadow-md"
+                    className="bg-warm-beige hover:bg-warm-beige/90 text-cocoa-brown border-2 border-cocoa-brown rounded-full px-4 py-2 font-medium transition-all duration-200 hover:shadow-md"
                     size="sm"
                   >
                     <LayoutDashboard className="w-4 h-4 mr-2" />
@@ -196,12 +196,12 @@ export const HeaderSimple = () => {
         {/* Mobile Navigation */}
         {isMobileMenuOpen && (
           <div className="md:hidden">
-            <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-background border-t border-[#6B3F1D]/30">
+            <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-background border-t border-strandly-brown/30">
               {getNavigationItems().map((item) => (
                 <Link
                   key={item.name}
                   to={item.href}
-                  className="block px-3 py-2 text-foreground hover:text-[#6B3F1D] transition-colors duration-200"
+                  className="block px-3 py-2 text-foreground hover:text-cocoa-brown transition-colors duration-200"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   {item.name}

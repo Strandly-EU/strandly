@@ -18,7 +18,7 @@ const buttonVariants = cva(
         hero: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-elegant hover:shadow-warm font-semibold",
         "hero-outline": "border-2 border-primary bg-transparent text-primary hover:bg-primary hover:text-primary-foreground shadow-soft hover:shadow-elegant font-semibold",
         cta: "bg-gradient-to-r from-primary to-primary/80 text-primary-foreground hover:from-primary/90 hover:to-primary/70 shadow-warm hover:shadow-glow font-semibold",
-        backOutline: "bg-background text-foreground border border-[#6B3F1D]/30 hover:bg-[#e7cfb1]/80 hover:border-[#6B3F1D]/50 transition-colors duration-200",
+        backOutline: "bg-background text-foreground border border-strandly-brown/30 hover:bg-warm-beige/80 hover:border-strandly-brown/50 transition-colors duration-200",
       },
       size: {
         default: "h-12 px-6 py-3 text-base",

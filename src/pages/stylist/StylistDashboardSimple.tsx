@@ -22,10 +22,10 @@ const StylistDashboardSimple: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader className="pb-3">
               <CardTitle className="text-lg font-display flex items-center">
-                <Calendar className="h-5 w-5 mr-2 text-[#6B3F1D]" />
+                <Calendar className="h-5 w-5 mr-2 text-strandly-brown" />
                 Appointments
               </CardTitle>
             </CardHeader>
@@ -44,10 +44,10 @@ const StylistDashboardSimple: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader className="pb-3">
               <CardTitle className="text-lg font-display flex items-center">
-                <Users className="h-5 w-5 mr-2 text-[#6B3F1D]" />
+                <Users className="h-5 w-5 mr-2 text-strandly-brown" />
                 Clients
               </CardTitle>
             </CardHeader>
@@ -66,10 +66,10 @@ const StylistDashboardSimple: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader className="pb-3">
               <CardTitle className="text-lg font-display flex items-center">
-                <Star className="h-5 w-5 mr-2 text-[#6B3F1D]" />
+                <Star className="h-5 w-5 mr-2 text-strandly-brown" />
                 Reviews
               </CardTitle>
             </CardHeader>
@@ -88,10 +88,10 @@ const StylistDashboardSimple: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader className="pb-3">
               <CardTitle className="text-lg font-display flex items-center">
-                <Settings className="h-5 w-5 mr-2 text-[#6B3F1D]" />
+                <Settings className="h-5 w-5 mr-2 text-strandly-brown" />
                 Profile
               </CardTitle>
             </CardHeader>
@@ -112,10 +112,10 @@ const StylistDashboardSimple: React.FC = () => {
         </div>
 
         {!user?.stylist && (
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader>
               <CardTitle className="text-xl font-display flex items-center">
-                <Plus className="h-6 w-6 mr-2 text-[#6B3F1D]" />
+                <Plus className="h-6 w-6 mr-2 text-strandly-brown" />
                 Complete Your Profile
               </CardTitle>
             </CardHeader>

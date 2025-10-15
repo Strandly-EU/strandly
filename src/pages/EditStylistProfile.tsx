@@ -87,7 +87,7 @@ const StylistSidebar = () => {
 
   if (isAuthLoading) {
     return (
-      <Card className="bg-[#d9b994] border-[#6B3F1D]/20 shadow-elegant rounded-2xl p-6 md:p-8">
+      <Card className="bg-[#d9b994] border-strandly-brown/20 shadow-elegant rounded-2xl p-6 md:p-8">
         <div className="animate-pulse">
           <div className="h-8 bg-foreground/20 rounded mb-4"></div>
           <div className="h-32 bg-foreground/20 rounded mb-4"></div>
@@ -105,7 +105,7 @@ const StylistSidebar = () => {
   const avatarUrl = getAssetURL(stylistUser?.profile?.avatar);
 
   return (
-  <Card className="bg-[#d9b994] border-[#6B3F1D]/20 shadow-elegant rounded-2xl p-6 md:p-8">
+  <Card className="bg-[#d9b994] border-strandly-brown/20 shadow-elegant rounded-2xl p-6 md:p-8">
     <div className="flex justify-end mb-4">
         {isEditing ? (
           <div className="flex gap-2">
@@ -140,11 +140,11 @@ const StylistSidebar = () => {
               src={coverImageUrl || avatarUrl}
               alt={stylistUser?.stylist?.business_name || stylistUser?.profile?.first_name} 
             />
-        <AvatarFallback className="text-4xl bg-[#e7cfb1] text-foreground">
+        <AvatarFallback className="text-4xl bg-warm-beige text-foreground">
               {(stylistUser?.stylist?.business_name || stylistUser?.profile?.first_name)?.charAt(0)}
         </AvatarFallback>
       </Avatar>
-          <div className="absolute -bottom-2 -right-2 bg-[#6B3F1D] rounded-full p-1">
+          <div className="absolute -bottom-2 -right-2 bg-strandly-brown rounded-full p-1">
             <Edit className="h-3 w-3 text-white" />
           </div>
         </div>
@@ -267,12 +267,12 @@ const StylistSidebar = () => {
                   </div>
                   <div className="flex gap-2 mt-2">
                     {stylistUser?.stylist?.social_website && (
-                      <a href={stylistUser.stylist.social_website} target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-[#6B3F1D] rounded-full flex items-center justify-center">
+                      <a href={stylistUser.stylist.social_website} target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-strandly-brown rounded-full flex items-center justify-center">
                         <Briefcase className="h-4 w-4 text-white" />
                       </a>
                     )}
                     {stylistUser?.stylist?.social_instagram && (
-                      <a href={`https://instagram.com/${stylistUser.stylist.social_instagram}`} target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-[#6B3F1D] rounded-full flex items-center justify-center">
+                      <a href={`https://instagram.com/${stylistUser.stylist.social_instagram}`} target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-strandly-brown rounded-full flex items-center justify-center">
                         <Instagram className="h-4 w-4 text-white" />
                       </a>
                     )}
@@ -299,7 +299,7 @@ const StylistSidebar = () => {
                   <h3 className="font-display text-lg text-foreground mb-2">Specialities</h3>
                   <div className="flex flex-wrap gap-2">
                     {stylistUser.stylist.specialities.map((specialty: string, index: number) => (
-                      <Badge key={index} variant="secondary" className="bg-[#6B3F1D]/10 text-[#6B3F1D]">
+                      <Badge key={index} variant="secondary" className="bg-strandly-brown/10 text-strandly-brown">
                         {specialty}
                       </Badge>
                     ))}
@@ -364,7 +364,7 @@ const ServicesTab = ({ stylistId }: TabPanelProps) => {
         <h3 className="font-display text-2xl text-foreground">Services</h3>
         <Button 
           variant="outline" 
-          className="bg-[#6B3F1D] text-white border-[#6B3F1D] hover:bg-[#6B3F1D]/90"
+          className="bg-strandly-brown text-white border-strandly-brown hover:bg-strandly-brown/90"
           onClick={() => console.log('Add service functionality not implemented yet')}
         >
           <PlusCircle className="mr-2 h-4 w-4" />
@@ -470,7 +470,7 @@ const BusinessHoursTab = ({ stylistId }: TabPanelProps) => {
                 <Switch 
                   checked={businessHours[day]?.enabled || false} 
                   onCheckedChange={(checked) => handleBusinessHoursChange(day, 'enabled', checked)}
-                  className="data-[state=checked]:bg-[#6B3F1D]" 
+                  className="data-[state=checked]:bg-strandly-brown" 
                 />
                 <span className="text-sm text-foreground">{day}</span>
               </div>
@@ -566,7 +566,7 @@ const PortfolioTab = ({ stylistId }: TabPanelProps) => {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h3 className="font-display text-2xl text-foreground">Portfolio</h3>
-        <Button variant="outline" className="bg-[#6B3F1D]/10 text-[#6B3F1D] border-[#6B3F1D]/30 hover:bg-[#6B3F1D]/20" onClick={handleUploadButtonClick}>
+        <Button variant="outline" className="bg-strandly-brown/10 text-strandly-brown border-strandly-brown/30 hover:bg-strandly-brown/20" onClick={handleUploadButtonClick}>
           <Upload className="mr-2 h-4 w-4" />
           Upload a photo
         </Button>
@@ -608,7 +608,7 @@ export default function EditStylistProfile() {
   const stylistId = stylistUser.stylist.id;
 
   return (
-    <div className="bg-[#e7cfb1] min-h-screen text-[#1a0f0a] font-body">
+    <div className="bg-warm-beige min-h-screen text-cocoa-brown font-body">
       <UserTypeBanner userType="stylist" />
       <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Link to="/">
@@ -624,7 +624,7 @@ export default function EditStylistProfile() {
 
           <main className="lg:col-span-2">
             <Tabs defaultValue="services" className="w-full">
-              <TabsList className="bg-transparent p-0 h-auto border-b border-[#6B3F1D]/20 mb-6 w-full justify-start">
+              <TabsList className="bg-transparent p-0 h-auto border-b border-strandly-brown/20 mb-6 w-full justify-start">
                 <TabsTrigger value="services" className="text-lg font-display pb-2 rounded-none data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-foreground mr-6">Services</TabsTrigger>
                 <TabsTrigger value="hours" className="text-lg font-display pb-2 rounded-none data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-foreground mr-6">Business Hours</TabsTrigger>
                 <TabsTrigger value="portfolio" className="text-lg font-display pb-2 rounded-none data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-foreground">Portfolio</TabsTrigger>

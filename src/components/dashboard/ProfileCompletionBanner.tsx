@@ -123,7 +123,7 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
   }
 
   return (
-    <Card className="bg-[#6B3F1D] border-[#6B3F1D] mb-6 shadow-warm">
+    <Card className="bg-strandly-brown border-strandly-brown mb-6 shadow-warm">
       <CardContent className="p-4">
         <div className="flex items-start justify-between">
           <div className="flex-1">
@@ -140,7 +140,7 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
             <div className="mb-3">
               <Progress 
                 value={completion.percentage} 
-                className="h-2 bg-[#e7cfb1]/20 [&>div]:bg-[#e7cfb1]" 
+                className="h-2 bg-warm-beige/20 [&>div]:bg-warm-beige" 
               />
             </div>
 
@@ -158,7 +158,7 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
                         variant="outline"
                         size="sm"
                         onClick={() => handleEditField(field.key)}
-                        className="text-xs h-7 border-[#e7cfb1]/30 text-[#e7cfb1] bg-[#e7cfb1]/10 hover:bg-[#e7cfb1]/20"
+                        className="text-xs h-7 border-[#e7cfb1]/30 text-[#e7cfb1] bg-warm-beige/10 hover:bg-warm-beige/20"
                       >
                         <Edit className="w-3 h-3 mr-1" />
                         {field.label}
@@ -183,7 +183,7 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
                         variant="outline"
                         size="sm"
                         onClick={() => handleEditField(field.key)}
-                        className="text-xs h-7 border-[#e7cfb1]/30 text-[#e7cfb1] bg-[#e7cfb1]/10 hover:bg-[#e7cfb1]/20"
+                        className="text-xs h-7 border-[#e7cfb1]/30 text-[#e7cfb1] bg-warm-beige/10 hover:bg-warm-beige/20"
                       >
                         <Edit className="w-3 h-3 mr-1" />
                         {field.label}
@@ -203,7 +203,7 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
             variant="ghost"
             size="sm"
             onClick={handleDismiss}
-            className="text-[#e7cfb1] hover:text-[#e7cfb1]/80 hover:bg-[#e7cfb1]/10 ml-2"
+            className="text-[#e7cfb1] hover:text-[#e7cfb1]/80 hover:bg-warm-beige/10 ml-2"
           >
             <X className="w-4 h-4" />
           </Button>

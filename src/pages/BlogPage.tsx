@@ -186,7 +186,7 @@ const BlogPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="bg-[#e7cfb1] min-h-screen flex items-center justify-center">
+      <div className="bg-warm-beige min-h-screen flex items-center justify-center">
         <div className="text-center space-y-8">
           {/* Animated Logo */}
           <div className="relative">
@@ -198,19 +198,19 @@ const BlogPage: React.FC = () => {
           
           {/* Loading Text */}
           <div className="space-y-4">
-            <h2 className="font-display text-3xl md:text-4xl text-[#1a0f0a]">
+            <h2 className="font-display text-3xl md:text-4xl text-cocoa-brown">
               Loading Articles
             </h2>
-            <p className="font-body text-lg text-[#1a0f0a]/70">
+            <p className="font-body text-lg text-cocoa-brown/70">
               Fetching the latest insights...
             </p>
           </div>
           
           {/* Loading Dots */}
           <div className="flex justify-center space-x-2">
-            <div className="w-3 h-3 bg-[#6B3F1D] rounded-full animate-bounce"></div>
-            <div className="w-3 h-3 bg-[#6B3F1D] rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-            <div className="w-3 h-3 bg-[#6B3F1D] rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+            <div className="w-3 h-3 bg-strandly-brown rounded-full animate-bounce"></div>
+            <div className="w-3 h-3 bg-strandly-brown rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+            <div className="w-3 h-3 bg-strandly-brown rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
           </div>
         </div>
       </div>
@@ -219,9 +219,9 @@ const BlogPage: React.FC = () => {
 
   if (error) {
     return (
-      <div className="bg-[#e7cfb1] min-h-screen flex items-center justify-center">
+      <div className="bg-warm-beige min-h-screen flex items-center justify-center">
         <div className="max-w-2xl mx-auto text-center px-4">
-          <Card className="p-8 md:p-12 bg-[#e7cfb1] border-[#6B3F1D]/20 shadow-elegant">
+          <Card className="p-8 md:p-12 bg-warm-beige border-strandly-brown/20 shadow-elegant">
             <CardContent className="space-y-8">
               {/* Error Icon */}
               <div className="relative">
@@ -233,14 +233,14 @@ const BlogPage: React.FC = () => {
               
               {/* Error Content */}
               <div className="space-y-4">
-                <h1 className="font-display text-3xl md:text-4xl text-[#1a0f0a]">
+                <h1 className="font-display text-3xl md:text-4xl text-cocoa-brown">
                   Oops! Something went wrong
                 </h1>
-                <p className="font-body text-lg text-[#1a0f0a]/70">
+                <p className="font-body text-lg text-cocoa-brown/70">
                   We're having trouble loading the articles right now.
                 </p>
-                <div className="bg-[#6B3F1D]/10 border border-[#6B3F1D]/20 rounded-lg p-4">
-                  <p className="font-body text-sm text-[#6B3F1D] font-medium">
+                <div className="bg-strandly-brown/10 border border-strandly-brown/20 rounded-lg p-4">
+                  <p className="font-body text-sm text-strandly-brown font-medium">
                     {error}
                   </p>
                 </div>
@@ -250,14 +250,14 @@ const BlogPage: React.FC = () => {
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button 
                   onClick={() => window.location.reload()} 
-                  className="bg-[#6B3F1D] hover:bg-[#8B4513] text-white font-body px-8 py-3"
+                  className="bg-strandly-brown hover:bg-[#8B4513] text-white font-body px-8 py-3"
                 >
                   Try Again
                 </Button>
                 <Button 
                   variant="outline"
                   onClick={() => window.location.href = '/'}
-                  className="border-[#6B3F1D]/30 text-[#6B3F1D] hover:bg-[#6B3F1D]/10 font-body px-8 py-3"
+                  className="border-strandly-brown/30 text-strandly-brown hover:bg-strandly-brown/10 font-body px-8 py-3"
                 >
                   Go Home
                 </Button>
@@ -270,7 +270,7 @@ const BlogPage: React.FC = () => {
   }
 
   return (
-    <div className="bg-[#e7cfb1] min-h-screen">
+    <div className="bg-warm-beige min-h-screen">
       {/* Hero Sliver Section */}
       <div className="relative min-h-[450px] md:min-h-[550px] lg:min-h-[650px] flex items-center overflow-hidden"
         style={{
@@ -286,7 +286,7 @@ const BlogPage: React.FC = () => {
             }}
           />
           {/* Strandly Brown overlay */}
-          <div className="absolute inset-0 bg-[#6B3F1D]/80" />
+          <div className="absolute inset-0 bg-strandly-brown/80" />
         </div>
         
         <div className="container mx-auto px-4 relative z-10 py-12">
@@ -318,14 +318,14 @@ const BlogPage: React.FC = () => {
             {postTags.length > 0 && (
               <div className="mb-8 text-center">
                 <div className="flex items-center justify-center gap-2 mb-4">
-                  <Filter className="h-4 w-4 text-[#6B3F1D]" />
-                  <span className="text-sm font-medium text-[#6B3F1D]">Filter by tags:</span>
+                  <Filter className="h-4 w-4 text-strandly-brown" />
+                  <span className="text-sm font-medium text-strandly-brown">Filter by tags:</span>
                   {selectedTags.length > 0 && (
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={() => setSelectedTags([])}
-                      className="text-xs text-[#6B3F1D]/70 hover:text-[#6B3F1D] hover:bg-[#6B3F1D]/10"
+                      className="text-xs text-strandly-brown/70 hover:text-strandly-brown hover:bg-strandly-brown/10"
                     >
                       Clear all
                     </Button>
@@ -345,8 +345,8 @@ const BlogPage: React.FC = () => {
                       }}
                       className={`text-sm ${
                         selectedTags.includes(tag.name)
-                          ? "bg-[#6B3F1D] text-white hover:bg-[#8B4513]" 
-                          : "bg-[#e7cfb1] border-[#6B3F1D]/30 text-[#6B3F1D] hover:bg-[#6B3F1D]/10"
+                          ? "bg-strandly-brown text-white hover:bg-[#8B4513]" 
+                          : "bg-warm-beige border-strandly-brown/30 text-strandly-brown hover:bg-strandly-brown/10"
                       }`}
                     >
                       {tag.name}
@@ -366,7 +366,7 @@ const BlogPage: React.FC = () => {
                     placeholder="Search articles..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10 h-12 text-lg bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D] text-[#6B3F1D]"
+                    className="pl-10 h-12 text-lg bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown text-strandly-brown"
                   />
                 </div>
                 
@@ -379,8 +379,8 @@ const BlogPage: React.FC = () => {
                       onClick={() => setSelectedCategory(category || '')}
                       className={`capitalize ${
                         selectedCategory === category 
-                          ? "bg-[#6B3F1D] text-white hover:bg-[#8B4513]" 
-                          : "bg-[#e7cfb1] border-[#6B3F1D]/30 text-[#6B3F1D] hover:bg-[#6B3F1D]/10"
+                          ? "bg-strandly-brown text-white hover:bg-[#8B4513]" 
+                          : "bg-warm-beige border-strandly-brown/30 text-strandly-brown hover:bg-strandly-brown/10"
                       }`}
                     >
                       {category}
@@ -398,7 +398,7 @@ const BlogPage: React.FC = () => {
                     <select
                       value={sortBy}
                       onChange={(e) => setSortBy(e.target.value as 'newest' | 'oldest' | 'title')}
-                      className="px-3 py-1 border border-[#6B3F1D]/30 rounded-md text-sm bg-[#e7cfb1] text-[#6B3F1D] focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                      className="px-3 py-1 border border-strandly-brown/30 rounded-md text-sm bg-warm-beige text-strandly-brown focus:border-strandly-brown focus:ring-strandly-brown"
                     >
                       <option value="newest">Newest</option>
                       <option value="oldest">Oldest</option>
@@ -411,12 +411,12 @@ const BlogPage: React.FC = () => {
                   <span className="text-sm text-muted-foreground">
                     {filteredAndSortedPosts.length} of {posts.length} articles
                   </span>
-                  <div className="flex border border-[#6B3F1D]/30 rounded-lg bg-[#e7cfb1]">
+                  <div className="flex border border-strandly-brown/30 rounded-lg bg-warm-beige">
                     <Button
                       variant={viewMode === 'grid' ? 'default' : 'ghost'}
                       size="sm"
                       onClick={() => setViewMode('grid')}
-                      className={viewMode === 'grid' ? 'bg-[#6B3F1D] text-white hover:bg-[#8B4513]' : 'text-[#6B3F1D] hover:bg-[#6B3F1D]/10'}
+                      className={viewMode === 'grid' ? 'bg-strandly-brown text-white hover:bg-[#8B4513]' : 'text-strandly-brown hover:bg-strandly-brown/10'}
                     >
                       <Grid3X3 className="h-4 w-4" />
                     </Button>
@@ -424,7 +424,7 @@ const BlogPage: React.FC = () => {
                       variant={viewMode === 'list' ? 'default' : 'ghost'}
                       size="sm"
                       onClick={() => setViewMode('list')}
-                      className={viewMode === 'list' ? 'bg-[#6B3F1D] text-white hover:bg-[#8B4513]' : 'text-[#6B3F1D] hover:bg-[#6B3F1D]/10'}
+                      className={viewMode === 'list' ? 'bg-strandly-brown text-white hover:bg-[#8B4513]' : 'text-strandly-brown hover:bg-strandly-brown/10'}
                     >
                       <List className="h-4 w-4" />
                     </Button>
@@ -447,7 +447,7 @@ const BlogPage: React.FC = () => {
                     setSelectedCategory('all');
                     setSelectedTags([]);
                   }}
-                  className="bg-[#6B3F1D] text-white hover:bg-[#8B4513]"
+                  className="bg-strandly-brown text-white hover:bg-[#8B4513]"
                 >
                   Clear Filters
                 </Button>
@@ -460,7 +460,7 @@ const BlogPage: React.FC = () => {
               }`}>
                 {paginatedPosts.map((post) => (
                   <Link to={`/blog/${post.slugs}`} key={post.id} className="group">
-                    <Card className={`h-full flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 bg-[#e7cfb1] border-[#6B3F1D]/30 ${
+                    <Card className={`h-full flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 bg-warm-beige border-strandly-brown/30 ${
                       viewMode === 'list' ? 'flex-row' : ''
                     }`}>
                       {/* Featured Image */}
@@ -485,13 +485,13 @@ const BlogPage: React.FC = () => {
                     }}
                   />
                 ) : (
-                  <div className="w-full h-full bg-[#e7cfb1] flex items-center justify-center">
-                    <BookOpen className="h-12 w-12 text-[#6B3F1D]" />
+                  <div className="w-full h-full bg-warm-beige flex items-center justify-center">
+                    <BookOpen className="h-12 w-12 text-strandly-brown" />
                   </div>
                 )}
                         <div className="absolute top-4 left-4">
                           {post.category && (
-                            <Badge className="bg-[#6B3F1D]/10 text-[#6B3F1D] hover:bg-[#6B3F1D]/20 border-[#6B3F1D]/30">
+                            <Badge className="bg-strandly-brown/10 text-strandly-brown hover:bg-strandly-brown/20 border-strandly-brown/30">
                               {post.category.name}
                             </Badge>
                           )}
@@ -512,12 +512,12 @@ const BlogPage: React.FC = () => {
                                 .filter(tag => tag?.post_tags_id?.name)
                                 .slice(0, 3)
                                 .map((tag, index) => (
-                                <Badge key={tag.post_tags_id?.name || index} className="text-xs bg-[#6B3F1D] text-white hover:bg-[#8B4513] rounded-full px-3 py-1 font-medium">
+                                <Badge key={tag.post_tags_id?.name || index} className="text-xs bg-strandly-brown text-white hover:bg-[#8B4513] rounded-full px-3 py-1 font-medium">
                                   {tag.post_tags_id.name}
                                 </Badge>
                               ))}
                               {post.tags.filter(tag => tag?.post_tags_id?.name).length > 3 && (
-                                <Badge className="text-xs bg-[#e7cfb1] text-[#6B3F1D] border-[#6B3F1D]/30 hover:bg-[#6B3F1D]/10 rounded-full px-3 py-1 font-medium">
+                                <Badge className="text-xs bg-warm-beige text-strandly-brown border-strandly-brown/30 hover:bg-strandly-brown/10 rounded-full px-3 py-1 font-medium">
                                   +{post.tags.filter(tag => tag?.post_tags_id?.name).length - 3} more
                                 </Badge>
                               )}
@@ -535,7 +535,7 @@ const BlogPage: React.FC = () => {
                           <div className="flex items-center justify-between w-full">
                             <div className="flex items-center space-x-3 min-w-0 flex-1">
                               <Avatar className="h-8 w-8 flex-shrink-0">
-                                <AvatarFallback className="text-xs bg-[#6B3F1D] text-white font-semibold">
+                                <AvatarFallback className="text-xs bg-strandly-brown text-white font-semibold">
                                   {post.author?.first_name?.[0]}{post.author?.last_name?.[0]}
                                 </AvatarFallback>
                               </Avatar>
@@ -575,7 +575,7 @@ const BlogPage: React.FC = () => {
                     variant="outline"
                     onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
                     disabled={currentPage === 1}
-                    className="bg-[#e7cfb1] border-[#6B3F1D]/30 text-[#6B3F1D] hover:bg-[#6B3F1D]/10 disabled:opacity-50"
+                    className="bg-warm-beige border-strandly-brown/30 text-strandly-brown hover:bg-strandly-brown/10 disabled:opacity-50"
                   >
                     Previous
                   </Button>
@@ -587,8 +587,8 @@ const BlogPage: React.FC = () => {
                       onClick={() => setCurrentPage(page)}
                       className={`w-10 ${
                         currentPage === page 
-                          ? "bg-[#6B3F1D] text-white hover:bg-[#8B4513]" 
-                          : "bg-[#e7cfb1] border-[#6B3F1D]/30 text-[#6B3F1D] hover:bg-[#6B3F1D]/10"
+                          ? "bg-strandly-brown text-white hover:bg-[#8B4513]" 
+                          : "bg-warm-beige border-strandly-brown/30 text-strandly-brown hover:bg-strandly-brown/10"
                       }`}
                     >
                       {page}
@@ -599,7 +599,7 @@ const BlogPage: React.FC = () => {
                     variant="outline"
                     onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
                     disabled={currentPage === totalPages}
-                    className="bg-[#e7cfb1] border-[#6B3F1D]/30 text-[#6B3F1D] hover:bg-[#6B3F1D]/10 disabled:opacity-50"
+                    className="bg-warm-beige border-strandly-brown/30 text-strandly-brown hover:bg-strandly-brown/10 disabled:opacity-50"
                   >
                     Next
                   </Button>

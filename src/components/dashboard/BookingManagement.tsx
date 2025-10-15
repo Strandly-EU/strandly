@@ -98,7 +98,7 @@ const BookingManagement: React.FC = () => {
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
-          <div className="w-8 h-8 border-4 border-[#6B3F1D] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-8 h-8 border-4 border-strandly-brown border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-muted-foreground">Loading bookings...</p>
         </div>
       </div>
@@ -123,19 +123,19 @@ const BookingManagement: React.FC = () => {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+        <Card className="bg-background border-strandly-brown/30 shadow-warm">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Total Bookings</p>
                 <p className="text-2xl font-bold text-foreground">{stats.total}</p>
               </div>
-              <Calendar className="w-8 h-8 text-[#6B3F1D]" />
+              <Calendar className="w-8 h-8 text-strandly-brown" />
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+        <Card className="bg-background border-strandly-brown/30 shadow-warm">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -147,7 +147,7 @@ const BookingManagement: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+        <Card className="bg-background border-strandly-brown/30 shadow-warm">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -159,7 +159,7 @@ const BookingManagement: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+        <Card className="bg-background border-strandly-brown/30 shadow-warm">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -173,7 +173,7 @@ const BookingManagement: React.FC = () => {
       </div>
 
       {/* Filters and Search */}
-      <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+      <Card className="bg-background border-strandly-brown/30 shadow-warm">
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="flex-1">
@@ -184,13 +184,13 @@ const BookingManagement: React.FC = () => {
                   placeholder="Search bookings..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-[#6B3F1D]/30 rounded-lg focus:ring-2 focus:ring-[#6B3F1D] focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2 border border-strandly-brown/30 rounded-lg focus:ring-2 focus:ring-strandly-brown focus:border-transparent"
                 />
               </div>
             </div>
             <div className="flex gap-2">
               <Tabs value={filter} onValueChange={(value) => setFilter(value as any)}>
-                <TabsList className="bg-[#6B3F1D]/10">
+                <TabsList className="bg-strandly-brown/10">
                   <TabsTrigger value="all">All</TabsTrigger>
                   <TabsTrigger value="pending">Pending</TabsTrigger>
                   <TabsTrigger value="confirmed">Confirmed</TabsTrigger>
@@ -206,7 +206,7 @@ const BookingManagement: React.FC = () => {
       {/* Bookings List */}
       <div className="space-y-4">
         {filteredBookings.length === 0 ? (
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardContent className="py-12">
               <div className="text-center">
                 <Calendar className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
@@ -221,7 +221,7 @@ const BookingManagement: React.FC = () => {
           </Card>
         ) : (
           filteredBookings.map((booking) => (
-            <Card key={booking.id} className="bg-background border-[#6B3F1D]/30 shadow-warm">
+            <Card key={booking.id} className="bg-background border-strandly-brown/30 shadow-warm">
               <CardContent className="p-6">
                 <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                   <div className="flex-1">
@@ -240,19 +240,19 @@ const BookingManagement: React.FC = () => {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                       <div className="flex items-center gap-2">
-                        <Calendar className="w-4 h-4 text-[#6B3F1D]" />
+                        <Calendar className="w-4 h-4 text-strandly-brown" />
                         <span className="text-muted-foreground">
                           {formatDate(booking.booking_date || booking.appointment_date)}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-[#6B3F1D]" />
+                        <Clock className="w-4 h-4 text-strandly-brown" />
                         <span className="text-muted-foreground">
                           {formatTime(booking.booking_time || booking.appointment_time)}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-[#6B3F1D]" />
+                        <Clock className="w-4 h-4 text-strandly-brown" />
                         <span className="text-muted-foreground">
                           {booking.service_duration || booking.duration || booking.service_id?.duration_minutes || 0} minutes
                         </span>
@@ -265,7 +265,7 @@ const BookingManagement: React.FC = () => {
                     </div>
 
                     {booking.notes && (
-                      <div className="mt-3 p-3 bg-[#6B3F1D]/5 rounded-lg">
+                      <div className="mt-3 p-3 bg-strandly-brown/5 rounded-lg">
                         <p className="text-sm text-muted-foreground">
                           <strong>Notes:</strong> {booking.notes}
                         </p>

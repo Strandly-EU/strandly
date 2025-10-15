@@ -161,7 +161,7 @@ export default function Bookings() {
                   placeholder="Search bookings..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-[#6B3F1D]/30 rounded-lg bg-[#e7cfb1] text-foreground placeholder-foreground/60 focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:ring-2 focus:ring-opacity-20 transition-all duration-200"
+                  className="w-full pl-10 pr-4 py-3 border border-strandly-brown/30 rounded-lg bg-warm-beige text-foreground placeholder-foreground/60 focus:border-strandly-brown focus:ring-strandly-brown focus:ring-2 focus:ring-opacity-20 transition-all duration-200"
                 />
               </div>
             </div>
@@ -194,7 +194,7 @@ export default function Bookings() {
         {/* Loading State */}
         {bookingsLoading && (
           <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#6B3F1D]"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-strandly-brown"></div>
             <span className="ml-3 text-foreground font-body">Loading bookings...</span>
           </div>
         )}
@@ -234,7 +234,7 @@ export default function Bookings() {
             </Card>
           ) : (
             filteredBookings.map((booking) => (
-              <Card key={booking.id} className="border-[#6B3F1D]/30 shadow-soft">
+              <Card key={booking.id} className="border-strandly-brown/30 shadow-soft">
                 <CardHeader className="pb-4">
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
@@ -309,7 +309,7 @@ export default function Bookings() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="h-4 w-4 rounded-full bg-[#6B3F1D] flex items-center justify-center">
+                      <div className="h-4 w-4 rounded-full bg-strandly-brown flex items-center justify-center">
                         <span className="text-white text-xs font-bold">€</span>
                       </div>
                       <div>
@@ -324,7 +324,7 @@ export default function Bookings() {
                   </div>
 
                   {booking.notes && (
-                    <div className="mt-4 p-3 bg-background/50 rounded-lg border border-[#6B3F1D]/20">
+                    <div className="mt-4 p-3 bg-background/50 rounded-lg border border-strandly-brown/20">
                       <p className="text-sm text-foreground/80 font-body">
                         <strong>Notes:</strong> {booking.notes}
                       </p>
@@ -332,7 +332,7 @@ export default function Bookings() {
                   )}
 
                   {booking.review && (
-                    <div className="mt-4 p-3 bg-background/50 rounded-lg border border-[#6B3F1D]/20">
+                    <div className="mt-4 p-3 bg-background/50 rounded-lg border border-strandly-brown/20">
                       <div className="flex items-center gap-2 mb-2">
                         <div className="flex items-center gap-1">
                           {[...Array(5)].map((_, i) => (

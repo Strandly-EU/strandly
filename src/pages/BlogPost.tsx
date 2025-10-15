@@ -156,7 +156,7 @@ const BlogPost: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="bg-[#e7cfb1] min-h-screen py-10">
+      <div className="bg-warm-beige min-h-screen py-10">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <div className="mb-8">
@@ -183,7 +183,7 @@ const BlogPost: React.FC = () => {
 
   if (error) {
     return (
-      <div className="bg-[#e7cfb1] min-h-screen py-10">
+      <div className="bg-warm-beige min-h-screen py-10">
         <div className="container mx-auto px-4">
           <div className="max-w-2xl mx-auto text-center">
             <Card className="p-8">
@@ -204,7 +204,7 @@ const BlogPost: React.FC = () => {
 
   if (!post) {
   return (
-    <div className="bg-[#e7cfb1] min-h-screen py-10">
+    <div className="bg-warm-beige min-h-screen py-10">
       <div className="container mx-auto px-4">
           <div className="max-w-2xl mx-auto text-center">
             <Card className="p-8">
@@ -222,9 +222,9 @@ const BlogPost: React.FC = () => {
   }
 
   return (
-    <div className="bg-[#e7cfb1] min-h-screen">
+    <div className="bg-warm-beige min-h-screen">
       {/* Reading Progress Bar */}
-      <div className="fixed top-0 left-0 w-full h-1 bg-[#e7cfb1] z-50">
+      <div className="fixed top-0 left-0 w-full h-1 bg-warm-beige z-50">
         <div 
           className="h-full bg-gradient-to-r from-[#6B3F1D] to-[#8B4513] transition-all duration-300 ease-out"
           style={{ width: `${readingProgress}%` }}
@@ -245,7 +245,7 @@ const BlogPost: React.FC = () => {
               backgroundImage: `url('https://hips.hearstapps.com/cosmouk.cdnds.net/17/06/1486736459-gettyimages-455965570.jpg?resize=1200:*')`
             }}
           />
-          <div className="absolute inset-0 bg-[#6B3F1D]/85" />
+          <div className="absolute inset-0 bg-strandly-brown/85" />
         </div>
         
         <div className="container mx-auto px-4 relative z-10">
@@ -275,7 +275,7 @@ const BlogPost: React.FC = () => {
               <div className="flex flex-col md:flex-row items-center justify-center gap-8 text-[#e7cfb1]">
                 <div className="flex items-center space-x-4">
                   <Avatar className="h-16 w-16 border-2 border-white/30">
-                    <AvatarFallback className="bg-[#6B3F1D] text-white font-bold text-lg">
+                    <AvatarFallback className="bg-strandly-brown text-white font-bold text-lg">
                       {post.author?.first_name?.[0]}{post.author?.last_name?.[0]}
                     </AvatarFallback>
                   </Avatar>
@@ -337,28 +337,28 @@ const BlogPost: React.FC = () => {
             {/* Article Content */}
             <div className="py-8">
               <article className="prose prose-lg max-w-none 
-                prose-headings:text-[#6B3F1D] prose-headings:font-bold prose-headings:tracking-tight prose-headings:font-prata
+                prose-headings:text-strandly-brown prose-headings:font-bold prose-headings:tracking-tight prose-headings:font-prata
                 prose-h1:text-4xl prose-h1:mb-8 prose-h1:mt-12 prose-h1:leading-tight prose-h1:font-prata
                 prose-h2:text-3xl prose-h2:mb-6 prose-h2:mt-10 prose-h2:leading-tight prose-h2:font-prata
                 prose-h3:text-2xl prose-h3:mb-4 prose-h3:mt-8 prose-h3:leading-tight prose-h3:font-prata
                 prose-h4:text-xl prose-h4:mb-3 prose-h4:mt-6 prose-h4:leading-tight prose-h4:font-prata
                 prose-p:text-gray-700 prose-p:leading-relaxed prose-p:mb-6 prose-p:text-base
-                prose-a:text-[#6B3F1D] prose-a:no-underline prose-a:font-semibold hover:prose-a:underline hover:prose-a:text-[#8B4513]
-                prose-strong:text-[#6B3F1D] prose-strong:font-bold
+                prose-a:text-strandly-brown prose-a:no-underline prose-a:font-semibold hover:prose-a:underline hover:prose-a:text-[#8B4513]
+                prose-strong:text-strandly-brown prose-strong:font-bold
                 prose-ul:mb-6 prose-ul:pl-6 prose-ul:space-y-2
                 prose-ol:mb-6 prose-ol:pl-6 prose-ol:space-y-2
                 prose-li:text-gray-700 prose-li:leading-relaxed
                 prose-img:rounded-2xl prose-img:shadow-xl prose-img:mx-auto prose-img:mb-8
-                prose-blockquote:border-l-4 prose-blockquote:border-[#6B3F1D] prose-blockquote:bg-[#e7cfb1] 
+                prose-blockquote:border-l-4 prose-blockquote:border-strandly-brown prose-blockquote:bg-warm-beige 
                 prose-blockquote:px-8 prose-blockquote:py-6 prose-blockquote:rounded-r-2xl prose-blockquote:shadow-lg
                 prose-blockquote:not-italic prose-blockquote:text-gray-700 prose-blockquote:font-medium
-                prose-code:bg-[#e7cfb1] prose-code:text-[#6B3F1D] prose-code:px-2 prose-code:py-1 prose-code:rounded prose-code:text-sm prose-code:font-mono
-                prose-pre:bg-[#e7cfb1] prose-pre:border prose-pre:border-[#6B3F1D]/30 prose-pre:rounded-2xl prose-pre:p-6 prose-pre:overflow-x-auto
-                prose-pre:code:bg-transparent prose-pre:code:p-0 prose-pre:code:text-[#6B3F1D]
-                prose-hr:border-[#6B3F1D]/30 prose-hr:my-8
+                prose-code:bg-warm-beige prose-code:text-strandly-brown prose-code:px-2 prose-code:py-1 prose-code:rounded prose-code:text-sm prose-code:font-mono
+                prose-pre:bg-warm-beige prose-pre:border prose-pre:border-strandly-brown/30 prose-pre:rounded-2xl prose-pre:p-6 prose-pre:overflow-x-auto
+                prose-pre:code:bg-transparent prose-pre:code:p-0 prose-pre:code:text-strandly-brown
+                prose-hr:border-strandly-brown/30 prose-hr:my-8
                 prose-table:text-sm prose-table:mb-6
-                prose-th:bg-[#e7cfb1] prose-th:text-[#6B3F1D] prose-th:font-bold prose-th:px-4 prose-th:py-3
-                prose-td:px-4 prose-td:py-3 prose-td:border prose-td:border-[#6B3F1D]/30
+                prose-th:bg-warm-beige prose-th:text-strandly-brown prose-th:font-bold prose-th:px-4 prose-th:py-3
+                prose-td:px-4 prose-td:py-3 prose-td:border prose-td:border-strandly-brown/30
                 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
                 
                 {post.content ? (
@@ -389,7 +389,7 @@ const BlogPost: React.FC = () => {
                         variant="outline" 
                         size="lg" 
                         onClick={handleShareArticle}
-                        className="bg-white/10 border-white/30 text-white hover:bg-white hover:text-[#6B3F1D] transition-all duration-300"
+                        className="bg-white/10 border-white/30 text-white hover:bg-white hover:text-strandly-brown transition-all duration-300"
                       >
                         <Share2 className="h-5 w-5 mr-2" />
                         Share Article
@@ -397,7 +397,7 @@ const BlogPost: React.FC = () => {
                       <Button 
                         size="lg" 
                         onClick={handleReadMoreArticles}
-                        className="bg-white text-[#6B3F1D] hover:bg-[#e7cfb1] transition-all duration-300"
+                        className="bg-white text-strandly-brown hover:bg-warm-beige transition-all duration-300"
                       >
                         <BookOpen className="h-5 w-5 mr-2" />
                         Read More Articles

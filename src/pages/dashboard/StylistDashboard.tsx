@@ -516,7 +516,7 @@ const StylistDashboard: React.FC = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="bg-background border-b border-[#6B3F1D]/30 sticky top-0 z-50">
+      <header className="bg-background border-b border-strandly-brown/30 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo/Brand */}
@@ -558,7 +558,7 @@ const StylistDashboard: React.FC = () => {
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant="ghost"
-                    className="relative h-10 w-10 rounded-full bg-[#6B3F1D] hover:bg-[#6B3F1D]/90"
+                    className="relative h-10 w-10 rounded-full bg-strandly-brown hover:bg-strandly-brown/90"
                   >
                     <div className="flex items-center justify-center">
                       {clerkUser?.imageUrl ? (
@@ -577,7 +577,7 @@ const StylistDashboard: React.FC = () => {
                     </div>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56 bg-background border-[#6B3F1D]/30 shadow-warm" align="end" forceMount>
+                <DropdownMenuContent className="w-56 bg-background border-strandly-brown/30 shadow-warm" align="end" forceMount>
                   <DropdownMenuLabel className="font-normal">
                     <div className="flex flex-col space-y-1">
                       <p className="text-sm font-medium leading-none text-foreground">
@@ -588,11 +588,11 @@ const StylistDashboard: React.FC = () => {
                       </p>
                     </div>
                   </DropdownMenuLabel>
-                  <DropdownMenuSeparator className="bg-[#6B3F1D]/20" />
+                  <DropdownMenuSeparator className="bg-strandly-brown/20" />
                   <DropdownMenuItem 
                     onClick={handleOpenClerkProfile}
                     disabled={isOpeningProfile}
-                    className="cursor-pointer hover:bg-[#6B3F1D]/10 disabled:opacity-50"
+                    className="cursor-pointer hover:bg-strandly-brown/10 disabled:opacity-50"
                   >
                     {isOpeningProfile ? (
                       <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-2" />
@@ -603,12 +603,12 @@ const StylistDashboard: React.FC = () => {
                   </DropdownMenuItem>
                   <DropdownMenuItem 
                     onClick={handleGoToAccountSettings}
-                    className="cursor-pointer hover:bg-[#6B3F1D]/10"
+                    className="cursor-pointer hover:bg-strandly-brown/10"
                   >
                     <UserCircle className="mr-2 h-4 w-4" />
                     <span>Account settings</span>
                   </DropdownMenuItem>
-                  <DropdownMenuSeparator className="bg-[#6B3F1D]/20" />
+                  <DropdownMenuSeparator className="bg-strandly-brown/20" />
                   <DropdownMenuItem 
                     onClick={handleSignOut}
                     className="cursor-pointer hover:bg-red-50 text-red-600 focus:text-red-600"
@@ -667,7 +667,7 @@ const StylistDashboard: React.FC = () => {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-8">
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardContent className="p-4 sm:p-6">
               <div className="flex items-center space-x-3">
                 <div className="p-2 bg-primary/10 rounded-lg">
@@ -689,7 +689,7 @@ const StylistDashboard: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardContent className="p-4 sm:p-6">
               <div className="flex items-center space-x-3">
                 <div className="p-2 bg-primary/10 rounded-lg">
@@ -711,7 +711,7 @@ const StylistDashboard: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardContent className="p-4 sm:p-6">
               <div className="flex items-center space-x-3">
                 <div className="p-2 bg-primary/10 rounded-lg">
@@ -735,38 +735,38 @@ const StylistDashboard: React.FC = () => {
         {/* Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           {/* Desktop Tabs */}
-          <TabsList className="hidden sm:grid w-full grid-cols-5 bg-[#6B3F1D] border border-[#6B3F1D]">
-            <TabsTrigger value="business" className="flex items-center space-x-2 data-[state=active]:bg-[#6B3F1D] data-[state=active]:text-white text-white hover:text-white">
+          <TabsList className="hidden sm:grid w-full grid-cols-5 bg-strandly-brown border border-strandly-brown">
+            <TabsTrigger value="business" className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white">
               <User className="w-4 h-4" />
               <span>Business Info</span>
             </TabsTrigger>
-            <TabsTrigger value="services" className="flex items-center space-x-2 data-[state=active]:bg-[#6B3F1D] data-[state=active]:text-white text-white hover:text-white">
+            <TabsTrigger value="services" className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white">
               <Settings className="w-4 h-4" />
               <span>Services</span>
             </TabsTrigger>
-            <TabsTrigger value="bookings" className="flex items-center space-x-2 data-[state=active]:bg-[#6B3F1D] data-[state=active]:text-white text-white hover:text-white">
+            <TabsTrigger value="bookings" className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white">
               <Calendar className="w-4 h-4" />
               <span>Bookings</span>
             </TabsTrigger>
-            <TabsTrigger value="reviews" className="flex items-center space-x-2 data-[state=active]:bg-[#6B3F1D] data-[state=active]:text-white text-white hover:text-white">
+            <TabsTrigger value="reviews" className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white">
               <Star className="w-4 h-4" />
               <span>Reviews</span>
             </TabsTrigger>
-            <TabsTrigger value="account" className="flex items-center space-x-2 data-[state=active]:bg-[#6B3F1D] data-[state=active]:text-white text-white hover:text-white">
+            <TabsTrigger value="account" className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white">
               <Settings className="w-4 h-4" />
               <span>Settings</span>
             </TabsTrigger>
           </TabsList>
 
           {/* Mobile Bottom Navigation */}
-          <div className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#6B3F1D] border-t border-[#6B3F1D]">
+          <div className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-strandly-brown border-t border-strandly-brown">
             <div className="grid grid-cols-5 h-16">
               <button
                 onClick={() => setActiveTab('business')}
                 className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${
                   activeTab === 'business' 
-                    ? 'bg-[#6B3F1D] text-white' 
-                    : 'text-white/70 hover:text-white hover:bg-[#6B3F1D]/80'
+                    ? 'bg-strandly-brown text-white' 
+                    : 'text-white/70 hover:text-white hover:bg-strandly-brown/80'
                 } transition-colors`}
               >
                 <User className="w-5 h-5" />
@@ -776,8 +776,8 @@ const StylistDashboard: React.FC = () => {
                 onClick={() => setActiveTab('services')}
                 className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${
                   activeTab === 'services' 
-                    ? 'bg-[#6B3F1D] text-white' 
-                    : 'text-white/70 hover:text-white hover:bg-[#6B3F1D]/80'
+                    ? 'bg-strandly-brown text-white' 
+                    : 'text-white/70 hover:text-white hover:bg-strandly-brown/80'
                 } transition-colors`}
               >
                 <Settings className="w-5 h-5" />
@@ -787,8 +787,8 @@ const StylistDashboard: React.FC = () => {
                 onClick={() => setActiveTab('bookings')}
                 className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${
                   activeTab === 'bookings' 
-                    ? 'bg-[#6B3F1D] text-white' 
-                    : 'text-white/70 hover:text-white hover:bg-[#6B3F1D]/80'
+                    ? 'bg-strandly-brown text-white' 
+                    : 'text-white/70 hover:text-white hover:bg-strandly-brown/80'
                 } transition-colors`}
               >
                 <Calendar className="w-5 h-5" />
@@ -798,8 +798,8 @@ const StylistDashboard: React.FC = () => {
                 onClick={() => setActiveTab('reviews')}
                 className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${
                   activeTab === 'reviews' 
-                    ? 'bg-[#6B3F1D] text-white' 
-                    : 'text-white/70 hover:text-white hover:bg-[#6B3F1D]/80'
+                    ? 'bg-strandly-brown text-white' 
+                    : 'text-white/70 hover:text-white hover:bg-strandly-brown/80'
                 } transition-colors`}
               >
                 <Star className="w-5 h-5" />
@@ -809,8 +809,8 @@ const StylistDashboard: React.FC = () => {
                 onClick={() => setActiveTab('account')}
                 className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${
                   activeTab === 'account' 
-                    ? 'bg-[#6B3F1D] text-white' 
-                    : 'text-white/70 hover:text-white hover:bg-[#6B3F1D]/80'
+                    ? 'bg-strandly-brown text-white' 
+                    : 'text-white/70 hover:text-white hover:bg-strandly-brown/80'
                 } transition-colors`}
               >
                 <Settings className="w-5 h-5" />
@@ -822,7 +822,7 @@ const StylistDashboard: React.FC = () => {
           <TabsContent value="business" className="space-y-6">
             {/* Business Overview */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+              <Card className="bg-background border-strandly-brown/30 shadow-warm">
                 <CardHeader className="flex flex-row items-center justify-between">
                   <CardTitle className="text-xl font-display text-foreground">Business Information</CardTitle>
                   {!isEditing ? (
@@ -860,10 +860,10 @@ const StylistDashboard: React.FC = () => {
                         value={editData.business_name}
                         onChange={(e) => setEditData({...editData, business_name: e.target.value})}
                         placeholder="Enter your business name"
-                        className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                        className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
                       />
                     ) : (
-                      <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                      <div className="p-3 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                         <p className="text-foreground font-medium">
                           {hasData(mockStylistData.stylist.business_name) ? (
                             mockStylistData.stylist.business_name
@@ -885,10 +885,10 @@ const StylistDashboard: React.FC = () => {
                         value={editData.headline}
                         onChange={(e) => setEditData({...editData, headline: e.target.value})}
                         placeholder="e.g., Professional Hair Stylist"
-                        className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                        className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
                       />
                     ) : (
-                      <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                      <div className="p-3 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                         <p className="text-foreground font-medium">
                           {hasData(mockStylistData.stylist.headline) ? (
                             mockStylistData.stylist.headline
@@ -910,10 +910,10 @@ const StylistDashboard: React.FC = () => {
                         value={editData.bio}
                         onChange={(e) => setEditData({...editData, bio: e.target.value})}
                         placeholder="Tell us about yourself and your experience..."
-                        className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D] min-h-[100px]"
+                        className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown min-h-[100px]"
                       />
                     ) : (
-                      <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20 min-h-[100px]">
+                      <div className="p-3 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20 min-h-[100px]">
                         <p className="text-foreground font-medium">
                           {hasData(mockStylistData.stylist.bio) ? (
                             mockStylistData.stylist.bio
@@ -930,7 +930,7 @@ const StylistDashboard: React.FC = () => {
 
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-foreground">Status</label>
-                    <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                    <div className="p-3 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                       <div className="flex items-center justify-between">
                         <span className="text-foreground">Profile Status</span>
                         <Badge variant={mockStylistData.stylist.status === 'published' ? 'default' : 'secondary'} className="text-sm">
@@ -947,14 +947,14 @@ const StylistDashboard: React.FC = () => {
                 </CardContent>
               </Card>
 
-              <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+              <Card className="bg-background border-strandly-brown/30 shadow-warm">
                 <CardHeader>
                   <CardTitle className="text-xl font-display text-foreground">Profile Status</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-foreground">Verification Status</label>
-                    <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                    <div className="p-3 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                       <div className="flex items-center justify-between">
                         <span className="text-foreground">Verified</span>
                         <Badge variant={mockStylistData.stylist.is_verified ? 'default' : 'secondary'}>
@@ -971,7 +971,7 @@ const StylistDashboard: React.FC = () => {
 
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-foreground">Featured Status</label>
-                    <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                    <div className="p-3 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                       <div className="flex items-center justify-between">
                         <span className="text-foreground">Featured</span>
                         <Badge variant={mockStylistData.stylist.is_featured ? 'default' : 'secondary'}>
@@ -988,7 +988,7 @@ const StylistDashboard: React.FC = () => {
 
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-foreground">Experience</label>
-                    <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                    <div className="p-3 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                       <div className="flex items-center justify-between">
                         <span className="text-foreground">Years Experience</span>
                         {hasData(mockStylistData.stylist.years_experience) && (mockStylistData.stylist.years_experience || 0) > 0 ? (
@@ -1007,7 +1007,7 @@ const StylistDashboard: React.FC = () => {
 
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-foreground">Specialties</label>
-                    <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                    <div className="p-3 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                       <div className="flex flex-wrap gap-2">
                         {hasData(mockStylistData.stylist.specialities) ? (
                           (mockStylistData.stylist.specialities || []).map((specialty, index) => (
@@ -1027,7 +1027,7 @@ const StylistDashboard: React.FC = () => {
 
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-foreground">Badges</label>
-                    <div className="p-3 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                    <div className="p-3 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                       <div className="flex flex-wrap gap-2">
                         {hasData(mockStylistData.stylist.badges) ? (
                           (mockStylistData.stylist.badges || []).map((badge, index) => (
@@ -1049,7 +1049,7 @@ const StylistDashboard: React.FC = () => {
             </div>
 
             {/* Contact Information */}
-            <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+            <Card className="bg-background border-strandly-brown/30 shadow-warm">
               <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle className="text-xl font-display text-foreground">Contact Information</CardTitle>
                 {!isEditing ? (
@@ -1091,14 +1091,14 @@ const StylistDashboard: React.FC = () => {
                         value={editData.phone_number}
                         onChange={(e) => setEditData({...editData, phone_number: e.target.value})}
                         placeholder="Enter your phone number"
-                        className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                        className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
                       />
                       <p className="text-xs text-muted-foreground">
                         This will be linked to WhatsApp Business for client communication
                       </p>
                     </div>
                   ) : (
-                    <div className="p-4 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                    <div className="p-4 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                       {mockStylistData.profile && hasData(mockStylistData.profile.phone_number) ? (
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
@@ -1133,7 +1133,7 @@ const StylistDashboard: React.FC = () => {
             </Card>
 
             {/* Business Hours */}
-            <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+            <Card className="bg-background border-strandly-brown/30 shadow-warm">
               <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle className="text-xl font-display text-foreground">Business Hours</CardTitle>
                 {!isEditing ? (
@@ -1178,7 +1178,7 @@ const StylistDashboard: React.FC = () => {
                   {isEditing ? (
                     <div className="space-y-3">
                       {Object.entries(editData.business_hours).map(([day, hours]) => (
-                        <div key={day} className="flex items-center space-x-4 p-4 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                        <div key={day} className="flex items-center space-x-4 p-4 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                           <div className="w-24">
                             <label className="block text-sm font-medium text-foreground capitalize">
                               {day}
@@ -1190,7 +1190,7 @@ const StylistDashboard: React.FC = () => {
                                 type="checkbox"
                                 checked={!hours.closed}
                                 onChange={(e) => handleBusinessHoursChange(day, 'closed', !e.target.checked)}
-                                className="rounded border-[#6B3F1D]/30"
+                                className="rounded border-strandly-brown/30"
                               />
                               <span className="text-sm text-foreground">Open</span>
                             </label>
@@ -1200,14 +1200,14 @@ const StylistDashboard: React.FC = () => {
                                   type="time"
                                   value={hours.open}
                                   onChange={(e) => handleBusinessHoursChange(day, 'open', e.target.value)}
-                                  className="px-3 py-2 border border-[#6B3F1D]/30 rounded bg-[#e7cfb1] focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none text-sm"
+                                  className="px-3 py-2 border border-strandly-brown/30 rounded bg-warm-beige focus:border-strandly-brown focus:ring-strandly-brown focus:outline-none text-sm"
                                 />
                                 <span className="text-sm text-muted-foreground">to</span>
                                 <input
                                   type="time"
                                   value={hours.close}
                                   onChange={(e) => handleBusinessHoursChange(day, 'close', e.target.value)}
-                                  className="px-3 py-2 border border-[#6B3F1D]/30 rounded bg-[#e7cfb1] focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none text-sm"
+                                  className="px-3 py-2 border border-strandly-brown/30 rounded bg-warm-beige focus:border-strandly-brown focus:ring-strandly-brown focus:outline-none text-sm"
                                 />
                               </div>
                             )}
@@ -1216,7 +1216,7 @@ const StylistDashboard: React.FC = () => {
                       ))}
                     </div>
                   ) : (
-                    <div className="p-4 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                    <div className="p-4 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                       {hasData(mockStylistData.stylist.availability) ? (
                         <div className="space-y-3">
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1225,7 +1225,7 @@ const StylistDashboard: React.FC = () => {
                                 ? JSON.parse(mockStylistData.stylist.availability) 
                                 : mockStylistData.stylist.availability
                             ).map(([day, hours]: [string, any]) => (
-                              <div key={day} className="flex items-center justify-between p-3 bg-background rounded-lg border border-[#6B3F1D]/10">
+                              <div key={day} className="flex items-center justify-between p-3 bg-background rounded-lg border border-strandly-brown/10">
                                 <span className="text-sm font-medium text-foreground capitalize">{day}</span>
                                 <span className="text-sm text-muted-foreground">
                                   {hours.closed ? 'Closed' : `${hours.open} - ${hours.close}`}
@@ -1250,7 +1250,7 @@ const StylistDashboard: React.FC = () => {
             </Card>
 
             {/* Social Media */}
-            <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+            <Card className="bg-background border-strandly-brown/30 shadow-warm">
               <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle className="text-xl font-display text-foreground">Social Media</CardTitle>
                 {!isEditing ? (
@@ -1294,7 +1294,7 @@ const StylistDashboard: React.FC = () => {
                           value={editData.social_instagram}
                           onChange={(e) => setEditData({...editData, social_instagram: e.target.value})}
                           placeholder="Instagram handle or URL"
-                          className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                          className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
                         />
                       </div>
                       <div className="space-y-2">
@@ -1303,16 +1303,16 @@ const StylistDashboard: React.FC = () => {
                           value={editData.social_website}
                           onChange={(e) => setEditData({...editData, social_website: e.target.value})}
                           placeholder="Website URL"
-                          className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                          className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
                         />
                       </div>
                     </div>
                   ) : (
-                    <div className="p-4 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
+                    <div className="p-4 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                       {hasData(mockStylistData.stylist.social_instagram) || hasData(mockStylistData.stylist.social_website) ? (
                         <div className="space-y-3">
                           {hasData(mockStylistData.stylist.social_instagram) && (
-                            <div className="flex items-center justify-between p-3 bg-background rounded-lg border border-[#6B3F1D]/10">
+                            <div className="flex items-center justify-between p-3 bg-background rounded-lg border border-strandly-brown/10">
                               <div className="flex items-center gap-3">
                                 <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
                                   <span className="text-white text-sm font-bold">IG</span>
@@ -1330,7 +1330,7 @@ const StylistDashboard: React.FC = () => {
                             </div>
                           )}
                           {hasData(mockStylistData.stylist.social_website) && (
-                            <div className="flex items-center justify-between p-3 bg-background rounded-lg border border-[#6B3F1D]/10">
+                            <div className="flex items-center justify-between p-3 bg-background rounded-lg border border-strandly-brown/10">
                               <div className="flex items-center gap-3">
                                 <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
                                   <Globe className="w-4 h-4 text-white" />
@@ -1364,7 +1364,7 @@ const StylistDashboard: React.FC = () => {
             </Card>
 
             {/* Portfolio Images */}
-            <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+            <Card className="bg-background border-strandly-brown/30 shadow-warm">
               <CardHeader>
                 <CardTitle className="text-xl font-display text-foreground">Portfolio Images</CardTitle>
               </CardHeader>
@@ -1376,7 +1376,7 @@ const StylistDashboard: React.FC = () => {
                         <img
                           src={`${import.meta.env.VITE_DIRECTUS_URL}/assets/${image.directus_files_id || image.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`}
                           alt={`Portfolio image ${index + 1}`}
-                          className="w-full h-48 object-cover rounded-lg border border-[#6B3F1D]/20 hover:shadow-lg transition-shadow"
+                          className="w-full h-48 object-cover rounded-lg border border-strandly-brown/20 hover:shadow-lg transition-shadow"
                           onError={(e) => {
                             console.error('Failed to load image:', image);
                             e.currentTarget.style.display = 'none';
@@ -1387,8 +1387,8 @@ const StylistDashboard: React.FC = () => {
                   </div>
                 ) : (
                   <div className="text-center py-8">
-                    <div className="w-16 h-16 bg-[#6B3F1D]/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Eye className="w-8 h-8 text-[#6B3F1D]" />
+                    <div className="w-16 h-16 bg-strandly-brown/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Eye className="w-8 h-8 text-strandly-brown" />
                     </div>
                     <h3 className="text-lg font-medium text-foreground mb-2">No Portfolio Images Yet</h3>
                     <p className="text-muted-foreground mb-4 opacity-75">
@@ -1404,7 +1404,7 @@ const StylistDashboard: React.FC = () => {
             </Card>
 
             {/* Cover Image */}
-            <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+            <Card className="bg-background border-strandly-brown/30 shadow-warm">
               <CardHeader>
                 <CardTitle className="text-xl font-display text-foreground">Cover Image</CardTitle>
               </CardHeader>
@@ -1414,7 +1414,7 @@ const StylistDashboard: React.FC = () => {
                     <img
                       src={`${import.meta.env.VITE_DIRECTUS_URL}/assets/${typeof mockStylistData.stylist.cover_image === 'string' ? mockStylistData.stylist.cover_image : (mockStylistData.stylist.cover_image as any)?.directus_files_id || (mockStylistData.stylist.cover_image as any)?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`}
                       alt="Cover image"
-                      className="max-w-full h-64 object-cover rounded-lg border border-[#6B3F1D]/20 hover:shadow-lg transition-shadow"
+                      className="max-w-full h-64 object-cover rounded-lg border border-strandly-brown/20 hover:shadow-lg transition-shadow"
                       onError={(e) => {
                         console.error('Failed to load cover image:', mockStylistData.stylist.cover_image);
                         e.currentTarget.style.display = 'none';
@@ -1423,8 +1423,8 @@ const StylistDashboard: React.FC = () => {
                   </div>
                 ) : (
                   <div className="text-center py-8">
-                    <div className="w-16 h-16 bg-[#6B3F1D]/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <User className="w-8 h-8 text-[#6B3F1D]" />
+                    <div className="w-16 h-16 bg-strandly-brown/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <User className="w-8 h-8 text-strandly-brown" />
                     </div>
                     <h3 className="text-lg font-medium text-foreground mb-2">No Cover Image</h3>
                     <p className="text-muted-foreground mb-4 opacity-75">

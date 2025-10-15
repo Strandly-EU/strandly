@@ -97,7 +97,7 @@ const PersonalPage = () => {
             <div className="relative">
               <div 
                 onClick={handleAvatarClick}
-                className="w-24 h-24 rounded-full bg-[#e7cfb1] border-4 border-[#6B3F1D]/30 flex items-center justify-center cursor-pointer hover:border-[#6B3F1D]/50 transition-colors"
+                className="w-24 h-24 rounded-full bg-warm-beige border-4 border-strandly-brown/30 flex items-center justify-center cursor-pointer hover:border-strandly-brown/50 transition-colors"
               >
                 {avatarPreview ? (
                   <img 
@@ -106,10 +106,10 @@ const PersonalPage = () => {
                     className="w-full h-full rounded-full object-cover"
                   />
                 ) : (
-                  <User className="w-8 h-8 text-[#6B3F1D]" />
+                  <User className="w-8 h-8 text-strandly-brown" />
                 )}
               </div>
-              <div className="absolute -bottom-1 -right-1 bg-[#6B3F1D] rounded-full p-2 cursor-pointer hover:bg-[#6B3F1D]/90 transition-colors">
+              <div className="absolute -bottom-1 -right-1 bg-strandly-brown rounded-full p-2 cursor-pointer hover:bg-strandly-brown/90 transition-colors">
                 <Camera className="w-3 h-3 text-white" />
               </div>
               <input
@@ -128,7 +128,7 @@ const PersonalPage = () => {
               <>
                 {/* Business Name */}
                 <div>
-                  <label htmlFor="business_name" className="block text-sm font-medium text-[#1a0f0a] mb-1">Business Name *</label>
+                  <label htmlFor="business_name" className="block text-sm font-medium text-cocoa-brown mb-1">Business Name *</label>
                   <input 
                     id="business_name" 
                     type="text" 
@@ -137,13 +137,13 @@ const PersonalPage = () => {
                     onChange={handleChange} 
                     required 
                     placeholder="Enter your business name"
-                    className="w-full p-3 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none" 
+                    className="w-full p-3 bg-warm-beige border border-strandly-brown/30 rounded-md focus:border-strandly-brown focus:ring-strandly-brown focus:outline-none" 
                   />
                 </div>
                 
                 {/* Business License */}
                 <div>
-                  <label htmlFor="business_license" className="block text-sm font-medium text-[#1a0f0a] mb-1">Business License</label>
+                  <label htmlFor="business_license" className="block text-sm font-medium text-cocoa-brown mb-1">Business License</label>
                   <input 
                     id="business_license" 
                     type="text" 
@@ -151,7 +151,7 @@ const PersonalPage = () => {
                     value={formData.business_license} 
                     onChange={handleChange} 
                     placeholder="Enter business license number (optional)"
-                    className="w-full p-3 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none" 
+                    className="w-full p-3 bg-warm-beige border border-strandly-brown/30 rounded-md focus:border-strandly-brown focus:ring-strandly-brown focus:outline-none" 
                   />
                 </div>
               </>
@@ -160,7 +160,7 @@ const PersonalPage = () => {
                 {/* Individual Name Fields */}
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="first_name" className="block text-sm font-medium text-[#1a0f0a] mb-1">First Name *</label>
+                    <label htmlFor="first_name" className="block text-sm font-medium text-cocoa-brown mb-1">First Name *</label>
                     <input 
                       id="first_name" 
                       type="text" 
@@ -168,11 +168,11 @@ const PersonalPage = () => {
                       value={formData.first_name} 
                       onChange={handleChange} 
                       required 
-                      className="w-full p-3 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none" 
+                      className="w-full p-3 bg-warm-beige border border-strandly-brown/30 rounded-md focus:border-strandly-brown focus:ring-strandly-brown focus:outline-none" 
                     />
                   </div>
                   <div>
-                    <label htmlFor="last_name" className="block text-sm font-medium text-[#1a0f0a] mb-1">Last Name *</label>
+                    <label htmlFor="last_name" className="block text-sm font-medium text-cocoa-brown mb-1">Last Name *</label>
                     <input 
                       id="last_name" 
                       type="text" 
@@ -180,7 +180,7 @@ const PersonalPage = () => {
                       value={formData.last_name} 
                       onChange={handleChange} 
                       required 
-                      className="w-full p-3 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none" 
+                      className="w-full p-3 bg-warm-beige border border-strandly-brown/30 rounded-md focus:border-strandly-brown focus:ring-strandly-brown focus:outline-none" 
                     />
                   </div>
                 </div>
@@ -189,13 +189,13 @@ const PersonalPage = () => {
             
             {/* Phone Number with Flag Selector */}
             <div>
-              <label htmlFor="phone_number" className="block text-sm font-medium text-[#1a0f0a] mb-1">Phone Number/ Business Line</label>
+              <label htmlFor="phone_number" className="block text-sm font-medium text-cocoa-brown mb-1">Phone Number/ Business Line</label>
               <PhoneInput
                 international
                 defaultCountry="US"
                 value={phone}
                 onChange={setPhone}
-                className="w-full [&_.PhoneInputInput]:w-full [&_.PhoneInputInput]:p-3 [&_.PhoneInputInput]:bg-[#e7cfb1] [&_.PhoneInputInput]:border [&_.PhoneInputInput]:border-[#6B3F1D]/30 [&_.PhoneInputInput]:rounded-md [&_.PhoneInputInput]:focus:border-[#6B3F1D] [&_.PhoneInputInput]:focus:ring-[#6B3F1D] [&_.PhoneInputInput]:focus:outline-none [&_.PhoneInputCountrySelect]:bg-[#e7cfb1] [&_.PhoneInputCountrySelect]:border [&_.PhoneInputCountrySelect]:border-[#6B3F1D]/30 [&_.PhoneInputCountrySelect]:rounded-l-md [&_.PhoneInputCountrySelect]:border-r-0"
+                className="w-full [&_.PhoneInputInput]:w-full [&_.PhoneInputInput]:p-3 [&_.PhoneInputInput]:bg-warm-beige [&_.PhoneInputInput]:border [&_.PhoneInputInput]:border-strandly-brown/30 [&_.PhoneInputInput]:rounded-md [&_.PhoneInputInput]:focus:border-strandly-brown [&_.PhoneInputInput]:focus:ring-strandly-brown [&_.PhoneInputInput]:focus:outline-none [&_.PhoneInputCountrySelect]:bg-warm-beige [&_.PhoneInputCountrySelect]:border [&_.PhoneInputCountrySelect]:border-strandly-brown/30 [&_.PhoneInputCountrySelect]:rounded-l-md [&_.PhoneInputCountrySelect]:border-r-0"
                 style={{
                   '--PhoneInputCountryFlag-height': '1.5em',
                   '--PhoneInputCountrySelectArrow-color': '#6B3F1D',
@@ -203,7 +203,7 @@ const PersonalPage = () => {
               />
             </div>
             
-            <button type="submit" className="w-full p-3 bg-[#6B3F1D] text-white rounded-md hover:bg-[#6B3F1D]/90 transition-colors font-medium">Next</button>
+            <button type="submit" className="w-full p-3 bg-strandly-brown text-white rounded-md hover:bg-strandly-brown/90 transition-colors font-medium">Next</button>
           </form>
         </div>
       </div>

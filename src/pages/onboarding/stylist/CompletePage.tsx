@@ -172,9 +172,9 @@ const CompletePage = () => {
           
           {/* Sync Status */}
           {isSyncing && (
-            <div className="mb-6 p-4 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md">
-              <div className="flex items-center gap-2 text-[#6B3F1D]">
-                <div className="w-4 h-4 border-2 border-[#6B3F1D] border-t-transparent rounded-full animate-spin"></div>
+            <div className="mb-6 p-4 bg-warm-beige border border-strandly-brown/30 rounded-md">
+              <div className="flex items-center gap-2 text-strandly-brown">
+                <div className="w-4 h-4 border-2 border-strandly-brown border-t-transparent rounded-full animate-spin"></div>
                 <span className="font-body text-sm">Syncing your data...</span>
               </div>
             </div>
@@ -273,7 +273,7 @@ const CompletePage = () => {
                       navigate('/dashboard', { replace: true });
                     }, 1000);
                   }}
-                  className="w-full p-3 bg-[#6B3F1D] text-white rounded-md hover:bg-[#6B3F1D]/90 transition-colors font-medium"
+                  className="w-full p-3 bg-strandly-brown text-white rounded-md hover:bg-strandly-brown/90 transition-colors font-medium"
                 >
                   Continue Anyway
                 </button>
@@ -283,7 +283,7 @@ const CompletePage = () => {
           
           {!isSyncing && !syncSuccess && !syncError && (
             <div className="text-center">
-              <p className="font-body text-sm text-[#6B3F1D]/70">Please wait while we complete your setup...</p>
+              <p className="font-body text-sm text-strandly-brown/70">Please wait while we complete your setup...</p>
             </div>
           )}
         </div>

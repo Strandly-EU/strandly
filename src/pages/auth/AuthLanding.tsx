@@ -35,7 +35,7 @@ const AuthLanding: React.FC = () => {
             {/* Signup Button */}
             <button
               onClick={() => navigate('/signup')}
-              className="group w-full sm:w-auto px-8 py-4 sm:py-5 bg-[#6B3F1D] text-white rounded-xl hover:bg-[#6B3F1D]/90 transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5 flex items-center justify-center gap-3 text-lg sm:text-xl font-semibold"
+              className="group w-full sm:w-auto px-8 py-4 sm:py-5 bg-strandly-brown text-white rounded-xl hover:bg-strandly-brown/90 transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5 flex items-center justify-center gap-3 text-lg sm:text-xl font-semibold"
             >
               <Users className="w-6 h-6 sm:w-7 sm:h-7" />
               Join Strandly
@@ -45,7 +45,7 @@ const AuthLanding: React.FC = () => {
             {/* Login Button */}
             <button
               onClick={() => navigate('/sign-in')}
-              className="group w-full sm:w-auto px-8 py-4 sm:py-5 bg-background border-2 border-[#6B3F1D] text-[#6B3F1D] rounded-xl hover:bg-[#6B3F1D]/5 transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5 flex items-center justify-center gap-3 text-lg sm:text-xl font-semibold"
+              className="group w-full sm:w-auto px-8 py-4 sm:py-5 bg-background border-2 border-strandly-brown text-strandly-brown rounded-xl hover:bg-strandly-brown/5 transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5 flex items-center justify-center gap-3 text-lg sm:text-xl font-semibold"
             >
               <User className="w-6 h-6 sm:w-7 sm:h-7" />
               Login
@@ -56,9 +56,9 @@ const AuthLanding: React.FC = () => {
           {/* Feature Highlights */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 mt-16">
             {/* For Clients */}
-            <div className="text-center space-y-4 p-6 bg-background/50 rounded-xl border border-[#6B3F1D]/20 backdrop-blur-sm">
-              <div className="w-16 h-16 mx-auto bg-[#6B3F1D]/10 rounded-full flex items-center justify-center">
-                <User className="w-8 h-8 text-[#6B3F1D]" />
+            <div className="text-center space-y-4 p-6 bg-background/50 rounded-xl border border-strandly-brown/20 backdrop-blur-sm">
+              <div className="w-16 h-16 mx-auto bg-strandly-brown/10 rounded-full flex items-center justify-center">
+                <User className="w-8 h-8 text-strandly-brown" />
               </div>
               <h3 className="text-xl sm:text-2xl font-display text-foreground">For Clients</h3>
               <p className="text-muted-foreground leading-relaxed">
@@ -67,9 +67,9 @@ const AuthLanding: React.FC = () => {
             </div>
 
             {/* For Stylists */}
-            <div className="text-center space-y-4 p-6 bg-background/50 rounded-xl border border-[#6B3F1D]/20 backdrop-blur-sm">
-              <div className="w-16 h-16 mx-auto bg-[#6B3F1D]/10 rounded-full flex items-center justify-center">
-                <Scissors className="w-8 h-8 text-[#6B3F1D]" />
+            <div className="text-center space-y-4 p-6 bg-background/50 rounded-xl border border-strandly-brown/20 backdrop-blur-sm">
+              <div className="w-16 h-16 mx-auto bg-strandly-brown/10 rounded-full flex items-center justify-center">
+                <Scissors className="w-8 h-8 text-strandly-brown" />
               </div>
               <h3 className="text-xl sm:text-2xl font-display text-foreground">For Stylists</h3>
               <p className="text-muted-foreground leading-relaxed">
@@ -84,7 +84,7 @@ const AuthLanding: React.FC = () => {
               Already have an account?{' '}
               <button
                 onClick={() => navigate('/sign-in')}
-                className="font-medium text-[#6B3F1D] hover:text-[#6B3F1D]/80 transition-colors duration-200 underline decoration-2 "
+                className="font-medium text-strandly-brown hover:text-strandly-brown/80 transition-colors duration-200 underline decoration-2 "
               >
                 Sign in here
               </button>
@@ -93,7 +93,7 @@ const AuthLanding: React.FC = () => {
               New to Strandly?{' '}
               <button
                 onClick={() => navigate('/signup')}
-                className="font-medium text-[#6B3F1D] hover:text-[#6B3F1D]/80 transition-colors duration-200 underline decoration-2 "
+                className="font-medium text-strandly-brown hover:text-strandly-brown/80 transition-colors duration-200 underline decoration-2 "
               >
                 Create an account
               </button>

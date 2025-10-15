@@ -150,7 +150,7 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           required={required}
-          className={`bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D] ${className}`}
+          className={`bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown ${className}`}
         />
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={handleCurrent} disabled={isLoading} className="flex items-center gap-2">
@@ -167,7 +167,7 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
       </div>
 
       {showMap && isMapLoaded && (
-        <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+        <Card className="bg-background border-strandly-brown/30 shadow-warm">
           <CardHeader className="pb-3">
             <CardTitle className="text-lg font-display font-semibold text-foreground">Select Location on Map</CardTitle>
           </CardHeader>

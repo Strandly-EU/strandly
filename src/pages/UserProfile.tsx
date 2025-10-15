@@ -189,7 +189,7 @@ export default function UserProfile() {
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 py-8 sm:py-12 md:py-16 lg:py-20">
         {/* Profile Header */}
-        <Card className="border-[#6B3F1D]/30 shadow-soft mb-8">
+        <Card className="border-strandly-brown/30 shadow-soft mb-8">
           <CardContent className="p-6 sm:p-8">
             <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
               {/* Profile Picture and Basic Info */}
@@ -197,13 +197,13 @@ export default function UserProfile() {
                 <div className="relative">
                   <Avatar className="h-24 w-24 sm:h-32 sm:w-32 ring-4 ring-[#6B3F1D]/20">
                     <AvatarImage src={user?.avatar} alt={`${user?.firstName} ${user?.lastName}`} />
-                    <AvatarFallback className="text-2xl font-semibold bg-[#6B3F1D] text-white">
+                    <AvatarFallback className="text-2xl font-semibold bg-strandly-brown text-white">
                       {getInitials(user?.firstName || "", user?.lastName || "")}
                     </AvatarFallback>
                   </Avatar>
                   <Button 
                     size="sm" 
-                    className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full bg-[#6B3F1D] hover:bg-[#6B3F1D]/90"
+                    className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full bg-strandly-brown hover:bg-strandly-brown/90"
                   >
                     <Camera className="h-4 w-4" />
                   </Button>
@@ -215,7 +215,7 @@ export default function UserProfile() {
                       {user?.firstName} {user?.lastName}
                     </h1>
                     <div className="flex items-center gap-2 mt-2">
-                      <Scissors className="h-5 w-5 text-[#6B3F1D]" />
+                      <Scissors className="h-5 w-5 text-strandly-brown" />
                       <span className="text-lg font-medium text-foreground font-body capitalize">
                         {user?.userType}
                       </span>
@@ -304,7 +304,7 @@ export default function UserProfile() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* About Section */}
               <div className="lg:col-span-2 space-y-6">
-                <Card className="border-[#6B3F1D]/30 shadow-soft">
+                <Card className="border-strandly-brown/30 shadow-soft">
                   <CardHeader>
                     <CardTitle className="text-xl font-display font-semibold text-foreground">
                       About
@@ -319,7 +319,7 @@ export default function UserProfile() {
                   </CardContent>
                 </Card>
 
-                <Card className="border-[#6B3F1D]/30 shadow-soft">
+                <Card className="border-strandly-brown/30 shadow-soft">
                   <CardHeader>
                     <CardTitle className="text-xl font-display font-semibold text-foreground">
                       Specialties
@@ -339,7 +339,7 @@ export default function UserProfile() {
 
               {/* Stats and Contact */}
               <div className="space-y-6">
-                <Card className="border-[#6B3F1D]/30 shadow-soft">
+                <Card className="border-strandly-brown/30 shadow-soft">
                   <CardHeader>
                     <CardTitle className="text-lg font-display font-semibold text-foreground">
                       Statistics
@@ -370,7 +370,7 @@ export default function UserProfile() {
                   </CardContent>
                 </Card>
 
-                <Card className="border-[#6B3F1D]/30 shadow-soft">
+                <Card className="border-strandly-brown/30 shadow-soft">
                   <CardHeader>
                     <CardTitle className="text-lg font-display font-semibold text-foreground">
                       Contact
@@ -403,7 +403,7 @@ export default function UserProfile() {
           <TabsContent value="services" className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {mockServices.map((service) => (
-                <Card key={service.id} className="border-[#6B3F1D]/30 shadow-soft">
+                <Card key={service.id} className="border-strandly-brown/30 shadow-soft">
                   <CardHeader>
                     <div className="flex justify-between items-start">
                       <div>
@@ -414,7 +414,7 @@ export default function UserProfile() {
                           {service.category}
                         </CardDescription>
                       </div>
-                      <Badge className="bg-[#6B3F1D] text-white">
+                      <Badge className="bg-strandly-brown text-white">
                         €{service.price}
                       </Badge>
                     </div>
@@ -442,12 +442,12 @@ export default function UserProfile() {
           <TabsContent value="reviews" className="space-y-6">
             <div className="space-y-6">
               {mockReviews.map((review) => (
-                <Card key={review.id} className="border-[#6B3F1D]/30 shadow-soft">
+                <Card key={review.id} className="border-strandly-brown/30 shadow-soft">
                   <CardContent className="p-6">
                     <div className="flex items-start gap-4">
                       <Avatar className="h-10 w-10">
                         <AvatarImage src={review.clientAvatar} alt={review.clientName} />
-                        <AvatarFallback className="bg-[#6B3F1D] text-white">
+                        <AvatarFallback className="bg-strandly-brown text-white">
                           {review.clientName.charAt(0)}
                         </AvatarFallback>
                       </Avatar>

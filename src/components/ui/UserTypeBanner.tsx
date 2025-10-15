@@ -18,8 +18,8 @@ export const UserTypeBanner = ({ userType, className = "" }: UserTypeBannerProps
         className={`
           flex items-center gap-1.5 px-2 py-1 text-xs font-bold shadow-xl border-2 rounded-full
           ${isStylist 
-            ? "bg-[#6B3F1D] text-white border-white hover:bg-[#6B3F1D]/90" 
-            : "bg-[#e7cfb1] text-[#1a0f0a] border-[#6B3F1D] hover:bg-[#e7cfb1]/90"
+            ? "bg-strandly-brown text-white border-white hover:bg-strandly-brown/90" 
+            : "bg-warm-beige text-cocoa-brown border-strandly-brown hover:bg-warm-beige/90"
           }
         `}
         style={{

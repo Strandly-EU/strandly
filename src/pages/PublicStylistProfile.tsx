@@ -128,7 +128,7 @@ const PublicStylistProfile = () => {
 
       {/* Profile Info */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-32 relative z-10">
-        <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+        <Card className="bg-background border-strandly-brown/30 shadow-warm">
           <CardContent className="p-6">
             <div className="flex flex-col md:flex-row gap-6">
               {/* Avatar and Basic Info */}
@@ -209,24 +209,24 @@ const PublicStylistProfile = () => {
 
         {/* Tabs Section */}
         <Tabs defaultValue="about" className="mt-6">
-          <TabsList className="bg-[#6B3F1D] border border-[#6B3F1D]">
-            <TabsTrigger value="about" className="data-[state=active]:bg-[#6B3F1D] data-[state=active]:text-white text-white hover:text-white">
+          <TabsList className="bg-strandly-brown border border-strandly-brown">
+            <TabsTrigger value="about" className="data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white">
               About
             </TabsTrigger>
-            <TabsTrigger value="services" className="data-[state=active]:bg-[#6B3F1D] data-[state=active]:text-white text-white hover:text-white">
+            <TabsTrigger value="services" className="data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white">
               Services
             </TabsTrigger>
-            <TabsTrigger value="gallery" className="data-[state=active]:bg-[#6B3F1D] data-[state=active]:text-white text-white hover:text-white">
+            <TabsTrigger value="gallery" className="data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white">
               Gallery
             </TabsTrigger>
-            <TabsTrigger value="reviews" className="data-[state=active]:bg-[#6B3F1D] data-[state=active]:text-white text-white hover:text-white">
+            <TabsTrigger value="reviews" className="data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white">
               Reviews
             </TabsTrigger>
               </TabsList>
 
           <TabsContent value="about" className="mt-6 space-y-6">
             {/* Bio */}
-            <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+            <Card className="bg-background border-strandly-brown/30 shadow-warm">
                   <CardHeader>
                 <CardTitle>About {stylist.business_name}</CardTitle>
                   </CardHeader>
@@ -237,7 +237,7 @@ const PublicStylistProfile = () => {
 
             {/* Specialties */}
             {stylist.specialties && stylist.specialties.length > 0 && (
-              <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+              <Card className="bg-background border-strandly-brown/30 shadow-warm">
                 <CardHeader>
                   <CardTitle>Specialties</CardTitle>
                 </CardHeader>
@@ -255,14 +255,14 @@ const PublicStylistProfile = () => {
 
             {/* Business Hours */}
             {stylist.availability && (
-              <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+              <Card className="bg-background border-strandly-brown/30 shadow-warm">
                 <CardHeader>
                   <CardTitle>Business Hours</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {Object.entries(stylist.availability).map(([day, hours]) => (
-                      <div key={day} className="flex items-center justify-between p-2 rounded-lg border border-[#6B3F1D]/10">
+                      <div key={day} className="flex items-center justify-between p-2 rounded-lg border border-strandly-brown/10">
                         <span className="font-medium capitalize">{day}</span>
                         <span className="text-muted-foreground">
                           {hours.closed ? 'Closed' : `${hours.open} - ${hours.close}`}
@@ -276,7 +276,7 @@ const PublicStylistProfile = () => {
 
             {/* Social Links */}
             {(stylist.social_instagram || stylist.social_website) && (
-              <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+              <Card className="bg-background border-strandly-brown/30 shadow-warm">
                   <CardHeader>
                   <CardTitle>Connect</CardTitle>
                   </CardHeader>
@@ -314,7 +314,7 @@ const PublicStylistProfile = () => {
             {/* Services Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {services.map((service: any) => (
-                <Card key={service.id} className="bg-background border-[#6B3F1D]/30 shadow-warm">
+                <Card key={service.id} className="bg-background border-strandly-brown/30 shadow-warm">
                   <CardHeader>
                     <CardTitle>{service.name}</CardTitle>
                     <CardDescription>{service.description}</CardDescription>
@@ -348,7 +348,7 @@ const PublicStylistProfile = () => {
                 ))}
               </div>
             ) : (
-              <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+              <Card className="bg-background border-strandly-brown/30 shadow-warm">
                 <CardContent className="p-12 text-center">
                   <ImageIcon className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
                   <p className="text-muted-foreground">No portfolio images available yet.</p>
@@ -361,7 +361,7 @@ const PublicStylistProfile = () => {
             {/* Reviews Section */}
             <div className="space-y-6">
               {/* Review Summary */}
-              <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+              <Card className="bg-background border-strandly-brown/30 shadow-warm">
                 <CardContent className="p-6">
                   <div className="flex items-center gap-4">
                     <div className="text-center">
@@ -388,9 +388,9 @@ const PublicStylistProfile = () => {
                         {[5, 4, 3, 2, 1].map((rating) => (
                           <div key={rating} className="flex items-center gap-2">
                             <span className="w-4 text-sm text-muted-foreground">{rating}</span>
-                            <div className="flex-1 h-2 bg-[#6B3F1D]/10 rounded-full overflow-hidden">
+                            <div className="flex-1 h-2 bg-strandly-brown/10 rounded-full overflow-hidden">
                               <div
-                                className="h-full bg-[#6B3F1D]"
+                                className="h-full bg-strandly-brown"
                                 style={{
                                   width: `${
                                     ((reviewSummary.distribution[rating] || 0) /
@@ -414,7 +414,7 @@ const PublicStylistProfile = () => {
               {/* Review List */}
               <div className="space-y-4">
                 {reviews.map((review) => (
-                  <Card key={review.id} className="bg-background border-[#6B3F1D]/30 shadow-warm">
+                  <Card key={review.id} className="bg-background border-strandly-brown/30 shadow-warm">
                     <CardContent className="p-6">
                       <div className="flex items-start gap-4">
                         <Avatar className="h-10 w-10">

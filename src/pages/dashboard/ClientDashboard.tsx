@@ -20,10 +20,10 @@ const ClientDashboard: React.FC = () => {
 
         {/* Quick Actions Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-foreground">
-                <Search className="h-5 w-5 text-[#6B3F1D]" />
+                <Search className="h-5 w-5 text-strandly-brown" />
                 Find Stylists
               </CardTitle>
               <CardDescription>
@@ -39,10 +39,10 @@ const ClientDashboard: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-foreground">
-                <Calendar className="h-5 w-5 text-[#6B3F1D]" />
+                <Calendar className="h-5 w-5 text-strandly-brown" />
                 My Appointments
               </CardTitle>
               <CardDescription>
@@ -56,10 +56,10 @@ const ClientDashboard: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-foreground">
-                <Heart className="h-5 w-5 text-[#6B3F1D]" />
+                <Heart className="h-5 w-5 text-strandly-brown" />
                 Favorites
               </CardTitle>
               <CardDescription>
@@ -75,10 +75,10 @@ const ClientDashboard: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-foreground">
-                <User className="h-5 w-5 text-[#6B3F1D]" />
+                <User className="h-5 w-5 text-strandly-brown" />
                 Profile
               </CardTitle>
               <CardDescription>
@@ -97,7 +97,7 @@ const ClientDashboard: React.FC = () => {
 
         {/* Recent Activity */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader>
               <CardTitle className="text-foreground">Recent Appointments</CardTitle>
               <CardDescription>
@@ -115,7 +115,7 @@ const ClientDashboard: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+          <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader>
               <CardTitle className="text-foreground">Quick Settings</CardTitle>
               <CardDescription>

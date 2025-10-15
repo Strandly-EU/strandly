@@ -43,33 +43,33 @@ export const ForceUserTypeSetter = () => {
   }
 
   return (
-    <Card className="w-full max-w-md mx-auto bg-[#e7cfb1] border-[#6B3F1D]/30">
+    <Card className="w-full max-w-md mx-auto bg-warm-beige border-strandly-brown/30">
       <CardHeader>
-        <CardTitle className="text-[#1a0f0a] flex items-center gap-2">
+        <CardTitle className="text-cocoa-brown flex items-center gap-2">
           <AlertCircle className="h-5 w-5" />
           Force User Type Fix
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="text-sm text-[#1a0f0a]/80">
+        <div className="text-sm text-cocoa-brown/80">
           <p><strong>Current User Type:</strong></p>
           <Badge variant={currentUserType === 'stylist' ? 'default' : 'secondary'} className="mt-1">
             {String(currentUserType)}
           </Badge>
         </div>
         
-        <div className="text-sm text-[#1a0f0a]/80">
+        <div className="text-sm text-cocoa-brown/80">
           <p><strong>User ID:</strong> {user.id}</p>
           <p><strong>Email:</strong> {user.primaryEmailAddress?.emailAddress}</p>
         </div>
 
         <div className="space-y-2">
-          <p className="text-sm font-medium text-[#1a0f0a]">Force Set User Type:</p>
+          <p className="text-sm font-medium text-cocoa-brown">Force Set User Type:</p>
           <div className="flex gap-2">
             <Button
               onClick={() => setUserType('stylist')}
               disabled={isUpdating}
-              className="flex-1 bg-[#6B3F1D] text-white hover:bg-[#6B3F1D]/90"
+              className="flex-1 bg-strandly-brown text-white hover:bg-strandly-brown/90"
             >
               <Scissors className="h-4 w-4 mr-2" />
               Set as Stylist
@@ -78,7 +78,7 @@ export const ForceUserTypeSetter = () => {
               onClick={() => setUserType('client')}
               disabled={isUpdating}
               variant="outline"
-              className="flex-1 border-[#6B3F1D] text-[#6B3F1D] hover:bg-[#6B3F1D]/10"
+              className="flex-1 border-strandly-brown text-strandly-brown hover:bg-strandly-brown/10"
             >
               <User className="h-4 w-4 mr-2" />
               Set as Client
@@ -94,7 +94,7 @@ export const ForceUserTypeSetter = () => {
         )}
 
         {isUpdating && (
-          <div className="text-sm text-[#1a0f0a]/80">
+          <div className="text-sm text-cocoa-brown/80">
             Updating user type...
           </div>
         )}

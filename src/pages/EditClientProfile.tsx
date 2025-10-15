@@ -79,7 +79,7 @@ const ClientSidebar = () => {
 
   if (isLoading) {
     return (
-      <Card className="bg-[#d9b994] border-[#6B3F1D]/20 shadow-elegant rounded-2xl p-6 md:p-8">
+      <Card className="bg-[#d9b994] border-strandly-brown/20 shadow-elegant rounded-2xl p-6 md:p-8">
         <div className="animate-pulse">
           <div className="h-8 bg-foreground/20 rounded mb-4"></div>
           <div className="h-32 bg-foreground/20 rounded mb-4"></div>
@@ -94,7 +94,7 @@ const ClientSidebar = () => {
   }
 
   return (
-    <Card className="bg-[#d9b994] border-[#6B3F1D]/20 shadow-elegant rounded-2xl p-6 md:p-8">
+    <Card className="bg-[#d9b994] border-strandly-brown/20 shadow-elegant rounded-2xl p-6 md:p-8">
       <div className="flex justify-end mb-4">
         {isEditing ? (
           <div className="flex gap-2">
@@ -129,11 +129,11 @@ const ClientSidebar = () => {
               src="" // Client profiles don't have avatar yet
               alt={clientUser?.firstName} 
             />
-            <AvatarFallback className="text-4xl bg-[#e7cfb1] text-foreground">
+            <AvatarFallback className="text-4xl bg-warm-beige text-foreground">
               {clientUser?.firstName?.charAt(0)}
             </AvatarFallback>
           </Avatar>
-          <div className="absolute -bottom-2 -right-2 bg-[#6B3F1D] rounded-full p-1">
+          <div className="absolute -bottom-2 -right-2 bg-strandly-brown rounded-full p-1">
             <Edit className="h-3 w-3 text-white" />
           </div>
         </div>
@@ -398,8 +398,8 @@ const AppointmentsTab = () => {
               <Card key={appointment.id} className="bg-white/60 rounded-2xl overflow-hidden">
                 <CardContent className="p-4">
                   <div className="flex gap-4">
-                    <div className="w-20 h-20 bg-[#6B3F1D]/10 rounded-lg flex items-center justify-center">
-                      <Calendar className="h-8 w-8 text-[#6B3F1D]" />
+                    <div className="w-20 h-20 bg-strandly-brown/10 rounded-lg flex items-center justify-center">
+                      <Calendar className="h-8 w-8 text-strandly-brown" />
                     </div>
                     <div className="flex-1">
                       <h4 className="font-display text-lg text-foreground">
@@ -430,8 +430,8 @@ const AppointmentsTab = () => {
           <Card className="bg-white/60 rounded-2xl">
             <CardContent className="p-6">
               <div className="flex items-center gap-4">
-                <div className="bg-[#6B3F1D]/10 rounded-full p-3">
-                  <Calendar className="h-6 w-6 text-[#6B3F1D]" />
+                <div className="bg-strandly-brown/10 rounded-full p-3">
+                  <Calendar className="h-6 w-6 text-strandly-brown" />
                 </div>
                 <div>
                   <p className="text-foreground font-medium">No upcoming appointments</p>
@@ -451,8 +451,8 @@ const AppointmentsTab = () => {
               <Card key={appointment.id} className="bg-white/60 rounded-2xl overflow-hidden">
                 <CardContent className="p-4">
                   <div className="flex gap-4">
-                    <div className="w-20 h-20 bg-[#6B3F1D]/10 rounded-lg flex items-center justify-center">
-                      <Calendar className="h-8 w-8 text-[#6B3F1D]" />
+                    <div className="w-20 h-20 bg-strandly-brown/10 rounded-lg flex items-center justify-center">
+                      <Calendar className="h-8 w-8 text-strandly-brown" />
                     </div>
                     <div className="flex-1">
                       <h4 className="font-display text-lg text-foreground">
@@ -507,7 +507,7 @@ export default function EditClientProfile() {
   }, [clientUser?.userType]);
   
   return (
-    <div className="bg-[#e7cfb1] min-h-screen text-[#1a0f0a] font-body">
+    <div className="bg-warm-beige min-h-screen text-cocoa-brown font-body">
        {userType && <UserTypeBanner userType={userType} />} 
       <main className="container mx-auto py-8">
         <Link to="/">
@@ -522,7 +522,7 @@ export default function EditClientProfile() {
           </aside>
           <main className="w-full lg:w-2/3">
             <Tabs defaultValue="favorites" className="w-full">
-              <TabsList className="bg-transparent p-0 h-auto border-b border-[#6B3F1D]/20 mb-6 w-full justify-start">
+              <TabsList className="bg-transparent p-0 h-auto border-b border-strandly-brown/20 mb-6 w-full justify-start">
                 <TabsTrigger value="appointments" className="text-lg font-display pb-2 rounded-none data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-foreground mr-6">Appointments</TabsTrigger>
                 <TabsTrigger value="favorites" className="text-lg font-display pb-2 rounded-none data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-foreground mr-6">Favorites</TabsTrigger>
                 <TabsTrigger value="orders" className="text-lg font-display pb-2 rounded-none data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-foreground mr-6">Product Orders</TabsTrigger>

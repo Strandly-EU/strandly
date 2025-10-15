@@ -199,7 +199,7 @@ const ServicesPage = () => {
                 <Button
                   type="button"
                   onClick={handleAddService}
-                  className="bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white"
+                  className="bg-strandly-brown hover:bg-strandly-brown/90 text-white"
                 >
                   <Plus className="w-4 h-4 mr-2" />
                   Add Service
@@ -213,7 +213,7 @@ const ServicesPage = () => {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {services.map((service) => (
-                    <Card key={service.id} className="bg-background border-[#6B3F1D]/30 shadow-warm">
+                    <Card key={service.id} className="bg-background border-strandly-brown/30 shadow-warm">
                       <CardHeader className="pb-3">
                         <div className="flex justify-between items-start">
                           <CardTitle className="text-lg font-display">{service.name}</CardTitle>
@@ -252,7 +252,7 @@ const ServicesPage = () => {
                           {service.description}
                         </p>
                         <div className="flex items-center justify-between text-sm">
-                          <div className="flex items-center gap-1 text-[#6B3F1D] font-semibold">
+                          <div className="flex items-center gap-1 text-strandly-brown font-semibold">
                             <Euro className="w-4 h-4" />
                             {formatPrice(service)}
                           </div>
@@ -270,7 +270,7 @@ const ServicesPage = () => {
 
             {/* Add/Edit Service Form */}
             {isAdding && (
-              <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+              <Card className="bg-background border-strandly-brown/30 shadow-warm">
                 <CardHeader>
                   <CardTitle className="text-lg font-display">
                     {editingId ? 'Edit Service' : 'Add New Service'}
@@ -296,7 +296,7 @@ const ServicesPage = () => {
                       <select
                         value={formData.currency}
                         onChange={(e) => handleInputChange('currency', e.target.value)}
-                        className="w-full p-3 bg-background border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                        className="w-full p-3 bg-background border border-strandly-brown/30 rounded-md focus:border-strandly-brown focus:ring-strandly-brown"
                       >
                         <option value="EUR">EUR (€)</option>
                         <option value="USD">USD ($)</option>
@@ -406,7 +406,7 @@ const ServicesPage = () => {
                     <Button
                       type="button"
                       onClick={handleSaveService}
-                      className="bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white"
+                      className="bg-strandly-brown hover:bg-strandly-brown/90 text-white"
                     >
                       <Save className="w-4 h-4 mr-2" />
                       {editingId ? 'Update Service' : 'Add Service'}
@@ -422,13 +422,13 @@ const ServicesPage = () => {
                 type="button"
                 onClick={() => navigate('/onboarding/stylist/professional')}
                 variant="outline"
-                className="border-[#6B3F1D] text-[#6B3F1D] hover:bg-[#6B3F1D]/10"
+                className="border-strandly-brown text-strandly-brown hover:bg-strandly-brown/10"
               >
                 Back
               </Button>
               <Button
                 type="submit"
-                className="bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white"
+                className="bg-strandly-brown hover:bg-strandly-brown/90 text-white"
               >
                 Next
               </Button>

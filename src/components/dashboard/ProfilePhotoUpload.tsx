@@ -225,13 +225,13 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
   const displayImage = previewUrl || currentImage;
 
   return (
-    <Card className="bg-background border-[#6B3F1D]/30 shadow-warm">
+    <Card className="bg-background border-strandly-brown/30 shadow-warm">
       <CardContent className="p-6">
         <div className="flex flex-col sm:flex-row sm:items-start gap-6">
           {/* Profile Photo */}
           <div className="flex-shrink-0">
             <div className="relative">
-              <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-[#6B3F1D]/10 border-4 border-[#6B3F1D]/20 flex items-center justify-center overflow-hidden">
+              <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-strandly-brown/10 border-4 border-strandly-brown/20 flex items-center justify-center overflow-hidden">
                 {displayImage ? (
                   <img
                     src={previewUrl || `${import.meta.env.VITE_DIRECTUS_URL}/assets/${displayImage}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`}
@@ -242,8 +242,8 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
                     }}
                   />
                 ) : (
-                  <div className="w-full h-full bg-[#6B3F1D]/20 rounded-full flex items-center justify-center">
-                    <User className="w-12 h-12 sm:w-16 sm:h-16 text-[#6B3F1D]/60" />
+                  <div className="w-full h-full bg-strandly-brown/20 rounded-full flex items-center justify-center">
+                    <User className="w-12 h-12 sm:w-16 sm:h-16 text-strandly-brown/60" />
                   </div>
                 )}
               </div>
@@ -266,19 +266,19 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
             <div className="space-y-4">
               {/* User Information */}
               <div className="space-y-2">
-                <h3 className="text-xl font-display font-bold text-[#6B3F1D]">
+                <h3 className="text-xl font-display font-bold text-cocoa-brown">
                   {userName || 'Stylist Name'}
                 </h3>
-                <p className="text-sm font-semibold text-[#6B3F1D]">
+                <p className="text-sm font-semibold text-cocoa-brown">
                   {userEmail || 'stylist@example.com'}
                 </p>
                 {userBio && (
-                  <p className="text-sm text-[#1a0f0a] leading-relaxed">
+                  <p className="text-sm text-cocoa-brown leading-relaxed">
                     {userBio}
                   </p>
                 )}
                 {!userBio && (
-                  <p className="text-sm text-[#6B3F1D]/70 italic">
+                  <p className="text-sm text-cocoa-brown/70 italic">
                     Add your bio to tell clients about yourself and your expertise
                   </p>
                 )}
@@ -290,7 +290,7 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isUploading || isUpdating}
                   size="sm"
-                  className="bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white flex items-center gap-2 text-xs px-3 py-1.5"
+                  className="bg-strandly-brown hover:bg-strandly-brown/90 text-white flex items-center gap-2 text-xs px-3 py-1.5"
                 >
                   {isUploading ? (
                     <Loader2 className="w-3 h-3 animate-spin" />

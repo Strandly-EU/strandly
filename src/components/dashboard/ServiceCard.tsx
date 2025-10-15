@@ -46,7 +46,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
   };
 
   return (
-    <Card className="bg-background border-[#6B3F1D]/30 shadow-warm hover:shadow-elegant transition-shadow">
+    <Card className="bg-background border-strandly-brown/30 shadow-warm hover:shadow-elegant transition-shadow">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex-1">
@@ -70,7 +70,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
               checked={service.is_active}
               onCheckedChange={(checked) => onToggleActive(service.id, checked)}
               disabled={isToggling}
-              className="data-[state=checked]:bg-[#6B3F1D] disabled:opacity-50"
+              className="data-[state=checked]:bg-strandly-brown disabled:opacity-50"
             />
           </div>
         </div>
@@ -83,14 +83,14 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
         
         <div className="grid grid-cols-2 gap-4">
           <div className="flex items-center gap-2">
-            <Euro className="w-4 h-4 text-[#6B3F1D]" />
+            <Euro className="w-4 h-4 text-strandly-brown" />
             <span className="text-sm font-medium text-foreground">
               {formatPrice(service.price, service.currency, service.price_is_from)}
             </span>
           </div>
           
           <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-[#6B3F1D]" />
+            <Clock className="w-4 h-4 text-strandly-brown" />
             <span className="text-sm text-muted-foreground">
               {formatDuration(service.duration_minutes)}
             </span>
@@ -113,7 +113,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
           </div>
         )}
 
-        <div className="flex items-center justify-between pt-2 border-t border-[#6B3F1D]/10">
+        <div className="flex items-center justify-between pt-2 border-t border-strandly-brown/10">
           <div className="flex items-center gap-2">
             <Button
               variant="outline"

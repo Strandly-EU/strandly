@@ -48,7 +48,7 @@ const BioPage = () => {
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8 font-body text-foreground">
       <div className="w-full max-w-4xl mx-auto">
         <h1 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-center mb-6 sm:mb-8 text-foreground">Tell Us About Yourself</h1>
-        <div className="p-4 sm:p-6 lg:p-8 border border-[#6B3F1D]/30 rounded-lg bg-background shadow-warm">
+        <div className="p-4 sm:p-6 lg:p-8 border border-strandly-brown/30 rounded-lg bg-background shadow-warm">
           <h2 className="font-display text-xl sm:text-2xl lg:text-3xl mb-6 sm:mb-8 text-center text-foreground">Bio & Social Media</h2>
           <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
             {/* Headline Field */}
@@ -64,7 +64,7 @@ const BioPage = () => {
                 onChange={handleChange}
                 required
                 placeholder="e.g., Expert Afro Hair Stylist with 10+ Years Experience"
-                className="w-full p-3 sm:p-4 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] text-foreground placeholder:text-foreground/60 text-sm sm:text-base"
+                className="w-full p-3 sm:p-4 bg-warm-beige border border-strandly-brown/30 rounded-md focus:border-strandly-brown focus:ring-strandly-brown text-foreground placeholder:text-foreground/60 text-sm sm:text-base"
               />
             </div>
 
@@ -81,7 +81,7 @@ const BioPage = () => {
                 required
                 rows={6}
                 placeholder="Share your story, expertise, and what clients can expect from your services..."
-                className="w-full p-3 sm:p-4 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] text-foreground placeholder:text-foreground/60 text-sm sm:text-base resize-y"
+                className="w-full p-3 sm:p-4 bg-warm-beige border border-strandly-brown/30 rounded-md focus:border-strandly-brown focus:ring-strandly-brown text-foreground placeholder:text-foreground/60 text-sm sm:text-base resize-y"
               />
             </div>
 
@@ -104,7 +104,7 @@ const BioPage = () => {
                     value={formData.social_instagram}
                     onChange={handleChange}
                     placeholder="@yourusername or full URL"
-                    className="w-full p-3 sm:p-4 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] text-foreground placeholder:text-foreground/60 text-sm sm:text-base"
+                    className="w-full p-3 sm:p-4 bg-warm-beige border border-strandly-brown/30 rounded-md focus:border-strandly-brown focus:ring-strandly-brown text-foreground placeholder:text-foreground/60 text-sm sm:text-base"
                   />
                 </div>
 
@@ -121,7 +121,7 @@ const BioPage = () => {
                     value={formData.social_website}
                     onChange={handleChange}
                     placeholder="https://yourwebsite.com"
-                    className="w-full p-3 sm:p-4 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] text-foreground placeholder:text-foreground/60 text-sm sm:text-base"
+                    className="w-full p-3 sm:p-4 bg-warm-beige border border-strandly-brown/30 rounded-md focus:border-strandly-brown focus:ring-strandly-brown text-foreground placeholder:text-foreground/60 text-sm sm:text-base"
                   />
                 </div>
 
@@ -138,7 +138,7 @@ const BioPage = () => {
                     value={formData.social_tiktok}
                     onChange={handleChange}
                     placeholder="@yourusername"
-                    className="w-full p-3 sm:p-4 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] text-foreground placeholder:text-foreground/60 text-sm sm:text-base"
+                    className="w-full p-3 sm:p-4 bg-warm-beige border border-strandly-brown/30 rounded-md focus:border-strandly-brown focus:ring-strandly-brown text-foreground placeholder:text-foreground/60 text-sm sm:text-base"
                   />
                 </div>
               </div>
@@ -149,13 +149,13 @@ const BioPage = () => {
                      <button
                        type="button"
                        onClick={() => navigate('/onboarding/stylist/personal')}
-                       className="w-full sm:w-auto px-6 py-3 sm:py-4 bg-background border border-[#6B3F1D]/30 text-[#6B3F1D] rounded-lg hover:bg-[#6B3F1D]/10 transition-colors font-medium text-sm sm:text-base"
+                       className="w-full sm:w-auto px-6 py-3 sm:py-4 bg-background border border-strandly-brown/30 text-strandly-brown rounded-lg hover:bg-strandly-brown/10 transition-colors font-medium text-sm sm:text-base"
                      >
                        Back
                      </button>
               <button 
                 type="submit" 
-                className="w-full sm:w-auto px-6 py-3 sm:py-4 bg-[#6B3F1D] text-white rounded-lg hover:bg-[#6B3F1D]/90 transition-colors font-medium shadow-warm text-sm sm:text-base"
+                className="w-full sm:w-auto px-6 py-3 sm:py-4 bg-strandly-brown text-white rounded-lg hover:bg-strandly-brown/90 transition-colors font-medium shadow-warm text-sm sm:text-base"
               >
                 Next
               </button>

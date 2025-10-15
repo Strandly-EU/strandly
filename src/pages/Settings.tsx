@@ -141,7 +141,7 @@ export default function Settings() {
         {/* Loading State */}
         {profileLoading && (
           <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#6B3F1D]"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-strandly-brown"></div>
             <span className="ml-3 text-foreground font-body">Loading profile...</span>
           </div>
         )}
@@ -164,7 +164,7 @@ export default function Settings() {
 
           {/* Profile Settings */}
           <TabsContent value="profile" className="space-y-6">
-            <Card className="border-[#6B3F1D]/30 shadow-soft">
+            <Card className="border-strandly-brown/30 shadow-soft">
               <CardHeader>
                 <CardTitle className="text-xl font-display font-semibold text-foreground">
                   Profile Information
@@ -178,7 +178,7 @@ export default function Settings() {
                 <div className="flex items-center gap-6">
                   <Avatar className="h-20 w-20 ring-2 ring-[#6B3F1D]/20">
                     <AvatarImage src={user?.imageUrl} alt={`${user?.firstName} ${user?.lastName}`} />
-                    <AvatarFallback className="text-lg font-semibold bg-[#6B3F1D] text-white">
+                    <AvatarFallback className="text-lg font-semibold bg-strandly-brown text-white">
                       {getInitials(user?.firstName || "", user?.lastName || "")}
                     </AvatarFallback>
                   </Avatar>
@@ -204,7 +204,7 @@ export default function Settings() {
                       id="firstName"
                       value={formData.firstName}
                       onChange={(e) => setFormData({...formData, firstName: e.target.value})}
-                      className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                      className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
                     />
                   </div>
                   <div className="space-y-2">
@@ -215,7 +215,7 @@ export default function Settings() {
                       id="lastName"
                       value={formData.lastName}
                       onChange={(e) => setFormData({...formData, lastName: e.target.value})}
-                      className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                      className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
                     />
                   </div>
                 </div>
@@ -229,7 +229,7 @@ export default function Settings() {
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({...formData, email: e.target.value})}
-                    className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                    className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
                   />
                 </div>
 
@@ -242,7 +242,7 @@ export default function Settings() {
                     type="tel"
                     value={formData.phone}
                     onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                    className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                    className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
                   />
                 </div>
 
@@ -255,7 +255,7 @@ export default function Settings() {
                     value={formData.bio}
                     onChange={(e) => setFormData({...formData, bio: e.target.value})}
                     rows={4}
-                    className="w-full px-3 py-2 border border-[#6B3F1D]/30 rounded-lg bg-[#e7cfb1] text-foreground placeholder-foreground/60 focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:ring-2 focus:ring-opacity-20 transition-all duration-200 font-body"
+                    className="w-full px-3 py-2 border border-strandly-brown/30 rounded-lg bg-warm-beige text-foreground placeholder-foreground/60 focus:border-strandly-brown focus:ring-strandly-brown focus:ring-2 focus:ring-opacity-20 transition-all duration-200 font-body"
                     placeholder="Tell us about yourself..."
                   />
                 </div>
@@ -268,7 +268,7 @@ export default function Settings() {
                     id="location"
                     value={formData.location}
                     onChange={(e) => setFormData({...formData, location: e.target.value})}
-                    className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                    className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
                   />
                 </div>
 
@@ -285,7 +285,7 @@ export default function Settings() {
                         type="url"
                         value={formData.website}
                         onChange={(e) => setFormData({...formData, website: e.target.value})}
-                        className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                        className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
                         placeholder="https://yourwebsite.com"
                       />
                     </div>
@@ -297,7 +297,7 @@ export default function Settings() {
                         id="instagram"
                         value={formData.instagram}
                         onChange={(e) => setFormData({...formData, instagram: e.target.value})}
-                        className="bg-[#e7cfb1] border-[#6B3F1D]/30 focus:border-[#6B3F1D] focus:ring-[#6B3F1D]"
+                        className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
                         placeholder="@yourusername"
                       />
                     </div>
@@ -320,7 +320,7 @@ export default function Settings() {
 
           {/* Notification Settings */}
           <TabsContent value="notifications" className="space-y-6">
-            <Card className="border-[#6B3F1D]/30 shadow-soft">
+            <Card className="border-strandly-brown/30 shadow-soft">
               <CardHeader>
                 <CardTitle className="text-xl font-display font-semibold text-foreground">
                   Notification Preferences
@@ -467,7 +467,7 @@ export default function Settings() {
 
           {/* Privacy Settings */}
           <TabsContent value="privacy" className="space-y-6">
-            <Card className="border-[#6B3F1D]/30 shadow-soft">
+            <Card className="border-strandly-brown/30 shadow-soft">
               <CardHeader>
                 <CardTitle className="text-xl font-display font-semibold text-foreground">
                   Privacy & Security
@@ -485,7 +485,7 @@ export default function Settings() {
                     <select
                       value={privacySettings.profileVisibility}
                       onChange={(e) => setPrivacySettings({...privacySettings, profileVisibility: e.target.value})}
-                      className="w-full px-3 py-2 border border-[#6B3F1D]/30 rounded-lg bg-[#e7cfb1] text-foreground focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:ring-2 focus:ring-opacity-20 transition-all duration-200 font-body"
+                      className="w-full px-3 py-2 border border-strandly-brown/30 rounded-lg bg-warm-beige text-foreground focus:border-strandly-brown focus:ring-strandly-brown focus:ring-2 focus:ring-opacity-20 transition-all duration-200 font-body"
                     >
                       <option value="public">Public</option>
                       <option value="stylists">Stylists Only</option>

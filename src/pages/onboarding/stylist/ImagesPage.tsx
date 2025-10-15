@@ -203,7 +203,7 @@ const ImagesPage = () => {
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8 font-body text-foreground">
       <div className="w-full max-w-4xl mx-auto">
         <h1 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-center mb-6 sm:mb-8 text-foreground">Upload Your Images</h1>
-        <div className="p-4 sm:p-6 lg:p-8 border border-[#6B3F1D]/30 rounded-lg bg-background shadow-warm">
+        <div className="p-4 sm:p-6 lg:p-8 border border-strandly-brown/30 rounded-lg bg-background shadow-warm">
           <h2 className="font-display text-xl sm:text-2xl lg:text-3xl mb-4 sm:mb-6 text-center text-foreground">Showcase Your Work</h2>
           <p className="text-center text-sm sm:text-base text-foreground/70 mb-6 sm:mb-8">
             Images are optional - you can add them later in your profile
@@ -222,7 +222,7 @@ const ImagesPage = () => {
               <label htmlFor="cover_image" className="flex text-sm sm:text-base font-medium text-foreground mb-2 sm:mb-3 items-center gap-2">
                 <Upload className="w-4 h-4 sm:w-5 sm:h-5" />
                 Profile Image
-                {isUploading && <Loader2 className="h-4 w-4 animate-spin text-[#6B3F1D]" />}
+                {isUploading && <Loader2 className="h-4 w-4 animate-spin text-strandly-brown" />}
                 {coverImage && !isUploading && <CheckCircle className="h-4 w-4 text-green-600" />}
               </label>
               
@@ -233,7 +233,7 @@ const ImagesPage = () => {
                 accept="image/*"
                 onChange={handleFileChange}
                 disabled={isUploading}
-                className="w-full p-3 sm:p-4 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none disabled:bg-gray-200 disabled:cursor-not-allowed text-sm sm:text-base" 
+                className="w-full p-3 sm:p-4 bg-warm-beige border border-strandly-brown/30 rounded-md focus:border-strandly-brown focus:ring-strandly-brown focus:outline-none disabled:bg-gray-200 disabled:cursor-not-allowed text-sm sm:text-base" 
               />
               
               <p className="text-xs sm:text-sm text-foreground/70">This will be your main profile image</p>
@@ -244,7 +244,7 @@ const ImagesPage = () => {
                   <img 
                     src={previewUrls.coverImage} 
                     alt="Cover preview" 
-                    className="w-32 h-32 sm:w-40 sm:h-40 object-cover rounded-lg border border-[#6B3F1D]/30"
+                    className="w-32 h-32 sm:w-40 sm:h-40 object-cover rounded-lg border border-strandly-brown/30"
                   />
                   <button
                     type="button"
@@ -262,7 +262,7 @@ const ImagesPage = () => {
               <label htmlFor="portfolio" className="flex text-sm sm:text-base font-medium text-foreground mb-2 sm:mb-3 items-center gap-2">
                 <Upload className="w-4 h-4 sm:w-5 sm:h-5" />
                 Portfolio Images
-                {isUploading && <Loader2 className="h-4 w-4 animate-spin text-[#6B3F1D]" />}
+                {isUploading && <Loader2 className="h-4 w-4 animate-spin text-strandly-brown" />}
                 {portfolio.length > 0 && !isUploading && <CheckCircle className="h-4 w-4 text-green-600" />}
               </label>
               
@@ -274,7 +274,7 @@ const ImagesPage = () => {
                 multiple 
                 onChange={handleFileChange}
                 disabled={isUploading}
-                className="w-full p-3 sm:p-4 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none disabled:bg-gray-200 disabled:cursor-not-allowed text-sm sm:text-base" 
+                className="w-full p-3 sm:p-4 bg-warm-beige border border-strandly-brown/30 rounded-md focus:border-strandly-brown focus:ring-strandly-brown focus:outline-none disabled:bg-gray-200 disabled:cursor-not-allowed text-sm sm:text-base" 
               />
               
               <p className="text-xs sm:text-sm text-foreground/70">Upload multiple images to showcase your work</p>
@@ -287,7 +287,7 @@ const ImagesPage = () => {
                       <img 
                         src={url} 
                         alt={`Portfolio preview ${index + 1}`} 
-                        className="w-full h-24 sm:h-32 object-cover rounded-lg border border-[#6B3F1D]/30"
+                        className="w-full h-24 sm:h-32 object-cover rounded-lg border border-strandly-brown/30"
                       />
                       <button
                         type="button"
@@ -307,14 +307,14 @@ const ImagesPage = () => {
               <button 
                 type="button" 
                 onClick={() => navigate('/onboarding/stylist/bio')} 
-                className="w-full sm:w-auto px-6 py-3 sm:py-4 bg-background border border-[#6B3F1D]/30 text-[#6B3F1D] rounded-lg hover:bg-[#6B3F1D]/10 transition-colors font-medium text-sm sm:text-base"
+                className="w-full sm:w-auto px-6 py-3 sm:py-4 bg-background border border-strandly-brown/30 text-strandly-brown rounded-lg hover:bg-strandly-brown/10 transition-colors font-medium text-sm sm:text-base"
               >
                 Back
               </button>
               <button 
                 type="submit" 
                 disabled={isUploading}
-                className="w-full sm:w-auto px-6 py-3 sm:py-4 bg-[#6B3F1D] text-white rounded-lg hover:bg-[#6B3F1D]/90 transition-colors font-medium disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm sm:text-base shadow-warm"
+                className="w-full sm:w-auto px-6 py-3 sm:py-4 bg-strandly-brown text-white rounded-lg hover:bg-strandly-brown/90 transition-colors font-medium disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm sm:text-base shadow-warm"
               >
                 {isUploading ? (
                   <>

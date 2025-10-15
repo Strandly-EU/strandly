@@ -246,7 +246,7 @@ export const LocationInput = ({
           placeholder={placeholder}
           required={required}
           disabled={!isLoaded}
-          className="w-full p-3 bg-[#e7cfb1] border border-[#6B3F1D]/30 rounded-md focus:border-[#6B3F1D] focus:ring-[#6B3F1D] focus:outline-none pr-20 disabled:bg-gray-200"
+          className="w-full p-3 bg-warm-beige border border-strandly-brown/30 rounded-md focus:border-strandly-brown focus:ring-strandly-brown focus:outline-none pr-20 disabled:bg-gray-200"
         />
         <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex items-center gap-1">
           <Button
@@ -255,7 +255,7 @@ export const LocationInput = ({
             size="sm"
             onClick={handleCurrentLocation}
             disabled={isLoading || !isLoaded}
-            className="h-8 w-8 p-0 hover:bg-[#6B3F1D]/10 text-[#6B3F1D]"
+            className="h-8 w-8 p-0 hover:bg-strandly-brown/10 text-strandly-brown"
             title="Use current location"
           >
             {isLoading ? (
@@ -270,7 +270,7 @@ export const LocationInput = ({
             size="sm"
             onClick={() => setShowMap(!showMap)}
             disabled={!isLoaded}
-            className="h-8 w-8 p-0 hover:bg-[#6B3F1D]/10 text-[#6B3F1D]"
+            className="h-8 w-8 p-0 hover:bg-strandly-brown/10 text-strandly-brown"
             title={showMap ? "Hide map" : "Show map"}
           >
             {showMap ? <X className="h-4 w-4" /> : <MapIcon className="h-4 w-4" />}
@@ -282,7 +282,7 @@ export const LocationInput = ({
         <p className="text-sm text-red-600 font-body">{combinedError}</p>
       )}
       
-      <div className="flex items-center gap-2 text-xs text-[#6B3F1D]/70 font-body">
+      <div className="flex items-center gap-2 text-xs text-strandly-brown/70 font-body">
         <MapPin className="h-3 w-3" />
         <span>Start typing to search locations, click the navigation icon for current location, or use the map to select a location</span>
       </div>

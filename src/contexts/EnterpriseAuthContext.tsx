@@ -222,7 +222,7 @@ const RetryDialog: React.FC<RetryDialogProps> = ({
           <button
             onClick={onRetry}
             disabled={countdown > 0}
-            className="flex-1 bg-[#6B3F1D] text-white px-4 py-2 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#6B3F1D]/90 transition-colors"
+            className="flex-1 bg-strandly-brown text-white px-4 py-2 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed hover:bg-strandly-brown/90 transition-colors"
           >
             {countdown > 0 ? `Retry in ${countdown}s` : 'Try Again'}
           </button>
