@@ -15,7 +15,7 @@ export const useAssetLoading = () => {
 
   useEffect(() => {
     let timeoutId: NodeJS.Timeout;
-    let retryTimeoutId: NodeJS.Timeout;
+    let retryTimeoutId: NodeJS.Timeout | undefined;
 
     const checkAssetsLoaded = () => {
       // Check if critical assets are loaded
@@ -71,7 +71,7 @@ export const useAssetLoading = () => {
     // Cleanup
     return () => {
       clearTimeout(timeoutId);
-      clearTimeout(retryTimeoutId);
+      if (retryTimeoutId) clearTimeout(retryTimeoutId);
       clearInterval(intervalId);
     };
   }, [state.retryCount]);

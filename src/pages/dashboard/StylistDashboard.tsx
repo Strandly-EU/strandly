@@ -175,7 +175,7 @@ const StylistDashboard: React.FC = () => {
             business_name: mockStylistData.stylist.business_name || '',
             headline: mockStylistData.stylist.headline || '',
             bio: mockStylistData.stylist.bio || '',
-            phone_number: mockStylistData.profile.phone_number || '',
+            phone_number: mockStylistData.profile?.phone_number || '',
             social_instagram: mockStylistData.stylist.social_instagram || '',
             social_website: mockStylistData.stylist.social_website || '',
             business_hours: businessHours
@@ -209,7 +209,7 @@ const StylistDashboard: React.FC = () => {
             });
 
             // Update the profile data (phone_number)
-            if (editData.phone_number !== mockStylistData.profile.phone_number) {
+            if (mockStylistData.profile && editData.phone_number !== mockStylistData.profile.phone_number) {
               await fetch(`${import.meta.env.VITE_DIRECTUS_URL}/items/profiles/${mockStylistData.profile.id}`, {
                 method: 'PATCH',
                 headers: {
@@ -984,7 +984,7 @@ const StylistDashboard: React.FC = () => {
                     </div>
                   ) : (
                     <div className="p-4 bg-[#6B3F1D]/5 rounded-lg border border-[#6B3F1D]/20">
-                      {hasData(mockStylistData.profile.phone_number) ? (
+                      {mockStylistData.profile && hasData(mockStylistData.profile.phone_number) ? (
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
                             <span className="text-foreground font-medium">{mockStylistData.profile.phone_number}</span>

@@ -1,9 +1,10 @@
 import React, { createContext, useContext, ReactNode, useEffect, useState, useCallback, useRef } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { simpleDirectusApi } from '@/lib/simple-directus-api';
+import { robustDirectusApi } from '@/lib/robust-directus-api';
 import { canMakeUserProfileCall, canMakeStylistDataCall } from '@/lib/rate-limiter';
 import { useNavigationLock } from '@/hooks/useNavigationLock';
-import { retryUserProfileCall, retryStylistDataCall } from '@/lib/api-retry';
+import { retryStylistDataCall } from '@/lib/api-retry';
 
 interface StylistUser {
   id: string;
@@ -116,19 +117,14 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
         return;
       }
 
-      // Try to create or get user profile (this may fail with 403, but we'll handle it)
+      // Try to create or get user profile using robust API
       try {
-        const userProfile = await retryUserProfileCall(() => 
-          simpleDirectusApi.createUserProfile({
-            id: clerkUser.id,
-            email: clerkUser.primaryEmailAddress?.emailAddress || '',
-            first_name: clerkUser.firstName || '',
-            last_name: clerkUser.lastName || '',
-            user_type: 'stylist',
-            status: 'active',
-            phone_number: '', // Add missing phone_number property
-          })
-        );
+        const { user: userProfile, error: profileError } = await robustDirectusApi.createUserFromClerk(clerkUser);
+        
+        if (profileError) {
+          console.warn('⚠️ Profile creation failed:', profileError);
+          throw new Error(profileError);
+        }
 
         if (userProfile) {
           // Get stylist profile with rate limiting

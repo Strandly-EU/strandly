@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '@clerk/clerk-react';
-import { simpleDirectusApi } from '@/lib/simple-directus-api';
+// import { simpleDirectusApi } from '@/lib/simple-directus-api';
+import { robustDirectusApi } from '@/lib/robust-directus-api';
 import { useAuthStateLock } from '@/hooks/useAuthStateLock';
 
 interface OnboardingRedirectProps {
@@ -44,13 +45,11 @@ export const OnboardingRedirect: React.FC<OnboardingRedirectProps> = ({ children
 
       try {
         if (userType === 'stylist') {
-          // Check if stylist has completed onboarding
+          // Check if stylist has completed onboarding using robust API
           try {
-            const stylistProfiles = await simpleDirectusApi.readItems('stylist_profiles', {
-              filter: { clerk_user_id: { _eq: user.id } }
-            });
+            const { profile: stylistProfile, error: profileError } = await robustDirectusApi.getStylistProfile(user.id);
 
-            if (stylistProfiles.length === 0) {
+            if (profileError || !stylistProfile) {
               // No stylist profile found, but this could be due to API permissions
               // Check if we have stylist onboarding data in localStorage as fallback
               const stylistOnboardingData = localStorage.getItem('stylistOnboardingData');
@@ -65,8 +64,6 @@ export const OnboardingRedirect: React.FC<OnboardingRedirectProps> = ({ children
               setIsChecking(false);
               return;
             }
-
-            const stylistProfile = stylistProfiles[0];
             
             // Check if required fields are completed
             const requiredFields = ['business_name', 'headline', 'bio', 'specialities'];
@@ -87,21 +84,17 @@ export const OnboardingRedirect: React.FC<OnboardingRedirectProps> = ({ children
             return;
           }
         } else if (userType === 'client') {
-          // Check if client has completed onboarding
+          // Check if client has completed onboarding using robust API
           try {
-            const userProfiles = await simpleDirectusApi.readItems('user_profiles', {
-              filter: { clerk_user_id: { _eq: user.id } }
-            });
+            const { user: userProfile, error: profileError } = await robustDirectusApi.getUserByClerkId(user.id);
 
-            if (userProfiles.length === 0) {
+            if (profileError || !userProfile) {
               // No user profile found, but this could be due to API permissions
               console.warn('⚠️ No user profile found - this could be due to API permissions');
               console.warn('⚠️ Allowing access to discovery - user can complete onboarding later');
               setIsChecking(false);
               return;
             }
-
-            const userProfile = userProfiles[0];
             
             // Check if required fields are completed
             const requiredFields = ['first_name', 'last_name', 'phone_number'];

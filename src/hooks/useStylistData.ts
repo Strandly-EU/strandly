@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { StylistWithProfileData, simpleDirectusApi } from '@/lib/simple-directus-api';
-import { unifiedDirectusApi } from '@/lib/unified-directus-api';
+// import { unifiedDirectusApi } from '@/lib/unified-directus-api';
+import { robustDirectusApi } from '@/lib/robust-directus-api';
 import { useToastSimple } from '@/hooks/use-toast-simple';
 import { useUserTypeDetection } from '@/hooks/useUserTypeDetection';
 
@@ -76,9 +77,9 @@ export const useStylistData = () => {
         setStylistData(null);
       }, 10000); // 10 second timeout
       
-      // First, check if user profile exists using unified API
+      // First, check if user profile exists using robust API
       console.log('🔍 useStylistData: Checking user profile...');
-      const { user: profileUser, error: profileError } = await unifiedDirectusApi.getUserByClerkId(user.id);
+      const { user: profileUser, error: profileError } = await robustDirectusApi.getUserByClerkId(user.id);
       
       if (profileError) {
         console.error('❌ useStylistData: Profile fetch error:', profileError);
@@ -88,7 +89,7 @@ export const useStylistData = () => {
       // If no profile exists, create one
       if (!profileUser) {
         console.log('🔄 useStylistData: Creating new user profile');
-        const { user: newUser, error: createError } = await unifiedDirectusApi.createUserFromClerk(user);
+        const { user: newUser, error: createError } = await robustDirectusApi.createUserFromClerk(user);
         
         if (createError || !newUser) {
           console.error('❌ useStylistData: Profile creation error:', createError);
@@ -111,9 +112,9 @@ export const useStylistData = () => {
         console.log('✅ useStylistData: Found stylist profile:', currentStylist);
         setStylistData(currentStylist);
       } else {
-        // Create new stylist profile using unified API
+        // Create new stylist profile using robust API
         console.log('🔄 useStylistData: Creating new stylist profile');
-        const { profile: newStylistProfile, error: stylistError } = await unifiedDirectusApi.createStylistProfile(user.id, {
+        const { profile: newStylistProfile, error: stylistError } = await robustDirectusApi.createStylistProfile(user.id, {
           first_name: user.firstName,
           last_name: user.lastName,
           email: user.primaryEmailAddress?.emailAddress,
