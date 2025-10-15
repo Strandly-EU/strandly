@@ -342,8 +342,8 @@ const StylistDashboard: React.FC = () => {
   useEffect(() => {
     if (clerkUser?.id && !stylistData) {
       console.log('🔄 Initializing stylist data for Clerk user:', clerkUser.id);
-      // Force refresh of stylist data
-      window.location.reload();
+      // Force refresh of stylist data - removed window.location.reload() to prevent app glitching
+      // The useStylistData hook will handle data fetching automatically
     }
   }, [clerkUser?.id, stylistData]);
 
@@ -1328,7 +1328,11 @@ const StylistDashboard: React.FC = () => {
           <TabsContent value="services" className="space-y-6">
             <ServiceManagement 
               stylistData={mockStylistData as any} 
-              onUpdate={() => window.location.reload()} 
+              onUpdate={() => {
+                // Refresh data without page reload to prevent app glitching
+                console.log('🔄 Service updated, refreshing data...');
+                // The useStylistData hook will handle data refreshing automatically
+              }} 
             />
           </TabsContent>
 

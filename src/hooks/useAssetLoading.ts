@@ -53,10 +53,10 @@ export const useAssetLoading = () => {
           retryCount: prev.retryCount + 1 
         }));
 
-        // Retry after delay
-        retryTimeoutId = setTimeout(() => {
-          window.location.reload();
-        }, 2000 * (state.retryCount + 1));
+        // Retry after delay - disabled to prevent app glitching
+        // retryTimeoutId = setTimeout(() => {
+        //   window.location.reload();
+        // }, 2000 * (state.retryCount + 1));
       } else if (state.retryCount >= 3) {
         setState(prev => ({ ...prev, hasError: true }));
       }
@@ -78,7 +78,8 @@ export const useAssetLoading = () => {
 
   const retry = () => {
     setState(prev => ({ ...prev, retryCount: 0, hasError: false, isLoading: true }));
-    window.location.reload();
+    // Disabled window.location.reload() to prevent app glitching
+    // window.location.reload();
   };
 
   return {
