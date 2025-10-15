@@ -27,6 +27,7 @@ import { useToastSimple } from '@/hooks/use-toast-simple';
 import { useUser, useClerk } from '@clerk/clerk-react';
 import { useStylistAuth } from '@/contexts/StylistAuthContext';
 import { useAuthStateLock } from '@/hooks/useAuthStateLock';
+import { useUserTypeDetection } from '@/hooks/useUserTypeDetection';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 // import { ProfileManagement } from '@/components/dashboard/ProfileManagement';
 import ServiceManagement from '@/components/dashboard/ServiceManagement';
@@ -359,6 +360,46 @@ const StylistDashboard: React.FC = () => {
   }
 
   if (!stylistData && !isDevelopmentMode) {
+    // Check if user is detected as client but trying to access stylist dashboard
+    const detectedUserType = useUserTypeDetection().detectUserType();
+    
+    if (detectedUserType === 'client') {
+      return (
+        <div className="min-h-screen bg-background flex items-center justify-center">
+          <Card className="w-full max-w-md mx-4">
+            <CardHeader className="text-center">
+              <CardTitle className="text-2xl font-display text-foreground">
+                Switch to Stylist Mode
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-center space-y-4">
+              <p className="text-muted-foreground">
+                You're currently logged in as a client. To access the stylist dashboard, you need to switch to stylist mode.
+              </p>
+              <div className="space-y-3">
+                <Button 
+                  onClick={() => navigate('/onboarding/stylist/personal')}
+                  variant="hero"
+                  size="lg"
+                  className="w-full"
+                >
+                  Become a Stylist
+                </Button>
+                <Button 
+                  onClick={() => navigate('/client/dashboard')}
+                  variant="outline"
+                  size="lg"
+                  className="w-full"
+                >
+                  Go to Client Dashboard
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      );
+    }
+    
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Card className="w-full max-w-md mx-4">
