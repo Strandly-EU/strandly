@@ -56,11 +56,10 @@ export const HeaderSimple = () => {
   ];
 
   const clientNavigationItems = [
-    { name: 'Discovery', href: '/discovery' },
     { name: 'Favorites', href: '/favorites' },
   ];
 
-  const stylistNavigationItems = [
+  const stylistNavigationItems: Array<{ name: string; href: string }> = [
     // Dashboard is now a special button next to avatar
   ];
 
