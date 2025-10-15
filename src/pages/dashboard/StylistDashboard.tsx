@@ -574,7 +574,7 @@ const StylistDashboard: React.FC = () => {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-20 sm:pb-8">
         {/* Profile Completion Banner */}
         {!isDevelopmentMode && mockStylistData && (
           <ProfileCompletionBanner 
@@ -681,28 +681,90 @@ const StylistDashboard: React.FC = () => {
 
         {/* Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5 bg-[#6B3F1D] border border-[#6B3F1D]">
+          {/* Desktop Tabs */}
+          <TabsList className="hidden sm:grid w-full grid-cols-5 bg-[#6B3F1D] border border-[#6B3F1D]">
             <TabsTrigger value="business" className="flex items-center space-x-2 data-[state=active]:bg-[#6B3F1D] data-[state=active]:text-white text-white hover:text-white">
               <User className="w-4 h-4" />
-              <span className="hidden sm:inline">Business Info</span>
+              <span>Business Info</span>
             </TabsTrigger>
             <TabsTrigger value="services" className="flex items-center space-x-2 data-[state=active]:bg-[#6B3F1D] data-[state=active]:text-white text-white hover:text-white">
               <Settings className="w-4 h-4" />
-              <span className="hidden sm:inline">Services</span>
+              <span>Services</span>
             </TabsTrigger>
             <TabsTrigger value="bookings" className="flex items-center space-x-2 data-[state=active]:bg-[#6B3F1D] data-[state=active]:text-white text-white hover:text-white">
               <Calendar className="w-4 h-4" />
-              <span className="hidden sm:inline">Bookings</span>
+              <span>Bookings</span>
             </TabsTrigger>
             <TabsTrigger value="reviews" className="flex items-center space-x-2 data-[state=active]:bg-[#6B3F1D] data-[state=active]:text-white text-white hover:text-white">
               <Star className="w-4 h-4" />
-              <span className="hidden sm:inline">Reviews</span>
+              <span>Reviews</span>
             </TabsTrigger>
             <TabsTrigger value="account" className="flex items-center space-x-2 data-[state=active]:bg-[#6B3F1D] data-[state=active]:text-white text-white hover:text-white">
               <Settings className="w-4 h-4" />
-              <span className="hidden sm:inline">Settings</span>
+              <span>Settings</span>
             </TabsTrigger>
           </TabsList>
+
+          {/* Mobile Bottom Navigation */}
+          <div className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#6B3F1D] border-t border-[#6B3F1D]">
+            <div className="grid grid-cols-5 h-16">
+              <button
+                onClick={() => setActiveTab('business')}
+                className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${
+                  activeTab === 'business' 
+                    ? 'bg-[#6B3F1D] text-white' 
+                    : 'text-white/70 hover:text-white hover:bg-[#6B3F1D]/80'
+                } transition-colors`}
+              >
+                <User className="w-5 h-5" />
+                <span className="text-xs font-medium">Business</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('services')}
+                className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${
+                  activeTab === 'services' 
+                    ? 'bg-[#6B3F1D] text-white' 
+                    : 'text-white/70 hover:text-white hover:bg-[#6B3F1D]/80'
+                } transition-colors`}
+              >
+                <Settings className="w-5 h-5" />
+                <span className="text-xs font-medium">Services</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('bookings')}
+                className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${
+                  activeTab === 'bookings' 
+                    ? 'bg-[#6B3F1D] text-white' 
+                    : 'text-white/70 hover:text-white hover:bg-[#6B3F1D]/80'
+                } transition-colors`}
+              >
+                <Calendar className="w-5 h-5" />
+                <span className="text-xs font-medium">Bookings</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('reviews')}
+                className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${
+                  activeTab === 'reviews' 
+                    ? 'bg-[#6B3F1D] text-white' 
+                    : 'text-white/70 hover:text-white hover:bg-[#6B3F1D]/80'
+                } transition-colors`}
+              >
+                <Star className="w-5 h-5" />
+                <span className="text-xs font-medium">Reviews</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('account')}
+                className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${
+                  activeTab === 'account' 
+                    ? 'bg-[#6B3F1D] text-white' 
+                    : 'text-white/70 hover:text-white hover:bg-[#6B3F1D]/80'
+                } transition-colors`}
+              >
+                <Settings className="w-5 h-5" />
+                <span className="text-xs font-medium">Settings</span>
+              </button>
+            </div>
+          </div>
 
           <TabsContent value="business" className="space-y-6">
             {/* Business Overview */}
