@@ -137,7 +137,7 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
                   }
                 }}
               />
-              <div className="w-full h-full bg-gradient-to-br from-warm-white to-warm-beige flex items-center justify-center hidden">
+              <div className="w-full h-full bg-gradient-to-br from-warm-white to-warm-beige items-center justify-center hidden">
                 <div className="text-center text-muted-foreground">
                   <div className="w-16 h-16 bg-cocoa-brown/10 rounded-full flex items-center justify-center mx-auto mb-2">
                     <span className="text-2xl font-display text-cocoa-brown">S</span>
@@ -230,7 +230,7 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
                 {displayName}
               </h3>
               {stylist.headline && (
-                <p className="text-sm text-muted-foreground font-body truncate mt-1">
+                <p className="text-sm text-muted-foreground font-body italic truncate mt-1">
                   {stylist.headline}
                 </p>
               )}
@@ -240,7 +240,8 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
                 </p>
               )}
             </div>
-            {stylist.rating && (
+            {/* Commented out ratings section */}
+            {/* {stylist.rating && (
               <div className="flex items-center gap-1 ml-2 flex-shrink-0">
                 <Star className="w-4 h-4 fill-cocoa-brown text-cocoa-brown" />
                 <span className="text-sm font-medium text-cocoa-brown font-body">
@@ -252,7 +253,7 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
                   </span>
                 )}
               </div>
-            )}
+            )} */}
           </div>
 
           {/* Key Stats */}
@@ -287,18 +288,25 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
             </div>
           )}
 
-          {/* Services/Specialties */}
+          {/* Services/Specialties as Tags */}
           {(stylist.services && stylist.services.length > 0) || (stylist.specialties && stylist.specialties.length > 0) ? (
             <div className="space-y-2">
-              <div className="flex flex-wrap gap-1">
-                {(stylist.specialties || stylist.services || []).slice(0, 3).map((item, index) => (
-                  <Badge key={index} variant="outline" className="font-body text-xs bg-strandly-brown/10 text-strandly-brown border-strandly-brown/30">
+              <div className="flex flex-wrap gap-2">
+                {(stylist.specialties || stylist.services || []).slice(0, 4).map((item, index) => (
+                  <Badge 
+                    key={index} 
+                    variant="outline" 
+                    className="font-body text-xs bg-strandly-brown/15 text-strandly-brown border-strandly-brown/40 hover:bg-strandly-brown/20 transition-colors duration-200 px-2 py-1"
+                  >
                     {typeof item === 'string' ? item : item.name}
                   </Badge>
                 ))}
-                {(stylist.specialties || stylist.services || []).length > 3 && (
-                  <Badge variant="outline" className="font-body text-xs bg-strandly-brown/10 text-strandly-brown border-strandly-brown/30">
-                    +{(stylist.specialties || stylist.services || []).length - 3} more
+                {(stylist.specialties || stylist.services || []).length > 4 && (
+                  <Badge 
+                    variant="outline" 
+                    className="font-body text-xs bg-warm-beige/50 text-cocoa-brown border-cocoa-brown/30 hover:bg-warm-beige/70 transition-colors duration-200 px-2 py-1"
+                  >
+                    +{(stylist.specialties || stylist.services || []).length - 4} more
                   </Badge>
                 )}
               </div>

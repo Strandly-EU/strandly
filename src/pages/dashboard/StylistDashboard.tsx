@@ -36,6 +36,7 @@ import ReviewsManagement from '@/components/dashboard/ReviewsManagement';
 import AccountSettings from '@/components/dashboard/AccountSettings';
 import { ProfilePhotoUpload } from '@/components/dashboard/ProfilePhotoUpload';
 import { ProfileCompletionBanner } from '@/components/dashboard/ProfileCompletionBanner';
+import { PortfolioImageUpload } from '@/components/dashboard/PortfolioImageUpload';
 
 
 const StylistDashboard: React.FC = () => {
@@ -69,7 +70,14 @@ const StylistDashboard: React.FC = () => {
   const [isUpdatingPhoto, setIsUpdatingPhoto] = useState(false);
   const [isUpdatingOnline, setIsUpdatingOnline] = useState(false);
   const [isOpeningProfile, setIsOpeningProfile] = useState(false);
+  const [portfolioImages, setPortfolioImages] = useState<any[]>([]);
 
+  // Initialize portfolio images from stylist data
+  useEffect(() => {
+    if (stylistData?.stylist?.portfolio) {
+      setPortfolioImages(stylistData.stylist.portfolio);
+    }
+  }, [stylistData]);
 
   const handleExplore = () => {
     navigate('/search');
@@ -145,6 +153,18 @@ const StylistDashboard: React.FC = () => {
       showError('Failed to update online status. Please try again.');
     } finally {
       setIsUpdatingOnline(false);
+    }
+  };
+
+  const handlePortfolioImagesUpdate = (images: any[]) => {
+    setPortfolioImages(images);
+    // Also update the stylist data if available
+    if (updateStylistData) {
+      updateStylistData({
+        stylist: {
+          portfolio: images
+        }
+      });
     }
   };
 
@@ -1364,44 +1384,11 @@ const StylistDashboard: React.FC = () => {
             </Card>
 
             {/* Portfolio Images */}
-            <Card className="bg-background border-strandly-brown/30 shadow-warm">
-              <CardHeader>
-                <CardTitle className="text-xl font-display text-foreground">Portfolio Images</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {hasData(mockStylistData.stylist.portfolio) ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {((mockStylistData.stylist.portfolio || []) as any[]).map((image: any, index: number) => (
-                      <div key={index} className="relative group">
-                        <img
-                          src={`${import.meta.env.VITE_DIRECTUS_URL}/assets/${image.directus_files_id || image.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`}
-                          alt={`Portfolio image ${index + 1}`}
-                          className="w-full h-48 object-cover rounded-lg border border-strandly-brown/20 hover:shadow-lg transition-shadow"
-                          onError={(e) => {
-                            console.error('Failed to load image:', image);
-                            e.currentTarget.style.display = 'none';
-                          }}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-8">
-                    <div className="w-16 h-16 bg-strandly-brown/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Eye className="w-8 h-8 text-strandly-brown" />
-                    </div>
-                    <h3 className="text-lg font-medium text-foreground mb-2">No Portfolio Images Yet</h3>
-                    <p className="text-muted-foreground mb-4 opacity-75">
-                      Showcase your best work to attract more clients
-                    </p>
-                    <Button variant="outline" className="flex items-center gap-2">
-                      <Eye className="w-4 h-4" />
-                      Upload Portfolio Images
-                    </Button>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+            <PortfolioImageUpload
+              currentImages={portfolioImages}
+              onImagesUpdate={handlePortfolioImagesUpdate}
+              isUpdating={isUpdatingPhoto}
+            />
 
             {/* Cover Image */}
             <Card className="bg-background border-strandly-brown/30 shadow-warm">

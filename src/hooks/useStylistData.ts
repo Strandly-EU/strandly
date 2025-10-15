@@ -163,24 +163,24 @@ export const useStylistData = () => {
   }, [user]);
 
   const updateStylistData = async (updates: Partial<any>) => {
-    if (!stylistData?.stylist.id) {
-      console.error('No stylist ID available for update');
+    if (!user?.id) {
+      console.error('No user ID available for update');
       return;
     }
 
     try {
       console.log('🔄 Updating stylist data:', updates);
       
-      // Use simpleDirectusApi to update the stylist profile
-      const success = await simpleDirectusApi.updateStylistProfile(stylistData.stylist.id, updates);
+      // Use robustDirectusApi to update the stylist profile
+      const result = await robustDirectusApi.updateStylistProfile(user.id, updates);
       
-      if (success) {
-        console.log('✅ Stylist data updated successfully');
-        // Refetch the data to get the latest from the server
-        await fetchStylistData();
-      } else {
-        throw new Error('Failed to update stylist data');
+      if (result.error) {
+        throw new Error(result.error);
       }
+      
+      console.log('✅ Stylist data updated successfully');
+      // Refetch the data to get the latest from the server
+      await fetchStylistData();
     } catch (error) {
       console.error('❌ Error updating stylist data:', error);
       showError("Failed to update stylist data");

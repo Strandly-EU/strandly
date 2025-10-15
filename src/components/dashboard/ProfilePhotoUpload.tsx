@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useToastSimple } from '@/hooks/use-toast-simple';
 import { useUser } from '@clerk/clerk-react';
+import { robustDirectusApi } from '@/lib/robust-directus-api';
 
 interface ProfilePhotoUploadProps {
   currentImage?: string;
@@ -38,20 +39,34 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
   const { showSuccess, showError } = useToastSimple();
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    console.log('🔄 File selected:', event.target.files);
     const file = event.target.files?.[0];
-    if (!file) return;
+    if (!file) {
+      console.log('❌ No file selected');
+      return;
+    }
+
+    console.log('📁 File details:', {
+      name: file.name,
+      type: file.type,
+      size: file.size
+    });
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
+      console.log('❌ Invalid file type:', file.type);
       showError('Please select a valid image file');
       return;
     }
 
     // Validate file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
+      console.log('❌ File too large:', file.size);
       showError('Image size must be less than 5MB');
       return;
     }
+
+    console.log('✅ File validation passed, starting upload...');
 
     // Create preview
     const reader = new FileReader();
@@ -72,49 +87,22 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
         fileName: file.name,
         fileSize: file.size,
         fileType: file.type,
-        directusUrl: import.meta.env.VITE_DIRECTUS_URL,
-        hasToken: !!import.meta.env.VITE_DIRECTUS_TOKEN,
       });
 
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const uploadUrl = `${import.meta.env.VITE_DIRECTUS_URL}/files`;
-      console.log('📤 Uploading to:', uploadUrl);
-
-      const response = await fetch(uploadUrl, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${import.meta.env.VITE_DIRECTUS_TOKEN}`,
-        },
-        body: formData,
-      });
-
-      console.log('📥 Upload response:', {
-        status: response.status,
-        statusText: response.statusText,
-        ok: response.ok,
-        headers: Object.fromEntries(response.headers.entries()),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        console.log('✅ Image uploaded successfully:', data);
-        
-        // Update the stylist profile with the new cover image
-        await updateStylistCoverImage(data.data.id);
-        
-        onImageUpdate(data.data.id);
-        showSuccess('Profile photo updated successfully!');
-      } else {
-        const errorText = await response.text();
-        console.error('❌ Upload failed:', {
-          status: response.status,
-          statusText: response.statusText,
-          errorText,
-        });
-        throw new Error(`Upload failed: ${response.status} ${response.statusText} - ${errorText}`);
+      // Use robust API for image upload
+      const result = await robustDirectusApi.uploadImage(file, 'profile');
+      
+      if (result.error) {
+        throw new Error(result.error);
       }
+
+      console.log('✅ Image uploaded successfully:', result.image);
+      
+      // Update the stylist profile with the new cover image
+      await updateStylistCoverImage(result.image.id);
+      
+      onImageUpdate(result.image.id);
+      showSuccess('Profile photo updated successfully!');
     } catch (error) {
       console.error('❌ Failed to upload image:', error);
       showError(`Failed to upload profile photo: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -129,74 +117,34 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
       console.log('🔄 Updating stylist cover image...', {
         imageId,
         userId: user?.id,
-        directusUrl: import.meta.env.VITE_DIRECTUS_URL,
       });
 
       if (!user) {
         throw new Error('User not found');
       }
 
-      // Find the stylist profile
-      const stylistUrl = `${import.meta.env.VITE_DIRECTUS_URL}/items/stylist_profiles?filter[clerk_user_id][_eq]=${user.id}`;
-      console.log('🔍 Looking up stylist profile:', stylistUrl);
+      // Use robust API to update stylist cover image
+      const result = await robustDirectusApi.updateStylistCoverImage(user.id, imageId);
 
-      const stylistResponse = await fetch(stylistUrl, {
-        headers: {
-          'Authorization': `Bearer ${import.meta.env.VITE_DIRECTUS_TOKEN}`,
-          'Content-Type': 'application/json',
-        },
-      });
-
-      console.log('📥 Stylist lookup response:', {
-        status: stylistResponse.status,
-        statusText: stylistResponse.statusText,
-        ok: stylistResponse.ok,
-      });
-
-      if (!stylistResponse.ok) {
-        const errorText = await stylistResponse.text();
-        console.error('❌ Failed to find stylist profile:', errorText);
-        throw new Error(`Failed to find stylist profile: ${stylistResponse.status} ${stylistResponse.statusText} - ${errorText}`);
+      if (result.error) {
+        throw new Error(result.error);
       }
 
-      const stylistData = await stylistResponse.json();
-      console.log('📦 Stylist data received:', stylistData);
+      console.log('✅ Stylist cover image updated successfully');
 
-      if (!stylistData.data || stylistData.data.length === 0) {
-        throw new Error('Stylist profile not found');
+      // Also update the user profile with the same image for consistency
+      try {
+        const userProfileResult = await robustDirectusApi.getUserByClerkId(user.id);
+        if (userProfileResult.user) {
+          await robustDirectusApi.updateUserProfile(userProfileResult.user.id, {
+            profile_picture: imageId
+          });
+          console.log('✅ User profile also updated with cover image');
+        }
+      } catch (userProfileError) {
+        console.warn('⚠️ Failed to update user profile, but stylist profile was updated:', userProfileError);
       }
 
-      const stylistId = stylistData.data[0].id;
-      console.log('✅ Found stylist ID:', stylistId);
-
-      // Update the stylist profile
-      const updateUrl = `${import.meta.env.VITE_DIRECTUS_URL}/items/stylist_profiles/${stylistId}`;
-      console.log('🔄 Updating stylist profile:', updateUrl);
-
-      const response = await fetch(updateUrl, {
-        method: 'PATCH',
-        headers: {
-          'Authorization': `Bearer ${import.meta.env.VITE_DIRECTUS_TOKEN}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          cover_image: imageId
-        }),
-      });
-
-      console.log('📥 Update response:', {
-        status: response.status,
-        statusText: response.statusText,
-        ok: response.ok,
-      });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error('❌ Failed to update profile:', errorText);
-        throw new Error(`Failed to update profile: ${response.status} ${response.statusText} - ${errorText}`);
-      }
-
-      console.log('✅ Stylist profile updated successfully');
     } catch (error) {
       console.error('❌ Failed to update stylist profile:', error);
       throw error;
@@ -287,7 +235,11 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
               {/* Upload Actions - Smaller Button */}
               <div className="flex flex-wrap gap-2">
                 <Button
-                  onClick={() => fileInputRef.current?.click()}
+                  onClick={() => {
+                    console.log('🔄 Change Photo button clicked');
+                    console.log('📁 File input ref:', fileInputRef.current);
+                    fileInputRef.current?.click();
+                  }}
                   disabled={isUploading || isUpdating}
                   size="sm"
                   className="bg-strandly-brown hover:bg-strandly-brown/90 text-white flex items-center gap-2 text-xs px-3 py-1.5"
