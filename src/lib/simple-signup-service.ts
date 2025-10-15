@@ -118,7 +118,7 @@ export class SimpleSignupService {
       const unifiedUser = await this.findOrCreateUser(clerkUser, clientData, 'client');
 
       const clientProfile = await simpleDirectusApi.createClientProfile({
-        clerk_user_id: unifiedUser.id,
+        user_id: unifiedUser.id,
         preferences: {
           hair_type: clientData.hair_type,
           hair_concerns: clientData.hair_concerns,

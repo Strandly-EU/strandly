@@ -240,7 +240,7 @@ export const simpleDirectusApi = {
   },
 
   async createClientProfile(clientData: {
-    clerk_user_id: string;
+    user_id: number;
     preferences: any;
   }): Promise<any> {
     try {
