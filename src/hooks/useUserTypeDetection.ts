@@ -25,21 +25,21 @@ export const useUserTypeDetection = () => {
 
     // 1.5. Check Directus profile as source of truth
     try {
-      const userProfile = await robustDirectusApi.getUserByClerkId(user.id);
-      if (userProfile && userProfile.user_type) {
-        console.log('✅ User type detected from Directus profile:', userProfile.user_type);
+      const userProfileResult = await robustDirectusApi.getUserByClerkId(user.id);
+      if (userProfileResult.user && userProfileResult.user.user_type) {
+        console.log('✅ User type detected from Directus profile:', userProfileResult.user.user_type);
         // Update Clerk metadata to match Directus
-        if (userProfile.user_type !== metadataUserType) {
+        if (userProfileResult.user.user_type !== metadataUserType) {
           console.log('🔄 Updating Clerk metadata to match Directus profile');
           await user.update({
             unsafeMetadata: {
               ...user.unsafeMetadata,
-              userType: userProfile.user_type,
-              user_type: userProfile.user_type
+              userType: userProfileResult.user.user_type,
+              user_type: userProfileResult.user.user_type
             }
           });
         }
-        return userProfile.user_type;
+        return userProfileResult.user.user_type;
       }
     } catch (error) {
       console.warn('⚠️ Could not fetch user profile from Directus:', error);
