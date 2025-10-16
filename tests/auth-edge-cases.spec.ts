@@ -23,7 +23,49 @@ const TEST_USERS = {
 // Helper functions
 async function waitForAuthState(page: Page) {
   await page.waitForLoadState('networkidle');
-  await page.waitForTimeout(2000); // Additional wait for auth state
+  await page.waitForTimeout(3000); // Additional wait for auth state
+}
+
+async function waitForClerkForm(page: Page) {
+  // Wait for Clerk form to be fully loaded
+  await page.waitForSelector('input[type="email"]', { timeout: 15000 });
+  await page.waitForSelector('input[type="password"]', { timeout: 15000 });
+  await page.waitForTimeout(1000); // Additional wait for form to stabilize
+}
+
+async function fillClerkForm(page: Page, userData: { email: string; password: string; firstName?: string; lastName?: string }) {
+  // Wait for form to be ready
+  await waitForClerkForm(page);
+  
+  // Fill email field
+  await page.fill('input[type="email"]', userData.email);
+  await page.waitForTimeout(500);
+  
+  // Fill password field
+  await page.fill('input[type="password"]', userData.password);
+  await page.waitForTimeout(500);
+  
+  // Fill optional fields if provided
+  if (userData.firstName) {
+    const firstNameField = page.locator('input[name="firstName"]');
+    if (await firstNameField.isVisible()) {
+      await firstNameField.fill(userData.firstName);
+      await page.waitForTimeout(500);
+    }
+  }
+  
+  if (userData.lastName) {
+    const lastNameField = page.locator('input[name="lastName"]');
+    if (await lastNameField.isVisible()) {
+      await lastNameField.fill(userData.lastName);
+      await page.waitForTimeout(500);
+    }
+  }
+  
+  // Wait for submit button and click
+  const submitButton = page.locator('button[type="submit"]');
+  await submitButton.waitFor({ state: 'visible', timeout: 10000 });
+  await submitButton.click();
 }
 
 async function clearAuthData(page: Page) {
@@ -58,6 +100,9 @@ async function takeScreenshot(page: Page, name: string) {
 test.describe('Authentication Edge Cases', () => {
   
   test.beforeEach(async ({ page }) => {
+    // Set longer timeout for tests
+    test.setTimeout(60000);
+    
     // Navigate to page first
     await page.goto(BASE_URL);
     await waitForAuthState(page);
@@ -81,18 +126,17 @@ test.describe('Authentication Edge Cases', () => {
       await page.click('text=Join Strandly');
       await page.waitForLoadState('networkidle');
       
-      // Look for client signup option
-      const clientSignupButton = page.locator('text=Client').first();
-      if (await clientSignupButton.isVisible()) {
-        await clientSignupButton.click();
-      }
+      // Navigate to client signup
+      await page.click('text=Sign up as a Client');
+      await page.waitForLoadState('networkidle');
       
-      await page.fill('input[name="emailAddress"]', TEST_USERS.client.email);
-      await page.fill('input[name="password"]', TEST_USERS.client.password);
-      await page.fill('input[name="firstName"]', TEST_USERS.client.firstName);
-      await page.fill('input[name="lastName"]', TEST_USERS.client.lastName);
-      
-      await page.click('button[type="submit"]');
+      // Fill and submit form
+      await fillClerkForm(page, {
+        email: TEST_USERS.client.email,
+        password: TEST_USERS.client.password,
+        firstName: TEST_USERS.client.firstName,
+        lastName: TEST_USERS.client.lastName
+      });
       await waitForAuthState(page);
       
       // Step 2: Try to access stylist dashboard directly
@@ -124,18 +168,17 @@ test.describe('Authentication Edge Cases', () => {
       await page.click('text=Join Strandly');
       await page.waitForLoadState('networkidle');
       
-      // Look for stylist signup option
-      const stylistSignupButton = page.locator('text=Stylist').first();
-      if (await stylistSignupButton.isVisible()) {
-        await stylistSignupButton.click();
-      }
+      // Navigate to stylist signup
+      await page.click('text=Sign up as a Stylist');
+      await page.waitForLoadState('networkidle');
       
-      await page.fill('input[name="emailAddress"]', TEST_USERS.stylist.email);
-      await page.fill('input[name="password"]', TEST_USERS.stylist.password);
-      await page.fill('input[name="firstName"]', TEST_USERS.stylist.firstName);
-      await page.fill('input[name="lastName"]', TEST_USERS.stylist.lastName);
-      
-      await page.click('button[type="submit"]');
+      // Fill and submit form
+      await fillClerkForm(page, {
+        email: TEST_USERS.stylist.email,
+        password: TEST_USERS.stylist.password,
+        firstName: TEST_USERS.stylist.firstName,
+        lastName: TEST_USERS.stylist.lastName
+      });
       await waitForAuthState(page);
       
       // Step 2: Try to access client dashboard
@@ -162,9 +205,11 @@ test.describe('Authentication Edge Cases', () => {
       
       // Step 1: Login as client
       await page.click('text=Login');
-      await page.fill('input[name="identifier"]', TEST_USERS.client.email);
-      await page.fill('input[name="password"]', TEST_USERS.client.password);
-      await page.click('button[type="submit"]');
+      // Fill and submit form
+      await fillClerkForm(page, {
+        email: TEST_USERS.client.email,
+        password: TEST_USERS.client.password
+      });
       await waitForAuthState(page);
       
       // Step 2: Update user metadata to stylist (simulate switching)
@@ -219,12 +264,13 @@ test.describe('Authentication Edge Cases', () => {
         await clientSignupButton.click();
       }
       
-      await page.fill('input[name="emailAddress"]', TEST_USERS.client.email);
-      await page.fill('input[name="password"]', TEST_USERS.client.password);
-      await page.fill('input[name="firstName"]', TEST_USERS.client.firstName);
-      await page.fill('input[name="lastName"]', TEST_USERS.client.lastName);
-      
-      await page.click('button[type="submit"]');
+      // Fill and submit form
+      await fillClerkForm(page, {
+        email: TEST_USERS.client.email,
+        password: TEST_USERS.client.password,
+        firstName: TEST_USERS.client.firstName,
+        lastName: TEST_USERS.client.lastName
+      });
       await waitForAuthState(page);
       
       // Step 3: Verify fallback behavior
@@ -254,9 +300,11 @@ test.describe('Authentication Edge Cases', () => {
       
       // Step 2: Attempt login
       await page.click('text=Login');
-      await page.fill('input[name="identifier"]', TEST_USERS.client.email);
-      await page.fill('input[name="password"]', TEST_USERS.client.password);
-      await page.click('button[type="submit"]');
+      // Fill and submit form
+      await fillClerkForm(page, {
+        email: TEST_USERS.client.email,
+        password: TEST_USERS.client.password
+      });
       
       // Step 3: Wait for timeout behavior
       await page.waitForTimeout(10000); // Wait 10 seconds to see loading state
@@ -283,9 +331,11 @@ test.describe('Authentication Edge Cases', () => {
       
       // Step 1: Login normally
       await page.click('text=Login');
-      await page.fill('input[name="identifier"]', TEST_USERS.client.email);
-      await page.fill('input[name="password"]', TEST_USERS.client.password);
-      await page.click('button[type="submit"]');
+      // Fill and submit form
+      await fillClerkForm(page, {
+        email: TEST_USERS.client.email,
+        password: TEST_USERS.client.password
+      });
       await waitForAuthState(page);
       
       // Step 2: Simulate session expiry
@@ -330,12 +380,13 @@ test.describe('Authentication Edge Cases', () => {
         await clientSignupButton.click();
       }
       
-      await page.fill('input[name="emailAddress"]', TEST_USERS.client.email);
-      await page.fill('input[name="password"]', TEST_USERS.client.password);
-      await page.fill('input[name="firstName"]', TEST_USERS.client.firstName);
-      await page.fill('input[name="lastName"]', TEST_USERS.client.lastName);
-      
-      await page.click('button[type="submit"]');
+      // Fill and submit form
+      await fillClerkForm(page, {
+        email: TEST_USERS.client.email,
+        password: TEST_USERS.client.password,
+        firstName: TEST_USERS.client.firstName,
+        lastName: TEST_USERS.client.lastName
+      });
       await waitForAuthState(page);
       
       // Step 2: Simulate interruption (close browser, etc.)
@@ -446,9 +497,11 @@ test.describe('Authentication Edge Cases', () => {
       
       // Step 1: Login as client
       await page.click('text=Login');
-      await page.fill('input[name="identifier"]', TEST_USERS.client.email);
-      await page.fill('input[name="password"]', TEST_USERS.client.password);
-      await page.click('button[type="submit"]');
+      // Fill and submit form
+      await fillClerkForm(page, {
+        email: TEST_USERS.client.email,
+        password: TEST_USERS.client.password
+      });
       await waitForAuthState(page);
       
       // Step 2: Direct access to stylist dashboard

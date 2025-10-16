@@ -553,6 +553,18 @@ export const robustDirectusApi = {
     try {
       console.log('🔗 Linking service to stylist...', { stylistId, serviceId });
       
+      // First check if the link already exists
+      try {
+        const existingLinks = await robustDirectusRequest(`/items/stylist_profiles_services?filter[stylist_profiles_id][_eq]=${stylistId}&filter[services_id][_eq]=${serviceId}`);
+        
+        if (existingLinks.data && existingLinks.data.length > 0) {
+          console.log('✅ Service already linked to stylist');
+          return { junction: existingLinks.data[0], error: null };
+        }
+      } catch (checkError) {
+        console.warn('⚠️ Could not check existing links:', checkError);
+      }
+      
       // First try Directus API
       try {
         const response = await robustDirectusRequest('/items/stylist_profiles_services', {
@@ -661,19 +673,161 @@ export const robustDirectusApi = {
     try {
       console.log('🖼️ Updating stylist portfolio...', { clerkUserId, imageIds });
       
-      const result = await this.updateStylistProfile(clerkUserId, {
-        portfolio: imageIds
-      });
-      
-      if (result.error) {
-        throw new Error(result.error);
+      // First try Directus API
+      try {
+        // Find the stylist profile first
+        const stylistResponse = await robustDirectusRequest(`/items/stylist_profiles?filter[clerk_user_id][_eq]=${clerkUserId}`);
+        
+        if (!stylistResponse.data || stylistResponse.data.length === 0) {
+          throw new Error('Stylist profile not found');
+        }
+        
+        const stylistId = stylistResponse.data[0].id;
+        
+        // Get current portfolio to determine what to delete
+        const currentPortfolioResponse = await robustDirectusRequest(`/items/stylist_profiles/${stylistId}?fields=portfolio.*`);
+        const currentPortfolio = currentPortfolioResponse.data.portfolio || [];
+        const currentFileIds = currentPortfolio.map((img: any) => img.directus_files_id?.id || img.directus_files_id);
+        
+        // Determine what to create and what to delete
+        const toCreate = imageIds.filter(id => !currentFileIds.includes(id));
+        const toDelete = currentFileIds.filter((id: string) => !imageIds.includes(id));
+        
+        console.log('🔍 Portfolio update analysis:', {
+          currentFileIds,
+          newImageIds: imageIds,
+          toCreate,
+          toDelete
+        });
+        
+        // Create new relationships
+        for (const fileId of toCreate) {
+          const portfolioData = {
+            portfolio: {
+              create: [
+                {
+                  directus_files_id: fileId
+                }
+              ],
+              update: [],
+              delete: []
+            }
+          };
+          
+          await robustDirectusRequest(`/items/stylist_profiles/${stylistId}`, {
+            method: 'PATCH',
+            body: JSON.stringify(portfolioData)
+          });
+        }
+        
+        // Delete removed relationships
+        for (const fileId of toDelete) {
+          // Find the junction record ID for this file
+          const junctionRecord = currentPortfolio.find((img: any) => 
+            (img.directus_files_id?.id || img.directus_files_id) === fileId
+          );
+          
+          if (junctionRecord) {
+            const portfolioData = {
+              portfolio: {
+                create: [],
+                update: [],
+                delete: [junctionRecord.id]
+              }
+            };
+            
+            await robustDirectusRequest(`/items/stylist_profiles/${stylistId}`, {
+              method: 'PATCH',
+              body: JSON.stringify(portfolioData)
+            });
+          }
+        }
+        
+        console.log('✅ Stylist portfolio updated successfully in Directus');
+        return { success: true, error: null };
+      } catch (error) {
+        if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
+          console.warn('⚠️ Directus API failed, updating fallback stylist profile');
+          
+          // Update fallback stylist profile
+          const fallbackData = getFallbackData();
+          if (fallbackData.stylistProfiles[clerkUserId]) {
+            fallbackData.stylistProfiles[clerkUserId] = {
+              ...fallbackData.stylistProfiles[clerkUserId],
+              portfolio: imageIds,
+              updated_at: new Date().toISOString()
+            };
+            saveFallbackData(fallbackData);
+
+            console.log('✅ Stylist portfolio updated successfully in fallback storage');
+            return { success: true, error: null };
+          } else {
+            throw new Error('Stylist profile not found in fallback storage');
+          }
+        }
+        throw error;
       }
-      
-      console.log('✅ Stylist portfolio updated successfully');
-      return { success: true, error: null };
     } catch (error) {
       console.error('❌ Failed to update stylist portfolio:', error);
       return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
+    }
+  },
+
+  // Get portfolio images for a stylist
+  async getStylistPortfolio(clerkUserId: string) {
+    try {
+      console.log('🖼️ Fetching stylist portfolio...', { clerkUserId });
+      
+      // First try Directus API
+      try {
+        // Find the stylist profile first
+        console.log('🔍 Looking for stylist profile with clerk_user_id:', clerkUserId);
+        const stylistResponse = await robustDirectusRequest(`/items/stylist_profiles?filter[clerk_user_id][_eq]=${clerkUserId}`);
+        
+        console.log('🔍 Stylist response:', stylistResponse);
+        
+        if (!stylistResponse.data || stylistResponse.data.length === 0) {
+          console.log('❌ No stylist profile found for clerk_user_id:', clerkUserId);
+          throw new Error('Stylist profile not found');
+        }
+        
+        const stylistId = stylistResponse.data[0].id;
+        console.log('✅ Found stylist profile with ID:', stylistId);
+        
+        // Fetch portfolio images
+        console.log('🔍 Fetching portfolio images for stylist ID:', stylistId);
+        const portfolioResponse = await robustDirectusRequest(`/items/stylist_profiles/${stylistId}?fields=portfolio.*,portfolio.directus_files_id.*`);
+        
+        console.log('🔍 Portfolio response:', portfolioResponse);
+        
+        const portfolioImages = portfolioResponse.data.portfolio?.map((img: any) => ({
+          id: img.id,
+          directus_files_id: img.directus_files_id?.id || img.directus_files_id,
+          url: img.directus_files_id?.id 
+            ? `${DIRECTUS_URL}/assets/${img.directus_files_id.id}?access_token=${DIRECTUS_TOKEN}`
+            : `${DIRECTUS_URL}/assets/${img.directus_files_id}?access_token=${DIRECTUS_TOKEN}`
+        })) || [];
+        
+        console.log('✅ Portfolio images fetched successfully from Directus:', portfolioImages.length);
+        console.log('✅ Portfolio images data:', portfolioImages);
+        return { images: portfolioImages, error: null };
+      } catch (error) {
+        console.log('❌ Directus API error:', error);
+        if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
+          console.warn('⚠️ Directus API failed, using fallback portfolio data');
+          
+          // Get fallback portfolio data
+          const fallbackData = getFallbackData();
+          const fallbackImages = fallbackData.stylistProfiles[clerkUserId]?.portfolio || [];
+          
+          console.log('✅ Portfolio images fetched from fallback storage:', fallbackImages.length);
+          return { images: fallbackImages, error: null };
+        }
+        throw error;
+      }
+    } catch (error) {
+      console.error('❌ Failed to fetch portfolio images:', error);
+      return { images: [], error: error instanceof Error ? error.message : 'Unknown error' };
     }
   },
 

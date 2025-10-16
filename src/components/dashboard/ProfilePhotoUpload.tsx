@@ -101,7 +101,9 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
       // Update the stylist profile with the new cover image
       await updateStylistCoverImage(result.image.id);
       
-      onImageUpdate(result.image.id);
+      // Construct the full image URL for the parent component
+      const imageUrl = `${import.meta.env.VITE_DIRECTUS_URL}/assets/${result.image.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`;
+      onImageUpdate(imageUrl);
       showSuccess('Profile photo updated successfully!');
     } catch (error) {
       console.error('❌ Failed to upload image:', error);
@@ -157,6 +159,8 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
 
   const handleRemoveImage = async () => {
     try {
+      console.log('🗑️ Removing profile photo...');
+      
       // Update the stylist profile to remove cover image
       await updateStylistCoverImage(null);
       onImageUpdate(null);
@@ -186,10 +190,11 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
               <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-strandly-brown/10 border-4 border-strandly-brown/20 flex items-center justify-center overflow-hidden">
                 {displayImage ? (
                   <img
-                    src={previewUrl || `${import.meta.env.VITE_DIRECTUS_URL}/assets/${displayImage}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`}
+                    src={previewUrl || displayImage}
                     alt="Profile"
                     className="w-full h-full object-cover rounded-full"
                     onError={(e) => {
+                      console.error('❌ Failed to load profile image:', displayImage);
                       e.currentTarget.style.display = 'none';
                     }}
                   />

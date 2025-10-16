@@ -37,6 +37,7 @@ import AccountSettings from '@/components/dashboard/AccountSettings';
 import { ProfilePhotoUpload } from '@/components/dashboard/ProfilePhotoUpload';
 import { ProfileCompletionBanner } from '@/components/dashboard/ProfileCompletionBanner';
 import { PortfolioImageUpload } from '@/components/dashboard/PortfolioImageUpload';
+import { ImageUpload } from '@/components/dashboard/ImageUpload';
 
 
 const StylistDashboard: React.FC = () => {
@@ -44,7 +45,7 @@ const StylistDashboard: React.FC = () => {
   const { user: clerkUser } = useUser();
   const { signOut, openUserProfile, loaded: clerkLoaded } = useClerk();
   const { user: stylistUser, isLoading: isStylistAuthLoading } = useStylistAuth();
-  const { stylistData, loading, updateStylistData } = useStylistData();
+  const { stylistData, loading, updateStylistData, refetch } = useStylistData();
   const { showSuccess, showError } = useToastSimple();
   const { canPerformAction, recordAction, isAuthStateLocked } = useAuthStateLock();
   const { userType, isLoading: isUserTypeLoading } = useUserTypeDetection();
@@ -72,13 +73,43 @@ const StylistDashboard: React.FC = () => {
   const [isUpdatingOnline, setIsUpdatingOnline] = useState(false);
   const [isOpeningProfile, setIsOpeningProfile] = useState(false);
   const [portfolioImages, setPortfolioImages] = useState<any[]>([]);
+  const [coverImage, setCoverImage] = useState<string | null>(null);
 
-  // Initialize portfolio images from stylist data
+  // Initialize portfolio images and cover image from stylist data
   useEffect(() => {
-    if (stylistData?.stylist?.portfolio) {
+    console.log('🔍 Dashboard: stylistData changed:', {
+      hasStylistData: !!stylistData,
+      hasStylist: !!stylistData?.stylist,
+      hasPortfolio: !!stylistData?.stylist?.portfolio,
+      portfolioLength: stylistData?.stylist?.portfolio?.length || 0,
+      portfolioData: stylistData?.stylist?.portfolio,
+      hasCoverImage: !!stylistData?.stylist?.cover_image,
+      coverImage: stylistData?.stylist?.cover_image,
+      loading: loading
+    });
+    
+    if (stylistData?.stylist?.portfolio && Array.isArray(stylistData.stylist.portfolio)) {
+      console.log('🖼️ Loading portfolio images from stylist data:', stylistData.stylist.portfolio.length);
+      console.log('🖼️ Portfolio images data:', stylistData.stylist.portfolio);
       setPortfolioImages(stylistData.stylist.portfolio);
+    } else {
+      console.log('🖼️ No portfolio images found in stylist data, clearing local state');
+      // Clear portfolio images if no stylist data
+      setPortfolioImages([]);
     }
-  }, [stylistData]);
+
+    // Initialize cover image
+    if (stylistData?.stylist?.cover_image) {
+      console.log('🖼️ Loading cover image from stylist data:', stylistData.stylist.cover_image);
+      const coverImageUrl = typeof stylistData.stylist.cover_image === 'string' 
+        ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${stylistData.stylist.cover_image}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
+        : `${import.meta.env.VITE_DIRECTUS_URL}/assets/${stylistData.stylist.cover_image?.directus_files_id || stylistData.stylist.cover_image?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`;
+      setCoverImage(coverImageUrl);
+    } else {
+      console.log('🖼️ No cover image found in stylist data, clearing local state');
+      setCoverImage(null);
+    }
+  }, [stylistData, loading]);
 
   const handleExplore = () => {
     navigate('/search');
@@ -122,16 +153,20 @@ const StylistDashboard: React.FC = () => {
   const handlePhotoUpdate = async (imageUrl: string | null) => {
     setIsUpdatingPhoto(true);
     try {
-      if (updateStylistData) {
-        await updateStylistData({
+      console.log('🔄 Updating profile photo:', imageUrl);
+      
+      // Update the local state immediately for better UX
+      if (stylistData) {
+        updateStylistData({
           stylist: {
             cover_image: imageUrl
           }
         });
       }
+      
       showSuccess('Profile photo updated successfully!');
     } catch (error) {
-      console.error('Failed to update profile photo:', error);
+      console.error('❌ Failed to update profile photo:', error);
       showError('Failed to update profile photo. Please try again.');
     } finally {
       setIsUpdatingPhoto(false);
@@ -164,6 +199,18 @@ const StylistDashboard: React.FC = () => {
       updateStylistData({
         stylist: {
           portfolio: images
+        }
+      });
+    }
+  };
+
+  const handleCoverImageUpdate = (imageUrl: string | null) => {
+    setCoverImage(imageUrl);
+    // Also update the stylist data if available
+    if (updateStylistData) {
+      updateStylistData({
+        stylist: {
+          cover_image: imageUrl
         }
       });
     }
@@ -674,14 +721,16 @@ const StylistDashboard: React.FC = () => {
         {/* Profile Summary Section */}
         <div className="mb-8">
           <ProfilePhotoUpload
-            currentImage={mockStylistData.stylist.cover_image || undefined}
+            currentImage={stylistData?.stylist?.cover_image 
+              ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${typeof stylistData.stylist.cover_image === 'string' ? stylistData.stylist.cover_image : stylistData.stylist.cover_image?.directus_files_id || stylistData.stylist.cover_image?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
+              : undefined}
             onImageUpdate={handlePhotoUpdate}
-            isOnline={mockStylistData.stylist.is_online}
+            isOnline={stylistData?.stylist?.is_online || false}
             onOnlineToggle={handleOnlineToggle}
             isUpdating={isUpdatingPhoto || isUpdatingOnline}
-            userName={`${mockStylistData.profile?.first_name || ''} ${mockStylistData.profile?.last_name || ''}`.trim() || clerkUser?.fullName || 'Stylist Name'}
+            userName={`${stylistData?.profile?.first_name || ''} ${stylistData?.profile?.last_name || ''}`.trim() || clerkUser?.fullName || 'Stylist Name'}
             userEmail={clerkUser?.primaryEmailAddress?.emailAddress || 'stylist@example.com'}
-            userBio={mockStylistData.stylist.bio || ''}
+            userBio={stylistData?.stylist?.bio || ''}
           />
         </div>
 
@@ -1386,57 +1435,69 @@ const StylistDashboard: React.FC = () => {
 
             {/* Portfolio Images */}
             <PortfolioImageUpload
-              currentImages={portfolioImages}
+              currentImages={stylistData?.stylist?.portfolio || portfolioImages}
               onImagesUpdate={handlePortfolioImagesUpdate}
               isUpdating={isUpdatingPhoto}
             />
 
+            {/* Debug Info - Temporary */}
+            <div className="mt-4 p-4 bg-yellow-100 border border-yellow-300 rounded text-sm">
+              <div className="flex justify-between items-start mb-2">
+                <strong>Debug Info:</strong>
+                <Button 
+                  onClick={() => window.location.reload()} 
+                  size="sm" 
+                  variant="outline"
+                  className="text-xs"
+                >
+                  Refresh Page
+                </Button>
+              </div>
+              stylistData exists: {stylistData ? 'Yes' : 'No'}<br/>
+              stylist exists: {stylistData?.stylist ? 'Yes' : 'No'}<br/>
+              portfolio exists: {stylistData?.stylist?.portfolio ? 'Yes' : 'No'}<br/>
+              portfolio length: {stylistData?.stylist?.portfolio?.length || 0}<br/>
+              portfolioImages length: {portfolioImages.length}<br/>
+              loading: {loading ? 'Yes' : 'No'}<br/>
+              <details className="mt-2">
+                <summary className="cursor-pointer">Portfolio data (click to expand)</summary>
+                <pre className="mt-2 text-xs overflow-auto max-h-32">
+                  {JSON.stringify(stylistData?.stylist?.portfolio, null, 2)}
+                </pre>
+              </details>
+            </div>
+
             {/* Cover Image */}
-            <Card className="bg-background border-strandly-brown/30 shadow-warm">
-              <CardHeader>
-                <CardTitle className="text-xl font-display text-foreground">Cover Image</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {hasData(mockStylistData.stylist.cover_image) ? (
-                  <div className="flex justify-center">
-                    <img
-                      src={`${import.meta.env.VITE_DIRECTUS_URL}/assets/${typeof mockStylistData.stylist.cover_image === 'string' ? mockStylistData.stylist.cover_image : (mockStylistData.stylist.cover_image as any)?.directus_files_id || (mockStylistData.stylist.cover_image as any)?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`}
-                      alt="Cover image"
-                      className="max-w-full h-64 object-cover rounded-lg border border-strandly-brown/20 hover:shadow-lg transition-shadow"
-                      onError={(e) => {
-                        console.error('Failed to load cover image:', mockStylistData.stylist.cover_image);
-                        e.currentTarget.style.display = 'none';
-                      }}
-                    />
-                  </div>
-                ) : (
-                  <div className="text-center py-8">
-                    <div className="w-16 h-16 bg-strandly-brown/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <User className="w-8 h-8 text-strandly-brown" />
-                    </div>
-                    <h3 className="text-lg font-medium text-foreground mb-2">No Cover Image</h3>
-                    <p className="text-muted-foreground mb-4 opacity-75">
-                      Add a professional cover image to make your profile stand out
-                    </p>
-                    <Button variant="outline" className="flex items-center gap-2">
-                      <User className="w-4 h-4" />
-                      Upload Cover Image
-                    </Button>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+            <ImageUpload
+              currentImage={coverImage}
+              onImageUpdate={handleCoverImageUpdate}
+              isUpdating={isUpdatingPhoto}
+              title="Cover Image"
+              description="Add a professional cover image to make your profile stand out"
+              placeholder="No Cover Image"
+              icon={<User className="w-8 h-8 text-strandly-brown" />}
+              imageType="cover"
+            />
           </TabsContent>
 
           <TabsContent value="services" className="space-y-6">
-            <ServiceManagement 
-              stylistData={mockStylistData as any} 
-              onUpdate={() => {
-                // Refresh data without page reload to prevent app glitching
-                console.log('🔄 Service updated, refreshing data...');
-                // The useStylistData hook will handle data refreshing automatically
-              }} 
-            />
+            {stylistData ? (
+              <ServiceManagement 
+                stylistData={stylistData} 
+                onUpdate={async () => {
+                  // Refresh data without page reload to prevent app glitching
+                  console.log('🔄 Service updated, refreshing data...');
+                  await refetch();
+                }} 
+              />
+            ) : (
+              <div className="flex items-center justify-center py-12">
+                <div className="text-center">
+                  <Loader2 className="w-8 h-8 animate-spin text-strandly-brown mx-auto mb-4" />
+                  <p className="text-muted-foreground">Loading stylist data...</p>
+                </div>
+              </div>
+            )}
           </TabsContent>
 
           <TabsContent value="bookings" className="space-y-6">

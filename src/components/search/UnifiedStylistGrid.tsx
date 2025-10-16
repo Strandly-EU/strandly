@@ -57,6 +57,19 @@ export const UnifiedStylistGrid = ({
         const stylistsData = await simpleDirectusApi.searchStylists({ query });
         
         console.log(`✅ Fetched ${stylistsData.length} stylists from simple API`);
+        
+        // Debug logging for services
+        stylistsData.forEach((stylistData, index) => {
+          const services = stylistData.stylist.services || [];
+          console.log(`🔍 Stylist ${index + 1}: ${stylistData.stylist.business_name} (ID: ${stylistData.stylist.id})`);
+          console.log(`   Services: ${services.length}`);
+          if (services.length > 0) {
+            services.forEach((service, serviceIndex) => {
+              console.log(`     ${serviceIndex + 1}. ${service.name} - €${service.price}`);
+            });
+          }
+        });
+        
         setStylists(stylistsData);
       } catch (err) {
         console.error("❌ Failed to fetch stylists:", err);
@@ -82,29 +95,26 @@ export const UnifiedStylistGrid = ({
       profile: {
         first_name: profile.first_name || '',
         last_name: profile.last_name || '',
-        avatar: profile.avatar
+        avatar: profile.avatar 
+          ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${typeof profile.avatar === 'string' ? profile.avatar : profile.avatar?.directus_files_id || profile.avatar?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
+          : null
       },
       location: stylist.business_description || '',
       rating: stylist.ratings || 0,
-      image: stylist.cover_image || profile.avatar,
+      image: stylist.cover_image 
+        ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${typeof stylist.cover_image === 'string' ? stylist.cover_image : stylist.cover_image?.directus_files_id || stylist.cover_image?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
+        : profile.avatar 
+          ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${typeof profile.avatar === 'string' ? profile.avatar : profile.avatar?.directus_files_id || profile.avatar?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
+          : null,
       bio: profile.bio,
       specialties: stylist.badges || [],
+      services: stylist.services || [],
       social_whatsapp: '',
       social_instagram: stylist.social_instagram,
       social_facebook: stylist.social_links?.facebook || '',
       social_website: stylist.social_website,
       availability: stylist.availability,
-      is_featured: stylist.is_featured || false,
-      // Map skills for compatibility
-      // skills: stylist.badges?.map((badge, index) => ({
-      //   id: index,
-      //   stylists_id: stylist.id,
-      //   services_id: {
-      //     name: badge,
-      //     description: '',
-      //     price: '0'
-      //   }
-      // })) || []
+      is_featured: stylist.is_featured || false
     };
   };
 

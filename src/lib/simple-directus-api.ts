@@ -327,10 +327,14 @@ export const simpleDirectusApi = {
         console.log('✅ Portfolio image uploaded:', fileData.data.id);
       }
 
-      // Update stylist profile with portfolio images
-      await directus.request(updateItem('stylist_profiles', stylistId, {
-        portfolio: uploadedFiles
-      }));
+      // Link portfolio images through junction table
+      for (const fileId of uploadedFiles) {
+        await directus.request(createItem('stylist_profiles_files', {
+          stylist_profiles_id: stylistId,
+          directus_files_id: fileId
+        }));
+        console.log('✅ Portfolio image linked to stylist:', fileId);
+      }
 
       return uploadedFiles;
     } catch (error) {
@@ -343,17 +347,27 @@ export const simpleDirectusApi = {
     try {
       console.log('🔍 Fetching stylists...');
       const response = await directus.request(readItems('stylist_profiles', {
-        fields: ['*', 'user_id.*']
+        fields: ['*', 'user_id.*', 'portfolio.*', 'portfolio.directus_files_id.*', 'services.services_id.*']
       }));
       const stylists = response || [];
       if (stylists.length === 0) return [];
 
       const result = stylists.map((stylist: any) => ({
-        stylist: stylist,
+        stylist: {
+          ...stylist,
+          portfolio: stylist.portfolio?.map((img: any) => ({
+            id: img.id,
+            directus_files_id: img.directus_files_id?.id || img.directus_files_id,
+            url: img.directus_files_id?.id 
+              ? `${DIRECTUS_URL}/assets/${img.directus_files_id.id}?access_token=${DIRECTUS_TOKEN}`
+              : `${DIRECTUS_URL}/assets/${img.directus_files_id}?access_token=${DIRECTUS_TOKEN}`
+          })) || [],
+          services: stylist.services?.map((s: any) => s.services_id).filter((s: any) => s !== null && s !== undefined) || []
+        },
         profile: stylist.user_id
       })).filter((s: any) => s.profile);
 
-      console.log('✅ Fetched stylists with profiles:', result.length);
+      console.log('✅ Fetched stylists with profiles, portfolio, and services:', result.length);
       return result;
     } catch (error) {
       console.error('❌ Failed to fetch stylists:', error);
@@ -367,7 +381,7 @@ export const simpleDirectusApi = {
 
       const response = await directus.request(readItems('stylist_profiles', {
         filter: { id: { _eq: stylistId } },
-        fields: ['*', 'user_id.*', 'cover_image.*', 'portfolio.*']
+        fields: ['*', 'user_id.*', 'cover_image.*', 'portfolio.*', 'services.services_id.*']
       }));
 
       const stylistProfile = response[0];
@@ -384,7 +398,10 @@ export const simpleDirectusApi = {
       }
 
       const result: StylistWithProfileData = {
-        stylist: stylistProfile as SimpleStylist,
+        stylist: {
+          ...stylistProfile,
+          services: stylistProfile.services?.map((s: any) => s.services_id).filter((s: any) => s !== null) || []
+        } as unknown as SimpleStylist,
         profile: user as SimpleProfile,
       };
 
@@ -434,7 +451,7 @@ export const simpleDirectusApi = {
           if (users && users.length > 0) {
             const user = users[0];
             featuredStylists.push({
-              stylist: stylist as SimpleStylist,
+              stylist: stylist as unknown as SimpleStylist,
               profile: {
                 id: user.id,
                 user_id: user.id,
@@ -496,7 +513,8 @@ export const simpleDirectusApi = {
       const limit = filters.limit || 20;
       const response = await directus.request(readItems('stylist_profiles', {
         filter,
-        limit
+        limit,
+        fields: ['*', 'user_id.*', 'services.services_id.*']
       }));
       const stylists = response || [];
 
@@ -517,7 +535,10 @@ export const simpleDirectusApi = {
           if (users && users.length > 0) {
             const user = users[0];
             searchResults.push({
-              stylist: stylist as SimpleStylist,
+              stylist: {
+                ...stylist,
+                services: stylist.services?.map((s: any) => s.services_id).filter((s: any) => s !== null && s !== undefined) || []
+              } as unknown as SimpleStylist,
               profile: {
                 id: user.id,
                 user_id: user.id,
@@ -561,13 +582,28 @@ export const simpleDirectusApi = {
   async getServices(stylistId: number): Promise<SimpleService[]> {
     try {
       console.log('🔍 Fetching services for stylist...', { stylistId });
-      const response = await directus.request(readItems('stylist_profiles', {
-        filter: { id: { _eq: stylistId } },
-        fields: ['services.services_id.*']
-      }));
-      const services = response[0]?.services?.map((s: any) => s.services_id) || [];
-      console.log('✅ Fetched services:', services.length);
-      return services;
+      
+      // First try to get services via the junction table
+      try {
+        const junctionResponse = await directus.request(readItems('stylist_profiles_services', {
+          filter: { stylist_profiles_id: { _eq: stylistId } },
+          fields: ['services_id.*']
+        }));
+        const services = junctionResponse?.map((j: any) => j.services_id) || [];
+        console.log('✅ Fetched services via junction table:', services.length);
+        return services;
+      } catch (junctionError) {
+        console.warn('⚠️ Junction table query failed, trying direct relation:', junctionError);
+        
+        // Fallback to direct relation query
+        const response = await directus.request(readItems('stylist_profiles', {
+          filter: { id: { _eq: stylistId } },
+          fields: ['services.services_id.*']
+        }));
+        const services = response[0]?.services?.map((s: any) => s.services_id) || [];
+        console.log('✅ Fetched services via direct relation:', services.length);
+        return services;
+      }
     } catch (error) {
       console.error('❌ Failed to fetch services:', error);
       return [];
@@ -611,6 +647,21 @@ export const simpleDirectusApi = {
   async linkServiceToStylist(stylistId: number, serviceId: number): Promise<any> {
     try {
       console.log('🔗 Linking service to stylist...', { stylistId, serviceId });
+      
+      // First check if the link already exists
+      const existingLinks = await directus.request(readItems('stylist_profiles_services', {
+        filter: {
+          stylist_profiles_id: { _eq: stylistId },
+          services_id: { _eq: serviceId }
+        }
+      }));
+      
+      if (existingLinks && existingLinks.length > 0) {
+        console.log('✅ Service already linked to stylist');
+        return existingLinks[0];
+      }
+      
+      // Create the link
       const response = await directus.request(createItem('stylist_profiles_services', {
         stylist_profiles_id: stylistId,
         services_id: serviceId
@@ -619,6 +670,7 @@ export const simpleDirectusApi = {
       return response;
     } catch (error) {
       console.error('❌ Failed to link service to stylist:', error);
+      console.error('Error details:', error);
       return null;
     }
   },

@@ -1,9 +1,9 @@
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, Upload, CheckCircle, AlertCircle, X } from 'lucide-react';
 import { useUser } from '@clerk/clerk-react';
-import { retryImageUpload } from '@/lib/api-retry';
+import { robustDirectusApi } from '@/lib/robust-directus-api';
 import { SimpleSignupService } from '@/lib/simple-signup-service';
 
 const ImagesPage = () => {
@@ -21,24 +21,98 @@ const ImagesPage = () => {
     portfolio: []
   });
 
+  // Refs for file inputs
+  const coverImageRef = useRef<HTMLInputElement>(null);
+  const portfolioRef = useRef<HTMLInputElement>(null);
 
+  // Click handlers for file inputs
+  const handleCoverImageClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    console.log('🖱️ Cover image input clicked');
+    console.log('🔍 Cover image ref:', coverImageRef.current);
+    console.log('🔍 Is uploading:', isUploading);
+    
+    if (isUploading) {
+      console.log('⚠️ Upload in progress, ignoring click');
+      return;
+    }
+    
+    // Use setTimeout to ensure the click happens after the current event loop
+    setTimeout(() => {
+      const input = document.getElementById('cover_image') as HTMLInputElement;
+      if (input) {
+        console.log('✅ Found input by ID, clicking...');
+        // Create a new click event to ensure it's triggered properly
+        const clickEvent = new MouseEvent('click', {
+          view: window,
+          bubbles: true,
+          cancelable: true
+        });
+        input.dispatchEvent(clickEvent);
+      } else if (coverImageRef.current) {
+        console.log('✅ Found input by ref, clicking...');
+        coverImageRef.current.click();
+      } else {
+        console.error('❌ Could not find cover image input');
+      }
+    }, 0);
+  };
 
+  const handlePortfolioClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    console.log('🖱️ Portfolio input clicked');
+    console.log('🔍 Portfolio ref:', portfolioRef.current);
+    console.log('🔍 Is uploading:', isUploading);
+    
+    if (isUploading) {
+      console.log('⚠️ Upload in progress, ignoring click');
+      return;
+    }
+    
+    // Use setTimeout to ensure the click happens after the current event loop
+    setTimeout(() => {
+      const input = document.getElementById('portfolio') as HTMLInputElement;
+      if (input) {
+        console.log('✅ Found portfolio input by ID, clicking...');
+        // Create a new click event to ensure it's triggered properly
+        const clickEvent = new MouseEvent('click', {
+          view: window,
+          bubbles: true,
+          cancelable: true
+        });
+        input.dispatchEvent(clickEvent);
+      } else if (portfolioRef.current) {
+        console.log('✅ Found portfolio input by ref, clicking...');
+        portfolioRef.current.click();
+      } else {
+        console.error('❌ Could not find portfolio input');
+      }
+    }, 0);
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    console.log('🔄 File input changed:', e.target.name, e.target.files);
+    
     if (e.target.files) {
       if (e.target.name === 'cover_image') {
         const file = e.target.files[0];
+        console.log('📁 Cover image selected:', file);
         setCoverImage(file);
         // Create preview URL
         const url = URL.createObjectURL(file);
         setPreviewUrls(prev => ({ ...prev, coverImage: url }));
       } else {
         const files = Array.from(e.target.files);
+        console.log('📁 Portfolio images selected:', files);
         setPortfolio(files);
         // Create preview URLs
         const urls = files.map(file => URL.createObjectURL(file));
         setPreviewUrls(prev => ({ ...prev, portfolio: urls }));
       }
+    } else {
+      console.log('❌ No files selected');
     }
   };
 
@@ -62,25 +136,17 @@ const ImagesPage = () => {
     setPreviewUrls(prev => ({ ...prev, portfolio: newUrls }));
   };
 
-  const uploadImageToDirectus = async (file: File): Promise<string> => {
-    return retryImageUpload(async () => {
-      const formData = new FormData();
-      formData.append('file', file);
-      
-      const response = await fetch('/api/files', {
-        method: 'POST',
-        body: formData,
-      });
-      
-      if (!response.ok) {
-        const error = new Error(`Upload failed: ${response.statusText}`);
-        (error as any).status = response.status;
-        throw error;
-      }
-      
-      const result = await response.json();
-      return result.data.id;
-    });
+  const uploadImageToDirectus = async (file: File, type: 'cover' | 'portfolio'): Promise<string> => {
+    console.log(`📤 Uploading ${type} image:`, file.name);
+    
+    const { image, error } = await robustDirectusApi.uploadImage(file, type);
+    
+    if (error || !image) {
+      throw new Error(error || 'Failed to upload image');
+    }
+    
+    console.log(`✅ ${type} image uploaded successfully:`, image.id);
+    return image.id;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -101,7 +167,7 @@ const ImagesPage = () => {
       if (coverImage) {
         console.log('🔄 Uploading cover image to Directus...');
         try {
-          coverImageId = await uploadImageToDirectus(coverImage);
+          coverImageId = await uploadImageToDirectus(coverImage, 'cover');
           console.log('✅ Cover image uploaded:', coverImageId);
         } catch (error) {
           console.warn('⚠️ Failed to upload cover image, continuing without it:', error);
@@ -112,7 +178,7 @@ const ImagesPage = () => {
       if (portfolio.length > 0) {
         console.log('🔄 Uploading portfolio images to Directus...');
         try {
-          portfolioIds = await Promise.all(portfolio.map(uploadImageToDirectus));
+          portfolioIds = await Promise.all(portfolio.map(file => uploadImageToDirectus(file, 'portfolio')));
           console.log('✅ Portfolio images uploaded:', portfolioIds);
         } catch (error) {
           console.warn('⚠️ Failed to upload portfolio images, continuing without them:', error);
@@ -219,7 +285,7 @@ const ImagesPage = () => {
           <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
             {/* Cover Image Section */}
             <div className="space-y-4">
-              <label htmlFor="cover_image" className="flex text-sm sm:text-base font-medium text-foreground mb-2 sm:mb-3 items-center gap-2">
+              <label htmlFor="cover_image" className="flex text-sm sm:text-base font-medium text-foreground mb-2 sm:mb-3 items-center gap-2 cursor-pointer">
                 <Upload className="w-4 h-4 sm:w-5 sm:h-5" />
                 Profile Image
                 {isUploading && <Loader2 className="h-4 w-4 animate-spin text-strandly-brown" />}
@@ -227,14 +293,26 @@ const ImagesPage = () => {
               </label>
               
               <input 
+                ref={coverImageRef}
                 id="cover_image" 
                 type="file" 
                 name="cover_image" 
                 accept="image/*"
                 onChange={handleFileChange}
-                disabled={isUploading}
-                className="w-full p-3 sm:p-4 bg-warm-beige border border-strandly-brown/30 rounded-md focus:border-strandly-brown focus:ring-strandly-brown focus:outline-none disabled:bg-gray-200 disabled:cursor-not-allowed text-sm sm:text-base" 
+                style={{ display: 'none' }}
               />
+              
+              <button
+                type="button"
+                onClick={handleCoverImageClick}
+                disabled={isUploading}
+                className="w-full p-3 sm:p-4 bg-warm-beige border border-strandly-brown/30 rounded-md hover:bg-strandly-brown/10 focus:border-strandly-brown focus:ring-strandly-brown focus:outline-none disabled:bg-gray-200 disabled:cursor-not-allowed text-sm sm:text-base text-left flex items-center justify-between"
+              >
+                <span className="text-gray-500">
+                  {coverImage ? coverImage.name : 'Choose file'}
+                </span>
+                <Upload className="w-4 h-4 text-strandly-brown" />
+              </button>
               
               <p className="text-xs sm:text-sm text-foreground/70">This will be your main profile image</p>
               
@@ -259,7 +337,7 @@ const ImagesPage = () => {
             
             {/* Portfolio Images Section */}
             <div className="space-y-4">
-              <label htmlFor="portfolio" className="flex text-sm sm:text-base font-medium text-foreground mb-2 sm:mb-3 items-center gap-2">
+              <label htmlFor="portfolio" className="flex text-sm sm:text-base font-medium text-foreground mb-2 sm:mb-3 items-center gap-2 cursor-pointer">
                 <Upload className="w-4 h-4 sm:w-5 sm:h-5" />
                 Portfolio Images
                 {isUploading && <Loader2 className="h-4 w-4 animate-spin text-strandly-brown" />}
@@ -267,15 +345,27 @@ const ImagesPage = () => {
               </label>
               
               <input 
+                ref={portfolioRef}
                 id="portfolio" 
                 type="file" 
                 name="portfolio" 
                 accept="image/*"
                 multiple 
                 onChange={handleFileChange}
-                disabled={isUploading}
-                className="w-full p-3 sm:p-4 bg-warm-beige border border-strandly-brown/30 rounded-md focus:border-strandly-brown focus:ring-strandly-brown focus:outline-none disabled:bg-gray-200 disabled:cursor-not-allowed text-sm sm:text-base" 
+                style={{ display: 'none' }}
               />
+              
+              <button
+                type="button"
+                onClick={handlePortfolioClick}
+                disabled={isUploading}
+                className="w-full p-3 sm:p-4 bg-warm-beige border border-strandly-brown/30 rounded-md hover:bg-strandly-brown/10 focus:border-strandly-brown focus:ring-strandly-brown focus:outline-none disabled:bg-gray-200 disabled:cursor-not-allowed text-sm sm:text-base text-left flex items-center justify-between"
+              >
+                <span className="text-gray-500">
+                  {portfolio.length > 0 ? `${portfolio.length} file(s) selected` : 'Choose files'}
+                </span>
+                <Upload className="w-4 h-4 text-strandly-brown" />
+              </button>
               
               <p className="text-xs sm:text-sm text-foreground/70">Upload multiple images to showcase your work</p>
               

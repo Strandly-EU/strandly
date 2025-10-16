@@ -33,6 +33,15 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { showSuccess, showError } = useToastSimple();
 
+  // Debug logging
+  console.log('🖼️ PortfolioImageUpload: currentImages received:', {
+    length: currentImages?.length || 0,
+    images: currentImages,
+    isArray: Array.isArray(currentImages),
+    firstImage: currentImages?.[0],
+    allImageIds: currentImages?.map(img => img.id)
+  });
+
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
     if (!files || files.length === 0) return;
@@ -105,8 +114,20 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
 
       if (newImages.length > 0) {
         // Update the stylist profile with new portfolio images
-        await updateStylistPortfolio([...currentImages, ...newImages]);
-        onImagesUpdate([...currentImages, ...newImages]);
+        await updateStylistPortfolio([...(currentImages || []), ...newImages]);
+        
+        // Refresh portfolio data from the server to ensure persistence
+        const { images: refreshedImages, error: refreshError } = await robustDirectusApi.getStylistPortfolio(user?.id || '');
+        
+        if (refreshError) {
+          console.warn('⚠️ Failed to refresh portfolio data:', refreshError);
+          // Fallback to local state update
+          onImagesUpdate([...(currentImages || []), ...newImages]);
+        } else {
+          console.log('✅ Portfolio data refreshed from server:', refreshedImages.length);
+          onImagesUpdate(refreshedImages);
+        }
+        
         showSuccess(`${newImages.length} portfolio image(s) uploaded successfully!`);
       }
 
@@ -147,9 +168,29 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
 
   const handleRemoveImage = async (imageToRemove: PortfolioImage) => {
     try {
-      const updatedImages = currentImages.filter(img => img.id !== imageToRemove.id);
-      await updateStylistPortfolio(updatedImages);
-      onImagesUpdate(updatedImages);
+      console.log('🗑️ Removing portfolio image:', imageToRemove);
+      
+      const updatedImages = (currentImages || []).filter(img => img.id !== imageToRemove.id);
+      console.log('🗑️ Updated images after removal:', updatedImages.length);
+      
+      // Extract file IDs for the API call
+      const imageIds = updatedImages.map(img => img.directus_files_id || img.id);
+      console.log('🗑️ Image IDs to keep:', imageIds);
+      
+      await updateStylistPortfolio(imageIds);
+      
+      // Refresh portfolio data from the server to ensure persistence
+      const { images: refreshedImages, error: refreshError } = await robustDirectusApi.getStylistPortfolio(user?.id || '');
+      
+      if (refreshError) {
+        console.warn('⚠️ Failed to refresh portfolio data after removal:', refreshError);
+        // Fallback to local state update
+        onImagesUpdate(updatedImages);
+      } else {
+        console.log('✅ Portfolio data refreshed from server after removal:', refreshedImages.length);
+        onImagesUpdate(refreshedImages);
+      }
+      
       showSuccess('Portfolio image removed successfully!');
     } catch (error) {
       console.error('❌ Failed to remove image:', error);
@@ -162,7 +203,7 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
   };
 
   return (
-    <Card className="bg-background border-strandly-brown/30 shadow-warm">
+    <Card className="bg-background border-2 border-dashed border-strandly-brown/60 shadow-warm">
       <CardHeader>
         <CardTitle className="text-xl font-display text-foreground flex items-center space-x-2">
           <ImageIcon className="w-5 h-5" />
@@ -171,25 +212,11 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {/* Upload Button */}
+          {/* Upload Description */}
           <div className="flex justify-between items-center">
             <p className="text-sm text-muted-foreground">
               Upload images to showcase your work. Maximum 5MB per image.
             </p>
-            <Button
-              onClick={handleUploadClick}
-              disabled={isUploading || isUpdating}
-              variant="hero-outline"
-              size="sm"
-              className="flex items-center space-x-2"
-            >
-              {isUploading ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Upload className="w-4 h-4" />
-              )}
-              <span>{isUploading ? 'Uploading...' : 'Upload Images'}</span>
-            </Button>
           </div>
 
           {/* Hidden File Input */}
@@ -204,16 +231,25 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
 
           {/* Images Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {currentImages.map((image, index) => (
-              <div key={image.id} className="relative group">
+            {(currentImages || []).map((image, index) => (
+              <div key={image.id || index} className="relative group">
                 <div className="aspect-square rounded-lg overflow-hidden bg-muted">
                   <img
                     src={image.url || `${import.meta.env.VITE_DIRECTUS_URL}/assets/${image.directus_files_id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`}
                     alt={`Portfolio ${index + 1}`}
                     className="w-full h-full object-cover"
+                    onLoad={() => {
+                      console.log('✅ Image loaded successfully:', image.id, image.url);
+                    }}
                     onError={(e) => {
-                      console.error('Failed to load image:', image);
-                      e.currentTarget.style.display = 'none';
+                      console.error('❌ Failed to load image:', {
+                        image,
+                        url: image.url,
+                        directus_files_id: image.directus_files_id,
+                        constructedUrl: `${import.meta.env.VITE_DIRECTUS_URL}/assets/${image.directus_files_id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
+                      });
+                      // Show a placeholder instead of hiding
+                      e.currentTarget.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik00MCA0MEg2MFY2MEg0MFY0MFoiIGZpbGw9IiM5Q0EzQUYiLz4KPC9zdmc+';
                     }}
                   />
                 </div>
@@ -230,7 +266,7 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
             ))}
 
             {/* Upload Placeholder */}
-            {currentImages.length === 0 && (
+            {(currentImages || []).length === 0 && (
               <div className="col-span-2 sm:col-span-3 lg:col-span-4 text-center py-12">
                 <ImageIcon className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
                 <p className="text-muted-foreground mb-4">No portfolio images yet</p>

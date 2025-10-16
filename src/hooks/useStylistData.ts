@@ -103,14 +103,32 @@ export const useStylistData = () => {
         console.log('✅ useStylistData: Found existing user profile:', profileUser);
       }
 
-      // Now fetch stylist profile using simple API
-      console.log('🔍 useStylistData: Fetching stylist profiles...');
-      const stylists = await simpleDirectusApi.getStylists();
-      const currentStylist = stylists.find(s => s.stylist.clerk_user_id === user.id);
+      // Now fetch stylist profile using robust API directly
+      console.log('🔍 useStylistData: Fetching stylist profile using robust API...');
+      const { profile: stylistProfile, error: stylistError } = await robustDirectusApi.getStylistProfile(user.id);
       
-      if (currentStylist) {
-        console.log('✅ useStylistData: Found stylist profile:', currentStylist);
-        setStylistData(currentStylist);
+      if (stylistProfile && !stylistError) {
+        console.log('✅ useStylistData: Found stylist profile:', stylistProfile);
+        
+        // Fetch portfolio images using robust API to ensure we get the latest data
+        console.log('🔍 useStylistData: Fetching portfolio images...');
+        const { images: portfolioImages, error: portfolioError } = await robustDirectusApi.getStylistPortfolio(user.id);
+        
+        if (portfolioError) {
+          console.warn('⚠️ useStylistData: Portfolio fetch error:', portfolioError);
+        } else {
+          console.log('✅ useStylistData: Portfolio images loaded:', portfolioImages.length);
+          // Update the stylist data with portfolio images
+          stylistProfile.portfolio = portfolioImages;
+        }
+        
+        // Create the stylist data structure
+        const stylistData = {
+          stylist: stylistProfile,
+          profile: profileUser
+        };
+        
+        setStylistData(stylistData);
       } else {
         // Create new stylist profile using robust API
         console.log('🔄 useStylistData: Creating new stylist profile');
@@ -130,22 +148,24 @@ export const useStylistData = () => {
 
         console.log('✅ useStylistData: Stylist profile created:', newStylistProfile);
 
-        // Fetch the complete stylist data with relationships
-        console.log('🔍 useStylistData: Fetching updated stylist data...');
-        const updatedStylists = await simpleDirectusApi.getStylists();
-        const updatedStylist = updatedStylists.find(s => s.stylist.clerk_user_id === user.id);
+        // Fetch portfolio images for the new stylist
+        console.log('🔍 useStylistData: Fetching portfolio images for new stylist...');
+        const { images: portfolioImages, error: portfolioError } = await robustDirectusApi.getStylistPortfolio(user.id);
         
-        if (updatedStylist) {
-          console.log('✅ useStylistData: Found updated stylist data:', updatedStylist);
-          setStylistData(updatedStylist);
+        if (portfolioError) {
+          console.warn('⚠️ useStylistData: Portfolio fetch error for new stylist:', portfolioError);
         } else {
-          // Fallback: create a basic stylist data structure
-          console.log('⚠️ useStylistData: Using fallback stylist data structure');
-          setStylistData({
-            stylist: newStylistProfile,
-            profile: profileUser
-          });
+          console.log('✅ useStylistData: Portfolio images loaded for new stylist:', portfolioImages.length);
+          newStylistProfile.portfolio = portfolioImages;
         }
+        
+        // Create the stylist data structure
+        const stylistData = {
+          stylist: newStylistProfile,
+          profile: profileUser
+        };
+        
+        setStylistData(stylistData);
       }
       
       clearTimeout(timeoutId); // Clear timeout on success

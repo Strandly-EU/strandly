@@ -3,7 +3,7 @@ import { useUser } from '@clerk/clerk-react';
 import { Sparkles, Heart, Check } from 'lucide-react';
 import PhoneInput from 'react-phone-number-input';
 import type { Value as E164Number } from 'react-phone-number-input';
-import { SimpleSignupService } from '@/lib/simple-signup-service';
+import { robustDirectusApi } from '@/lib/robust-directus-api';
 
 const OnboardingClientPage = () => {
   const { user } = useUser();
@@ -27,26 +27,32 @@ const OnboardingClientPage = () => {
     if (!user) return;
 
     try {
-      // Create client user and profile
-      const result = await SimpleSignupService.createClientUser(user, {
+      console.log('🔄 Creating client profile...', { userId: user.id });
+      
+      // Create client profile using robust API
+      const { profile: clientProfile, error: profileError } = await robustDirectusApi.createClientProfile(user.id, {
         first_name: user.firstName || '',
         last_name: user.lastName || '',
         phone_number: phone || '',
         ...formData
       });
 
-      if (result.success) {
-        await user.update({ 
-          unsafeMetadata: { userType: 'client' } 
-        });
-
-        window.location.href = '/search';
-      } else {
-        console.error('Client creation failed:', result.error);
+      if (profileError || !clientProfile) {
+        throw new Error(profileError || 'Failed to create client profile');
       }
 
+      console.log('✅ Client profile created successfully:', clientProfile);
+
+      // Update user metadata
+      await user.update({ 
+        unsafeMetadata: { userType: 'client' } 
+      });
+
+      console.log('✅ User type set to client');
+      window.location.href = '/search';
+
     } catch (err: any) {
-      console.error('Client onboarding failed:', err);
+      console.error('❌ Client onboarding failed:', err);
     }
   };
 

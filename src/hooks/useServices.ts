@@ -127,6 +127,9 @@ export function useServices(stylistId: number) {
         )
       );
       queryClient.invalidateQueries({ queryKey: ['stylistServiceJunctions', stylistId] });
+      // Invalidate stylist data to refresh client-side views
+      queryClient.invalidateQueries({ queryKey: ['stylistData'] });
+      queryClient.invalidateQueries({ queryKey: ['stylists'] });
       showSuccess('Service created successfully');
     },
     onError: (error) => {
@@ -165,6 +168,9 @@ export function useServices(stylistId: number) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['stylistServices', stylistId] });
+      // Invalidate stylist data to refresh client-side views
+      queryClient.invalidateQueries({ queryKey: ['stylistData'] });
+      queryClient.invalidateQueries({ queryKey: ['stylists'] });
       showSuccess('Service updated successfully');
     },
     onError: (error) => {
@@ -213,6 +219,9 @@ export function useServices(stylistId: number) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['stylistServices', stylistId] });
       queryClient.invalidateQueries({ queryKey: ['stylistServiceJunctions', stylistId] });
+      // Invalidate stylist data to refresh client-side views
+      queryClient.invalidateQueries({ queryKey: ['stylistData'] });
+      queryClient.invalidateQueries({ queryKey: ['stylists'] });
       showSuccess('Service deleted successfully');
     },
     onError: (error) => {
@@ -236,6 +245,9 @@ export function useServices(stylistId: number) {
     },
     onSuccess: (_, { isActive }) => {
       queryClient.invalidateQueries({ queryKey: ['stylistServices', stylistId] });
+      // Invalidate stylist data to refresh client-side views
+      queryClient.invalidateQueries({ queryKey: ['stylistData'] });
+      queryClient.invalidateQueries({ queryKey: ['stylists'] });
       showSuccess(`Service ${isActive ? 'activated' : 'deactivated'} successfully`);
     },
     onError: (error) => {

@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Star, MapPin, Phone, Mail, Instagram, Globe, Share2, Heart, Clock, Image as ImageIcon,
-  Calendar
+  Calendar, Award
 } from "lucide-react";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { StylistWithUser, Review, ReviewSummary } from '@/types/stylist';
@@ -312,26 +312,36 @@ const PublicStylistProfile = () => {
 
           <TabsContent value="services" className="mt-6">
             {/* Services Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {services.map((service: any) => (
-                <Card key={service.id} className="bg-background border-strandly-brown/30 shadow-warm">
-                  <CardHeader>
-                    <CardTitle>{service.name}</CardTitle>
-                    <CardDescription>{service.description}</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex items-center justify-between">
-                      <span className="text-2xl font-bold">€{service.price}</span>
-                      <div className="flex items-center text-muted-foreground">
-                        <Clock className="w-4 h-4 mr-1" />
-                        {service.duration} min
+            {services && services.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {services.map((service: any) => (
+                  <Card key={service.id} className="bg-background border-strandly-brown/30 shadow-warm">
+                    <CardHeader>
+                      <CardTitle>{service.name}</CardTitle>
+                      <CardDescription>{service.description}</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="flex items-center justify-between">
+                        <span className="text-2xl font-bold">€{service.price}</span>
+                        <div className="flex items-center text-muted-foreground">
+                          <Clock className="w-4 h-4 mr-1" />
+                          {service.duration_minutes || service.duration} min
                         </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-              </TabsContent>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-12">
+                <Award className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="font-display text-lg text-muted-foreground mb-2">No Services Yet</h3>
+                <p className="font-body text-muted-foreground">
+                  This stylist hasn't listed any services yet. Please check back later.
+                </p>
+              </div>
+            )}
+          </TabsContent>
 
           <TabsContent value="gallery" className="mt-6">
             {/* Portfolio Grid */}

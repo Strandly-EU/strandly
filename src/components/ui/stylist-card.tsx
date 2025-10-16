@@ -289,7 +289,19 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
           )}
 
           {/* Services/Specialties as Tags */}
-          {(stylist.services && stylist.services.length > 0) || (stylist.specialties && stylist.specialties.length > 0) ? (
+          {(() => {
+            // Debug logging for services in StylistCard
+            console.log('🏷️ StylistCard rendering:', {
+              stylistId: stylist.id,
+              stylistName: stylist.name,
+              services: stylist.services,
+              specialties: stylist.specialties,
+              servicesLength: stylist.services?.length || 0,
+              specialtiesLength: stylist.specialties?.length || 0
+            });
+            
+            return (stylist.services && stylist.services.length > 0) || (stylist.specialties && stylist.specialties.length > 0);
+          })() ? (
             <div className="space-y-2">
               <div className="flex flex-wrap gap-2">
                 {(stylist.specialties || stylist.services || []).slice(0, 4).map((item, index) => (
