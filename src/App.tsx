@@ -39,6 +39,7 @@ import ImagesPage from "./pages/onboarding/stylist/ImagesPage";
 import { ClientAuthProvider } from "./contexts/ClientAuthContext";
 import { StylistAuthProvider } from "./contexts/StylistAuthContext";
 import { ClientRoute } from "./components/auth/ClientRoute";
+import { StylistRoute } from "./components/auth/StylistRoute";
 
 const queryClient = new QueryClient();
 
@@ -117,9 +118,11 @@ function App() {
                   path="/stylist/dashboard" 
                   element={
                     <StylistAuthProvider>
-                      <OnboardingRedirect userType="stylist" allowIncompleteOnboarding={true}>
-                        <StylistDashboard />
-                      </OnboardingRedirect>
+                      <StylistRoute>
+                        <OnboardingRedirect userType="stylist" allowIncompleteOnboarding={true}>
+                          <StylistDashboard />
+                        </OnboardingRedirect>
+                      </StylistRoute>
                     </StylistAuthProvider>
                   } 
                 />
