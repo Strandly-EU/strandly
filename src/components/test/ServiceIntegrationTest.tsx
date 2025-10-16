@@ -1,7 +1,7 @@
 // Service Integration Test Component
 // This component tests the complete service management flow from dashboard to client display
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -10,7 +10,6 @@ import {
   XCircle, 
   Loader2, 
   RefreshCw,
-  Eye,
   Database
 } from 'lucide-react';
 import { simpleDirectusApi } from '@/lib/simple-directus-api';
@@ -96,7 +95,7 @@ export const ServiceIntegrationTest: React.FC<ServiceIntegrationTestProps> = ({
       // Test 4: Verify service data structure
       console.log('🧪 Test 4: Verifying service data structure');
       const services = stylistInList?.stylist?.services || [];
-      const hasValidServices = services.every(service => 
+      const hasValidServices = services.every((service: any) => 
         service.name && 
         service.description && 
         service.price && 
@@ -114,7 +113,7 @@ export const ServiceIntegrationTest: React.FC<ServiceIntegrationTestProps> = ({
       
       // Test 5: Test service display in client view
       console.log('🧪 Test 5: Testing service display in client view');
-      const canDisplayServices = services.length > 0 && services.some(s => s.is_active);
+      const canDisplayServices = services.length > 0 && services.some((s: any) => s.is_active);
       
       testResults.push({
         test: 'Service Display Ready',
@@ -122,7 +121,7 @@ export const ServiceIntegrationTest: React.FC<ServiceIntegrationTestProps> = ({
         message: canDisplayServices
           ? 'Services are ready for display in client view'
           : 'No active services available for display',
-        data: services.filter(s => s.is_active)
+        data: services.filter((s: any) => s.is_active)
       });
       
     } catch (error) {

@@ -64,7 +64,7 @@ export const UnifiedStylistGrid = ({
           console.log(`🔍 Stylist ${index + 1}: ${stylistData.stylist.business_name} (ID: ${stylistData.stylist.id})`);
           console.log(`   Services: ${services.length}`);
           if (services.length > 0) {
-            services.forEach((service, serviceIndex) => {
+            services.forEach((service: any, serviceIndex: number) => {
               console.log(`     ${serviceIndex + 1}. ${service.name} - €${service.price}`);
             });
           }
@@ -96,16 +96,16 @@ export const UnifiedStylistGrid = ({
         first_name: profile.first_name || '',
         last_name: profile.last_name || '',
         avatar: profile.avatar 
-          ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${typeof profile.avatar === 'string' ? profile.avatar : profile.avatar?.directus_files_id || profile.avatar?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
-          : null
+          ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${typeof profile.avatar === 'string' ? profile.avatar : (profile.avatar as any)?.directus_files_id || (profile.avatar as any)?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
+          : undefined
       },
       location: stylist.business_description || '',
       rating: stylist.ratings || 0,
       image: stylist.cover_image 
-        ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${typeof stylist.cover_image === 'string' ? stylist.cover_image : stylist.cover_image?.directus_files_id || stylist.cover_image?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
+        ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${typeof stylist.cover_image === 'string' ? stylist.cover_image : (stylist.cover_image as any)?.directus_files_id || (stylist.cover_image as any)?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
         : profile.avatar 
-          ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${typeof profile.avatar === 'string' ? profile.avatar : profile.avatar?.directus_files_id || profile.avatar?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
-          : null,
+          ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${typeof profile.avatar === 'string' ? profile.avatar : (profile.avatar as any)?.directus_files_id || (profile.avatar as any)?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
+          : undefined,
       bio: profile.bio,
       specialties: stylist.badges || [],
       services: stylist.services || [],

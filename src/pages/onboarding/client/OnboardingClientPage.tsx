@@ -3,7 +3,7 @@ import { useUser } from '@clerk/clerk-react';
 import { Sparkles, Heart, Check } from 'lucide-react';
 import PhoneInput from 'react-phone-number-input';
 import type { Value as E164Number } from 'react-phone-number-input';
-import { robustDirectusApi } from '@/lib/robust-directus-api';
+import { simpleDirectusApi } from '@/lib/simple-directus-api';
 
 const OnboardingClientPage = () => {
   const { user } = useUser();
@@ -29,16 +29,19 @@ const OnboardingClientPage = () => {
     try {
       console.log('🔄 Creating client profile...', { userId: user.id });
       
-      // Create client profile using robust API
-      const { profile: clientProfile, error: profileError } = await robustDirectusApi.createClientProfile(user.id, {
-        first_name: user.firstName || '',
-        last_name: user.lastName || '',
-        phone_number: phone || '',
-        ...formData
+      // Create client profile using simple API
+      const clientProfile = await simpleDirectusApi.createClientProfile({
+        user_id: 0, // This will be set by the API
+        preferences: {
+          first_name: user.firstName || '',
+          last_name: user.lastName || '',
+          phone_number: phone || '',
+          ...formData
+        }
       });
 
-      if (profileError || !clientProfile) {
-        throw new Error(profileError || 'Failed to create client profile');
+      if (!clientProfile) {
+        throw new Error('Failed to create client profile');
       }
 
       console.log('✅ Client profile created successfully:', clientProfile);

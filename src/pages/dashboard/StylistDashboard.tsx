@@ -20,7 +20,8 @@ import {
   X,
   DollarSign,
   LogOut,
-  UserCircle
+  UserCircle,
+  Loader2
 } from 'lucide-react';
 import { useStylistData } from '@/hooks/useStylistData';
 import { useToastSimple } from '@/hooks/use-toast-simple';
@@ -103,7 +104,7 @@ const StylistDashboard: React.FC = () => {
       console.log('🖼️ Loading cover image from stylist data:', stylistData.stylist.cover_image);
       const coverImageUrl = typeof stylistData.stylist.cover_image === 'string' 
         ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${stylistData.stylist.cover_image}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
-        : `${import.meta.env.VITE_DIRECTUS_URL}/assets/${stylistData.stylist.cover_image?.directus_files_id || stylistData.stylist.cover_image?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`;
+        : `${import.meta.env.VITE_DIRECTUS_URL}/assets/${(stylistData.stylist.cover_image as any)?.directus_files_id || (stylistData.stylist.cover_image as any)?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`;
       setCoverImage(coverImageUrl);
     } else {
       console.log('🖼️ No cover image found in stylist data, clearing local state');
@@ -722,7 +723,7 @@ const StylistDashboard: React.FC = () => {
         <div className="mb-8">
           <ProfilePhotoUpload
             currentImage={stylistData?.stylist?.cover_image 
-              ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${typeof stylistData.stylist.cover_image === 'string' ? stylistData.stylist.cover_image : stylistData.stylist.cover_image?.directus_files_id || stylistData.stylist.cover_image?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
+              ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${typeof stylistData.stylist.cover_image === 'string' ? stylistData.stylist.cover_image : (stylistData.stylist.cover_image as any)?.directus_files_id || (stylistData.stylist.cover_image as any)?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
               : undefined}
             onImageUpdate={handlePhotoUpdate}
             isOnline={stylistData?.stylist?.is_online || false}

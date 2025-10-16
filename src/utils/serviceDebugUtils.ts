@@ -2,7 +2,6 @@
 // This file contains utilities to debug service linking and data flow issues
 
 import { simpleDirectusApi } from '@/lib/simple-directus-api';
-import { robustDirectusApi } from '@/lib/robust-directus-api';
 
 export interface ServiceDebugInfo {
   stylistId: number;
@@ -71,11 +70,8 @@ export class ServiceDebugger {
 
       // Check services in stylist profile
       try {
-        const stylistWithServices = await simpleDirectusApi.readItems('stylist_profiles', {
-          filter: { id: { _eq: this.stylistId } },
-          fields: ['services.services_id.*']
-        });
-        debugInfo.servicesInStylistProfile = stylistWithServices[0]?.services || [];
+        const stylistWithServices = await simpleDirectusApi.getStylistById(String(this.stylistId));
+        debugInfo.servicesInStylistProfile = (stylistWithServices as any)?.services || [];
         console.log('✅ Services in stylist profile:', debugInfo.servicesInStylistProfile.length);
       } catch (error) {
         console.error('❌ Failed to check services in stylist profile:', error);

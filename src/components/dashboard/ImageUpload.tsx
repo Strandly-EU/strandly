@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Upload, User, Image as ImageIcon, Loader2, Trash2 } from 'lucide-react';
+import { Upload, Loader2, Trash2 } from 'lucide-react';
 import { useUser } from '@clerk/clerk-react';
 import { useToastSimple } from '@/hooks/use-toast-simple';
 import { robustDirectusApi } from '@/lib/robust-directus-api';
@@ -56,18 +56,18 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
       console.log(`📤 Uploading ${imageType} image...`, { fileName: file.name });
       
       // Upload the image
-      const { fileId, error: uploadError } = await robustDirectusApi.uploadImage(file, imageType);
+      const result = await robustDirectusApi.uploadImage(file, imageType === 'cover' ? 'profile' : imageType);
       
-      if (uploadError || !fileId) {
-        throw new Error(uploadError || 'Failed to upload image');
+      if (result.error || !result.image?.id) {
+        throw new Error(result.error || 'Failed to upload image');
       }
 
-      console.log(`✅ ${imageType} image uploaded successfully:`, fileId);
+      console.log(`✅ ${imageType} image uploaded successfully:`, result.image.id);
 
       // Update the stylist profile with the new image
       const { success, error: updateError } = await robustDirectusApi.updateStylistCoverImage(
         user?.id || '',
-        fileId
+        result.image.id
       );
 
       if (!success || updateError) {
@@ -77,7 +77,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
       console.log(`✅ ${imageType} image updated successfully`);
 
       // Construct the image URL
-      const imageUrl = `${import.meta.env.VITE_DIRECTUS_URL}/assets/${fileId}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`;
+      const imageUrl = `${import.meta.env.VITE_DIRECTUS_URL}/assets/${result.image.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`;
       
       // Update the parent component
       onImageUpdate(imageUrl);
@@ -102,7 +102,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
       // Update the stylist profile to remove the image
       const { success, error: updateError } = await robustDirectusApi.updateStylistCoverImage(
         user?.id || '',
-        null
+        ''
       );
 
       if (!success || updateError) {

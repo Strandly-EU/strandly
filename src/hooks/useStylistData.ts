@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useUser } from '@clerk/clerk-react';
-import { StylistWithProfileData, simpleDirectusApi } from '@/lib/simple-directus-api';
+import { StylistWithProfileData } from '@/lib/simple-directus-api';
 // import { unifiedDirectusApi } from '@/lib/unified-directus-api';
 import { robustDirectusApi } from '@/lib/robust-directus-api';
 import { useToastSimple } from '@/hooks/use-toast-simple';

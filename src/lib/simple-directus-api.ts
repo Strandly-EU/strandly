@@ -16,6 +16,7 @@ export interface SimpleStylist {
   years_experience?: number;
   specialities?: string[];
   badges?: string[];
+  services?: any[];
   availability?: any;
   cover_image?: string;
   portfolio?: any[];

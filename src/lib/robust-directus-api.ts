@@ -21,6 +21,8 @@ export interface RobustStylistProfile {
   head_line?: string;
   years_experience?: number;
   status: string;
+  portfolio?: any[];
+  updated_at?: string;
   created_via_fallback?: boolean;
 }
 

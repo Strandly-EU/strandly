@@ -139,7 +139,7 @@ const ImagesPage = () => {
   const uploadImageToDirectus = async (file: File, type: 'cover' | 'portfolio'): Promise<string> => {
     console.log(`📤 Uploading ${type} image:`, file.name);
     
-    const { image, error } = await robustDirectusApi.uploadImage(file, type);
+    const { image, error } = await robustDirectusApi.uploadImage(file, type === 'cover' ? 'profile' : type);
     
     if (error || !image) {
       throw new Error(error || 'Failed to upload image');
