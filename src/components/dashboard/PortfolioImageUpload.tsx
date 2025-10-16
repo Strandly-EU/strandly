@@ -1,9 +1,8 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { 
   Upload, 
-  X, 
   Loader2,
   Image as ImageIcon,
   Trash2
@@ -31,7 +30,6 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
 }) => {
   const { user } = useUser();
   const [isUploading, setIsUploading] = useState(false);
-  const [uploadingFiles, setUploadingFiles] = useState<Set<string>>(new Set());
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { showSuccess, showError } = useToastSimple();
 
@@ -80,9 +78,6 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
 
       // Upload each file using robust API
       for (const file of files) {
-        const fileId = `uploading_${Date.now()}_${Math.random()}`;
-        setUploadingFiles(prev => new Set(prev).add(fileId));
-
         try {
           console.log('📤 Uploading file:', file.name);
 
@@ -105,12 +100,6 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
         } catch (error) {
           console.error('❌ Failed to upload file:', file.name, error);
           showError(`Failed to upload ${file.name}: ${error instanceof Error ? error.message : 'Unknown error'}`);
-        } finally {
-          setUploadingFiles(prev => {
-            const newSet = new Set(prev);
-            newSet.delete(fileId);
-            return newSet;
-          });
         }
       }
 

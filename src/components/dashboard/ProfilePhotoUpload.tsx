@@ -119,12 +119,16 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
         userId: user?.id,
       });
 
-      if (!user) {
+      if (!user || !user.id) {
         throw new Error('User not found');
       }
 
+      if (!imageId) {
+        throw new Error('Image ID not provided');
+      }
+
       // Use robust API to update stylist cover image
-      const result = await robustDirectusApi.updateStylistCoverImage(user.id, imageId);
+      const result = await robustDirectusApi.updateStylistCoverImage(user.id!, imageId);
 
       if (result.error) {
         throw new Error(result.error);
@@ -134,8 +138,8 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
 
       // Also update the user profile with the same image for consistency
       try {
-        const userProfileResult = await robustDirectusApi.getUserByClerkId(user.id);
-        if (userProfileResult.user) {
+        const userProfileResult = await robustDirectusApi.getUserByClerkId(user.id!);
+        if (userProfileResult.user && userProfileResult.user.id) {
           await robustDirectusApi.updateUserProfile(userProfileResult.user.id, {
             profile_picture: imageId
           });

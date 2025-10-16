@@ -98,14 +98,15 @@ const FALLBACK_STORAGE_KEY = 'strandly_fallback_data';
 interface FallbackData {
   users: Record<string, RobustUser>;
   stylistProfiles: Record<string, RobustStylistProfile>;
+  userProfiles: Record<string, any>;
 }
 
 function getFallbackData(): FallbackData {
   try {
     const stored = localStorage.getItem(FALLBACK_STORAGE_KEY);
-    return stored ? JSON.parse(stored) : { users: {}, stylistProfiles: {} };
+    return stored ? JSON.parse(stored) : { users: {}, stylistProfiles: {}, userProfiles: {} };
   } catch {
-    return { users: {}, stylistProfiles: {} };
+    return { users: {}, stylistProfiles: {}, userProfiles: {} };
   }
 }
 

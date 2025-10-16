@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, Star, Euro, Award, Users, CheckCircle } from "lucide-react";
+import { Heart, Euro, Award, Users, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import type { Service } from "@/components/booking/BookingModal";
