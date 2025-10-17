@@ -1,7 +1,7 @@
 import React, { createContext, useContext, ReactNode, useEffect, useState, useCallback, useRef } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { simpleDirectusApi } from '@/lib/simple-directus-api';
-import { canMakeUserProfileCall } from '@/lib/rate-limiter';
+import { canMakeUserProfileCall, resetUserProfileRateLimit } from '@/lib/rate-limiter';
 
 interface ClientUser {
   id: string;
@@ -24,7 +24,14 @@ const ClientAuthContext = createContext<ClientAuthContextType | undefined>(undef
 export const useClientAuth = () => {
   const context = useContext(ClientAuthContext);
   if (!context) {
-    throw new Error('useClientAuth must be used within a ClientAuthProvider');
+    console.error('useClientAuth must be used within a ClientAuthProvider');
+    // Return fallback context instead of throwing
+    return {
+      user: null,
+      isLoading: false,
+      error: 'Context not available',
+      refetch: async () => {}
+    };
   }
   return context;
 };
@@ -71,6 +78,25 @@ export const ClientAuthProvider: React.FC<ClientAuthProviderProps> = ({ children
       setIsLoading(true);
       setError(null);
 
+      // Check if user profile already exists first
+      let userProfile = await simpleDirectusApi.getUserProfileByClerkId(clerkUser.id);
+      
+      if (!userProfile) {
+        // Create user profile if it doesn't exist
+        userProfile = await simpleDirectusApi.createUserProfile({
+          clerk_user_id: clerkUser.id,
+          email: clerkUser.primaryEmailAddress?.emailAddress || '',
+          first_name: clerkUser.firstName || '',
+          last_name: clerkUser.lastName || '',
+          phone_number: '',
+          user_type: 'client',
+          status: 'published',
+          bio: '',
+        });
+      } else {
+        console.log('✅ User profile already exists, using existing profile');
+      }
+
       // Create or get client profile
       const clientProfile = await simpleDirectusApi.createOrGetClientProfile({
         id: clerkUser.id,
@@ -78,15 +104,15 @@ export const ClientAuthProvider: React.FC<ClientAuthProviderProps> = ({ children
         first_name: clerkUser.firstName || '',
         last_name: clerkUser.lastName || '',
         user_type: 'client',
-        status: 'active',
+        status: 'published',
       });
 
       if (clientProfile) {
         setUser({
           id: clerkUser.id,
           email: clerkUser.primaryEmailAddress?.emailAddress || '',
-          firstName: clerkUser.firstName || '',
-          lastName: clerkUser.lastName || '',
+          firstName: clientProfile.first_name || clerkUser.firstName || '',
+          lastName: clientProfile.last_name || clerkUser.lastName || '',
           userType: 'client',
           directusId: clientProfile.id,
         });
@@ -94,6 +120,9 @@ export const ClientAuthProvider: React.FC<ClientAuthProviderProps> = ({ children
         // Mark as initialized and update last user ID
         hasInitialized.current = true;
         lastClerkUserId.current = clerkUser.id;
+        
+        // Reset rate limiter on successful profile creation
+        resetUserProfileRateLimit(clerkUser.id);
       }
     } catch (err) {
       console.error('❌ Client auth error:', err);

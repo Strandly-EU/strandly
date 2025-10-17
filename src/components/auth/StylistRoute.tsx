@@ -7,7 +7,16 @@ interface StylistRouteProps {
 }
 
 export const StylistRoute: React.FC<StylistRouteProps> = ({ children }) => {
-  const { user, isLoading } = useStylistAuth();
+  // Add a try-catch to handle context errors gracefully
+  let user, isLoading;
+  try {
+    const authContext = useStylistAuth();
+    user = authContext.user;
+    isLoading = authContext.isLoading;
+  } catch (error) {
+    console.error('StylistRoute: Context error:', error);
+    return <Navigate to="/sign-in" replace />;
+  }
 
   if (isLoading) {
     return (
@@ -21,7 +30,7 @@ export const StylistRoute: React.FC<StylistRouteProps> = ({ children }) => {
   }
 
   if (!user) {
-    return <Navigate to="/stylist/sign-in" replace />;
+    return <Navigate to="/sign-in" replace />;
   }
 
   return <>{children}</>;

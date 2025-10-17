@@ -80,7 +80,7 @@ export const UnifiedAuthProvider: React.FC<UnifiedAuthProviderProps> = ({ childr
         // Create a basic user profile if none exists
         try {
           const newProfile = await simpleDirectusApi.createUserProfile({
-            id: clerkUser.id,
+            clerk_user_id: clerkUser.id,
             email: clerkUser.primaryEmailAddress?.emailAddress || '',
             first_name: clerkUser.firstName || '',
             last_name: clerkUser.lastName || '',

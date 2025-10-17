@@ -28,6 +28,7 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
   onImagesUpdate,
   isUpdating = false
 }) => {
+  console.log('🔍 DEBUG: PortfolioImageUpload received currentImages:', currentImages);
   const { user } = useUser();
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -235,7 +236,7 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
               <div key={image.id || index} className="relative group">
                 <div className="aspect-square rounded-lg overflow-hidden bg-muted">
                   <img
-                    src={image.url || `${import.meta.env.VITE_DIRECTUS_URL}/assets/${image.directus_files_id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`}
+                    src={image.url || `https://strandly.onrender.com/assets/${image.directus_files_id}`}
                     alt={`Portfolio ${index + 1}`}
                     className="w-full h-full object-cover"
                     onLoad={() => {
@@ -246,7 +247,7 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
                         image,
                         url: image.url,
                         directus_files_id: image.directus_files_id,
-                        constructedUrl: `${import.meta.env.VITE_DIRECTUS_URL}/assets/${image.directus_files_id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
+                        constructedUrl: `https://strandly.onrender.com/assets/${image.directus_files_id}`
                       });
                       // Show a placeholder instead of hiding
                       e.currentTarget.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik00MCA0MEg2MFY2MEg0MFY0MFoiIGZpbGw9IiM5Q0EzQUYiLz4KPC9zdmc+';

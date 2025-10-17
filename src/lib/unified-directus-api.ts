@@ -222,7 +222,28 @@ export const unifiedDirectusApi = {
         // Don't set avatar field - it expects a UUID file reference, not a URL
         // avatar: clerkUser.imageUrl,
         status: 'active',
-        user_type: clerkUser.publicMetadata?.userType || clerkUser.unsafeMetadata?.userType || 'client'
+        user_type: (() => {
+          let userType = clerkUser.publicMetadata?.userType || clerkUser.unsafeMetadata?.userType;
+          
+          // Fallback: Detect stylist based on email or name patterns
+          if (!userType) {
+            const email = clerkUser.emailAddresses?.[0]?.emailAddress || '';
+            const emailLower = email.toLowerCase();
+            const firstNameLower = (clerkUser.firstName || '').toLowerCase();
+            const lastNameLower = (clerkUser.lastName || '').toLowerCase();
+            
+            if (emailLower.includes('stylist') || 
+                firstNameLower.includes('stylist') || 
+                lastNameLower.includes('stylist')) {
+              userType = 'stylist';
+              console.log(`🔍 Fallback detection: User ${email} detected as stylist based on email/name pattern`);
+            } else {
+              userType = 'client';
+            }
+          }
+          
+          return userType;
+        })()
       };
 
       const response = await directusRequest('/items/user_profiles', {

@@ -11,7 +11,7 @@ interface StylistOnboardingData {
   location?: string;
   location_details?: any;
   experience?: string;
-  head_line?: string;
+  headline?: string;
   specialties?: string[];
   bio?: string;
   cover_image?: string;
@@ -92,7 +92,7 @@ const CompletePage = () => {
               location: stylistOnboardingData.location || '',
               location_details: stylistOnboardingData.location_details || null,
               experience: stylistOnboardingData.experience || '',
-              head_line: stylistOnboardingData.head_line || '',
+              headline: stylistOnboardingData.headline || '',
               specialties: stylistOnboardingData.specialties || [],
               bio: stylistOnboardingData.bio || '',
               cover_image: coverImageFile,
@@ -216,7 +216,7 @@ const CompletePage = () => {
                           location: stylistOnboardingData.location || '',
                           location_details: stylistOnboardingData.location_details || null,
                           experience: stylistOnboardingData.experience || '',
-                          head_line: stylistOnboardingData.head_line || '',
+                          headline: stylistOnboardingData.headline || '',
                           specialties: stylistOnboardingData.specialties || [],
                           bio: stylistOnboardingData.bio || '',
                           cover_image: stylistOnboardingData.cover_image && typeof stylistOnboardingData.cover_image === 'object' && 'name' in stylistOnboardingData.cover_image ? stylistOnboardingData.cover_image : null,

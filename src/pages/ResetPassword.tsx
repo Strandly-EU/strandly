@@ -106,7 +106,7 @@ const ResetPassword = () => {
       <div className="min-h-screen bg-background flex items-center justify-center px-4 py-8">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <Link to="/login" className="inline-flex items-center text-cocoa-brown hover:text-cocoa-brown/80 transition-colors mb-6">
+            <Link to="/" className="inline-flex items-center text-cocoa-brown hover:text-cocoa-brown/80 transition-colors mb-6">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to Sign In
             </Link>
@@ -129,7 +129,7 @@ const ResetPassword = () => {
                 </div>
 
                 <Button asChild className="w-full">
-                  <Link to="/login">Sign In</Link>
+                  <Link to="/">Sign In</Link>
                 </Button>
               </div>
             </CardContent>
@@ -143,7 +143,7 @@ const ResetPassword = () => {
     <div className="min-h-screen bg-background flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <Link to="/login" className="inline-flex items-center text-cocoa-brown hover:text-cocoa-brown/80 transition-colors mb-6">
+          <Link to="/" className="inline-flex items-center text-cocoa-brown hover:text-cocoa-brown/80 transition-colors mb-6">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Sign In
           </Link>
@@ -256,7 +256,7 @@ const ResetPassword = () => {
             <div className="text-center mt-6">
               <p className="font-body text-muted-foreground">
                 Remember your password?{" "}
-                <Link to="/login" className="text-cocoa-brown hover:text-cocoa-brown/80 font-medium transition-colors">
+                <Link to="/" className="text-cocoa-brown hover:text-cocoa-brown/80 font-medium transition-colors">
                   Sign in
                 </Link>
               </p>

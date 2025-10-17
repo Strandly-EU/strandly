@@ -11,7 +11,7 @@ export interface StylistOnboardingData {
   location: string;
   location_details?: any;
   experience: string;
-  head_line: string;
+  headline: string;
   specialties: string[];
   bio: string;
   cover_image?: File;
@@ -42,7 +42,7 @@ export class StylistSyncService {
         location: onboardingData.location,
         location_details: onboardingData.location_details,
         experience: onboardingData.experience,
-        head_line: onboardingData.head_line,
+        headline: onboardingData.headline,
         specialties: onboardingData.specialties,
         bio: onboardingData.bio,
         cover_image: onboardingData.cover_image,

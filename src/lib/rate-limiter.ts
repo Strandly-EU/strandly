@@ -36,11 +36,19 @@ class RateLimiter {
     
     return Math.max(0, timeUntilReset);
   }
+
+  reset(key: string): void {
+    this.calls.delete(key);
+  }
+
+  resetAll(): void {
+    this.calls.clear();
+  }
 }
 
 // Create rate limiters for different API operations
-export const userProfileRateLimiter = new RateLimiter(3, 10000); // 3 calls per 10 seconds
-export const stylistDataRateLimiter = new RateLimiter(5, 10000); // 5 calls per 10 seconds
+export const userProfileRateLimiter = new RateLimiter(10, 30000); // 10 calls per 30 seconds
+export const stylistDataRateLimiter = new RateLimiter(15, 30000); // 15 calls per 30 seconds
 
 // Helper function to check if a call can be made
 export const canMakeUserProfileCall = (userId: string): boolean => {
@@ -58,4 +66,18 @@ export const getTimeUntilNextUserProfileCall = (userId: string): number => {
 
 export const getTimeUntilNextStylistDataCall = (userId: string): number => {
   return stylistDataRateLimiter.getTimeUntilNextCall(`stylist_data_${userId}`);
+};
+
+// Reset functions
+export const resetUserProfileRateLimit = (userId: string): void => {
+  userProfileRateLimiter.reset(`user_profile_${userId}`);
+};
+
+export const resetStylistDataRateLimit = (userId: string): void => {
+  stylistDataRateLimiter.reset(`stylist_data_${userId}`);
+};
+
+export const resetAllRateLimits = (): void => {
+  userProfileRateLimiter.resetAll();
+  stylistDataRateLimiter.resetAll();
 };

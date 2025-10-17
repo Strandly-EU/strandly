@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { directusApi } from "@/lib/directus";
+import { simpleDirectusApi } from "@/lib/simple-directus-api";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -32,26 +32,30 @@ const PublicStylistProfile = () => {
       
       setIsLoading(true);
       try {
-        const stylistData = await directusApi.fetchStylist(id);
+        console.log('🔍 Fetching stylist profile for ID:', id);
+        
+        // First try to get stylist by ID using simple API
+        const stylistData = await simpleDirectusApi.getStylistById(id);
         
         if (!stylistData) {
           throw new Error("Stylist not found");
         }
 
+        console.log('✅ Stylist data fetched:', stylistData);
         setStylist(stylistData as any);
 
-        // Fetch reviews
-        const reviewsData = await directusApi.fetchReviews(id);
-        setReviews(Array.isArray(reviewsData) ? reviewsData : []);
+        // Fetch services for this stylist
+        const servicesData = await simpleDirectusApi.getServices(Number(id));
+        console.log('✅ Services fetched:', servicesData);
+        setServices(servicesData);
+
+        // For now, set empty reviews - we can implement this later
+        setReviews([]);
         setReviewSummary({
           average: 0,
           count: 0,
           distribution: {}
         });
-
-        // Fetch services
-        const servicesData = await directusApi.fetchServices(id);
-        setServices(Array.isArray(servicesData) ? servicesData : []);
       } catch (error) {
         console.error("Error fetching stylist:", error);
       } finally {

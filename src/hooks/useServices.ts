@@ -18,7 +18,7 @@ export function useServices(stylistId: number) {
   } = useQuery<SimpleService[], Error>({
     queryKey: ['stylistServices', stylistId],
     queryFn: async () => {
-      console.log('🔍 Fetching services for stylist:', stylistId);
+      console.log('🔍 useServices: Fetching services for stylist:', stylistId, 'Type:', typeof stylistId);
       
       // Try robust API first
       try {
@@ -120,11 +120,13 @@ export function useServices(stylistId: number) {
     onSuccess: (newService) => {
       // Replace optimistic update with real data
       queryClient.setQueryData(['stylistServices', stylistId], (old: SimpleService[] = []) =>
-        old.map(service => 
-          service.id === newService.id || service.id === Date.now() 
-            ? newService 
-            : service
-        )
+        old
+          .filter(service => service != null) // Filter out null/undefined services
+          .map(service => 
+            service.id === newService.id || service.id === Date.now() 
+              ? newService 
+              : service
+          )
       );
       queryClient.invalidateQueries({ queryKey: ['stylistServiceJunctions', stylistId] });
       // Invalidate stylist data to refresh client-side views

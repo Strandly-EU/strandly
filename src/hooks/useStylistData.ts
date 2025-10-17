@@ -77,31 +77,8 @@ export const useStylistData = () => {
         setStylistData(null);
       }, 10000); // 10 second timeout
       
-      // First, check if user profile exists using robust API
-      console.log('🔍 useStylistData: Checking user profile...');
-      const { user: profileUser, error: profileError } = await robustDirectusApi.getUserByClerkId(user.id);
-      
-      if (profileError) {
-        console.error('❌ useStylistData: Profile fetch error:', profileError);
-        throw new Error(`Failed to fetch user profile: ${profileError}`);
-      }
-      
-      // If no profile exists, create one
-      if (!profileUser) {
-        console.log('🔄 useStylistData: Creating new user profile');
-        const { user: newUser, error: createError } = await robustDirectusApi.createUserFromClerk(user);
-        
-        if (createError || !newUser) {
-          console.error('❌ useStylistData: Profile creation error:', createError);
-          throw new Error(`Failed to create user profile: ${createError}`);
-        }
-        
-        console.log('✅ useStylistData: User profile created:', newUser);
-        // Update the profile user reference
-        // profileUser = newUser; // This was causing the error, commenting out
-      } else {
-        console.log('✅ useStylistData: Found existing user profile:', profileUser);
-      }
+      // Skip user_profiles lookup - work directly with stylist_profiles using clerk_user_id
+      console.log('🔍 useStylistData: Working directly with stylist_profiles using clerk_user_id:', user.id);
 
       // Now fetch stylist profile using robust API directly
       console.log('🔍 useStylistData: Fetching stylist profile using robust API...');
@@ -125,28 +102,105 @@ export const useStylistData = () => {
         // Create the stylist data structure
         const stylistData = {
           stylist: stylistProfile,
-          profile: profileUser
+          profile: {
+            first_name: stylistProfile.first_name || '',
+            last_name: stylistProfile.last_name || '',
+            email: user.emailAddresses[0]?.emailAddress || '',
+            bio: stylistProfile.bio || '',
+            headline: stylistProfile.headline || '',
+            phone_number: stylistProfile.phone_number || ''
+          }
         };
         
         setStylistData(stylistData);
       } else {
-        // Create new stylist profile using robust API
+        // Check if there's signup data in localStorage first
+        const stylistOnboardingData = localStorage.getItem('stylistOnboardingData');
+        let signupData = null;
+        
+        if (stylistOnboardingData) {
+          try {
+            signupData = JSON.parse(stylistOnboardingData);
+            console.log('📦 useStylistData: Found signup data in localStorage:', signupData);
+          } catch (error) {
+            console.warn('⚠️ useStylistData: Failed to parse signup data:', error);
+          }
+        }
+
+        // Create new stylist profile using robust API with signup data if available
         console.log('🔄 useStylistData: Creating new stylist profile');
         const { profile: newStylistProfile, error: stylistError } = await robustDirectusApi.createStylistProfile(user.id, {
-          first_name: user.firstName,
-          last_name: user.lastName,
+          first_name: signupData?.first_name || user.firstName,
+          last_name: signupData?.last_name || user.lastName,
           email: user.primaryEmailAddress?.emailAddress,
-          business_name: `${user.firstName} ${user.lastName}`,
-          bio: '',
-          head_line: ''
+          business_name: signupData?.business_name || `${user.firstName} ${user.lastName}`,
+          bio: signupData?.bio || '',
+          headline: signupData?.headline || '',
+          phone_number: signupData?.phone_number || user.phoneNumbers[0]?.phoneNumber || ''
         });
 
         if (stylistError || !newStylistProfile) {
           console.error('❌ useStylistData: Stylist profile creation error:', stylistError);
+          
+          // If it's a duplicate key error, try to update the existing profile
+          if (stylistError && stylistError.includes('duplicate')) {
+            console.log('🔄 useStylistData: Duplicate profile detected, trying to update existing profile...');
+            
+            // Try to fetch the existing profile and update it
+            try {
+              const { profile: existingProfile, error: fetchError } = await robustDirectusApi.getStylistProfile(user.id);
+              
+              if (existingProfile && !fetchError) {
+                console.log('✅ useStylistData: Found existing profile, updating with signup data...');
+                
+                // Update the existing profile with signup data
+                const updateData = {
+                  bio: signupData?.bio || existingProfile.bio || '',
+                  headline: signupData?.headline || existingProfile.headline || '',
+                  first_name: signupData?.first_name || existingProfile.first_name || user.firstName,
+                  last_name: signupData?.last_name || existingProfile.last_name || user.lastName,
+                  phone_number: signupData?.phone_number || existingProfile.phone_number || user.phoneNumbers[0]?.phoneNumber || ''
+                };
+                
+                const { profile: updatedProfile, error: updateError } = await robustDirectusApi.updateStylistProfile(user.id, updateData);
+                
+                if (updatedProfile && !updateError) {
+                  console.log('✅ useStylistData: Profile updated successfully with signup data');
+                  // Continue with the updated profile
+                  const stylistData = {
+                    stylist: updatedProfile,
+                    profile: {
+                      first_name: updatedProfile.first_name || '',
+                      last_name: updatedProfile.last_name || '',
+                      email: user.emailAddresses[0]?.emailAddress || '',
+                      bio: updatedProfile.bio || '',
+                      headline: updatedProfile.headline || '',
+                      phone_number: updatedProfile.phone_number || ''
+                    }
+                  };
+                  
+                  setStylistData(stylistData);
+                  
+                  // Clear the signup data from localStorage since it's now in the database
+                  localStorage.removeItem('stylistOnboardingData');
+                  console.log('🧹 useStylistData: Cleared signup data from localStorage');
+                  
+                  return;
+                }
+              }
+            } catch (updateError) {
+              console.warn('⚠️ useStylistData: Failed to update existing profile:', updateError);
+            }
+          }
+          
           throw new Error(`Failed to create stylist profile: ${stylistError}`);
         }
 
         console.log('✅ useStylistData: Stylist profile created:', newStylistProfile);
+
+        // Clear the signup data from localStorage since it's now in the database
+        localStorage.removeItem('stylistOnboardingData');
+        console.log('🧹 useStylistData: Cleared signup data from localStorage');
 
         // Fetch portfolio images for the new stylist
         console.log('🔍 useStylistData: Fetching portfolio images for new stylist...');
@@ -162,7 +216,13 @@ export const useStylistData = () => {
         // Create the stylist data structure
         const stylistData = {
           stylist: newStylistProfile,
-          profile: profileUser
+          profile: {
+            first_name: newStylistProfile.first_name || '',
+            last_name: newStylistProfile.last_name || '',
+            email: user.emailAddresses[0]?.emailAddress || '',
+            bio: newStylistProfile.bio || '',
+            phone_number: newStylistProfile.phone_number || ''
+          }
         };
         
         setStylistData(stylistData);

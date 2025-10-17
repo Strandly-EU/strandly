@@ -76,7 +76,7 @@ const AuthCallback = () => {
     try {
       // Step 1: Create the user profile in Directus
       const userProfile = await simpleDirectusApi.createUserProfile({
-        id: userInfo.id,
+        clerk_user_id: userInfo.id,
         email: userInfo.email,
         first_name: userInfo.firstName,
         last_name: userInfo.lastName,

@@ -201,8 +201,9 @@ const ImagesPage = () => {
       // Set user type in localStorage as backup
       localStorage.setItem('user_type', 'stylist');
       
-      // If user is already signed in, set user type in metadata
+      // Check if user is already signed in with Clerk
       if (user) {
+        // If user is already signed in, set user type in metadata FIRST
         try {
           await user.update({
             unsafeMetadata: {
@@ -214,30 +215,37 @@ const ImagesPage = () => {
         } catch (error) {
           console.warn('⚠️ Failed to set user type in Clerk metadata:', error);
         }
-      }
-      
-      // Check if user is already signed in with Clerk
-      if (user) {
         console.log('✅ User already signed in, completing stylist profile creation...');
         
         // Create stylist profile directly since user is already signed in
         try {
           const stylistOnboardingData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
           
-          // Use SimpleSignupService to create the stylist profile
+          console.log('📦 Complete onboarding data being passed to createStylistUser:', stylistOnboardingData);
+          
+          // Use SimpleSignupService to create the stylist profile with ALL data
           const result = await SimpleSignupService.createStylistUser(user, {
             first_name: stylistOnboardingData.first_name || user.firstName || '',
             last_name: stylistOnboardingData.last_name || user.lastName || '',
             phone_number: stylistOnboardingData.phone_number || '',
             bio: stylistOnboardingData.bio || '',
-            head_line: stylistOnboardingData.head_line || '',
+            headline: stylistOnboardingData.headline || '',
             location: stylistOnboardingData.location || '',
             location_details: stylistOnboardingData.location_details || null,
             specialties: stylistOnboardingData.specialties || [],
             cover_image: coverImage,
             portfolio: portfolio,
             user_type: 'stylist' as const,
-            experience: stylistOnboardingData.experience || ''
+            experience: stylistOnboardingData.experience || '',
+            // Add all the missing fields
+            social_instagram: stylistOnboardingData.social_instagram || '',
+            social_website: stylistOnboardingData.social_website || '',
+            social_tiktok: stylistOnboardingData.social_tiktok || '',
+            social_links: stylistOnboardingData.social_links || {},
+            services: stylistOnboardingData.services || [],
+            account_type: stylistOnboardingData.account_type || 'individual',
+            business_name: stylistOnboardingData.business_name || '',
+            business_license: stylistOnboardingData.business_license || ''
           });
           
           if (result.success) {

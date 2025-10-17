@@ -102,7 +102,7 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
       await updateStylistCoverImage(result.image.id);
       
       // Construct the full image URL for the parent component
-      const imageUrl = `${import.meta.env.VITE_DIRECTUS_URL}/assets/${result.image.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`;
+      const imageUrl = `https://strandly.onrender.com/assets/${result.image.id}`;
       onImageUpdate(imageUrl);
       showSuccess('Profile photo updated successfully!');
     } catch (error) {

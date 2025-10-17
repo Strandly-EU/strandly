@@ -14,43 +14,29 @@ export interface SimpleStylistOnboardingData {
     longitude: number;
   } | null;
   experience: string;
-  head_line: string;
+    headline: string;
   specialties: string[];
   bio: string;
+  social_instagram?: string;
+  social_website?: string;
+  social_tiktok?: string;
+  social_links?: {
+    instagram: string;
+    website: string;
+    tiktok: string;
+  };
+  services?: any[]; // Services added during onboarding
   avatar?: File | null;
   cover_image?: File | null;
   portfolio?: File[];
+  account_type?: 'individual' | 'business';
+  business_name?: string;
+  business_license?: string;
 }
 
 export class SimpleSignupService {
 
-  private static async findOrCreateUser(clerkUser: any, userData: any, userType: 'stylist' | 'client') {
-    const existingUsers = await simpleDirectusApi.readItems('user_profiles', {
-      filter: { clerk_user_id: { _eq: clerkUser.id } },
-    });
-
-    if (existingUsers && existingUsers.length > 0) {
-      console.log(`Found existing user profile for clerk_user_id: ${clerkUser.id}`);
-      return existingUsers[0];
-    }
-
-    console.log(`No existing user found. Creating new user profile for clerk_user_id: ${clerkUser.id}`);
-    const newUser = await simpleDirectusApi.createUserProfile({
-      id: clerkUser.id,
-      email: clerkUser.primaryEmailAddress?.emailAddress,
-      first_name: userData.first_name,
-      last_name: userData.last_name,
-      phone_number: userData.phone_number,
-      user_type: userType,
-      status: 'active',
-      bio: userData.bio,
-    });
-
-    if (!newUser) {
-      throw new Error('Failed to create user profile in Directus.');
-    }
-    return newUser;
-  }
+  // Removed findOrCreateUser method - now using clerk_user_id directly as primary key
 
   static async createStylistUser(
     clerkUser: any,
@@ -59,33 +45,75 @@ export class SimpleSignupService {
     try {
       console.log(`🔄 Creating stylist user and profile...`);
       
-      const stylistProfile = await simpleDirectusApi.createStylistProfile({
+      // Step 1: Create user profile first (source of truth)
+      console.log('📝 Step 1: Creating user profile...');
+      const userProfile = await simpleDirectusApi.createUserProfile({
         clerk_user_id: clerkUser.id,
-        business_name: `${onboardingData.first_name} ${onboardingData.last_name}`,
+        email: clerkUser.emailAddresses[0]?.emailAddress || '',
         first_name: onboardingData.first_name,
         last_name: onboardingData.last_name,
-        location_address: onboardingData.location_details?.address || onboardingData.location || '',
-        ratings: 0,
-        badges: onboardingData.specialties || [],
+        phone_number: onboardingData.phone_number || '',
+        user_type: 'stylist',
+        status: 'published', // Use 'published' to match schema requirements
         bio: onboardingData.bio || '',
-        headline: onboardingData.head_line || '',
+      });
+
+      if (!userProfile) {
+        throw new Error('Failed to create user profile.');
+      }
+
+      console.log('✅ User profile created:', userProfile);
+
+      // Step 2: Create stylist profile
+      console.log('📝 Step 2: Creating stylist profile...');
+      const stylistProfile = await simpleDirectusApi.createStylistProfile({
+        clerk_user_id: clerkUser.id,
+        business_name: onboardingData.business_name || `${onboardingData.first_name} ${onboardingData.last_name}`,
+        first_name: onboardingData.first_name,
+        last_name: onboardingData.last_name,
+        phone_number: onboardingData.phone_number || '',
+        location_address: onboardingData.location_details?.address || onboardingData.location || '',
+        location_latitude: onboardingData.location_details?.latitude || null,
+        location_longitude: onboardingData.location_details?.longitude || null,
+        years_experience: parseInt(onboardingData.experience) || 0,
+        headline: onboardingData.headline || '',
+        bio: onboardingData.bio || '',
+        specialities: onboardingData.specialties || [],
+        badges: onboardingData.specialties || [], // Using specialties as badges for now
+        social_instagram: onboardingData.social_instagram || '',
+        social_website: onboardingData.social_website || '',
+        social_links: onboardingData.social_links || {},
+        ratings: 5, // Start with 5 stars for new stylists
+        total_reviews: 0,
+        total_bookings: 0,
+        total_revenue: 0,
         is_featured: false,
         is_verified: false,
+        is_online: true, // New stylists start as online
         status: 'published',
+        price_range: '€€', // Default price range
+        response_time: '24h', // Default response time
+        languages: ['English'], // Default language
+        certifications: [], // Empty initially
+        last_active: new Date().toISOString(),
+        account_type: onboardingData.account_type || 'individual',
+        business_license: onboardingData.business_license || '',
       });
 
       if (!stylistProfile) {
         throw new Error('Failed to create stylist profile.');
       }
 
-      // Upload images if they exist
+      console.log('✅ Stylist profile created:', stylistProfile);
+
+      // Step 3: Upload images if they exist
       if (onboardingData.cover_image) {
-        console.log('📤 Uploading cover image...');
+        console.log('📤 Step 3: Uploading cover image...');
         await simpleDirectusApi.uploadCoverImage(stylistProfile.id, onboardingData.cover_image);
       }
 
       if (onboardingData.portfolio && onboardingData.portfolio.length > 0) {
-        console.log('📤 Uploading portfolio images...');
+        console.log('📤 Step 4: Uploading portfolio images...');
         await simpleDirectusApi.uploadMultiplePortfolioImages(stylistProfile.id, onboardingData.portfolio);
       }
 
@@ -112,11 +140,39 @@ export class SimpleSignupService {
     try {
       console.log('🔄 Creating client user and profile...');
       
-      const unifiedUser = await this.findOrCreateUser(clerkUser, clientData, 'client');
+      // Step 1: Create user profile first (source of truth)
+      console.log('📝 Step 1: Creating user profile...');
+      const userProfile = await simpleDirectusApi.createUserProfile({
+        clerk_user_id: clerkUser.id,
+        email: clerkUser.emailAddresses[0]?.emailAddress || '',
+        first_name: clientData.first_name,
+        last_name: clientData.last_name,
+        phone_number: clientData.phone_number,
+        user_type: 'client',
+        status: 'published', // Use 'published' to match schema requirements
+        bio: '',
+      });
 
+      if (!userProfile) {
+        throw new Error('Failed to create user profile.');
+      }
+
+      console.log('✅ User profile created:', userProfile);
+
+      // Step 2: Create client profile
+      console.log('📝 Step 2: Creating client profile...');
       const clientProfile = await simpleDirectusApi.createClientProfile({
-        user_id: unifiedUser.id,
+        clerk_user_id: clerkUser.id,
+        first_name: clientData.first_name,
+        last_name: clientData.last_name,
+        phone_number: clientData.phone_number,
+        hair_type: clientData.hair_type || '',
+        hair_concerns: clientData.hair_concerns || '',
+        favorite_styles: clientData.favorite_styles || '',
         preferences: {
+          first_name: clientData.first_name,
+          last_name: clientData.last_name,
+          phone_number: clientData.phone_number,
           hair_type: clientData.hair_type,
           hair_concerns: clientData.hair_concerns,
           favorite_styles: clientData.favorite_styles,
@@ -127,6 +183,7 @@ export class SimpleSignupService {
         throw new Error('Failed to create client profile.');
       }
 
+      console.log('✅ Client profile created:', clientProfile);
       console.log('✅ Client user and profile created successfully.');
       return { success: true };
       

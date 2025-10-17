@@ -242,12 +242,12 @@ export const ClerkProviderWithNavigate = ({ children }: ClerkProviderWithNavigat
   const handleNavigation = (to: string, replace = false) => {
     // Handle Clerk's internal routes
     if (to.startsWith('/sign-in/factor-one')) {
-      navigate('/client/sign-in', { replace: true });
+      navigate('/sign-in', { replace: true });
       return;
     }
     // Handle old sign-in routes
     if (to === '/sign-in') {
-      navigate('/client/sign-in', { replace: true });
+      navigate('/sign-in', { replace: true });
       return;
     }
     navigate(to, { replace });
@@ -259,7 +259,7 @@ export const ClerkProviderWithNavigate = ({ children }: ClerkProviderWithNavigat
       routerPush={(to) => handleNavigation(to)}
       routerReplace={(to) => handleNavigation(to, true)}
       appearance={strandlyTheme}
-      signInUrl="/client/sign-in"
+      signInUrl="/sign-in"
       signUpUrl="/signup"
       signUpFallbackRedirectUrl="/discovery"
       signInFallbackRedirectUrl="/discovery"

@@ -115,7 +115,10 @@ app.use('/api/items/*', async (req, res) => {
 // The webhook needs the raw body, so we define it before the body parser
 app.post('/api/enhanced-clerk-webhook', async (req, res) => {
   try {
-    const webhookHandler = require('./enhanced-clerk-webhook.js');
+    // Use development webhook handler in development mode
+    const webhookHandler = process.env.NODE_ENV === 'development' || process.env.WEBHOOK_DEV_MODE === 'true'
+      ? require('./enhanced-clerk-webhook-dev.js')
+      : require('./enhanced-clerk-webhook.js');
     await webhookHandler(req, res);
   } catch (error) {
     console.error('Webhook handler error:', error);

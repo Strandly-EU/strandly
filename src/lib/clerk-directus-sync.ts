@@ -47,8 +47,27 @@ export class ClerkDirectusSync {
     try {
       console.log('🔄 Syncing user creation from Clerk to Directus...');
       
-      const userType = clerkUser.publicMetadata?.userType || 'client';
-      const email = clerkUser.primaryEmailAddress?.emailAddress;
+      // Get email first
+      const email = clerkUser.primaryEmailAddress?.emailAddress || '';
+      
+      // Enhanced user type detection with fallbacks
+      let userType = clerkUser.publicMetadata?.userType || clerkUser.unsafeMetadata?.userType;
+      
+      // Fallback: Detect stylist based on email or name patterns
+      if (!userType) {
+        const emailLower = email.toLowerCase();
+        const firstNameLower = (clerkUser.firstName || '').toLowerCase();
+        const lastNameLower = (clerkUser.lastName || '').toLowerCase();
+        
+        if (emailLower.includes('stylist') || 
+            firstNameLower.includes('stylist') || 
+            lastNameLower.includes('stylist')) {
+          userType = 'stylist';
+          console.log(`🔍 Fallback detection: User ${email} detected as stylist based on email/name pattern`);
+        } else {
+          userType = 'client';
+        }
+      }
       
       // Create unified user
       const unifiedUser = {

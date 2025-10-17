@@ -1,0 +1,339 @@
+/**
+ * Service Linking Manager
+ * 
+ * This module handles the proper linking of services to stylist profiles
+ * and ensures all service details are accessible for both stylists and clients.
+ */
+
+import { simpleDirectusApi } from './simple-directus-api';
+import { robustDirectusApi } from './robust-directus-api';
+
+export interface ServiceWithStylist {
+  id: number;
+  name: string;
+  description: string;
+  price: number | string | null | undefined;
+  duration_minutes: number;
+  currency: string;
+  is_active: boolean;
+  buffer_time_after?: number;
+  requires_confirmation: boolean;
+  price_is_from: boolean;
+  display_order?: number;
+  cover?: any;
+  service_category?: string;
+  difficulty_level?: string;
+  tags?: string[];
+  notes?: string;
+  // Stylist information
+  stylist: {
+    id: number;
+    first_name: string;
+    last_name: string;
+    business_name?: string;
+    headline: string;
+    bio: string;
+    location_address: string;
+    phone_number?: string;
+    social_instagram?: string;
+    social_website?: string;
+    ratings: number;
+    total_reviews: number;
+    is_verified: boolean;
+    years_experience?: number;
+  };
+  // Linking information
+  linked_at: string;
+  is_linked: boolean;
+}
+
+export class ServiceLinkingManager {
+  /**
+   * Link a service to a stylist profile
+   */
+  static async linkServiceToStylist(
+    stylistId: number | string, 
+    serviceId: number
+  ): Promise<{ success: boolean; error?: string; linkId?: number }> {
+    try {
+      console.log('🔗 Linking service to stylist:', { stylistId, serviceId });
+      
+      // Handle fallback stylist IDs
+      if (typeof stylistId === 'string' && stylistId.startsWith('fallback_stylist_')) {
+        console.warn('⚠️ Cannot link service to fallback stylist. Please complete your profile first.');
+        return { success: false, error: 'Please complete your stylist profile before linking services' };
+      }
+      
+      // First, verify the service exists
+      const service = await simpleDirectusApi.getServiceById(serviceId);
+      if (!service) {
+        return { success: false, error: 'Service not found' };
+      }
+      
+      // Verify the stylist exists
+      const stylist = await simpleDirectusApi.getStylistById(String(stylistId));
+      if (!stylist) {
+        return { success: false, error: 'Stylist not found' };
+      }
+      
+      // Create the link using the robust API
+      const linkResult = await robustDirectusApi.linkServiceToStylist(Number(stylistId), serviceId);
+      
+      if (linkResult.junction && !linkResult.error) {
+        console.log('✅ Service successfully linked to stylist');
+        return { success: true, linkId: linkResult.junction.id };
+      } else {
+        console.error('❌ Failed to link service:', linkResult.error || 'Unknown error');
+        return { success: false, error: linkResult.error || 'Failed to link service' };
+      }
+    } catch (error: any) {
+      console.error('❌ Error linking service to stylist:', error);
+      return { success: false, error: error.message || 'Unknown error' };
+    }
+  }
+
+  /**
+   * Unlink a service from a stylist profile
+   */
+  static async unlinkServiceFromStylist(
+    stylistId: number | string, 
+    serviceId: number
+  ): Promise<{ success: boolean; error?: string }> {
+    try {
+      console.log('🔓 Unlinking service from stylist:', { stylistId, serviceId });
+      
+      // Handle fallback stylist IDs
+      if (typeof stylistId === 'string' && stylistId.startsWith('fallback_stylist_')) {
+        console.warn('⚠️ Cannot unlink service from fallback stylist.');
+        return { success: false, error: 'Please complete your stylist profile first' };
+      }
+      
+      // Find the junction table entry
+      const junctions = await simpleDirectusApi.getJunctionEntries(Number(stylistId), serviceId);
+      
+      if (junctions.length === 0) {
+        return { success: false, error: 'Service not linked to stylist' };
+      }
+      
+      // Delete all junction entries
+      for (const junction of junctions) {
+        await simpleDirectusApi.deleteJunctionEntry(junction.id);
+      }
+      
+      console.log('✅ Service successfully unlinked from stylist');
+      return { success: true };
+    } catch (error: any) {
+      console.error('❌ Error unlinking service from stylist:', error);
+      return { success: false, error: error.message || 'Unknown error' };
+    }
+  }
+
+  /**
+   * Get all services linked to a stylist with complete details
+   */
+  static async getStylistServicesWithDetails(
+    stylistId: number | string
+  ): Promise<ServiceWithStylist[]> {
+    try {
+      console.log('📋 Fetching stylist services with details:', stylistId);
+      
+      // Handle fallback stylist IDs
+      if (typeof stylistId === 'string' && stylistId.startsWith('fallback_stylist_')) {
+        console.warn('⚠️ Cannot fetch services for fallback stylist.');
+        return [];
+      }
+      
+      // Get the stylist profile
+      const stylistProfileData = await simpleDirectusApi.getStylistById(String(stylistId));
+      if (!stylistProfileData) {
+        throw new Error('Stylist profile not found');
+      }
+
+      const stylistProfile = stylistProfileData.stylist;
+
+      // Get all services linked to this stylist
+      const servicesResult = await robustDirectusApi.getServices(Number(stylistId));
+      const services = servicesResult.services || [];
+      
+      // Combine service data with stylist information
+      const servicesWithStylist: ServiceWithStylist[] = services.map((service: any) => {
+        
+        return {
+          ...service,
+          stylist: {
+            id: stylistProfile.id,
+            first_name: stylistProfile.first_name || '',
+            last_name: stylistProfile.last_name || '',
+            business_name: stylistProfile.business_name,
+            headline: stylistProfile.headline || '',
+            bio: stylistProfile.bio || '',
+            location_address: '', // SimpleStylist doesn't have location_address
+            phone_number: stylistProfile.phone_number,
+            social_instagram: stylistProfile.social_instagram,
+            social_website: stylistProfile.social_website,
+            ratings: stylistProfile.ratings || 0,
+            total_reviews: stylistProfile.total_reviews || 0,
+            is_verified: stylistProfile.is_verified || false,
+            years_experience: stylistProfile.years_experience
+          },
+          linked_at: new Date().toISOString(),
+          is_linked: true
+        };
+      });
+      
+      console.log(`✅ Found ${servicesWithStylist.length} services for stylist`);
+      return servicesWithStylist;
+    } catch (error: any) {
+      console.error('❌ Error fetching stylist services with details:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Get all services available for linking (templates and custom services)
+   */
+  static async getAvailableServicesForLinking(): Promise<any[]> {
+    try {
+      console.log('📋 Fetching available services for linking');
+      
+      // Get all services
+      const allServices = await simpleDirectusApi.getAllServices();
+      
+      // Filter out services that are already linked to many stylists
+      // (templates should be linkable to multiple stylists)
+      const availableServices = allServices.filter(service => 
+        service.name && service.is_active !== false
+      );
+      
+      console.log(`✅ Found ${availableServices.length} available services`);
+      return availableServices;
+    } catch (error: any) {
+      console.error('❌ Error fetching available services:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Create a custom service and link it to a stylist
+   */
+  static async createAndLinkService(
+    stylistId: number | string,
+    serviceData: {
+      name: string;
+      description: string;
+      price: number;
+      duration_minutes: number;
+      currency?: string;
+      service_category?: string;
+      difficulty_level?: string;
+      tags?: string[];
+      notes?: string;
+      is_active?: boolean;
+    }
+  ): Promise<{ success: boolean; serviceId?: number; error?: string }> {
+    try {
+      console.log('🆕 Creating and linking custom service:', serviceData);
+      
+      // Handle fallback stylist IDs
+      if (typeof stylistId === 'string' && stylistId.startsWith('fallback_stylist_')) {
+        console.warn('⚠️ Cannot create service for fallback stylist.');
+        return { success: false, error: 'Please complete your stylist profile before creating services' };
+      }
+      
+      // Create the service
+      const service = await simpleDirectusApi.createService({
+        ...serviceData,
+        currency: serviceData.currency || 'EUR',
+        is_active: serviceData.is_active !== false,
+        requires_confirmation: false,
+        price_is_from: false,
+        buffer_time_after: 15 // Default 15 minutes buffer
+      });
+      
+      if (!service) {
+        return { success: false, error: 'Failed to create service' };
+      }
+      
+      // Link the service to the stylist
+      const linkResult = await this.linkServiceToStylist(stylistId, service.id);
+      
+      if (linkResult.success) {
+        console.log('✅ Custom service created and linked successfully');
+        return { success: true, serviceId: service.id };
+      } else {
+        // If linking fails, we should clean up the created service
+        await simpleDirectusApi.deleteService(service.id);
+        return { success: false, error: linkResult.error };
+      }
+    } catch (error: any) {
+      console.error('❌ Error creating and linking service:', error);
+      return { success: false, error: error.message || 'Unknown error' };
+    }
+  }
+
+  /**
+   * Update a service and ensure it remains linked
+   */
+  static async updateLinkedService(
+    serviceId: number,
+    updates: Partial<{
+      name: string;
+      description: string;
+      price: number;
+      duration_minutes: number;
+      service_category: string;
+      difficulty_level: string;
+      tags: string[];
+      notes: string;
+      is_active: boolean;
+    }>
+  ): Promise<{ success: boolean; error?: string }> {
+    try {
+      console.log('🔄 Updating linked service:', { serviceId, updates });
+      
+      // Update the service
+      const updatedService = await simpleDirectusApi.updateService(serviceId, updates);
+      
+      if (updatedService) {
+        console.log('✅ Service updated successfully');
+        return { success: true };
+      } else {
+        return { success: false, error: 'Failed to update service' };
+      }
+    } catch (error: any) {
+      console.error('❌ Error updating service:', error);
+      return { success: false, error: error.message || 'Unknown error' };
+    }
+  }
+
+  /**
+   * Delete a service and unlink it from all stylists
+   */
+  static async deleteServiceAndUnlink(
+    serviceId: number
+  ): Promise<{ success: boolean; error?: string }> {
+    try {
+      console.log('🗑️ Deleting service and unlinking:', serviceId);
+      
+      // First, unlink from all stylists
+      const allJunctions = await simpleDirectusApi.getServiceJunctionEntries(serviceId);
+      
+      for (const junction of allJunctions) {
+        await simpleDirectusApi.deleteJunctionEntry(junction.id);
+      }
+      
+      // Then delete the service
+      const deleted = await simpleDirectusApi.deleteService(serviceId);
+      
+      if (deleted) {
+        console.log('✅ Service deleted and unlinked successfully');
+        return { success: true };
+      } else {
+        return { success: false, error: 'Failed to delete service' };
+      }
+    } catch (error: any) {
+      console.error('❌ Error deleting service:', error);
+      return { success: false, error: error.message || 'Unknown error' };
+    }
+  }
+}

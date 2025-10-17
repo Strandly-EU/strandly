@@ -4,7 +4,7 @@ services:
     env: node
     plan: free
     buildCommand: npm ci && npm run build
-    startCommand: npm start
+    startCommand: npm run start:secure
     envVars:
       - key: NODE_ENV
         value: production
@@ -16,6 +16,12 @@ services:
         value: AIzaSyAKma4mB16ubJ0xlmcqfVLr_JLZE44PIu4
       - key: VITE_GOOGLE_CLIENT_ID
         value: your_google_client_id_here
+      - key: CLERK_WEBHOOK_SECRET
+        value: whsec_your_webhook_secret_here
+      - key: DIRECTUS_URL
+        value: https://strandly.onrender.com
+      - key: DIRECTUS_TOKEN
+        value: hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN
       - key: PORT
         value: 8081
     healthCheckPath: /

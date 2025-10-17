@@ -108,7 +108,7 @@ export const UnifiedStylistGrid = ({
           : undefined,
       bio: profile.bio,
       specialties: stylist.badges || [],
-      services: stylist.services || [],
+      services: stylist.services?.map((s: any) => s.services_id).filter((s: any) => s !== null && s !== undefined) || [],
       social_whatsapp: '',
       social_instagram: stylist.social_instagram,
       social_facebook: stylist.social_links?.facebook || '',
@@ -262,6 +262,16 @@ export const UnifiedStylistGrid = ({
         if (!originalStylist) return null;
         
         const transformedStylist = transformStylistData(originalStylist);
+        
+        // Debug logging for services
+        console.log('🔍 UnifiedStylistGrid rendering StylistCard:', {
+          stylistId: stylist.id,
+          stylistName: transformedStylist.name,
+          services: transformedStylist.services,
+          servicesLength: transformedStylist.services?.length || 0,
+          originalServices: originalStylist.stylist.services
+        });
+        
         return (
           <StylistCard
             key={stylist.id}

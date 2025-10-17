@@ -17,8 +17,7 @@ import Settings from "./pages/Settings";
 import FavoritesPage from "./components/favorites/FavoritesPage";
 
 // New simplified auth pages
-import ClientSignIn from "./pages/auth/ClientSignIn";
-import StylistSignIn from "./pages/auth/StylistSignIn";
+import CombinedSignIn from "./pages/auth/CombinedSignIn";
 import ClientDashboard from "./pages/client/ClientDashboard";
 import StylistDashboardSimple from "./pages/stylist/StylistDashboardSimple";
 
@@ -48,8 +47,6 @@ function App() {
                 <Route path="/blog/:slug" element={<BlogPost />} />
                 <Route path="/settings" element={<Settings />} />
                 
-                {/* Client Authentication Routes */}
-                <Route path="/client/sign-in" element={<ClientSignIn />} />
                 <Route 
                   path="/discovery" 
                   element={
@@ -81,8 +78,8 @@ function App() {
                   } 
                 />
                 
-                {/* Stylist Authentication Routes */}
-                <Route path="/stylist/sign-in" element={<StylistSignIn />} />
+                {/* Authentication Routes */}
+                <Route path="/sign-in" element={<CombinedSignIn />} />
                 <Route 
                   path="/stylist/dashboard" 
                   element={
@@ -95,7 +92,6 @@ function App() {
                 />
                 
                 {/* Redirects */}
-                <Route path="/sign-in" element={<Navigate to="/client/sign-in" replace />} />
                 <Route path="/dashboard" element={<Navigate to="/client/dashboard" replace />} />
                 
                 {/* 404 */}

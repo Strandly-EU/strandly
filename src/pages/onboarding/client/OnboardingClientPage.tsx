@@ -31,7 +31,13 @@ const OnboardingClientPage = () => {
       
       // Create client profile using simple API
       const clientProfile = await simpleDirectusApi.createClientProfile({
-        user_id: 0, // This will be set by the API
+        clerk_user_id: user.id,
+        first_name: user.firstName || '',
+        last_name: user.lastName || '',
+        phone_number: phone || '',
+        hair_type: formData.hair_type || '',
+        hair_concerns: formData.hair_concerns || '',
+        favorite_styles: formData.favorite_styles || '',
         preferences: {
           first_name: user.firstName || '',
           last_name: user.lastName || '',

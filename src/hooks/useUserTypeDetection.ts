@@ -2,6 +2,7 @@ import { useCallback, useState, useEffect } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { useLocation } from 'react-router-dom';
 import { robustDirectusApi } from '@/lib/robust-directus-api';
+import { ClerkDirectusSync } from '@/lib/clerk-directus-sync';
 
 export const useUserTypeDetection = () => {
   const { user } = useUser();
@@ -25,26 +26,45 @@ export const useUserTypeDetection = () => {
       return metadataUserType;
     }
 
-    // 1.5. Check Directus profile as source of truth
+    // 1.5. Check Directus profiles as source of truth (simplified architecture)
     try {
-      const userProfileResult = await robustDirectusApi.getUserByClerkId(user.id);
-      if (userProfileResult.user && userProfileResult.user.user_type) {
-        console.log('✅ User type detected from Directus profile:', userProfileResult.user.user_type);
+      // Check if user has a stylist profile
+      const stylistProfileResult = await robustDirectusApi.getStylistProfile(user.id);
+      if (stylistProfileResult.profile) {
+        console.log('✅ User type detected from stylist profile: stylist');
         // Update Clerk metadata to match Directus
-        if (userProfileResult.user.user_type !== metadataUserType) {
-          console.log('🔄 Updating Clerk metadata to match Directus profile');
+        if (metadataUserType !== 'stylist') {
+          console.log('🔄 Updating Clerk metadata to match stylist profile');
           await user.update({
             unsafeMetadata: {
               ...user.unsafeMetadata,
-              userType: userProfileResult.user.user_type,
-              user_type: userProfileResult.user.user_type
+              userType: 'stylist',
+              user_type: 'stylist'
             }
           });
         }
-        return userProfileResult.user.user_type;
+        return 'stylist';
+      }
+      
+      // Check if user has a client profile
+      const clientProfileResult = await ClerkDirectusSync.getClientProfile(user.id);
+      if (clientProfileResult.profile) {
+        console.log('✅ User type detected from client profile: client');
+        // Update Clerk metadata to match Directus
+        if (metadataUserType !== 'client') {
+          console.log('🔄 Updating Clerk metadata to match client profile');
+          await user.update({
+            unsafeMetadata: {
+              ...user.unsafeMetadata,
+              userType: 'client',
+              user_type: 'client'
+            }
+          });
+        }
+        return 'client';
       }
     } catch (error) {
-      console.warn('⚠️ Could not fetch user profile from Directus:', error);
+      console.warn('⚠️ Could not fetch user profiles from Directus:', error);
     }
 
     // 2. Check localStorage

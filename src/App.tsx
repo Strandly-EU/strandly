@@ -17,8 +17,6 @@ import FavoritesPage from "./components/favorites/FavoritesPage";
 import EditClientProfile from "./pages/EditClientProfile";
 
 // New simplified auth pages
-import ClientSignIn from "./pages/auth/ClientSignIn";
-import StylistSignIn from "./pages/auth/StylistSignIn";
 import CombinedSignIn from "./pages/auth/CombinedSignIn";
 import AuthLanding from "./pages/auth/AuthLanding";
 import ClientDashboard from "./pages/client/ClientDashboard";
@@ -53,7 +51,16 @@ function App() {
               <Routes>
                 {/* Public Routes */}
                 <Route path="/" element={<AuthLanding />} />
-                <Route path="/search" element={<Search />} />
+                <Route 
+                  path="/search" 
+                  element={
+                    <ClientAuthProvider>
+                      <ClientRoute>
+                        <Search />
+                      </ClientRoute>
+                    </ClientAuthProvider>
+                  } 
+                />
                 <Route path="/stylists/:id" element={<StylistProfile />} />
                 <Route path="/booking-demo" element={<BookingDemo />} />
                 <Route path="/portfolio-demo" element={<PortfolioDemo />} />
@@ -63,8 +70,6 @@ function App() {
                 
                 {/* Authentication Routes */}
                 <Route path="/sign-in" element={<CombinedSignIn />} />
-                <Route path="/client/sign-in" element={<ClientSignIn />} />
-                <Route path="/stylist/sign-in" element={<StylistSignIn />} />
                 
                 {/* Signup Routes */}
                 <Route path="/signup" element={<SignUpChooserPage />} />
@@ -134,7 +139,6 @@ function App() {
                 <Route path="/onboarding/stylist/signup" element={<SignupPage />} />
                 
                 {/* Redirects for old routes */}
-                <Route path="/sign-in" element={<Navigate to="/client/sign-in" replace />} />
                 <Route path="/dashboard" element={<Navigate to="/client/dashboard" replace />} />
                 <Route path="/dashboard/stylist" element={<Navigate to="/stylist/dashboard" replace />} />
                 <Route path="/profile/edit" element={<Navigate to="/client/edit-profile" replace />} />

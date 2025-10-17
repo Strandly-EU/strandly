@@ -230,13 +230,8 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
                 {displayName}
               </h3>
               {stylist.headline && (
-                <p className="text-sm text-muted-foreground font-body italic truncate mt-1">
+                <p className="text-sm font-medium text-strandly-brown font-body truncate mt-1">
                   {stylist.headline}
-                </p>
-              )}
-              {stylist.bio && (
-                <p className="text-xs text-muted-foreground font-body line-clamp-2 mt-2">
-                  {stylist.bio}
                 </p>
               )}
             </div>
@@ -288,7 +283,7 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
             </div>
           )}
 
-          {/* Services/Specialties as Tags */}
+          {/* Services Section */}
           {(() => {
             // Debug logging for services in StylistCard
             console.log('🏷️ StylistCard rendering:', {
@@ -303,34 +298,32 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
             return (stylist.services && stylist.services.length > 0) || (stylist.specialties && stylist.specialties.length > 0);
           })() ? (
             <div className="space-y-2">
+              <h4 className="text-sm font-medium text-foreground">Services Offered</h4>
               <div className="flex flex-wrap gap-2">
-                {(stylist.specialties || stylist.services || []).slice(0, 4).map((item, index) => (
+                {((stylist.specialties && stylist.specialties.length > 0) ? stylist.specialties : stylist.services || []).slice(0, 6).map((item, index) => {
+                  const serviceName = typeof item === 'string' ? item : (item?.name || 'Service');
+                  return (
+                    <Badge 
+                      key={index} 
+                      variant="outline" 
+                      className="font-body text-xs bg-strandly-brown text-white border-strandly-brown hover:bg-strandly-brown/90 transition-colors duration-200 px-3 py-1.5 rounded-full"
+                    >
+                      {serviceName}
+                    </Badge>
+                  );
+                })}
+                {((stylist.specialties && stylist.specialties.length > 0) ? stylist.specialties : stylist.services || []).length > 6 && (
                   <Badge 
-                    key={index} 
                     variant="outline" 
-                    className="font-body text-xs bg-strandly-brown/15 text-strandly-brown border-strandly-brown/40 hover:bg-strandly-brown/20 transition-colors duration-200 px-2 py-1"
+                    className="font-body text-xs bg-warm-beige/50 text-cocoa-brown border-cocoa-brown/30 hover:bg-warm-beige/70 transition-colors duration-200 px-3 py-1.5 rounded-full"
                   >
-                    {typeof item === 'string' ? item : item.name}
-                  </Badge>
-                ))}
-                {(stylist.specialties || stylist.services || []).length > 4 && (
-                  <Badge 
-                    variant="outline" 
-                    className="font-body text-xs bg-warm-beige/50 text-cocoa-brown border-cocoa-brown/30 hover:bg-warm-beige/70 transition-colors duration-200 px-2 py-1"
-                  >
-                    +{(stylist.specialties || stylist.services || []).length - 4} more
+                    +{((stylist.specialties && stylist.specialties.length > 0) ? stylist.specialties : stylist.services || []).length - 6} more
                   </Badge>
                 )}
               </div>
             </div>
           ) : null}
 
-          {/* Bio Preview */}
-          {stylist.bio && (
-            <p className="font-body text-xs text-muted-foreground line-clamp-2">
-              {stylist.bio}
-            </p>
-          )}
 
           {/* Book Now Button */}
           <div className="pt-3">

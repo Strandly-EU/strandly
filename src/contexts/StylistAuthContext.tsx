@@ -28,7 +28,14 @@ const StylistAuthContext = createContext<StylistAuthContextType | undefined>(und
 export const useStylistAuth = () => {
   const context = useContext(StylistAuthContext);
   if (!context) {
-    throw new Error('useStylistAuth must be used within a StylistAuthProvider');
+    console.error('useStylistAuth must be used within a StylistAuthProvider');
+    // Return a fallback context to prevent crashes
+    return {
+      user: null,
+      isLoading: false,
+      error: 'Context not available',
+      refetch: async () => {}
+    };
   }
   return context;
 };

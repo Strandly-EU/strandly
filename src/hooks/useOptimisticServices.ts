@@ -7,24 +7,28 @@ export const useOptimisticServices = (stylistId: number) => {
 
   const optimisticAddService = useCallback((newService: SimpleService) => {
     queryClient.setQueryData(['stylistServices', stylistId], (old: SimpleService[] = []) => [
-      ...old,
+      ...old.filter(service => service != null), // Filter out null/undefined services
       newService
     ]);
   }, [queryClient, stylistId]);
 
   const optimisticUpdateService = useCallback((serviceId: number, updates: Partial<SimpleService>) => {
     queryClient.setQueryData(['stylistServices', stylistId], (old: SimpleService[] = []) =>
-      old.map(service => 
-        service.id === serviceId 
-          ? { ...service, ...updates }
-          : service
-      )
+      old
+        .filter(service => service != null) // Filter out null/undefined services
+        .map(service => 
+          service.id === serviceId 
+            ? { ...service, ...updates }
+            : service
+        )
     );
   }, [queryClient, stylistId]);
 
   const optimisticDeleteService = useCallback((serviceId: number) => {
     queryClient.setQueryData(['stylistServices', stylistId], (old: SimpleService[] = []) =>
-      old.filter(service => service.id !== serviceId)
+      old
+        .filter(service => service != null) // Filter out null/undefined services
+        .filter(service => service.id !== serviceId)
     );
   }, [queryClient, stylistId]);
 

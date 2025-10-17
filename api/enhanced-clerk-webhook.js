@@ -76,46 +76,71 @@ async function handler(req, res) {
 }
 
 async function handleUserCreated(userData) {
-  const { id: clerkId, email_addresses, first_name, last_name, unsafe_metadata } = userData;
+  const { id: clerkId, email_addresses, first_name, last_name, unsafe_metadata, public_metadata } = userData;
   if (!email_addresses || email_addresses.length === 0) {
     throw new Error(`User created event for user ${clerkId} has no email addresses.`);
   }
   const email = email_addresses[0].email_address;
-  const userType = unsafe_metadata?.userType || 'client';
+  
+  // Enhanced debugging for user type detection
+  console.log(`🔍 DEBUG: User created event data:`, {
+    clerkId,
+    email,
+    first_name,
+    last_name,
+    unsafe_metadata,
+    public_metadata,
+    fullUserData: userData
+  });
+  
+  // Enhanced user type detection with fallbacks
+  let userType = unsafe_metadata?.userType || public_metadata?.userType;
+  
+  // Fallback: Detect stylist based on email or name patterns
+  if (!userType) {
+    const emailLower = email.toLowerCase();
+    const firstNameLower = (first_name || '').toLowerCase();
+    const lastNameLower = (last_name || '').toLowerCase();
+    
+    if (emailLower.includes('stylist') || 
+        firstNameLower.includes('stylist') || 
+        lastNameLower.includes('stylist')) {
+      userType = 'stylist';
+      console.log(`🔍 Fallback detection: User ${email} detected as stylist based on email/name pattern`);
+    } else {
+      userType = 'client';
+    }
+  }
 
   console.log(`🔄 Handling user.created event for: ${email}, type: ${userType}`);
 
   try {
-    // Upsert logic: Check if user already exists
-    const existingUsers = await directus.request(readItems('user_profiles', {
-      filter: { clerk_user_id: { _eq: clerkId } }
-    }));
+    // Create user profile directly using Directus SDK
+    console.log('📝 Creating user profile using Directus SDK...');
+    
+    const userProfileData = {
+      clerk_user_id: clerkId,
+      email: email,
+      first_name: first_name,
+      last_name: last_name,
+      user_type: userType,
+      status: 'published', // Use 'published' to match schema requirements
+      phone_number: userData.phone_numbers?.[0]?.phone_number || '',
+      bio: '',
+      preferred_language: 'en',
+      timezone: 'Europe/Berlin'
+    };
 
-    let user = existingUsers[0];
+    console.log('Attempting to create user_profile with:', userProfileData);
+    const user = await directus.request(createItem('user_profiles', userProfileData));
 
-    if (user) {
-      console.log(`Found existing user with ID: ${user.id}. Continuing setup if pending.`);
-      if (user.status !== 'pending_setup') {
-        console.log(`User is already active. No action needed.`);
-        return;
-      }
-    } else {
-      console.log(`No existing user found. Creating new user profile...`);
-      user = await directus.request(createItem('user_profiles', {
-        clerk_user_id: clerkId,
-        email: email,
-        first_name: first_name,
-        last_name: last_name,
-        user_type: userType,
-        status: 'pending_setup',
-        created_at: new Date().toISOString(),
-        last_login: new Date().toISOString(),
-      }));
-      if (!user || !user.id) {
-        throw new Error('User profile was created, but no ID was returned.');
-      }
-      console.log(`✅ Unified user record created with ID: ${user.id}, pending profile setup.`);
+    // CRITICAL CHECK: Ensure user_profile was successfully created
+    if (!user || !user.id) {
+      const errorMessage = `❌ Failed to create user_profile for ${email}. User profile is null or missing ID.`;
+      console.error(errorMessage, { user });
+      throw new Error(errorMessage);
     }
+    console.log(`✅ User profile created successfully with ID: ${user.id}`);
 
     // Create the specific profile (stylist or client)
     if (userType === 'stylist') {
@@ -141,14 +166,42 @@ async function createStylistProfile(numericUserId, clerkId, userData) {
   const { first_name, last_name, unsafe_metadata } = userData;
   
   try {
-    await directus.request(createItem('stylist_profiles', {
-      user_id: numericUserId,
+    const stylistProfileData = {
       clerk_user_id: clerkId,
       business_name: unsafe_metadata?.business_name || `${first_name} ${last_name}`,
+      first_name: first_name,
+      last_name: last_name,
+      phone_number: userData.phone_numbers?.[0]?.phone_number || '',
+      location_address: '',
+      location_latitude: null,
+      location_longitude: null,
       years_experience: unsafe_metadata?.years_experience || 0,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
-    }));
+      headline: '',
+      bio: '',
+      specialities: [],
+      badges: [],
+      social_instagram: '',
+      social_website: '',
+      social_links: {},
+      ratings: 0,
+      total_reviews: 0,
+      total_bookings: 0,
+      total_revenue: 0,
+      is_featured: false,
+      is_verified: false,
+      is_online: true,
+      status: 'published',
+      price_range: '€€',
+      response_time: '24h',
+      languages: ['English'],
+      certifications: [],
+      last_active: new Date().toISOString(),
+      account_type: 'individual',
+      business_license: ''
+    };
+
+    console.log('Creating stylist profile with data:', stylistProfileData);
+    await directus.request(createItem('stylist_profiles', stylistProfileData));
     
     console.log(`✅ Stylist profile created for user: ${clerkId}`);
   } catch (error) {
@@ -158,19 +211,32 @@ async function createStylistProfile(numericUserId, clerkId, userData) {
 }
 
 async function createClientProfile(numericUserId, clerkId, userData) {
+  const { first_name, last_name } = userData;
+  
   try {
-    await directus.request(createItem('client_profiles', {
-      user_id: numericUserId,
+    const clientProfileData = {
       clerk_user_id: clerkId,
+      first_name: first_name,
+      last_name: last_name,
+      phone_number: userData.phone_numbers?.[0]?.phone_number || '',
+      hair_type: '',
+      hair_concerns: '',
+      favorite_styles: '',
       preferences: {
+        first_name: first_name,
+        last_name: last_name,
+        phone_number: userData.phone_numbers?.[0]?.phone_number || '',
+        hair_type: '',
+        hair_concerns: '',
+        favorite_styles: '',
         preferred_services: [],
         budget_range: 'medium',
         location_preference: 'nearby'
-      },
-      status: 'active',
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
-    }));
+      }
+    };
+
+    console.log('Creating client profile with data:', clientProfileData);
+    await directus.request(createItem('client_profiles', clientProfileData));
     
     console.log(`✅ Client profile created for user: ${clerkId}`);
   } catch (error) {

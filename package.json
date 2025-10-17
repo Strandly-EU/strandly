@@ -26,7 +26,12 @@
     "db:restore": "psql -h $DB_HOST -U $DB_USER -d $DB_NAME < backups/backup-*.sql",
     "db:migrate": "psql -h $DB_HOST -U $DB_USER -d $DB_NAME -f migrations/001-unified-user-structure.sql",
     "start:dev": "concurrently \"npm run dev\" \"npm run start:secure\"",
-    "start:prod": "npm run build && npm run start:secure"
+    "start": "node api/index.js",
+    "start:prod": "npm run build && npm run start:secure",
+    "webhook:test": "node test-webhook-simple.cjs",
+    "webhook:status": "node webhook-status.cjs",
+    "webhook:monitor": "node webhook-monitor.cjs",
+    "webhook:setup": "node test-webhook-setup.cjs"
   },
   "dependencies": {
     "@clerk/clerk-react": "^5.0.0",

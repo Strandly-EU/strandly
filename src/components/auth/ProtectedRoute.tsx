@@ -11,7 +11,7 @@ export const ProtectedRoute = ({ children, userType }: { children: JSX.Element; 
   }
 
   if (!isSignedIn) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/" replace />;
   }
 
   if (userType && currentType && currentType !== userType) {

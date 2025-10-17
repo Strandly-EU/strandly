@@ -401,15 +401,29 @@ export const robustDirectusApi = {
     }
   },
 
+  // Junction table methods
+  async getStylistJunctionEntries(stylistId: number): Promise<{ junctions: any[]; error?: string }> {
+    try {
+      console.log('🔗 Getting stylist junction entries...', { stylistId });
+      
+      const response = await robustDirectusRequest(`/items/stylist_profiles_services?filter[stylist_profiles_id][_eq]=${stylistId}&fields=*&sort=-date_created`);
+      console.log('✅ Junction entries fetched successfully:', response.data?.length || 0);
+      return { junctions: response.data || [] };
+    } catch (error: any) {
+      console.error('❌ Failed to get junction entries:', error);
+      return { junctions: [], error: error.message };
+    }
+  },
+
   // Services API with robust error handling
   async getServices(stylistId: number) {
     try {
       console.log('🔍 Getting services for stylist...', { stylistId });
       
-      // First try Directus API
+      // First try Directus API - get services through junction table
       try {
         const response = await robustDirectusRequest(`/items/stylist_profiles_services?filter[stylist_profiles_id][_eq]=${stylistId}&fields=services_id.*`);
-        const services = response.data?.map((junction: any) => junction.services_id) || [];
+        const services = response.data?.map((junction: any) => junction.services_id).filter(Boolean) || [];
         console.log('✅ Services fetched successfully from Directus:', services.length);
         return { services, error: null };
       } catch (error) {

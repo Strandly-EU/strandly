@@ -15,7 +15,7 @@ const NotFound = () => {
   }, [location.pathname]);
 
   // Check if this is an authentication-related route
-  const isAuthRoute = location.pathname.includes('/login') || 
+  const isAuthRoute = location.pathname.includes('/sign-in') || 
                       location.pathname.includes('/auth') || 
                       location.pathname.includes('/callback') ||
                       location.pathname.includes('/sso');
@@ -25,7 +25,7 @@ const NotFound = () => {
   };
 
   const handleGoLogin = () => {
-    navigate('/login', { replace: true });
+    navigate('/', { replace: true });
   };
 
   const handleGoBack = () => {
