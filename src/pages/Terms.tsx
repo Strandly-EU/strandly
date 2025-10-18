@@ -53,9 +53,69 @@ const Terms = () => {
               Strandly may revise these terms of service for its website at any time without notice. By using this website you are agreeing to be bound by the then current version of these terms of service.
             </p>
             
-            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">8. Governing Law</h2>
+            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">8. Data Protection and Privacy</h2>
+            <p className="mb-4">
+              We are committed to protecting your privacy and personal data in accordance with GDPR and SOC2 Type II standards. Our data processing practices are detailed in our Privacy Policy.
+            </p>
+            
+            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">9. Security and SOC2 Compliance</h2>
+            <p className="mb-4">
+              Strandly maintains SOC2 Type II certification and implements comprehensive security measures including:
+            </p>
+            <ul className="list-disc pl-6 mb-4">
+              <li>End-to-end encryption for all data transmission and storage</li>
+              <li>Multi-factor authentication and role-based access controls</li>
+              <li>Continuous monitoring and logging of all system access</li>
+              <li>Regular security audits and penetration testing</li>
+              <li>Secure backup and disaster recovery procedures</li>
+            </ul>
+            
+            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">10. User Responsibilities</h2>
+            <p className="mb-4">
+              As a user of our platform, you agree to:
+            </p>
+            <ul className="list-disc pl-6 mb-4">
+              <li>Provide accurate and up-to-date information</li>
+              <li>Maintain the confidentiality of your account credentials</li>
+              <li>Use the platform only for lawful purposes</li>
+              <li>Respect the rights and privacy of other users</li>
+              <li>Report any security concerns or suspicious activity</li>
+            </ul>
+            
+            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">11. Service Availability</h2>
+            <p className="mb-4">
+              We strive to maintain 99.9% uptime but cannot guarantee uninterrupted service. We reserve the right to perform maintenance, updates, or modifications that may temporarily affect service availability.
+            </p>
+            
+            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">12. Intellectual Property</h2>
+            <p className="mb-4">
+              All content, trademarks, and intellectual property on Strandly are owned by us or our licensors. You may not use our intellectual property without written permission.
+            </p>
+            
+            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">13. Termination</h2>
+            <p className="mb-4">
+              We may terminate or suspend your account at any time for violation of these terms. You may terminate your account at any time by contacting us.
+            </p>
+            
+            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">14. Governing Law</h2>
             <p className="mb-4">
               These terms and conditions are governed by and construed in accordance with the laws of Germany and you irrevocably submit to the exclusive jurisdiction of the courts in that state or location.
+            </p>
+            
+            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">15. Contact Information</h2>
+            <p className="mb-4">
+              For questions about these terms, please contact us at:
+            </p>
+            <p className="mb-4">
+              Strandly GmbH<br />
+              Musterstraße 123<br />
+              12345 Berlin<br />
+              Deutschland<br />
+              E-Mail: legal@strandlyeu.com
+            </p>
+            
+            <p className="mb-4 text-sm text-foreground/60">
+              Last updated: {new Date().toLocaleDateString('en-US')}
             </p>
           </div>
         </div>

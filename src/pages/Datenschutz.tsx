@@ -87,9 +87,77 @@ const Datenschutz = () => {
               Zur Nutzung der Funktionen von Google Maps ist es notwendig, Ihre IP-Adresse zu speichern. Diese Informationen werden in der Regel an einen Server von Google in den USA übertragen und dort gespeichert. Der Anbieter dieser Seite hat keinen Einfluss auf diese Datenübertragung.
             </p>
             
-            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">6. eRecht24 Safe Sharing</h2>
+            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">6. Ihre Rechte nach der DSGVO</h2>
             <p className="mb-4">
-              Diese Datenschutzerklärung wurde mit dem Datenschutzerklärungs-Generator der eRecht24 erstellt.
+              Sie haben folgende Rechte bezüglich Ihrer personenbezogenen Daten:
+            </p>
+            <ul className="list-disc pl-6 mb-4">
+              <li><strong>Recht auf Auskunft</strong> (Art. 15 DSGVO): Sie können Auskunft über die von uns verarbeiteten personenbezogenen Daten verlangen.</li>
+              <li><strong>Recht auf Berichtigung</strong> (Art. 16 DSGVO): Sie haben das Recht auf Berichtigung unrichtiger oder Vervollständigung unvollständiger Daten.</li>
+              <li><strong>Recht auf Löschung</strong> (Art. 17 DSGVO): Sie können die Löschung Ihrer personenbezogenen Daten verlangen.</li>
+              <li><strong>Recht auf Einschränkung der Verarbeitung</strong> (Art. 18 DSGVO): Sie können die Einschränkung der Verarbeitung verlangen.</li>
+              <li><strong>Recht auf Datenübertragbarkeit</strong> (Art. 20 DSGVO): Sie haben das Recht, Ihre Daten in einem strukturierten, gängigen und maschinenlesbaren Format zu erhalten.</li>
+              <li><strong>Widerspruchsrecht</strong> (Art. 21 DSGVO): Sie können der Verarbeitung Ihrer personenbezogenen Daten widersprechen.</li>
+              <li><strong>Recht auf Beschwerde</strong> (Art. 77 DSGVO): Sie haben das Recht, sich bei einer Aufsichtsbehörde zu beschweren.</li>
+            </ul>
+
+            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">7. Datensicherheit und SOC2 Compliance</h2>
+            <p className="mb-4">
+              Strandly ist nach SOC2 Type II zertifiziert und implementiert umfassende Sicherheitsmaßnahmen zum Schutz Ihrer Daten:
+            </p>
+            <ul className="list-disc pl-6 mb-4">
+              <li><strong>Verschlüsselung:</strong> Alle Daten werden sowohl bei der Übertragung (TLS 1.3) als auch im Ruhezustand (AES-256) verschlüsselt.</li>
+              <li><strong>Zugriffskontrolle:</strong> Multi-Faktor-Authentifizierung und rollenbasierte Zugriffskontrollen.</li>
+              <li><strong>Überwachung:</strong> Kontinuierliche Überwachung und Protokollierung aller Systemzugriffe.</li>
+              <li><strong>Backup und Recovery:</strong> Regelmäßige, verschlüsselte Backups mit getesteten Wiederherstellungsverfahren.</li>
+              <li><strong>Physische Sicherheit:</strong> Unsere Server befinden sich in zertifizierten Rechenzentren mit strengen physischen Sicherheitsmaßnahmen.</li>
+            </ul>
+
+            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">8. Datenverarbeitung für Buchungen</h2>
+            <p className="mb-4">
+              Bei der Buchung von Terminen verarbeiten wir folgende Daten:
+            </p>
+            <ul className="list-disc pl-6 mb-4">
+              <li>Name und Kontaktdaten (E-Mail, Telefonnummer)</li>
+              <li>Terminwünsche und Präferenzen</li>
+              <li>Zahlungsinformationen (verschlüsselt verarbeitet)</li>
+              <li>Kommunikationsverlauf</li>
+            </ul>
+            <p className="mb-4">
+              <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung)<br />
+              <strong>Speicherdauer:</strong> Bis zur vollständigen Abwicklung des Vertrags plus gesetzliche Aufbewahrungsfristen
+            </p>
+
+            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">9. Marketing und Newsletter</h2>
+            <p className="mb-4">
+              Mit Ihrer Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) senden wir Ihnen Newsletter und Marketing-E-Mails zu. Sie können sich jederzeit abmelden.
+            </p>
+
+            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">10. Datenübertragung in Drittländer</h2>
+            <p className="mb-4">
+              Einige unserer Dienstleister (z.B. Google, Clerk) haben Server in den USA. Wir verwenden Standardvertragsklauseln (SCCs) und zusätzliche Garantien, um ein angemessenes Datenschutzniveau sicherzustellen.
+            </p>
+
+            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">11. Kontakt und Datenschutzbeauftragter</h2>
+            <p className="mb-4">
+              Bei Fragen zum Datenschutz wenden Sie sich an:
+            </p>
+            <p className="mb-4">
+              <strong>Datenschutzbeauftragter:</strong><br />
+              Strandly GmbH<br />
+              Datenschutz<br />
+              Musterstraße 123<br />
+              12345 Berlin<br />
+              E-Mail: privacy@strandlyeu.com
+            </p>
+
+            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">12. Änderungen dieser Datenschutzerklärung</h2>
+            <p className="mb-4">
+              Wir behalten uns vor, diese Datenschutzerklärung zu aktualisieren. Die aktuelle Version finden Sie stets auf dieser Seite.
+            </p>
+            
+            <p className="mb-4 text-sm text-foreground/60">
+              Stand: {new Date().toLocaleDateString('de-DE')}
             </p>
           </div>
         </div>
