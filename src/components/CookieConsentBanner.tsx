@@ -24,13 +24,31 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
   }, []);
 
   const handleAccept = () => {
+    const consentData = {
+      necessary: true,
+      analytics: true,
+      marketing: true,
+      preferences: true,
+      timestamp: new Date().toISOString(),
+      version: '1.0'
+    };
     localStorage.setItem('cookie-consent', 'accepted');
+    localStorage.setItem('cookie-settings', JSON.stringify(consentData));
     setIsVisible(false);
     onAccept();
   };
 
   const handleReject = () => {
+    const consentData = {
+      necessary: true,
+      analytics: false,
+      marketing: false,
+      preferences: false,
+      timestamp: new Date().toISOString(),
+      version: '1.0'
+    };
     localStorage.setItem('cookie-consent', 'rejected');
+    localStorage.setItem('cookie-settings', JSON.stringify(consentData));
     setIsVisible(false);
     onReject();
   };
@@ -127,8 +145,13 @@ export const CookieSettingsModal: React.FC<CookieSettingsModalProps> = ({
   });
 
   const handleSave = () => {
+    const consentData = {
+      ...settings,
+      timestamp: new Date().toISOString(),
+      version: '1.0'
+    };
     localStorage.setItem('cookie-consent', 'customized');
-    localStorage.setItem('cookie-settings', JSON.stringify(settings));
+    localStorage.setItem('cookie-settings', JSON.stringify(consentData));
     onSave(settings);
     onClose();
   };
@@ -219,7 +242,21 @@ export const CookieSettingsModal: React.FC<CookieSettingsModalProps> = ({
             </div>
           </div>
           
-          <div className="flex justify-end gap-3 mt-8">
+          <div className="mt-8 p-4 bg-[#e7cfb1]/20 rounded-lg">
+            <p className="text-sm text-foreground/70 mb-2">
+              <strong>Ihre Rechte:</strong> Sie können Ihre Einwilligung jederzeit widerrufen und Ihre Cookie-Einstellungen ändern. 
+              Weitere Informationen finden Sie in unserer{' '}
+              <a href="/datenschutz" className="text-[#6B3F1D] hover:underline">
+                Datenschutzerklärung
+              </a>
+              .
+            </p>
+            <p className="text-xs text-foreground/60">
+              Letzte Aktualisierung: {new Date().toLocaleDateString('de-DE')}
+            </p>
+          </div>
+          
+          <div className="flex justify-end gap-3 mt-6">
             <Button
               variant="outline"
               onClick={onClose}

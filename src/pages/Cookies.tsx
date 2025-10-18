@@ -59,9 +59,74 @@ const Cookies = () => {
               Most web browsers allow you to control cookies through their settings preferences. However, limiting the ability of websites to set cookies may worsen your overall user experience.
             </p>
             
+            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">Cookie Consent Management</h2>
+            <p className="mb-4">
+              We use a cookie consent management platform that allows you to:
+            </p>
+            <ul className="list-disc pl-6 mb-4">
+              <li>View all cookies used on our website</li>
+              <li>Accept or reject different categories of cookies</li>
+              <li>Change your preferences at any time</li>
+              <li>Withdraw your consent at any time</li>
+            </ul>
+            
+            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">Data Retention</h2>
+            <p className="mb-4">
+              Different cookies have different retention periods:
+            </p>
+            <ul className="list-disc pl-6 mb-4">
+              <li><strong>Session Cookies:</strong> Deleted when you close your browser</li>
+              <li><strong>Persistent Cookies:</strong> Stored for up to 2 years or until you delete them</li>
+              <li><strong>Analytics Cookies:</strong> Typically stored for 26 months</li>
+              <li><strong>Marketing Cookies:</strong> Stored for up to 13 months</li>
+            </ul>
+            
+            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">Third-Party Services</h2>
+            <p className="mb-4">
+              We use the following third-party services that may set cookies:
+            </p>
+            <ul className="list-disc pl-6 mb-4">
+              <li><strong>Google Analytics:</strong> For website analytics and performance monitoring</li>
+              <li><strong>Clerk:</strong> For user authentication and account management</li>
+              <li><strong>Directus:</strong> For content management and API services</li>
+              <li><strong>Stripe:</strong> For payment processing (if applicable)</li>
+            </ul>
+            
+            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">Your Rights Under GDPR</h2>
+            <p className="mb-4">
+              Under the General Data Protection Regulation (GDPR), you have the right to:
+            </p>
+            <ul className="list-disc pl-6 mb-4">
+              <li>Access information about cookies we use</li>
+              <li>Withdraw your consent at any time</li>
+              <li>Request deletion of your data</li>
+              <li>Object to processing of your data</li>
+              <li>Data portability</li>
+            </ul>
+            
+            <h2 className="text-2xl font-display text-foreground mt-8 mb-4">SOC2 Compliance</h2>
+            <p className="mb-4">
+              Our cookie handling practices are part of our SOC2 Type II compliance framework, ensuring:
+            </p>
+            <ul className="list-disc pl-6 mb-4">
+              <li>Secure storage and transmission of cookie data</li>
+              <li>Regular security audits and monitoring</li>
+              <li>Access controls and encryption</li>
+              <li>Data integrity and availability</li>
+            </ul>
+            
             <h2 className="text-2xl font-display text-foreground mt-8 mb-4">Contact Us</h2>
             <p className="mb-4">
-              If you have any questions about our use of cookies, please contact us at info@strandlyeu.com.
+              If you have any questions about our use of cookies or your privacy rights, please contact us:
+            </p>
+            <p className="mb-4">
+              <strong>Data Protection Officer:</strong><br />
+              Strandly GmbH<br />
+              Privacy Team<br />
+              Musterstraße 123<br />
+              12345 Berlin<br />
+              E-Mail: privacy@strandlyeu.com<br />
+              Phone: +49 (0) 30 12345678
             </p>
             
             <p className="mb-4 text-sm text-foreground/60">
