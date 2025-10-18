@@ -47,7 +47,7 @@ app.post('/api/auth/login', async (req, res) => {
     
     const authData = await authResponse.json();
     
-    // Set the access token as a cookie
+    // Set the access token as a cookie with Safari-compatible settings
     res.cookie('directus_access_token', authData.data.access_token, {
       httpOnly: true,
       secure: false, // Set to true in production

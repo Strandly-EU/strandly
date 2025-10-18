@@ -7,6 +7,13 @@
       "runtime": "nodejs18.x"
     }
   },
+  "redirects": [
+    {
+      "source": "https://strandlyeu.com/(.*)",
+      "destination": "https://www.strandlyeu.com/$1",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/proxy/(.*)",
@@ -15,6 +22,10 @@
     {
       "source": "/api/clerk-webhook",
       "destination": "/api/clerk-webhook.js"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
     }
   ],
   "headers": [
