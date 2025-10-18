@@ -12,7 +12,6 @@ import {
   Search,
   MoreVertical
 } from 'lucide-react';
-import { useStylistData } from '@/hooks/useStylistData';
 import { useBookings } from '@/hooks/useBookings';
 
 // interface Booking {
@@ -32,7 +31,6 @@ import { useBookings } from '@/hooks/useBookings';
 // }
 
 const BookingManagement: React.FC = () => {
-  const { stylistData } = useStylistData();
   const [filter, setFilter] = useState<'all' | 'pending' | 'confirmed' | 'completed' | 'cancelled'>('all');
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -44,12 +42,12 @@ const BookingManagement: React.FC = () => {
     updateBookingStatus,
     stats,
     // isUpdating
-  } = useBookings(stylistData?.stylist.id || 0);
+  } = useBookings();
 
   const filteredBookings = bookings.filter(booking => {
     const matchesFilter = filter === 'all' || booking.status === filter;
-    const matchesSearch = booking.client_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         booking.service_name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (booking.client_name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (booking.service_name || booking.services?.[0]?.name || '').toLowerCase().includes(searchTerm.toLowerCase());
     return matchesFilter && matchesSearch;
   });
 
@@ -228,9 +226,9 @@ const BookingManagement: React.FC = () => {
                     <div className="flex items-start justify-between mb-3">
                       <div>
                         <h3 className="text-lg font-display font-semibold text-foreground">
-                          {booking.client_name}
+                          {booking.client_name || 'Client'}
                         </h3>
-                        <p className="text-muted-foreground">{booking.service_name}</p>
+                        <p className="text-muted-foreground">{booking.service_name || booking.services?.[0]?.name || 'Service'}</p>
                       </div>
                       <Badge className={`${getStatusColor(booking.status)} flex items-center gap-1`}>
                         {getStatusIcon(booking.status)}
@@ -254,12 +252,12 @@ const BookingManagement: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <Clock className="w-4 h-4 text-strandly-brown" />
                         <span className="text-muted-foreground">
-                          {booking.service_duration || booking.duration || booking.service_id?.duration_minutes || 0} minutes
+                          {booking.service_duration || booking.duration || booking.services?.[0]?.duration || 0} minutes
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-muted-foreground">
-                          {booking.service_price || booking.price || booking.service_id?.price || '0.00'}
+                          {booking.service_price || booking.price || booking.services?.[0]?.price || '0.00'}
                         </span>
                       </div>
                     </div>
@@ -277,14 +275,14 @@ const BookingManagement: React.FC = () => {
                     {booking.status === 'pending' && (
                       <>
                         <Button
-                          onClick={() => handleStatusUpdate(booking.id, 'confirmed')}
+                          onClick={() => handleStatusUpdate(booking.id.toString(), 'confirmed')}
                           size="sm"
                           className="bg-green-600 hover:bg-green-700 text-white"
                         >
                           Confirm
                         </Button>
                         <Button
-                          onClick={() => handleStatusUpdate(booking.id, 'cancelled')}
+                          onClick={() => handleStatusUpdate(booking.id.toString(), 'cancelled')}
                           size="sm"
                           variant="outline"
                           className="border-red-300 text-red-600 hover:bg-red-50"
@@ -295,7 +293,7 @@ const BookingManagement: React.FC = () => {
                     )}
                     {booking.status === 'confirmed' && (
                       <Button
-                        onClick={() => handleStatusUpdate(booking.id, 'completed')}
+                        onClick={() => handleStatusUpdate(booking.id.toString(), 'completed')}
                         size="sm"
                         className="bg-blue-600 hover:bg-blue-700 text-white"
                       >

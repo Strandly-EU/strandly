@@ -1,54 +1,42 @@
-import { useState } from "react";
-import { useUser } from "@clerk/clerk-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { useQuery } from "@tanstack/react-query";
-import { 
-  Calendar, 
-  Clock, 
-  MapPin, 
-  Star,
-  Search,
-  MoreVertical,
-  CheckCircle,
-  XCircle,
-  AlertCircle
-} from "lucide-react";
-import { 
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import React, { useState } from 'react';
+import { Calendar, MapPin, Euro, AlertCircle, CheckCircle, XCircle, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useBookings, Booking } from '@/hooks/useBookings';
+import { cn } from '@/lib/utils';
 
-interface Booking {
-  id: string;
-  clientName: string;
-  clientEmail: string;
-  clientPhone: string;
-  service: string;
-  date: string;
-  time: string;
-  duration: number;
-  location: string;
-  status: 'confirmed' | 'pending' | 'cancelled' | 'completed';
-  price: number;
-  notes?: string;
-  rating?: number;
-  review?: string;
-  customer_id?: any;
-  stylist_id?: any;
-  appointment_date?: string;
-}
+const BookingsPage: React.FC = () => {
+  const { bookings, loading, error, cancelBooking, fetchBookings } = useBookings();
+  const [cancellingId, setCancellingId] = useState<number | null>(null);
+  const [filter, setFilter] = useState<'all' | 'pending' | 'confirmed' | 'cancelled' | 'completed'>('all');
 
+  const filteredBookings = bookings.filter(booking => 
+    filter === 'all' || booking.status === filter
+  );
 
-const getStatusColor = (status: string) => {
+  const getStatusIcon = (status: Booking['status']) => {
   switch (status) {
+      case 'pending':
+        return <AlertCircle className="h-4 w-4 text-yellow-500" />;
     case 'confirmed':
-      return 'bg-green-100 text-green-800 border-green-200';
+        return <CheckCircle className="h-4 w-4 text-green-500" />;
+      case 'cancelled':
+        return <XCircle className="h-4 w-4 text-red-500" />;
+      case 'completed':
+        return <CheckCircle className="h-4 w-4 text-blue-500" />;
+      default:
+        return <AlertCircle className="h-4 w-4 text-gray-500" />;
+    }
+  };
+
+  const getStatusColor = (status: Booking['status']) => {
+    switch (status) {
     case 'pending':
       return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      case 'confirmed':
+        return 'bg-green-100 text-green-800 border-green-200';
     case 'cancelled':
       return 'bg-red-100 text-red-800 border-red-200';
     case 'completed':
@@ -58,333 +46,265 @@ const getStatusColor = (status: string) => {
   }
 };
 
-const getStatusIcon = (status: string) => {
-  switch (status) {
-    case 'confirmed':
-      return <CheckCircle className="h-4 w-4" />;
-    case 'pending':
-      return <AlertCircle className="h-4 w-4" />;
-    case 'cancelled':
-      return <XCircle className="h-4 w-4" />;
-    case 'completed':
-      return <CheckCircle className="h-4 w-4" />;
-    default:
-      return <AlertCircle className="h-4 w-4" />;
+  const handleCancelBooking = async (bookingId: number) => {
+    if (!window.confirm('Are you sure you want to cancel this booking?')) {
+      return;
+    }
+
+    setCancellingId(bookingId);
+    try {
+      await cancelBooking(bookingId, 'Cancelled by client');
+      // Refresh bookings
+      await fetchBookings();
+    } catch (error) {
+      console.error('Error cancelling booking:', error);
+      alert('Failed to cancel booking. Please try again.');
+    } finally {
+      setCancellingId(null);
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
+  const formatTime = (timeString: string) => {
+    const [hours, minutes] = timeString.split(':');
+    const hour = parseInt(hours);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const displayHour = hour % 12 || 12;
+    return `${displayHour}:${minutes} ${ampm}`;
+  };
+
+  if (loading && bookings.length === 0) {
+  return (
+      <div className="min-h-screen bg-background py-8">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-cocoa-brown" />
+            <span className="ml-2 text-lg text-cocoa-brown">Loading your bookings...</span>
+          </div>
+        </div>
+              </div>
+    );
   }
-};
 
-export default function Bookings() {
-  const { user } = useUser();
-  const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
-
-  // Get user type from localStorage
-  const userType = localStorage.getItem('user_type') as 'client' | 'stylist' | null;
-  
-  // Fetch user's appointments/bookings from Directus
-  const { data: bookingsData, isLoading: bookingsLoading, error: bookingsError } = useQuery({
-    queryKey: ['user-bookings', user?.id],
-    queryFn: async () => {
-      if (!user?.id) return [];
-      
-      // For now, return empty array since we need to implement proper user ID mapping
-      return [];
-    },
-    enabled: !!user?.id
-  });
-
-  // Transform Directus data to Booking interface
-  const transformedBookings: Booking[] = bookingsData?.map((appointment: any) => {
-    const appointmentDate = new Date(appointment.appointment_date);
-    const isStylist = userType === 'stylist';
-    
-    return {
-      id: appointment.id.toString(),
-      clientName: isStylist 
-        ? appointment.customer_id?.first_name + ' ' + appointment.customer_id?.last_name
-        : appointment.stylist_id?.first_name + ' ' + appointment.stylist_id?.last_name,
-      clientEmail: isStylist 
-        ? appointment.customer_id?.email 
-        : appointment.stylist_id?.email,
-      clientPhone: isStylist 
-        ? appointment.customer_id?.phone 
-        : appointment.stylist_id?.phone,
-      service: appointment.notes || 'Hair Styling Service',
-      date: appointmentDate.toISOString().split('T')[0],
-      time: appointmentDate.toTimeString().split(' ')[0].substring(0, 5),
-      duration: 120, // Default duration
-      location: appointment.location || 'Location TBD',
-      status: appointment.status === 'pending' ? 'pending' : 
-              appointment.status === 'confirmed' ? 'confirmed' :
-              appointment.status === 'cancelled' ? 'cancelled' : 'completed',
-      price: appointment.price || 0,
-      notes: appointment.notes,
-      customer_id: appointment.customer_id,
-      stylist_id: appointment.stylist_id,
-      appointment_date: appointment.appointment_date
-    };
-  }) || [];
-
-  const filteredBookings = transformedBookings.filter(booking => {
-    const matchesSearch = booking.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         booking.service.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === "all" || booking.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
-
-  const isStylist = userType === 'stylist';
+  if (error) {
+    return (
+      <div className="min-h-screen bg-background py-8">
+        <div className="container mx-auto px-4">
+          <div className="text-center py-12">
+            <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+            <h2 className="text-2xl font-display text-cocoa-brown mb-2">Error Loading Bookings</h2>
+            <p className="text-cocoa-brown/70 mb-4">{error}</p>
+            <Button onClick={() => fetchBookings()} variant="default">
+              Try Again
+              </Button>
+            </div>
+          </div>
+        </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 py-8 sm:py-12 md:py-16 lg:py-20">
-        {/* Header */}
-        <div className="mb-8 sm:mb-12">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-bold text-foreground mb-4">
-            {isStylist ? 'My Bookings' : 'My Appointments'}
-          </h1>
-          <p className="text-base md:text-lg lg:text-xl font-body text-foreground/80">
-            {isStylist 
-              ? 'Manage your client appointments and bookings' 
-              : 'Track your upcoming and past appointments'
-            }
-          </p>
-        </div>
-
-        {/* Search and Filter */}
-        <div className="mb-6 sm:mb-8">
-          <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-foreground/60" />
-                <input
-                  type="text"
-                  placeholder="Search bookings..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-strandly-brown/30 rounded-lg bg-warm-beige text-foreground placeholder-foreground/60 focus:border-strandly-brown focus:ring-strandly-brown focus:ring-2 focus:ring-opacity-20 transition-all duration-200"
-                />
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <Button
-                variant={statusFilter === "all" ? "default" : "outline"}
-                onClick={() => setStatusFilter("all")}
-                className="font-body"
-              >
-                All
-              </Button>
-              <Button
-                variant={statusFilter === "confirmed" ? "default" : "outline"}
-                onClick={() => setStatusFilter("confirmed")}
-                className="font-body"
-              >
-                Confirmed
-              </Button>
-              <Button
-                variant={statusFilter === "pending" ? "default" : "outline"}
-                onClick={() => setStatusFilter("pending")}
-                className="font-body"
-              >
-                Pending
-              </Button>
-            </div>
+    <div className="min-h-screen bg-background py-8">
+      <div className="container mx-auto px-4">
+        <div className="max-w-6xl mx-auto">
+          {/* Header */}
+          <div className="mb-8">
+            <h1 className="text-4xl sm:text-5xl font-display text-cocoa-brown mb-2">
+              My Bookings
+            </h1>
+            <p className="text-lg text-cocoa-brown/70">
+              Manage your hair styling appointments
+            </p>
           </div>
-        </div>
 
-        {/* Loading State */}
-        {bookingsLoading && (
-          <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-strandly-brown"></div>
-            <span className="ml-3 text-foreground font-body">Loading bookings...</span>
-          </div>
-        )}
+          {/* Filter Tabs */}
+          <Tabs value={filter} onValueChange={(value) => setFilter(value as any)} className="mb-8">
+            <TabsList className="grid w-full grid-cols-5 bg-warm-beige border border-cocoa-brown/20">
+              <TabsTrigger value="all" className="data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
+                All ({bookings.length})
+              </TabsTrigger>
+              <TabsTrigger value="pending" className="data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
+                Pending ({bookings.filter(b => b.status === 'pending').length})
+              </TabsTrigger>
+              <TabsTrigger value="confirmed" className="data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
+                Confirmed ({bookings.filter(b => b.status === 'confirmed').length})
+              </TabsTrigger>
+              <TabsTrigger value="cancelled" className="data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
+                Cancelled ({bookings.filter(b => b.status === 'cancelled').length})
+              </TabsTrigger>
+              <TabsTrigger value="completed" className="data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
+                Completed ({bookings.filter(b => b.status === 'completed').length})
+              </TabsTrigger>
+            </TabsList>
 
-        {/* Error State */}
-        {bookingsError && (
-          <Card className="p-8 text-center border-red-200 bg-red-50">
-            <CardContent>
-              <XCircle className="h-12 w-12 text-red-400 mx-auto mb-4" />
-              <h3 className="text-lg font-display font-semibold text-red-800 mb-2">
-                Failed to load bookings
-              </h3>
-              <p className="text-red-600 font-body">
-                {bookingsError instanceof Error ? bookingsError.message : 'An error occurred while loading your bookings'}
-              </p>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Bookings List */}
-        {!bookingsLoading && !bookingsError && (
-          <div className="space-y-4 sm:space-y-6">
+            <TabsContent value={filter} className="mt-6">
             {filteredBookings.length === 0 ? (
-            <Card className="p-8 text-center">
-              <CardContent>
-                <Calendar className="h-12 w-12 text-foreground/40 mx-auto mb-4" />
-                <h3 className="text-lg font-display font-semibold text-foreground mb-2">
-                  No bookings found
+                <div className="text-center py-12">
+                  <Calendar className="h-16 w-16 text-cocoa-brown/30 mx-auto mb-4" />
+                  <h3 className="text-xl font-display text-cocoa-brown mb-2">
+                    No {filter === 'all' ? '' : filter} bookings found
                 </h3>
-                <p className="text-foreground/60 font-body">
-                  {searchTerm || statusFilter !== "all" 
-                    ? "Try adjusting your search or filter criteria"
-                    : "You don't have any bookings yet"
+                  <p className="text-cocoa-brown/70">
+                    {filter === 'all' 
+                      ? 'You haven\'t made any bookings yet.' 
+                      : `You don't have any ${filter} bookings.`
                   }
                 </p>
-              </CardContent>
-            </Card>
+                </div>
           ) : (
-            filteredBookings.map((booking) => (
-              <Card key={booking.id} className="border-strandly-brown/30 shadow-soft">
+                <div className="grid gap-6">
+                  {filteredBookings.map((booking) => (
+                    <Card key={booking.id} className="bg-warm-beige border border-cocoa-brown/20 shadow-warm">
                 <CardHeader className="pb-4">
                   <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <CardTitle className="text-xl font-display font-semibold text-foreground">
-                          {isStylist ? booking.clientName : booking.service}
-                        </CardTitle>
-                        <Badge className={`${getStatusColor(booking.status)} border`}>
-                          <div className="flex items-center gap-1">
+                          <div className="flex items-center space-x-3">
                             {getStatusIcon(booking.status)}
-                            <span className="capitalize">{booking.status}</span>
+                            <div>
+                              <CardTitle className="text-xl font-display text-cocoa-brown">
+                                {booking.stylist.name}
+                              </CardTitle>
+                              <div className="flex items-center space-x-2 mt-1">
+                                <Badge className={cn("text-xs", getStatusColor(booking.status))}>
+                                  {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
+                                </Badge>
+                                {booking.stylist.location_city && (
+                                  <div className="flex items-center text-sm text-cocoa-brown/70">
+                                    <MapPin className="h-3 w-3 mr-1" />
+                                    {booking.stylist.location_city}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
                           </div>
-                        </Badge>
+                          <div className="text-right">
+                            <div className="text-2xl font-display text-cocoa-brown">
+                              €{booking.total_amount.toFixed(2)}
+                            </div>
+                            {booking.discount_amount && booking.discount_amount > 0 && (
+                              <div className="text-sm text-green-600">
+                                -€{booking.discount_amount.toFixed(2)} discount
                       </div>
-                      <CardDescription className="text-foreground/70 font-body">
-                        {isStylist ? booking.service : `with ${booking.clientName}`}
-                      </CardDescription>
+                            )}
                     </div>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm">
-                          <MoreVertical className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem className="font-body">
-                          View Details
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="font-body">
-                          Edit Booking
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="font-body text-red-600">
-                          Cancel Booking
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
                   </div>
                 </CardHeader>
+
                 <CardContent className="pt-0">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                    <div className="flex items-center gap-2">
-                      <Calendar className="h-4 w-4 text-foreground/60" />
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          {/* Appointment Details */}
+                          <div className="space-y-4">
+                            <div className="flex items-center space-x-3">
+                              <Calendar className="h-5 w-5 text-cocoa-brown/70" />
                       <div>
-                        <p className="text-sm font-medium text-foreground font-body">
-                          {new Date(booking.date).toLocaleDateString()}
-                        </p>
-                        <p className="text-xs text-foreground/60 font-body">
-                          {booking.time}
-                        </p>
+                                <div className="font-medium text-cocoa-brown">
+                                  {formatDate(booking.appointment_date)}
+                      </div>
+                                <div className="text-sm text-cocoa-brown/70">
+                                  {formatTime(booking.appointment_time)}
+                                  {booking.end_time && (
+                                    <span> - {formatTime(booking.end_time)}</span>
+                                  )}
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-foreground/60" />
+                      </div>
+
+                            {/* Services */}
                       <div>
-                        <p className="text-sm font-medium text-foreground font-body">
-                          {booking.duration} min
-                        </p>
-                        <p className="text-xs text-foreground/60 font-body">
-                          Duration
-                        </p>
+                              <h4 className="font-medium text-cocoa-brown mb-2">Services:</h4>
+                              <div className="space-y-1">
+                                {booking.services.map((service, index) => (
+                                  <div key={index} className="flex justify-between text-sm">
+                                    <span className="text-cocoa-brown/70">{service.name}</span>
+                                    <span className="text-cocoa-brown">€{service.price.toFixed(2)}</span>
                       </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 text-foreground/60" />
-                      <div>
-                        <p className="text-sm font-medium text-foreground font-body">
-                          {booking.location}
-                        </p>
-                        <p className="text-xs text-foreground/60 font-body">
-                          Location
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="h-4 w-4 rounded-full bg-strandly-brown flex items-center justify-center">
-                        <span className="text-white text-xs font-bold">€</span>
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-foreground font-body">
-                          €{booking.price}
-                        </p>
-                        <p className="text-xs text-foreground/60 font-body">
-                          Total
-                        </p>
-                      </div>
+                                ))}
                     </div>
                   </div>
 
-                  {booking.notes && (
-                    <div className="mt-4 p-3 bg-background/50 rounded-lg border border-strandly-brown/20">
-                      <p className="text-sm text-foreground/80 font-body">
-                        <strong>Notes:</strong> {booking.notes}
-                      </p>
+                            {/* Payment Method */}
+                            {booking.payment_method && (
+                              <div className="flex items-center space-x-3">
+                                <Euro className="h-5 w-5 text-cocoa-brown/70" />
+                                <div className="text-sm text-cocoa-brown/70">
+                                  Payment: {booking.payment_method.charAt(0).toUpperCase() + booking.payment_method.slice(1)}
+                                </div>
                     </div>
                   )}
 
-                  {booking.review && (
-                    <div className="mt-4 p-3 bg-background/50 rounded-lg border border-strandly-brown/20">
-                      <div className="flex items-center gap-2 mb-2">
-                        <div className="flex items-center gap-1">
-                          {[...Array(5)].map((_, i) => (
-                            <Star 
-                              key={i} 
-                              className={`h-4 w-4 ${i < (booking.rating || 0) ? 'text-yellow-400 fill-current' : 'text-gray-300'}`} 
-                            />
-                          ))}
-                        </div>
-                        <span className="text-sm font-medium text-foreground font-body">
-                          {booking.rating}/5
-                        </span>
-                      </div>
-                      <p className="text-sm text-foreground/80 font-body italic">
-                        "{booking.review}"
-                      </p>
+                            {/* Promo Code */}
+                            {booking.promo_code && (
+                              <div className="text-sm text-cocoa-brown/70">
+                                Promo code: {booking.promo_code}
                     </div>
                   )}
 
-                  <div className="flex flex-col sm:flex-row gap-2 mt-4">
+                            {/* Notes */}
+                            {booking.notes && (
+                              <div className="text-sm text-cocoa-brown/70">
+                                <strong>Notes:</strong> {booking.notes}
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Actions */}
+                          <div className="space-y-4">
+                            <div className="text-sm text-cocoa-brown/70">
+                              <div>Booking ID: #{booking.id}</div>
+                              <div>Created: {new Date(booking.created_at).toLocaleDateString()}</div>
+                            </div>
+
+                            {/* Action Buttons */}
+                            <div className="space-y-2">
+                              {(booking.status === 'pending' || booking.status === 'confirmed') && (
                     <Button 
                       variant="outline" 
                       size="sm" 
-                      className="font-body flex-1 sm:flex-none"
-                    >
-                      View Details
-                    </Button>
-                    {booking.status === 'pending' && (
-                      <Button 
-                        size="sm" 
-                        className="font-body flex-1 sm:flex-none"
-                      >
-                        Confirm
+                                  onClick={() => handleCancelBooking(booking.id)}
+                                  disabled={cancellingId === booking.id}
+                                  className="w-full text-red-600 border-red-200 hover:bg-red-50"
+                                >
+                                  {cancellingId === booking.id ? (
+                                    <>
+                                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                                      Cancelling...
+                                    </>
+                                  ) : (
+                                    'Cancel Booking'
+                                  )}
                       </Button>
                     )}
-                    {booking.status === 'confirmed' && (
+
+                              {booking.status === 'completed' && (
                       <Button 
                         variant="outline" 
                         size="sm" 
-                        className="font-body flex-1 sm:flex-none"
+                                  className="w-full text-blue-600 border-blue-200 hover:bg-blue-50"
                       >
-                        Reschedule
+                                  Leave Review
                       </Button>
                     )}
+                            </div>
+                          </div>
                   </div>
                 </CardContent>
               </Card>
-            ))
-          )}
+                  ))}
           </div>
         )}
+            </TabsContent>
+          </Tabs>
+        </div>
       </div>
     </div>
   );
-}
+};
+
+export default BookingsPage;
