@@ -26,7 +26,7 @@ app.use(helmet({
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
       scriptSrc: ["'self'", "https://js.clerk.dev"],
       imgSrc: ["'self'", "data:", "https:", "blob:"],
-      connectSrc: ["'self'", "https://api.clerk.dev", "https://*.clerk.accounts.dev", "https://strandly.onrender.com"],
+      connectSrc: ["'self'", "https://api.clerk.dev", "https://*.clerk.accounts.dev", "https://strandly.onrender.com", "https://app.strandlyeu.com", "https://www.strandlyeu.com"],
       fontSrc: ["'self'", "https://fonts.gstatic.com"],
       objectSrc: ["'none'"],
       baseUri: ["'self'"],
@@ -43,7 +43,10 @@ app.use(cors({
     'http://localhost:5173',
     'https://strandly.netlify.app',
     'https://strandly.vercel.app',
-    'https://strandly-app.onrender.com'
+    'https://strandly-app.onrender.com',
+    'https://www.strandlyeu.com',
+    'https://strandlyeu.com',
+    'https://app.strandlyeu.com'
   ],
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],

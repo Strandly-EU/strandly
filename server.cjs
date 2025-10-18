@@ -192,19 +192,19 @@ app.post('/api/auth/login', async (req, res) => {
       userData = userResult.data;
     }
     
-    // Set cookies
+    // Set cookies with Safari-compatible settings
     const isProduction = process.env.NODE_ENV === 'production';
     res.cookie('directus_access_token', accessToken, {
       httpOnly: true,
       secure: isProduction,
-      sameSite: 'strict',
+      sameSite: 'lax',
       maxAge: 60 * 60 * 1000 // 1 hour
     });
     
     res.cookie('directus_refresh_token', data.data.refresh_token, {
       httpOnly: true,
       secure: isProduction,
-      sameSite: 'strict',
+      sameSite: 'lax',
       maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
     });
     

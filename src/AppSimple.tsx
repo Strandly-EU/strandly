@@ -15,6 +15,11 @@ import BlogPage from "./pages/BlogPage";
 import BlogPost from "./pages/BlogPost";
 import Settings from "./pages/Settings";
 import FavoritesPage from "./components/favorites/FavoritesPage";
+import Impressum from "./pages/Impressum";
+import Datenschutz from "./pages/Datenschutz";
+import Terms from "./pages/Terms";
+import Cookies from "./pages/Cookies";
+import Contact from "./pages/Contact";
 
 // New simplified auth pages
 import CombinedSignIn from "./pages/auth/CombinedSignIn";
@@ -46,6 +51,13 @@ function App() {
                 <Route path="/blog" element={<BlogPage />} />
                 <Route path="/blog/:slug" element={<BlogPost />} />
                 <Route path="/settings" element={<Settings />} />
+                
+                {/* Legal Pages */}
+                <Route path="/impressum" element={<Impressum />} />
+                <Route path="/datenschutz" element={<Datenschutz />} />
+                <Route path="/terms" element={<Terms />} />
+                <Route path="/cookies" element={<Cookies />} />
+                <Route path="/contact" element={<Contact />} />
                 
                 <Route 
                   path="/discovery" 
