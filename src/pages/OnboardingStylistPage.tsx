@@ -18,7 +18,7 @@ const OnboardingStylistPage = () => {
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
     bio: '',
-    head_line: '',
+    headline: '',
     social_instagram: '',
     social_tiktok: '',
     social_facebook: '',
@@ -31,11 +31,11 @@ const OnboardingStylistPage = () => {
   });
   const [phone, setPhone] = useState<string | undefined>();
   const [availability, setAvailability] = useState({
-    monday: { start: '09:00', end: '17:00', closed: false },
-    tuesday: { start: '09:00', end: '17:00', closed: false },
-    wednesday: { start: '09:00', end: '17:00', closed: false },
-    thursday: { start: '09:00', end: '17:00', closed: false },
-    friday: { start: '09:00', end: '17:00', closed: false },
+    monday: { start: '08:00', end: '17:00', closed: false },
+    tuesday: { start: '08:00', end: '17:00', closed: false },
+    wednesday: { start: '08:00', end: '17:00', closed: false },
+    thursday: { start: '08:00', end: '17:00', closed: false },
+    friday: { start: '08:00', end: '17:00', closed: false },
     saturday: { start: '10:00', end: '16:00', closed: true },
     sunday: { start: '10:00', end: '16:00', closed: true },
   });
@@ -161,7 +161,7 @@ const OnboardingStylistPage = () => {
       await directus.request(updateItem('stylists', stylistId, {
         bio: formData.bio,
         location: markerPosition ? { type: 'Point', coordinates: [markerPosition.lng, markerPosition.lat] } : undefined,
-        head_line: formData.head_line,
+        headline: formData.headline,
         social_instagram: formData.social_instagram,
         social_tiktok: formData.social_tiktok,
         social_facebook: formData.social_facebook,
@@ -219,7 +219,7 @@ const OnboardingStylistPage = () => {
               <form onSubmit={(e) => { e.preventDefault(); nextStep(); }} className="space-y-4">
                 <div>
                   <label>Headline</label>
-                  <input type="text" name="head_line" value={formData.head_line} onChange={handleChange} className="w-full p-3 bg-background border border-border/30 rounded-md focus:border-primary focus:ring-primary" />
+                  <input type="text" name="headline" value={formData.headline} onChange={handleChange} className="w-full p-3 bg-background border border-border/30 rounded-md focus:border-primary focus:ring-primary" />
                 </div>
                 <div>
                   <label>Bio</label>

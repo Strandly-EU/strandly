@@ -223,7 +223,7 @@ async createStylistProfile(profileData: {
   ratings: number;
   badges: string[];
   bio: string;
-  head_line: string;
+  headline: string;
   is_featured: boolean;
   is_verified: boolean;
   is_top_rated: boolean;

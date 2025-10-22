@@ -177,12 +177,10 @@ export const useUpdateStylistProfile = () => {
       }));
       
       if (stylists.length === 0) {
-        // Create new stylist profile
-        return await directus.request(createItem('stylists', {
-          ...stylistData,
-          user_id: parseInt(user.directusId),
-          status: 'published'
-        }));
+        // WEBHOOK MODE: Skip direct stylist profile creation
+        console.log('🔄 WEBHOOK MODE: Skipping direct stylist profile creation');
+        console.log('📋 Profile will be created by webhook with proper defaults');
+        throw new Error('Stylist profile not found. Please ensure you have completed the signup process.');
       } else {
         // Update existing stylist profile
         return await directus.request(updateItem('stylists', stylists[0].id, stylistData));

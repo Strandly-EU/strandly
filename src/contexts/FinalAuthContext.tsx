@@ -338,24 +338,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         console.log("🔄 Syncing Clerk user with Directus...");
         
         // Create unified user in Directus
-        // Enhanced user type detection with fallbacks
+        // User type should be determined by the user's choice during signup
+        // This should be passed in the metadata from the frontend
         let userType = clerkUser.unsafeMetadata?.userType || clerkUser.publicMetadata?.userType;
         
-        // Fallback: Detect stylist based on email or name patterns
+        // If no user type is provided, this indicates a problem with the signup flow
         if (!userType) {
-          const email = clerkUser.emailAddresses?.[0]?.emailAddress || '';
-          const emailLower = email.toLowerCase();
-          const firstNameLower = (clerkUser.firstName || '').toLowerCase();
-          const lastNameLower = (clerkUser.lastName || '').toLowerCase();
-          
-          if (emailLower.includes('stylist') || 
-              firstNameLower.includes('stylist') || 
-              lastNameLower.includes('stylist')) {
-            userType = 'stylist';
-            console.log(`🔍 Fallback detection: User ${email} detected as stylist based on email/name pattern`);
-          } else {
-            userType = 'client';
-          }
+          console.error(`❌ No user type provided for user ${clerkUser.emailAddresses?.[0]?.emailAddress}. This indicates a problem with the signup flow.`);
+          console.error(`❌ User should have selected 'stylist' or 'client' during signup.`);
+          console.error(`❌ Falling back to 'client' as default, but this should be investigated.`);
+          userType = 'client'; // Default fallback, but this should not happen in normal flow
         }
         
         console.log(`🔍 DEBUG: User Type Detection`);
@@ -413,12 +405,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           console.log(`  - User Type: ${userType}`);
           console.log(`  - Response:`, response);
           
-          // Create role-specific profile
-          if (userType === 'stylist') {
-            await createStylistProfile(clerkUser.id, clerkUser);
-          } else {
-            await createClientProfile(clerkUser.id, clerkUser);
-          }
+          // WEBHOOK MODE: Skip direct profile creation
+          // Profiles will be created by Clerk webhook with proper defaults
+          console.log('🔄 WEBHOOK MODE: Skipping direct profile creation');
+          console.log('📋 Profiles will be created by webhook with proper user type detection');
           
         } catch (directusError: unknown) {
           console.error(`❌ Directus creation failed:`, directusError);
@@ -749,7 +739,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         ratings: 5.0,
         badges: [],
         bio: '',
-        head_line: '',
+        headline: '',
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString()
       };

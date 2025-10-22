@@ -50,23 +50,16 @@ export class ClerkDirectusSync {
       // Get email first
       const email = clerkUser.primaryEmailAddress?.emailAddress || '';
       
-      // Enhanced user type detection with fallbacks
+      // User type should be determined by the user's choice during signup
+      // This should be passed in the metadata from the frontend
       let userType = clerkUser.publicMetadata?.userType || clerkUser.unsafeMetadata?.userType;
       
-      // Fallback: Detect stylist based on email or name patterns
+      // If no user type is provided, this indicates a problem with the signup flow
       if (!userType) {
-        const emailLower = email.toLowerCase();
-        const firstNameLower = (clerkUser.firstName || '').toLowerCase();
-        const lastNameLower = (clerkUser.lastName || '').toLowerCase();
-        
-        if (emailLower.includes('stylist') || 
-            firstNameLower.includes('stylist') || 
-            lastNameLower.includes('stylist')) {
-          userType = 'stylist';
-          console.log(`🔍 Fallback detection: User ${email} detected as stylist based on email/name pattern`);
-        } else {
-          userType = 'client';
-        }
+        console.error(`❌ No user type provided for user ${email}. This indicates a problem with the signup flow.`);
+        console.error(`❌ User should have selected 'stylist' or 'client' during signup.`);
+        console.error(`❌ Falling back to 'client' as default, but this should be investigated.`);
+        userType = 'client'; // Default fallback, but this should not happen in normal flow
       }
       
       // Create unified user
@@ -90,12 +83,10 @@ export class ClerkDirectusSync {
 
       console.log('✅ Unified user created:', clerkUser.id);
 
-      // Create role-specific profile
-      if (userType === 'stylist') {
-        await this.createStylistProfile(clerkUser);
-      } else if (userType === 'client') {
-        await this.createClientProfile(clerkUser);
-      }
+      // WEBHOOK MODE: Skip direct profile creation
+      // Profiles will be created by Clerk webhook with proper defaults
+      console.log('🔄 WEBHOOK MODE: Skipping direct profile creation');
+      console.log('📋 Profiles will be created by webhook with proper user type detection');
 
       console.log('✅ User sync completed successfully');
       return { success: true };
@@ -178,7 +169,7 @@ export class ClerkDirectusSync {
         ratings: 5,
         badges: [],
         bio: '',
-        head_line: '',
+        headline: '',
         is_featured: false,
         is_verified: false,
         is_top_rated: false,

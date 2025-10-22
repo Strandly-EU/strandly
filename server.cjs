@@ -133,7 +133,7 @@ app.post('/api/auth/register', async (req, res) => {
         body: JSON.stringify({
           profile: createdUser.id,
           user_id: createdUser.id,
-          head_line: bio ? undefined : null,
+          headline: bio ? undefined : null,
           bio: bio || `${firstName} ${lastName} stylist`,
           location_city,
           location_country,

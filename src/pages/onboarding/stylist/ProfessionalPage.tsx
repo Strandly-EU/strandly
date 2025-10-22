@@ -8,7 +8,7 @@ const ProfessionalPage = () => {
   const [formData, setFormData] = useState({
     location: '',
     experience: '',
-    head_line: '',
+    headline: '',
     location_details: null as {
       address: string;
       city: string;
@@ -23,7 +23,7 @@ const ProfessionalPage = () => {
     setFormData({
       location: savedData.location || '',
       experience: savedData.experience || '',
-      head_line: savedData.head_line || '',
+      headline: savedData.headline || '',
       location_details: savedData.location_details || null,
     });
   }, []);
@@ -72,8 +72,8 @@ const ProfessionalPage = () => {
           <h2 className="font-display text-2xl mb-4 text-center">Professional Information</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="head_line" className="block text-sm font-medium text-cocoa-brown mb-1">Headline</label>
-              <input id="head_line" type="text" name="head_line" value={formData.head_line} onChange={handleChange} className="w-full p-3 bg-warm-beige border border-strandly-brown/30 rounded-md focus:border-strandly-brown focus:ring-strandly-brown focus:outline-none" />
+              <label htmlFor="headline" className="block text-sm font-medium text-cocoa-brown mb-1">Headline</label>
+              <input id="headline" type="text" name="headline" value={formData.headline} onChange={handleChange} className="w-full p-3 bg-warm-beige border border-strandly-brown/30 rounded-md focus:border-strandly-brown focus:ring-strandly-brown focus:outline-none" />
             </div>
             <div>
               <label htmlFor="location" className="block text-sm font-medium text-cocoa-brown mb-1">Location (City, Country)</label>

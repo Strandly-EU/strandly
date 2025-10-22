@@ -127,20 +127,16 @@ export const useStylistData = () => {
           }
         }
 
-        // Create new stylist profile using robust API with signup data if available
-        console.log('🔄 useStylistData: Creating new stylist profile');
-        const { profile: newStylistProfile, error: stylistError } = await robustDirectusApi.createStylistProfile(user.id, {
-          first_name: signupData?.first_name || user.firstName,
-          last_name: signupData?.last_name || user.lastName,
-          email: user.primaryEmailAddress?.emailAddress,
-          business_name: signupData?.business_name || `${user.firstName} ${user.lastName}`,
-          bio: signupData?.bio || '',
-          headline: signupData?.headline || '',
-          phone_number: signupData?.phone_number || user.phoneNumbers[0]?.phoneNumber || ''
-        });
+        // WEBHOOK MODE: Skip direct stylist profile creation
+        console.log('🔄 WEBHOOK MODE: Skipping direct stylist profile creation');
+        console.log('📋 Profile will be created by webhook with proper defaults');
+        
+        // Return null to indicate profile not found (will be created by webhook)
+        const newStylistProfile = null;
+        const stylistError = 'Profile will be created by webhook';
 
         if (stylistError || !newStylistProfile) {
-          console.error('❌ useStylistData: Stylist profile creation error:', stylistError);
+          console.log('ℹ️ useStylistData: Stylist profile will be created by webhook');
           
           // If it's a duplicate key error, try to update the existing profile
           if (stylistError && stylistError.includes('duplicate')) {

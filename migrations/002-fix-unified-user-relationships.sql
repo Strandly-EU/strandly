@@ -66,7 +66,7 @@ CREATE TABLE IF NOT EXISTS stylist_profiles (
   ratings DECIMAL(3, 2) DEFAULT 5.0,
   badges JSONB DEFAULT '[]',
   bio TEXT,
-  head_line VARCHAR(255),
+  headline VARCHAR(255),
   created_at TIMESTAMP DEFAULT NOW(),
   updated_at TIMESTAMP DEFAULT NOW()
 );
