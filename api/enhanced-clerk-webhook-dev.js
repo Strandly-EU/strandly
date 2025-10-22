@@ -86,19 +86,41 @@ async function handler(req, res) {
 }
 
 async function handleUserCreated(userData) {
-  const { id: clerkId, email_addresses, first_name, last_name, unsafe_metadata } = userData;
+  const { id: clerkId, email_addresses, first_name, last_name, unsafe_metadata, public_metadata } = userData;
   if (!email_addresses || email_addresses.length === 0) {
     throw new Error(`User created event for user ${clerkId} has no email addresses.`);
   }
   const email = email_addresses[0].email_address;
-  const userType = unsafe_metadata?.userType || 'client';
+  
+  // Enhanced debugging for user type detection
+  console.log(`🔍 DEBUG: User created event data:`, {
+    clerkId,
+    email,
+    first_name,
+    last_name,
+    unsafe_metadata,
+    public_metadata,
+    fullUserData: userData
+  });
+  
+  // User type should be determined by the user's choice during signup
+  // This should be passed in the metadata from the frontend
+  let userType = unsafe_metadata?.userType || public_metadata?.userType;
+  
+  // If no user type is provided, this indicates a problem with the signup flow
+  if (!userType) {
+    console.error(`❌ No user type provided for user ${email}. This indicates a problem with the signup flow.`);
+    console.error(`❌ User should have selected 'stylist' or 'client' during signup.`);
+    console.error(`❌ Falling back to 'client' as default, but this should be investigated.`);
+    userType = 'client'; // Default fallback, but this should not happen in normal flow
+  }
 
   console.log(`🔄 Handling user.created event for: ${email}, type: ${userType}`);
 
   try {
     // Upsert logic: Check if user already exists
     const existingUsers = await directus.request(readItems('user_profiles', {
-      filter: { clerk_user_id: { _eq: clerkId } }
+      filter: { clerk_user_id: { _contains: clerkId } }
     }));
 
     let user = existingUsers[0];
@@ -150,15 +172,58 @@ async function handleUserCreated(userData) {
 async function createStylistProfile(numericUserId, clerkId, userData) {
   const { first_name, last_name, unsafe_metadata } = userData;
   
+  // Set up default availability (8-5 weekdays)
+  const defaultAvailability = {
+    monday: { start: "08:00", end: "17:00", closed: false },
+    tuesday: { start: "08:00", end: "17:00", closed: false },
+    wednesday: { start: "08:00", end: "17:00", closed: false },
+    thursday: { start: "08:00", end: "17:00", closed: false },
+    friday: { start: "08:00", end: "17:00", closed: false },
+    saturday: { start: "10:00", end: "16:00", closed: true },
+    sunday: { start: "10:00", end: "16:00", closed: true }
+  };
+  
   try {
     await directus.request(createItem('stylist_profiles', {
       user_id: numericUserId,
       clerk_user_id: clerkId,
       business_name: unsafe_metadata?.business_name || `${first_name} ${last_name}`,
+      first_name: first_name,
+      last_name: last_name,
+      headline: unsafe_metadata?.headline || '',
+      bio: unsafe_metadata?.bio || '',
       years_experience: unsafe_metadata?.years_experience || 0,
+      phone_number: userData.phone_numbers?.[0]?.phone_number || '',
+      location_address: '',
+      location_latitude: null,
+      location_longitude: null,
+      specialities: [],
+      badges: [],
+      social_instagram: '',
+      social_website: '',
+      social_links: {},
+      ratings: 0,
+      total_reviews: 0,
+      total_bookings: 0,
+      total_revenue: 0,
+      is_featured: false,
+      is_verified: false,
+      is_online: true,
+      status: 'published',
+      price_range: '€€',
+      response_time: '24h',
+      languages: ['English'],
+      availability: defaultAvailability,
+      certifications: [],
+      last_active: new Date().toISOString(),
+      account_type: 'individual',
+      business_license: '',
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
     }));
+    
+    // Availability is already set in the profile creation above
+    console.log(`✅ Default availability (8-5 weekdays) already set in profile creation for user: ${clerkId}`);
     
     console.log(`✅ Stylist profile created for user: ${clerkId}`);
   } catch (error) {
@@ -356,6 +421,53 @@ async function handleSessionCreated(sessionData) {
     console.log(`✅ Session tracked for user: ${user_id}`);
   } catch (error) {
     console.error('❌ Session tracking failed:', error);
+    throw error;
+  }
+}
+
+async function setupDefaultBusinessHours(numericUserId, clerkId) {
+  try {
+    console.log(`🔄 Setting up default business hours for stylist: ${clerkId} (User ID: ${numericUserId})`);
+    
+    // Set up default availability (8-5 weekdays) in the stylist_profiles.availability field
+    const defaultAvailability = {
+      monday: { start: "08:00", end: "17:00", closed: false },
+      tuesday: { start: "08:00", end: "17:00", closed: false },
+      wednesday: { start: "08:00", end: "17:00", closed: false },
+      thursday: { start: "08:00", end: "17:00", closed: false },
+      friday: { start: "08:00", end: "17:00", closed: false },
+      saturday: { start: "10:00", end: "16:00", closed: true },
+      sunday: { start: "10:00", end: "16:00", closed: true }
+    };
+    
+    console.log(`📋 Default availability data:`, defaultAvailability);
+    
+    // Find the stylist profile by clerk_user_id
+    console.log(`🔍 Searching for stylist profile with clerk_user_id: ${clerkId}`);
+    const stylistProfiles = await directus.request(readItems('stylist_profiles', {
+      filter: { clerk_user_id: { _contains: clerkId } }
+    }));
+    
+    console.log(`📊 Found ${stylistProfiles?.length || 0} stylist profiles`);
+    
+    if (stylistProfiles && stylistProfiles.length > 0) {
+      const stylistProfile = stylistProfiles[0];
+      console.log(`✅ Found stylist profile: ${stylistProfile.id}`);
+      
+      // Update the stylist profile with default availability
+      console.log(`🔄 Updating stylist profile ${stylistProfile.id} with availability...`);
+      await directus.request(updateItem('stylist_profiles', stylistProfile.id, {
+        availability: defaultAvailability
+      }));
+      
+      console.log(`✅ Default availability (8-5 weekdays) set up for stylist: ${clerkId} (Profile ID: ${stylistProfile.id})`);
+    } else {
+      console.warn(`⚠️ No stylist profile found for clerk ID: ${clerkId}`);
+    }
+  } catch (error) {
+    console.error('❌ Default availability setup failed:', error);
+    console.error('❌ Error details:', error.message);
+    console.error('❌ Error stack:', error.stack);
     throw error;
   }
 }

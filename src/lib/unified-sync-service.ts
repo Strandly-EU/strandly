@@ -92,7 +92,7 @@ export interface StylistProfileData {
   ratings?: number;
   badges?: string[];
   bio?: string;
-  head_line?: string;
+  headline?: string;
   created_at: string;
   updated_at: string;
 }
@@ -182,7 +182,7 @@ export class UnifiedSyncService {
       years_experience: clerkUser.unsafeMetadata?.years_experience,
       experience_description: clerkUser.unsafeMetadata?.experience_description,
       bio: clerkUser.unsafeMetadata?.bio,
-      head_line: clerkUser.unsafeMetadata?.head_line
+      headline: clerkUser.unsafeMetadata?.headline
     });
 
     if (error) {

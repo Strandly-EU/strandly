@@ -203,17 +203,30 @@ const ImagesPage = () => {
       
       // Check if user is already signed in with Clerk
       if (user) {
-        // If user is already signed in, set user type in metadata FIRST
+        // If user is already signed in, set user type and onboarding data in metadata FIRST
         try {
+          const stylistOnboardingData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
+          
           await user.update({
             unsafeMetadata: {
               ...user.unsafeMetadata,
-              userType: 'stylist'
+              userType: 'stylist',
+              business_name: stylistOnboardingData.business_name || `${stylistOnboardingData.first_name} ${stylistOnboardingData.last_name}`,
+              headline: stylistOnboardingData.headline || '',
+              bio: stylistOnboardingData.bio || '',
+              years_experience: parseInt(stylistOnboardingData.experience) || 0,
+              specialties: stylistOnboardingData.specialties || [],
+              social_instagram: stylistOnboardingData.social_instagram || '',
+              social_website: stylistOnboardingData.social_website || '',
+              location: stylistOnboardingData.location || '',
+              location_details: stylistOnboardingData.location_details || {},
+              account_type: stylistOnboardingData.account_type || 'individual',
+              business_license: stylistOnboardingData.business_license || '',
             }
           });
-          console.log('✅ User type set to stylist in Clerk metadata');
+          console.log('✅ User type and onboarding data set in Clerk metadata');
         } catch (error) {
-          console.warn('⚠️ Failed to set user type in Clerk metadata:', error);
+          console.warn('⚠️ Failed to set user type and onboarding data in Clerk metadata:', error);
         }
         console.log('✅ User already signed in, completing stylist profile creation...');
         

@@ -61,13 +61,13 @@ const StylistDashboard: React.FC = () => {
     social_instagram: '',
     social_website: '',
     business_hours: {
-      monday: { open: '08:00', close: '17:00', closed: false },
-      tuesday: { open: '08:00', close: '17:00', closed: false },
-      wednesday: { open: '08:00', close: '17:00', closed: false },
-      thursday: { open: '08:00', close: '17:00', closed: false },
-      friday: { open: '08:00', close: '17:00', closed: false },
-      saturday: { open: '08:00', close: '17:00', closed: true },
-      sunday: { open: '08:00', close: '17:00', closed: true }
+      monday: { start: '08:00', end: '17:00', closed: false },
+      tuesday: { start: '08:00', end: '17:00', closed: false },
+      wednesday: { start: '08:00', end: '17:00', closed: false },
+      thursday: { start: '08:00', end: '17:00', closed: false },
+      friday: { start: '08:00', end: '17:00', closed: false },
+      saturday: { start: '10:00', end: '16:00', closed: true },
+      sunday: { start: '10:00', end: '16:00', closed: true }
     }
   });
   const [isUpdatingPhoto, setIsUpdatingPhoto] = useState(false);
@@ -224,15 +224,15 @@ const StylistDashboard: React.FC = () => {
 
   const handleEdit = () => {
     if (displayStylistData?.stylist) {
-      // Parse existing business hours or use defaults
+      // Parse existing business hours or use defaults (8-5 weekdays)
       let businessHours = {
-        monday: { open: '08:00', close: '17:00', closed: false },
-        tuesday: { open: '08:00', close: '17:00', closed: false },
-        wednesday: { open: '08:00', close: '17:00', closed: false },
-        thursday: { open: '08:00', close: '17:00', closed: false },
-        friday: { open: '08:00', close: '17:00', closed: false },
-        saturday: { open: '08:00', close: '17:00', closed: true },
-        sunday: { open: '08:00', close: '17:00', closed: true }
+        monday: { start: '08:00', end: '17:00', closed: false },
+        tuesday: { start: '08:00', end: '17:00', closed: false },
+        wednesday: { start: '08:00', end: '17:00', closed: false },
+        thursday: { start: '08:00', end: '17:00', closed: false },
+        friday: { start: '08:00', end: '17:00', closed: false },
+        saturday: { start: '10:00', end: '16:00', closed: true },
+        sunday: { start: '10:00', end: '16:00', closed: true }
       };
 
       if (displayStylistData.stylist.availability) {
@@ -1234,15 +1234,15 @@ const StylistDashboard: React.FC = () => {
                               <div className="flex items-center space-x-2">
                                 <input
                                   type="time"
-                                  value={hours.open}
-                                  onChange={(e) => handleBusinessHoursChange(day, 'open', e.target.value)}
+                                  value={hours.start}
+                                  onChange={(e) => handleBusinessHoursChange(day, 'start', e.target.value)}
                                   className="px-3 py-2 border border-strandly-brown/30 rounded bg-warm-beige focus:border-strandly-brown focus:ring-strandly-brown focus:outline-none text-sm"
                                 />
                                 <span className="text-sm text-muted-foreground">to</span>
                                 <input
                                   type="time"
-                                  value={hours.close}
-                                  onChange={(e) => handleBusinessHoursChange(day, 'close', e.target.value)}
+                                  value={hours.end}
+                                  onChange={(e) => handleBusinessHoursChange(day, 'end', e.target.value)}
                                   className="px-3 py-2 border border-strandly-brown/30 rounded bg-warm-beige focus:border-strandly-brown focus:ring-strandly-brown focus:outline-none text-sm"
                                 />
                               </div>
@@ -1264,7 +1264,7 @@ const StylistDashboard: React.FC = () => {
                               <div key={day} className="flex items-center justify-between p-3 bg-background rounded-lg border border-strandly-brown/10">
                                 <span className="text-sm font-medium text-foreground capitalize">{day}</span>
                                 <span className="text-sm text-muted-foreground">
-                                  {hours.closed ? 'Closed' : `${hours.open} - ${hours.close}`}
+                                  {hours.closed ? 'Closed' : `${hours.start} - ${hours.end}`}
                                 </span>
                               </div>
                             ))}
@@ -1407,7 +1407,7 @@ const StylistDashboard: React.FC = () => {
             />
 
             {/* Debug Info - Temporary */}
-            <div className="mt-4 p-4 bg-yellow-100 border border-yellow-300 rounded text-sm">
+            {/* <div className="mt-4 p-4 bg-yellow-100 border border-yellow-300 rounded text-sm">
               <div className="flex justify-between items-start mb-2">
                 <strong>Debug Info:</strong>
                 <Button 
@@ -1431,7 +1431,7 @@ const StylistDashboard: React.FC = () => {
                   {JSON.stringify(stylistData?.stylist?.portfolio, null, 2)}
                 </pre>
               </details>
-            </div>
+            </div> */}
 
             {/* Cover Image */}
             <ImageUpload

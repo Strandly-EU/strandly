@@ -186,124 +186,20 @@ export const simpleDirectusApi = {
     status?: string;
     bio?: string;
   }): Promise<any> {
-    // Prepare data according to schema requirements
-    const profileData = {
+    console.log('🔄 WEBHOOK MODE: Skipping direct user profile creation');
+    console.log('📋 User data will be handled by webhook:', userData);
+    
+    // Instead of creating directly, wait for webhook to create the profile
+    // Return a mock response to allow the flow to continue
+    return {
       clerk_user_id: userData.clerk_user_id,
       email: userData.email,
       first_name: userData.first_name,
       last_name: userData.last_name,
-      phone_number: userData.phone_number,
       user_type: userData.user_type,
-      status: userData.status || 'published', // Use 'published' instead of 'active'
-      bio: userData.bio || '',
-      preferred_language: 'en', // Add default language
-      timezone: 'Europe/Berlin' // Add default timezone
+      created_via_webhook: true,
+      message: 'Profile will be created by webhook with proper user type detection'
     };
-    
-    try {
-      console.log('🔄 Creating user profile:', userData);
-      console.log('📋 Prepared profile data:', profileData);
-      
-      // Try SDK call first
-      try {
-        const response = await directus.request(createItem('user_profiles', profileData));
-        console.log('✅ User profile created via SDK:', response);
-        return response;
-      } catch (sdkError: any) {
-        console.warn('⚠️ SDK call failed, trying direct API call:', sdkError?.message);
-        
-        // Fallback to direct API call
-        const directResponse = await fetch(`${getDirectusUrl()}/items/user_profiles`, {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(profileData)
-        });
-        
-        if (!directResponse.ok) {
-          const errorData = await directResponse.json().catch(() => ({}));
-          const error = new Error(`Direct API call failed: ${directResponse.status} ${directResponse.statusText}`);
-          (error as any).response = {
-            status: directResponse.status,
-            data: errorData
-          };
-          throw error;
-        }
-        
-        const directData = await directResponse.json();
-        console.log('✅ User profile created via direct API:', directData);
-        return directData.data || directData;
-      }
-    } catch (error: any) {
-      // Check if it's a 403 permission error first
-      if (error?.response?.status === 403) {
-        console.warn('⚠️ Permission denied: API token lacks create permissions for user_profiles');
-        console.warn('⚠️ This is likely a backend configuration issue');
-        console.warn('⚠️ User can still proceed with authentication');
-        
-        // Return a mock response to allow the flow to continue
-        return {
-          clerk_user_id: profileData.clerk_user_id,
-          email: profileData.email,
-          first_name: profileData.first_name,
-          last_name: profileData.last_name,
-          phone_number: profileData.phone_number,
-          user_type: profileData.user_type,
-          status: profileData.status,
-          bio: profileData.bio,
-          preferred_language: profileData.preferred_language,
-          timezone: profileData.timezone,
-          created_via_fallback: true
-        };
-      }
-      
-      // Check if it's a 400 bad request error
-      if (error?.response?.status === 400) {
-        console.warn('⚠️ Bad Request: Invalid data sent to user_profiles');
-        console.warn('⚠️ Data being sent:', profileData);
-        console.warn('⚠️ Error details:', error?.response?.data);
-        
-        // Check if it's a unique constraint violation (user already exists)
-        const errorData = error?.response?.data;
-        if (errorData?.errors?.[0]?.extensions?.code === 'RECORD_NOT_UNIQUE') {
-          console.log('✅ User already exists, fetching existing profile...');
-          try {
-            // Try to fetch the existing user profile
-            const existingUser = await this.getUserProfileByClerkId(profileData.clerk_user_id);
-            if (existingUser) {
-              console.log('✅ Found existing user profile:', existingUser);
-              return existingUser;
-            }
-          } catch (fetchError) {
-            console.warn('⚠️ Failed to fetch existing user profile:', fetchError);
-          }
-        }
-        
-        console.warn('⚠️ This might be due to missing required fields or invalid field values');
-        
-        // Return a mock response to allow the flow to continue
-        return {
-          clerk_user_id: profileData.clerk_user_id,
-          email: profileData.email,
-          first_name: profileData.first_name,
-          last_name: profileData.last_name,
-          phone_number: profileData.phone_number,
-          user_type: profileData.user_type,
-          status: profileData.status,
-          bio: profileData.bio,
-          preferred_language: profileData.preferred_language,
-          timezone: profileData.timezone,
-          created_via_fallback: true
-        };
-      }
-      
-      // Log other errors
-      console.error('❌ Failed to create user profile:', error);
-      console.error('❌ Error response:', error?.response?.data);
-      throw error;
-    }
   },
 
 
@@ -340,76 +236,21 @@ export const simpleDirectusApi = {
     account_type?: 'individual' | 'business';
     business_license?: string;
   }): Promise<any> {
-    try {
-      console.log('🔄 Creating stylist profile:', stylistData);
-      
-      // Try SDK call first
-      try {
-        const response = await directus.request(createItem('stylist_profiles', stylistData));
-        console.log('✅ Stylist profile created via SDK:', response);
-        return response;
-      } catch (sdkError: any) {
-        console.warn('⚠️ SDK call failed, trying direct API call:', sdkError?.message);
-        
-        // Fallback to direct API call
-        const directResponse = await fetch(`${getDirectusUrl()}/items/stylist_profiles`, {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(stylistData)
-        });
-        
-        if (!directResponse.ok) {
-          const errorData = await directResponse.json().catch(() => ({}));
-          const error = new Error(`Direct API call failed: ${directResponse.status} ${directResponse.statusText}`);
-          (error as any).response = {
-            status: directResponse.status,
-            data: errorData
-          };
-          throw error;
-        }
-        
-        const directData = await directResponse.json();
-        console.log('✅ Stylist profile created via direct API:', directData);
-        return directData.data || directData;
-      }
-    } catch (error: any) {
-      // Check if it's a 403 permission error first
-      if (error?.response?.status === 403) {
-        console.warn('⚠️ Permission denied: API token lacks create permissions for stylist_profiles');
-        console.warn('⚠️ This is likely a backend configuration issue');
-        console.warn('⚠️ User can still proceed with authentication');
-        
-        // Return a mock response to allow the flow to continue
-        return {
-          ...stylistData,
-          id: Date.now(), // Generate a temporary ID
-          created_via_fallback: true
-        };
-      }
-      
-      // Check if it's a 400 bad request error
-      if (error?.response?.status === 400) {
-        console.warn('⚠️ Bad Request: Invalid data sent to stylist_profiles');
-        console.warn('⚠️ Data being sent:', stylistData);
-        console.warn('⚠️ Error details:', error?.response?.data);
-        console.warn('⚠️ This might be due to missing required fields or invalid field values');
-        
-        // Return a mock response to allow the flow to continue
-        return {
-          ...stylistData,
-          id: Date.now(), // Generate a temporary ID
-          created_via_fallback: true
-        };
-      }
-      
-      // Log other errors
-      console.error('❌ Failed to create stylist profile:', error);
-      console.error('❌ Error response:', error?.response?.data);
-      throw error;
-    }
+    console.log('🔄 WEBHOOK MODE: Skipping direct stylist profile creation');
+    console.log('📋 Profile data will be handled by webhook:', stylistData);
+    
+    // Instead of creating directly, wait for webhook to create the profile
+    // Return a mock response to allow the flow to continue
+    return {
+      clerk_user_id: stylistData.clerk_user_id,
+      business_name: stylistData.business_name,
+      first_name: stylistData.first_name,
+      last_name: stylistData.last_name,
+      headline: stylistData.headline,
+      bio: stylistData.bio,
+      created_via_webhook: true,
+      message: 'Profile will be created by webhook with headline and availability'
+    };
   },
 
   async createClientProfile(clientData: {
@@ -586,7 +427,26 @@ export const simpleDirectusApi = {
         first_name: stylistProfile.first_name || '',
         last_name: stylistProfile.last_name || '',
         phone_number: stylistProfile.phone_number || '',
+        headline: stylistProfile.headline || '',
         bio: stylistProfile.bio || '',
+        availability: stylistProfile.availability || '',
+        specialities: stylistProfile.specialities || [],
+        badges: stylistProfile.badges || [],
+        social_instagram: stylistProfile.social_instagram || '',
+        social_website: stylistProfile.social_website || '',
+        social_links: stylistProfile.social_links || {},
+        ratings: stylistProfile.ratings || 0,
+        total_reviews: stylistProfile.total_reviews || 0,
+        total_bookings: stylistProfile.total_bookings || 0,
+        total_revenue: stylistProfile.total_revenue || 0,
+        is_featured: stylistProfile.is_featured || false,
+        is_verified: stylistProfile.is_verified || false,
+        is_online: stylistProfile.is_online || false,
+        status: stylistProfile.status || 'published',
+        price_range: stylistProfile.price_range || '€€',
+        response_time: stylistProfile.response_time || '24h',
+        languages: stylistProfile.languages || ['English'],
+        certifications: stylistProfile.certifications || [],
         email: stylistProfile.clerk_user_id, // We'll use clerk_user_id as email fallback
         date_created: stylistProfile.date_created || new Date().toISOString(),
         date_updated: stylistProfile.date_updated || new Date().toISOString()

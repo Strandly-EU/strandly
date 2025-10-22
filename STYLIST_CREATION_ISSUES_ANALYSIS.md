@@ -48,7 +48,7 @@
 - **Trigger**: Onboarding completion
 - **Fields Captured**:
   - `directus_users`: `clerk_user_id`, `first_name`, `last_name`, `email`, `phone_number`, `user_type`, `bio`
-  - `stylists`: `profile`, `first_name`, `last_name`, `location_*`, `bio`, `head_line`, `badges`, `service_group_order`
+  - `stylists`: `profile`, `first_name`, `last_name`, `location_*`, `bio`, `headline`, `badges`, `service_group_order`
 
 ## **📊 Database Schema Relationships**
 

@@ -223,23 +223,17 @@ export const unifiedDirectusApi = {
         // avatar: clerkUser.imageUrl,
         status: 'active',
         user_type: (() => {
+          // User type should be determined by the user's choice during signup
+          // This should be passed in the metadata from the frontend
           let userType = clerkUser.publicMetadata?.userType || clerkUser.unsafeMetadata?.userType;
           
-          // Fallback: Detect stylist based on email or name patterns
+          // If no user type is provided, this indicates a problem with the signup flow
           if (!userType) {
             const email = clerkUser.emailAddresses?.[0]?.emailAddress || '';
-            const emailLower = email.toLowerCase();
-            const firstNameLower = (clerkUser.firstName || '').toLowerCase();
-            const lastNameLower = (clerkUser.lastName || '').toLowerCase();
-            
-            if (emailLower.includes('stylist') || 
-                firstNameLower.includes('stylist') || 
-                lastNameLower.includes('stylist')) {
-              userType = 'stylist';
-              console.log(`🔍 Fallback detection: User ${email} detected as stylist based on email/name pattern`);
-            } else {
-              userType = 'client';
-            }
+            console.error(`❌ No user type provided for user ${email}. This indicates a problem with the signup flow.`);
+            console.error(`❌ User should have selected 'stylist' or 'client' during signup.`);
+            console.error(`❌ Falling back to 'client' as default, but this should be investigated.`);
+            userType = 'client'; // Default fallback, but this should not happen in normal flow
           }
           
           return userType;
@@ -270,39 +264,23 @@ export const unifiedDirectusApi = {
   },
 
   async createStylistProfile(clerkUserId: string, data: any) {
-    try {
-      console.log('👤 Creating stylist profile...', { clerkUserId });
-      const profileData = {
+    console.log('🔄 WEBHOOK MODE: Skipping direct stylist profile creation');
+    console.log('📋 Profile data will be handled by webhook:', { clerkUserId, data });
+    
+    // Instead of creating directly, wait for webhook to create the profile
+    // Return a mock response to allow the flow to continue
+    return {
+      profile: {
         clerk_user_id: clerkUserId,
         business_name: data.business_name || `${data.first_name} ${data.last_name}`,
-        stylist_name: `${data.first_name} ${data.last_name}`,
-        business_address: data.business_address || '',
-        business_phone: data.business_phone || '',
-        business_email: data.email,
-        years_experience: data.years_experience || 0,
-        experience_description: data.experience_description || 'Professional stylist',
-        achievements: [],
-        total_bookings: 0,
-        is_top_rated: false,
-        is_featured: false,
-        is_verified: false,
-        status: 'pending',
-        ratings: 5.0,
-        badges: [],
+        first_name: data.first_name,
+        last_name: data.last_name,
+        headline: data.headline || '',
         bio: data.bio || '',
-        head_line: data.head_line || '',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      };
-
-      const response = await directusRequest('/items/stylist_profiles', {
-        method: 'POST',
-        body: JSON.stringify(profileData)
-      });
-      return { profile: response.data, error: null };
-    } catch (error) {
-      console.error('❌ Failed to create stylist profile:', error);
-      return { profile: null, error: error instanceof Error ? error.message : 'Unknown error' };
-    }
+        created_via_webhook: true,
+        message: 'Profile will be created by webhook with headline and availability'
+      },
+      error: null
+    };
   }
 };

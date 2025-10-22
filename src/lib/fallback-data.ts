@@ -25,11 +25,11 @@ export const fallbackStylists: PwaStylist[] = [
     social_website: "https://amarahair.com",
     is_featured: true,
     availability: {
-      monday: { start: "09:00", end: "18:00" },
-      tuesday: { start: "09:00", end: "18:00" },
-      wednesday: { start: "09:00", end: "18:00" },
-      thursday: { start: "09:00", end: "18:00" },
-      friday: { start: "09:00", end: "18:00" },
+      monday: { start: "08:00", end: "17:00" },
+      tuesday: { start: "08:00", end: "17:00" },
+      wednesday: { start: "08:00", end: "17:00" },
+      thursday: { start: "08:00", end: "17:00" },
+      friday: { start: "08:00", end: "17:00" },
       saturday: { start: "10:00", end: "16:00" },
       sunday: "closed"
     },

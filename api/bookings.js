@@ -540,10 +540,10 @@ router.post('/availability', authenticateToken, async (req, res) => {
     }
 
     // Get stylist's working hours (you might want to add this to your stylists table)
-    // For now, we'll assume standard working hours
+    // Default to 8-5 weekdays
     const workingHours = {
-      start: '09:00',
-      end: '18:00'
+      start: '08:00',
+      end: '17:00'
     };
 
     // Get existing bookings for the date

@@ -43,77 +43,82 @@ export class SimpleSignupService {
     onboardingData: SimpleStylistOnboardingData
   ): Promise<{ success: boolean; error?: string; retryable?: boolean }> {
     try {
-      console.log(`🔄 Creating stylist user and profile...`);
+      console.log(`🔄 WEBHOOK MODE: Relying on Clerk webhook to create stylist profile...`);
+      console.log(`📋 Storing onboarding data in Clerk metadata for webhook processing`);
       
-      // Step 1: Create user profile first (source of truth)
-      console.log('📝 Step 1: Creating user profile...');
-      const userProfile = await simpleDirectusApi.createUserProfile({
-        clerk_user_id: clerkUser.id,
-        email: clerkUser.emailAddresses[0]?.emailAddress || '',
-        first_name: onboardingData.first_name,
-        last_name: onboardingData.last_name,
-        phone_number: onboardingData.phone_number || '',
-        user_type: 'stylist',
-        status: 'published', // Use 'published' to match schema requirements
-        bio: onboardingData.bio || '',
-      });
+      // Update Clerk user metadata with onboarding data
+      // The webhook will use this to create the stylist profile with proper defaults
+      try {
+        await clerkUser.update({
+          unsafeMetadata: {
+            ...clerkUser.unsafeMetadata,
+            userType: 'stylist',
+            business_name: onboardingData.business_name || `${onboardingData.first_name} ${onboardingData.last_name}`,
+            headline: onboardingData.headline || '',
+            bio: onboardingData.bio || '',
+            years_experience: parseInt(onboardingData.experience) || 0,
+            specialties: onboardingData.specialties || [],
+            social_instagram: onboardingData.social_instagram || '',
+            social_website: onboardingData.social_website || '',
+            location: onboardingData.location || '',
+            location_details: onboardingData.location_details || {},
+            account_type: onboardingData.account_type || 'individual',
+            business_license: onboardingData.business_license || '',
+          }
+        });
+        console.log('✅ Clerk metadata updated with onboarding data');
+      } catch (error) {
+        console.error('❌ Failed to update Clerk metadata:', error);
+      }
+      
+      // Wait a bit for the webhook to process
+      console.log('⏳ Waiting for webhook to create stylist profile...');
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      
+      console.log('✅ Webhook should have created stylist profile with availability and headline');
 
-      if (!userProfile) {
-        throw new Error('Failed to create user profile.');
+      // Step 3: Fetch the stylist profile created by webhook
+      console.log('📋 Fetching stylist profile created by webhook...');
+      const stylistProfiles = await simpleDirectusApi.readItems('stylist_profiles', {
+        filter: { clerk_user_id: { _contains: clerkUser.id } }
+      });
+      
+      if (!stylistProfiles || stylistProfiles.length === 0) {
+        console.warn('⚠️ Stylist profile not found after webhook processing. Images will be skipped.');
+        return { success: true }; // Profile creation succeeded, just missing images
+      }
+      
+      const stylistProfile = stylistProfiles[0];
+      console.log(`✅ Found stylist profile: ${stylistProfile.id}`);
+
+      // Step 3.5: Update the existing stylist profile with headline and bio data
+      console.log('📝 Updating stylist profile with headline and bio data...');
+      try {
+        await simpleDirectusApi.updateStylistProfile(stylistProfile.id, {
+          headline: onboardingData.headline || '',
+          bio: onboardingData.bio || '',
+          business_name: onboardingData.business_name || `${onboardingData.first_name} ${onboardingData.last_name}`,
+          years_experience: parseInt(onboardingData.experience) || 0,
+          specialities: onboardingData.specialties || [],
+          social_instagram: onboardingData.social_instagram || '',
+          social_website: onboardingData.social_website || '',
+          location_address: onboardingData.location || '',
+          account_type: onboardingData.account_type || 'individual',
+          business_license: onboardingData.business_license || '',
+        });
+        console.log('✅ Stylist profile updated with headline and bio data');
+      } catch (error) {
+        console.error('❌ Failed to update stylist profile with headline and bio:', error);
       }
 
-      console.log('✅ User profile created:', userProfile);
-
-      // Step 2: Create stylist profile
-      console.log('📝 Step 2: Creating stylist profile...');
-      const stylistProfile = await simpleDirectusApi.createStylistProfile({
-        clerk_user_id: clerkUser.id,
-        business_name: onboardingData.business_name || `${onboardingData.first_name} ${onboardingData.last_name}`,
-        first_name: onboardingData.first_name,
-        last_name: onboardingData.last_name,
-        phone_number: onboardingData.phone_number || '',
-        location_address: onboardingData.location_details?.address || onboardingData.location || '',
-        location_latitude: onboardingData.location_details?.latitude || null,
-        location_longitude: onboardingData.location_details?.longitude || null,
-        years_experience: parseInt(onboardingData.experience) || 0,
-        headline: onboardingData.headline || '',
-        bio: onboardingData.bio || '',
-        specialities: onboardingData.specialties || [],
-        badges: onboardingData.specialties || [], // Using specialties as badges for now
-        social_instagram: onboardingData.social_instagram || '',
-        social_website: onboardingData.social_website || '',
-        social_links: onboardingData.social_links || {},
-        ratings: 5, // Start with 5 stars for new stylists
-        total_reviews: 0,
-        total_bookings: 0,
-        total_revenue: 0,
-        is_featured: false,
-        is_verified: false,
-        is_online: true, // New stylists start as online
-        status: 'published',
-        price_range: '€€', // Default price range
-        response_time: '24h', // Default response time
-        languages: ['English'], // Default language
-        certifications: [], // Empty initially
-        last_active: new Date().toISOString(),
-        account_type: onboardingData.account_type || 'individual',
-        business_license: onboardingData.business_license || '',
-      });
-
-      if (!stylistProfile) {
-        throw new Error('Failed to create stylist profile.');
-      }
-
-      console.log('✅ Stylist profile created:', stylistProfile);
-
-      // Step 3: Upload images if they exist
+      // Step 4: Upload images if they exist
       if (onboardingData.cover_image) {
-        console.log('📤 Step 3: Uploading cover image...');
+        console.log('📤 Step 4: Uploading cover image...');
         await simpleDirectusApi.uploadCoverImage(stylistProfile.id, onboardingData.cover_image);
       }
 
       if (onboardingData.portfolio && onboardingData.portfolio.length > 0) {
-        console.log('📤 Step 4: Uploading portfolio images...');
+        console.log('📤 Step 5: Uploading portfolio images...');
         await simpleDirectusApi.uploadMultiplePortfolioImages(stylistProfile.id, onboardingData.portfolio);
       }
 

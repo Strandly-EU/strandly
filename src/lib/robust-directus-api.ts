@@ -18,7 +18,7 @@ export interface RobustStylistProfile {
   business_name?: string;
   stylist_name?: string;
   bio?: string;
-  head_line?: string;
+  headline?: string;
   years_experience?: number;
   status: string;
   portfolio?: any[];
@@ -140,7 +140,7 @@ function createFallbackStylistProfile(clerkUserId: string, data: any): RobustSty
     business_name: data.business_name || `${data.first_name} ${data.last_name}`,
     stylist_name: `${data.first_name} ${data.last_name}`,
     bio: data.bio || '',
-    head_line: data.head_line || '',
+    headline: data.headline || '',
     years_experience: data.years_experience || 0,
     status: 'active',
     created_via_fallback: true
@@ -254,60 +254,24 @@ export const robustDirectusApi = {
   },
 
   async createStylistProfile(clerkUserId: string, data: any) {
-    try {
-      console.log('👤 Creating stylist profile...', { clerkUserId });
-      
-      // First try Directus API
-      try {
-        const profileData = {
-          clerk_user_id: clerkUserId,
-          business_name: data.business_name || `${data.first_name} ${data.last_name}`,
-          stylist_name: `${data.first_name} ${data.last_name}`,
-          business_address: data.business_address || '',
-          business_phone: data.business_phone || '',
-          business_email: data.email,
-          years_experience: data.years_experience || 0,
-          experience_description: data.experience_description || 'Professional stylist',
-          achievements: [],
-          total_bookings: 0,
-          is_top_rated: false,
-          is_featured: false,
-          is_verified: false,
-          status: 'published',
-          ratings: 5.0,
-          badges: [],
-          bio: data.bio || '',
-          head_line: data.head_line || '',
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
-        };
-
-        const response = await robustDirectusRequest('/items/stylist_profiles', {
-          method: 'POST',
-          body: JSON.stringify(profileData)
-        });
-        
-        console.log('✅ Stylist profile created successfully in Directus');
-        return { profile: response.data, error: null };
-      } catch (error) {
-        if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
-          console.warn('⚠️ Directus API failed, creating fallback stylist profile');
-          
-          // Create fallback stylist profile
-          const fallbackProfile = createFallbackStylistProfile(clerkUserId, data);
-          const fallbackData = getFallbackData();
-          fallbackData.stylistProfiles[clerkUserId] = fallbackProfile;
-          saveFallbackData(fallbackData);
-          
-          console.log('✅ Stylist profile created successfully in fallback storage');
-          return { profile: fallbackProfile, error: null };
-        }
-        throw error;
-      }
-    } catch (error) {
-      console.error('❌ Failed to create stylist profile:', error);
-      return { profile: null, error: error instanceof Error ? error.message : 'Unknown error' };
-    }
+    console.log('🔄 WEBHOOK MODE: Skipping direct stylist profile creation');
+    console.log('📋 Profile data will be handled by webhook:', { clerkUserId, data });
+    
+    // Instead of creating directly, wait for webhook to create the profile
+    // Return a mock response to allow the flow to continue
+    return {
+      profile: {
+        clerk_user_id: clerkUserId,
+        business_name: data.business_name || `${data.first_name} ${data.last_name}`,
+        first_name: data.first_name,
+        last_name: data.last_name,
+        headline: data.headline || '',
+        bio: data.bio || '',
+        created_via_webhook: true,
+        message: 'Profile will be created by webhook with headline and availability'
+      },
+      error: null
+    };
   },
 
   async updateStylistProfile(clerkUserId: string, updateData: any) {
