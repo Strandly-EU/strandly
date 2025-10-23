@@ -5,7 +5,7 @@ import path from "path";
 // https://vitejs.dev/config/
 export default defineConfig(() => ({
   define: {
-    'import.meta.env.VITE_DIRECTUS_URL': JSON.stringify('https://backend-strandly.sliplane.app'),
+    'import.meta.env.VITE_DIRECTUS_URL': JSON.stringify('https://api.strandlyeu.com'),
     'import.meta.env.VITE_DIRECTUS_TOKEN': JSON.stringify('hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN'),
     'import.meta.env.VITE_DIRECTUS_STATIC_TOKEN': JSON.stringify('hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN'),
   },
@@ -23,7 +23,7 @@ export default defineConfig(() => ({
     ],
     proxy: {
       '/api': {
-        target: 'https://backend-strandly.sliplane.app',
+        target: 'https://api.strandlyeu.com',
         changeOrigin: true,
         secure: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
@@ -35,7 +35,7 @@ export default defineConfig(() => ({
       },
       // Proxy for Directus API to handle CORS issues
       '/directus': {
-        target: 'https://backend-strandly.sliplane.app',
+        target: 'https://api.strandlyeu.com',
         changeOrigin: true,
         secure: true,
         rewrite: (path) => path.replace(/^\/directus/, ''),
