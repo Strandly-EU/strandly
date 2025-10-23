@@ -19,6 +19,7 @@ import EditClientProfile from "./pages/EditClientProfile";
 // New simplified auth pages
 import CombinedSignIn from "./pages/auth/CombinedSignIn";
 import AuthLanding from "./pages/auth/AuthLanding";
+import ClientDiscovery from "./pages/ClientDiscovery";
 import ClientDashboard from "./pages/client/ClientDashboard";
 import StylistDashboard from "./pages/dashboard/StylistDashboard";
 import { OnboardingRedirect } from "./components/auth/OnboardingRedirect";
@@ -50,7 +51,8 @@ function App() {
             <ClerkProviderWithNavigate>
               <Routes>
                 {/* Public Routes */}
-                <Route path="/" element={<AuthLanding />} />
+                <Route path="/" element={<ClientDiscovery />} />
+                <Route path="/welcome" element={<AuthLanding />} />
                 <Route 
                   path="/search" 
                   element={
