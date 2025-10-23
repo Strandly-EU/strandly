@@ -111,8 +111,17 @@ export type StylistWithProfileData = StylistWithProfile;
 // Directus configuration
 // Create proper URL for Directus SDK
 const getDirectusUrl = () => {
-  // Use the environment variable which is set in vite.config.ts
-  return import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com';
+  // In development, construct full URL from relative path
+  if (import.meta.env.DEV) {
+    const baseUrl = import.meta.env.VITE_DIRECTUS_URL || '/api';
+    // If it's a relative path, construct full URL
+    if (baseUrl.startsWith('/')) {
+      return `${window.location.origin}${baseUrl}`;
+    }
+    return baseUrl;
+  }
+  // In production, use the full URL
+  return import.meta.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com';
 };
 
 const DIRECTUS_URL = getDirectusUrl();

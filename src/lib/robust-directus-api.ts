@@ -28,10 +28,17 @@ export interface RobustStylistProfile {
 
 // Directus configuration
 const getDirectusUrl = () => {
+  // In development, construct full URL from relative path
   if (import.meta.env.DEV) {
-    return import.meta.env.VITE_DIRECTUS_URL || 'http://localhost:8055';
+    const baseUrl = import.meta.env.VITE_DIRECTUS_URL || '/api';
+    // If it's a relative path, construct full URL
+    if (baseUrl.startsWith('/')) {
+      return `${window.location.origin}${baseUrl}`;
+    }
+    return baseUrl;
   }
-  return import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com';
+  // In production, use the full URL
+  return import.meta.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com';
 };
 
 const DIRECTUS_URL = getDirectusUrl();

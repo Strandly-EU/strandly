@@ -3,9 +3,14 @@
 // Directus configuration
 // Create proper URL for Directus SDK
 const getDirectusUrl = () => {
-  // In development, use the full URL
+  // In development, construct full URL from relative path
   if (import.meta.env.DEV) {
-    return import.meta.env.VITE_DIRECTUS_URL || 'http://localhost:8055';
+    const baseUrl = import.meta.env.VITE_DIRECTUS_URL || '/api';
+    // If it's a relative path, construct full URL
+    if (baseUrl.startsWith('/')) {
+      return `${window.location.origin}${baseUrl}`;
+    }
+    return baseUrl;
   }
   // In production, use the proxy path but construct a proper URL
   return window.location.origin + '/api';
