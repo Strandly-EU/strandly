@@ -719,7 +719,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   // Helper functions for creating profiles
-  const createStylistProfile = async (userId: string, clerkUser: any) => {
+  /*
+  const _createStylistProfile = async (userId: string, clerkUser: any) => {
     try {
       const stylistProfileData = {
         clerk_user_id: userId,
@@ -751,8 +752,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       // Don't throw error - profile can be created later
     }
   };
+  */
 
-  const createClientProfile = async (userId: string, clerkUser: any) => {
+  /*
+  const _createClientProfile = async (userId: string, clerkUser: any) => {
     try {
       const clientProfileData = {
         clerk_user_id: userId,
@@ -783,6 +786,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       // Don't throw error - profile can be created later
     }
   };
+  */
 
   const value: AuthContextType = {
     user,

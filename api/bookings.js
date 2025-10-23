@@ -102,10 +102,59 @@ router.post('/', authenticateToken, async (req, res) => {
       });
     }
 
+    // Calculate end time based on services duration
+    const totalDuration = services.reduce((total, service) => total + (service.duration || 0), 0);
+    const [hours, minutes] = appointmentTime.split(':').map(Number);
+    const startTimeMinutes = hours * 60 + minutes;
+    const endTimeMinutes = startTimeMinutes + totalDuration;
+    const endHours = Math.floor(endTimeMinutes / 60);
+    const endMins = endTimeMinutes % 60;
+    const endTime = `${endHours.toString().padStart(2, '0')}:${endMins.toString().padStart(2, '0')}`;
+
+    // Check stylist availability
+    const { data: availabilitySlots, error: availabilityError } = await supabase
+      .from('stylist_availability')
+      .select('id, start_time, end_time, type')
+      .eq('stylist_id', stylistId)
+      .eq('date', appointmentDate)
+      .eq('type', 'available');
+
+    if (availabilityError) {
+      console.error('Error checking availability:', availabilityError);
+      return res.status(500).json({
+        error: 'Failed to check stylist availability',
+        code: 'AVAILABILITY_CHECK_ERROR'
+      });
+    }
+
+    // Check if the requested time slot falls within available hours
+    const isTimeSlotAvailable = availabilitySlots?.some(slot => {
+      const slotStart = slot.start_time;
+      const slotEnd = slot.end_time;
+      return (
+        appointmentTime >= slotStart && 
+        endTime <= slotEnd
+      );
+    });
+
+    if (!isTimeSlotAvailable) {
+      return res.status(409).json({
+        error: 'Time slot is not available',
+        code: 'TIME_SLOT_UNAVAILABLE',
+        details: {
+          stylistId,
+          appointmentDate,
+          appointmentTime,
+          endTime,
+          availableSlots: availabilitySlots || []
+        }
+      });
+    }
+
     // Check for conflicting bookings
     const { data: conflictingBookings, error: conflictError } = await supabase
       .from('bookings')
-      .select('id, appointment_time')
+      .select('id, appointment_time, end_time')
       .eq('stylist_id', stylistId)
       .eq('appointment_date', appointmentDate)
       .eq('status', 'confirmed')
@@ -119,31 +168,32 @@ router.post('/', authenticateToken, async (req, res) => {
       });
     }
 
-    // Check if time slot is available
-    const isTimeSlotTaken = conflictingBookings?.some(booking => 
-      booking.appointment_time === appointmentTime
-    );
+    // Check if time slot conflicts with existing bookings
+    const hasTimeConflict = conflictingBookings?.some(booking => {
+      const bookingStart = booking.appointment_time;
+      const bookingEnd = booking.end_time || booking.appointment_time;
+      
+      // Check for overlap
+      return (
+        (appointmentTime >= bookingStart && appointmentTime < bookingEnd) ||
+        (endTime > bookingStart && endTime <= bookingEnd) ||
+        (appointmentTime <= bookingStart && endTime >= bookingEnd)
+      );
+    });
 
-    if (isTimeSlotTaken) {
+    if (hasTimeConflict) {
       return res.status(409).json({
-        error: 'Time slot is already booked',
-        code: 'TIME_SLOT_UNAVAILABLE',
+        error: 'Time slot conflicts with existing booking',
+        code: 'TIME_SLOT_CONFLICT',
         details: {
           stylistId,
           appointmentDate,
-          appointmentTime
+          appointmentTime,
+          endTime,
+          conflictingBookings: conflictingBookings || []
         }
       });
     }
-
-    // Calculate end time based on services duration
-    const totalDuration = services.reduce((total, service) => total + (service.duration || 0), 0);
-    const [hours, minutes] = appointmentTime.split(':').map(Number);
-    const startTimeMinutes = hours * 60 + minutes;
-    const endTimeMinutes = startTimeMinutes + totalDuration;
-    const endHours = Math.floor(endTimeMinutes / 60);
-    const endMins = endTimeMinutes % 60;
-    const endTime = `${endHours.toString().padStart(2, '0')}:${endMins.toString().padStart(2, '0')}`;
 
     // Create the booking
     const { data: booking, error: bookingError } = await supabase

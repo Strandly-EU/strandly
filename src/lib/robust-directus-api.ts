@@ -133,7 +133,8 @@ function createFallbackUser(clerkUser: any): RobustUser {
   };
 }
 
-function createFallbackStylistProfile(clerkUserId: string, data: any): RobustStylistProfile {
+/*
+function _createFallbackStylistProfile(clerkUserId: string, data: any): RobustStylistProfile {
   return {
     id: `fallback_stylist_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
     clerk_user_id: clerkUserId,
@@ -146,6 +147,7 @@ function createFallbackStylistProfile(clerkUserId: string, data: any): RobustSty
     created_via_fallback: true
   };
 }
+*/
 
 export const robustDirectusApi = {
   ...simpleDirectusApi,

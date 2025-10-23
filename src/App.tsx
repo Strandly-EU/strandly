@@ -16,9 +16,17 @@ import Settings from "./pages/Settings";
 import FavoritesPage from "./components/favorites/FavoritesPage";
 import EditClientProfile from "./pages/EditClientProfile";
 
+// Legal pages
+import Terms from "./pages/Terms";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import Impressum from "./pages/Impressum";
+import Datenschutz from "./pages/Datenschutz";
+import Cookies from "./pages/Cookies";
+import AboutUs from "./pages/AboutUs";
+
 // New simplified auth pages
 import CombinedSignIn from "./pages/auth/CombinedSignIn";
-import AuthLanding from "./pages/auth/AuthLanding";
+import Index from "./pages/Index";
 import ClientDashboard from "./pages/client/ClientDashboard";
 import StylistDashboard from "./pages/dashboard/StylistDashboard";
 import { OnboardingRedirect } from "./components/auth/OnboardingRedirect";
@@ -50,7 +58,7 @@ function App() {
             <ClerkProviderWithNavigate>
               <Routes>
                 {/* Public Routes */}
-                <Route path="/" element={<AuthLanding />} />
+                <Route path="/" element={<Index />} />
                 <Route 
                   path="/search" 
                   element={
@@ -67,6 +75,14 @@ function App() {
                 <Route path="/blog" element={<BlogPage />} />
                 <Route path="/blog/:slug" element={<BlogPost />} />
                 <Route path="/settings" element={<Settings />} />
+                
+                {/* Legal Pages */}
+                <Route path="/terms" element={<Terms />} />
+                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                <Route path="/impressum" element={<Impressum />} />
+                <Route path="/datenschutz" element={<Datenschutz />} />
+                <Route path="/cookies" element={<Cookies />} />
+                <Route path="/about" element={<AboutUs />} />
                 
                 {/* Authentication Routes */}
                 <Route path="/sign-in" element={<CombinedSignIn />} />

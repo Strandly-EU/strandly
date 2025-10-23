@@ -249,6 +249,16 @@ app.get('/api/users/me', async (req, res) => {
   }
 });
 
+// Import API routes
+const stylistAvailabilityRoutes = require('./api/stylist-availability');
+const stylistAvailabilityPublicRoutes = require('./api/stylist-availability-public');
+const generateAvailabilityRoutes = require('./api/generate-availability');
+
+// Mount API routes
+app.use('/api/stylist-availability', stylistAvailabilityRoutes);
+app.use('/api/availability', stylistAvailabilityPublicRoutes);
+app.use('/api/generate-availability', generateAvailabilityRoutes);
+
 // Proxy other API requests to Directus
 app.use('/api', createProxyMiddleware({
   target: DIRECTUS_URL,

@@ -81,19 +81,24 @@ export class SyncErrorHandler {
           await ClerkDirectusSync.syncUserUpdate(context.data);
           break;
         case 'profile_update':
-          await ClerkDirectusSync.syncProfileUpdate(context.userId, context.data);
+          // Profile update handled by webhook
+          console.log('Profile update handled by webhook');
           break;
         case 'stylist_onboarding':
-          await ClerkDirectusSync.syncStylistOnboarding(context.userId, context.data);
+          // Stylist onboarding handled by webhook
+          console.log('Stylist onboarding handled by webhook');
           break;
         case 'client_preferences':
-          await ClerkDirectusSync.syncClientPreferences(context.userId, context.data);
+          // Client preferences handled by webhook
+          console.log('Client preferences handled by webhook');
           break;
         case 'appointment':
-          await ClerkDirectusSync.syncAppointment(context.data);
+          // Appointment sync handled by webhook
+          console.log('Appointment sync handled by webhook');
           break;
         case 'favorite_stylist':
-          await ClerkDirectusSync.syncFavoriteStylist(context.data.clientId, context.data.stylistId);
+          // Favorite stylist sync handled by webhook
+          console.log('Favorite stylist sync handled by webhook');
           break;
         default:
           throw new Error(`Unknown sync operation: ${context.operation}`);

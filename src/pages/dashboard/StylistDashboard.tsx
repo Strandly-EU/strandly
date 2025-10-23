@@ -39,6 +39,8 @@ import { ProfilePhotoUpload } from '@/components/dashboard/ProfilePhotoUpload';
 import { ProfileCompletionBanner } from '@/components/dashboard/ProfileCompletionBanner';
 import { PortfolioImageUpload } from '@/components/dashboard/PortfolioImageUpload';
 import { ImageUpload } from '@/components/dashboard/ImageUpload';
+import CalendarManagement from '@/components/dashboard/CalendarManagement';
+import AdvancedAvailabilityManager from '@/components/dashboard/AdvancedAvailabilityManager';
 
 
 const StylistDashboard: React.FC = () => {
@@ -51,6 +53,7 @@ const StylistDashboard: React.FC = () => {
   const { canPerformAction, recordAction, isAuthStateLocked } = useAuthStateLock();
   const { userType, isLoading: isUserTypeLoading } = useUserTypeDetection();
   const [activeTab, setActiveTab] = useState('business');
+  const [availabilityView, setAvailabilityView] = useState<'calendar' | 'advanced-availability'>('calendar');
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [editData, setEditData] = useState({
@@ -771,7 +774,7 @@ const StylistDashboard: React.FC = () => {
         {/* Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           {/* Desktop Tabs */}
-          <TabsList className="hidden sm:grid w-full grid-cols-5 bg-strandly-brown border border-strandly-brown">
+          <TabsList className="hidden sm:grid w-full grid-cols-6 bg-strandly-brown border border-strandly-brown">
             <TabsTrigger value="business" className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white">
               <User className="w-4 h-4" />
               <span>Business Info</span>
@@ -779,6 +782,10 @@ const StylistDashboard: React.FC = () => {
             <TabsTrigger value="services" className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white">
               <Settings className="w-4 h-4" />
               <span>Services</span>
+            </TabsTrigger>
+            <TabsTrigger value="calendar" className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white">
+              <Calendar className="w-4 h-4" />
+              <span>Calendar</span>
             </TabsTrigger>
             <TabsTrigger value="bookings" className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white">
               <Calendar className="w-4 h-4" />
@@ -796,7 +803,7 @@ const StylistDashboard: React.FC = () => {
 
           {/* Mobile Bottom Navigation */}
           <div className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-strandly-brown border-t border-strandly-brown">
-            <div className="grid grid-cols-5 h-16">
+            <div className="grid grid-cols-6 h-16">
               <button
                 onClick={() => setActiveTab('business')}
                 className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${
@@ -818,6 +825,17 @@ const StylistDashboard: React.FC = () => {
               >
                 <Settings className="w-5 h-5" />
                 <span className="text-xs font-medium">Services</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('calendar')}
+                className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${
+                  activeTab === 'calendar' 
+                    ? 'bg-strandly-brown text-white' 
+                    : 'text-white/70 hover:text-white hover:bg-strandly-brown/80'
+                } transition-colors`}
+              >
+                <Calendar className="w-5 h-5" />
+                <span className="text-xs font-medium">Calendar</span>
               </button>
               <button
                 onClick={() => setActiveTab('bookings')}
@@ -1465,6 +1483,62 @@ const StylistDashboard: React.FC = () => {
               </div>
             )}
           </TabsContent>
+
+        <TabsContent value="calendar" className="space-y-6">
+          {stylistData?.stylist?.id ? (
+            <div className="space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                  <h2 className="text-2xl font-display font-bold text-foreground">Availability Management</h2>
+                  <p className="text-muted-foreground">Manage your schedule with templates and exceptions</p>
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    onClick={() => setAvailabilityView('calendar')}
+                    variant={availabilityView === 'calendar' ? 'default' : 'outline'}
+                    size="sm"
+                  >
+                    <Calendar className="w-4 h-4 mr-2" />
+                    Calendar View
+                  </Button>
+                  <Button
+                    onClick={() => setAvailabilityView('advanced-availability')}
+                    variant={availabilityView === 'advanced-availability' ? 'default' : 'outline'}
+                    size="sm"
+                  >
+                    <Settings className="w-4 h-4 mr-2" />
+                    Advanced Manager
+                  </Button>
+                </div>
+              </div>
+              
+              {availabilityView === 'calendar' ? (
+                <CalendarManagement
+                  stylistId={stylistData.stylist.id}
+                  onAvailabilityUpdate={(availability) => {
+                    console.log('Availability updated:', availability);
+                    // You can add additional logic here if needed
+                  }}
+                />
+              ) : (
+                <AdvancedAvailabilityManager
+                  stylistId={stylistData.stylist.id}
+                  onAvailabilityUpdate={(availability) => {
+                    console.log('Advanced availability updated:', availability);
+                    // You can add additional logic here if needed
+                  }}
+                />
+              )}
+            </div>
+          ) : (
+            <div className="flex items-center justify-center py-12">
+              <div className="text-center">
+                <Loader2 className="w-8 h-8 animate-spin text-strandly-brown mx-auto mb-4" />
+                <p className="text-muted-foreground">Loading stylist data...</p>
+              </div>
+            </div>
+          )}
+        </TabsContent>
 
           <TabsContent value="bookings" className="space-y-6">
             <BookingManagement />

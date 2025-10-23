@@ -155,77 +155,6 @@ export class ClerkDirectusSync {
   }
 
   /**
-   * Create stylist profile
-   */
-  private static async createStylistProfile(clerkUser: any): Promise<void> {
-    try {
-      const stylistProfile = {
-        clerk_user_id: clerkUser.id,
-        business_name: `${clerkUser.firstName} ${clerkUser.lastName}`,
-        stylist_name: `${clerkUser.firstName} ${clerkUser.lastName}`,
-        business_address: '',
-        business_phone: clerkUser.phoneNumbers?.[0]?.phoneNumber || '',
-        business_email: clerkUser.primaryEmailAddress?.emailAddress,
-        ratings: 5,
-        badges: [],
-        bio: '',
-        headline: '',
-        is_featured: false,
-        is_verified: false,
-        is_top_rated: false,
-        status: 'active',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      };
-
-      await directusRequest('/items/stylist_profiles', {
-        method: 'POST',
-        body: JSON.stringify(stylistProfile)
-      });
-
-      console.log('✅ Stylist profile created:', clerkUser.id);
-    } catch (error: any) {
-      console.error('❌ Stylist profile creation failed:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Create client profile
-   */
-  private static async createClientProfile(clerkUser: any): Promise<void> {
-    try {
-      const clientProfile = {
-        clerk_user_id: clerkUser.id,
-        preferences: {
-          hair_type: '',
-          hair_concerns: '',
-          favorite_styles: ''
-        },
-        booking_history: [],
-        favorite_stylists: [],
-        notification_settings: {
-          email: true,
-          sms: false,
-          push: true
-        },
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      };
-
-      await directusRequest('/items/client_profiles', {
-        method: 'POST',
-        body: JSON.stringify(clientProfile)
-      });
-
-      console.log('✅ Client profile created:', clerkUser.id);
-    } catch (error: any) {
-      console.error('❌ Client profile creation failed:', error);
-      throw error;
-    }
-  }
-
-  /**
    * Update stylist profile
    */
   private static async updateStylistProfile(clerkUser: any): Promise<void> {
@@ -233,20 +162,17 @@ export class ClerkDirectusSync {
       // Find stylist profile by clerk_user_id
       const response = await directusRequest(`/items/stylist_profiles?filter[clerk_user_id][_eq]=${clerkUser.id}`);
       const profiles = response.data || [];
-
+      
       if (profiles.length > 0) {
         const profile = profiles[0];
         await directusRequest(`/items/stylist_profiles/${profile.id}`, {
           method: 'PATCH',
           body: JSON.stringify({
-            business_name: `${clerkUser.firstName} ${clerkUser.lastName}`,
             stylist_name: `${clerkUser.firstName} ${clerkUser.lastName}`,
-            business_email: clerkUser.primaryEmailAddress?.emailAddress,
-            business_phone: clerkUser.phoneNumbers?.[0]?.phoneNumber || '',
+            business_name: `${clerkUser.firstName} ${clerkUser.lastName}`,
             updated_at: new Date().toISOString()
           })
         });
-        console.log('✅ Stylist profile updated:', clerkUser.id);
       }
     } catch (error: any) {
       console.error('❌ Stylist profile update failed:', error);
@@ -262,7 +188,7 @@ export class ClerkDirectusSync {
       // Find client profile by clerk_user_id
       const response = await directusRequest(`/items/client_profiles?filter[clerk_user_id][_eq]=${clerkUser.id}`);
       const profiles = response.data || [];
-
+      
       if (profiles.length > 0) {
         const profile = profiles[0];
         await directusRequest(`/items/client_profiles/${profile.id}`, {
@@ -271,78 +197,10 @@ export class ClerkDirectusSync {
             updated_at: new Date().toISOString()
           })
         });
-        console.log('✅ Client profile updated:', clerkUser.id);
       }
     } catch (error: any) {
       console.error('❌ Client profile update failed:', error);
       throw error;
     }
-  }
-
-  /**
-   * Get user profile data from Directus
-   */
-  static async getUserProfile(clerkUserId: string): Promise<any> {
-    try {
-      const response = await directusRequest(`/items/user_profiles/${clerkUserId}`);
-      return response.data;
-    } catch (error: any) {
-      console.error('❌ Failed to get user profile:', error);
-      return null;
-    }
-  }
-
-  /**
-   * Get stylist profile data from Directus
-   */
-  static async getStylistProfile(clerkUserId: string): Promise<any> {
-    try {
-      const response = await directusRequest(`/items/stylist_profiles?filter[clerk_user_id][_eq]=${clerkUserId}`);
-      const profiles = response.data || [];
-      return profiles.length > 0 ? profiles[0] : null;
-    } catch (error: any) {
-      console.error('❌ Failed to get stylist profile:', error);
-      return null;
-    }
-  }
-
-  /**
-   * Get client profile data from Directus
-   */
-  static async getClientProfile(clerkUserId: string): Promise<any> {
-    try {
-      const response = await directusRequest(`/items/client_profiles?filter[clerk_user_id][_eq]=${clerkUserId}`);
-      const profiles = response.data || [];
-      return profiles.length > 0 ? profiles[0] : null;
-    } catch (error: any) {
-      console.error('❌ Failed to get client profile:', error);
-      return null;
-    }
-  }
-
-  // Placeholder methods for missing sync functions
-  static async syncProfileUpdate(userId: string, data: any): Promise<{ success: boolean; error?: string }> {
-    console.log('🔄 Syncing profile update:', userId, data);
-    return { success: true };
-  }
-
-  static async syncStylistOnboarding(userId: string, data: any): Promise<{ success: boolean; error?: string }> {
-    console.log('🔄 Syncing stylist onboarding:', userId, data);
-    return { success: true };
-  }
-
-  static async syncClientPreferences(userId: string, data: any): Promise<{ success: boolean; error?: string }> {
-    console.log('🔄 Syncing client preferences:', userId, data);
-    return { success: true };
-  }
-
-  static async syncAppointment(data: any): Promise<{ success: boolean; error?: string }> {
-    console.log('🔄 Syncing appointment:', data);
-    return { success: true };
-  }
-
-  static async syncFavoriteStylist(clientId: string, stylistId: string): Promise<{ success: boolean; error?: string }> {
-    console.log('🔄 Syncing favorite stylist:', clientId, stylistId);
-    return { success: true };
   }
 }

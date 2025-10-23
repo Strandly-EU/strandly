@@ -45,33 +45,42 @@ export default function Search() {
           </p>
         </div>
 
+        {/* Search Bar */}
+        <div className="mb-6">
+          <div className="relative max-w-2xl">
+            <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <Input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search by style, service, or city"
+              className="pl-10 h-12 text-lg bg-background border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown text-strandly-brown"
+            />
+          </div>
+        </div>
+
         {/* Controls Bar */}
         <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex w-full lg:w-auto items-center gap-2">
+          <div className="flex items-center gap-2">
             <Button
               variant="outline"
               size="sm"
               onClick={() => setShowFilters((s) => !s)}
+              className="text-strandly-brown border-strandly-brown/30 hover:bg-strandly-brown/10"
             >
               <Filter className="h-4 w-4 mr-2" />
               {showFilters ? "Hide Filters" : "Show Filters"}
             </Button>
-            <div className="relative flex-1 lg:w-96">
-              <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by style, service, or city"
-                className="pl-9"
-              />
-            </div>
           </div>
           <div className="flex items-center gap-2">
             <Button
               variant={viewMode === "grid" ? "default" : "outline"}
               size="sm"
               onClick={() => setViewMode("grid")}
-              className="transition-all duration-300"
+              className={`transition-all duration-300 ${
+                viewMode === "grid" 
+                  ? "bg-strandly-brown text-white hover:bg-[#8B4513]" 
+                  : "text-strandly-brown border-strandly-brown/30 hover:bg-strandly-brown/10"
+              }`}
             >
               <Grid className="h-4 w-4 mr-2" />
               Grid
@@ -80,7 +89,11 @@ export default function Search() {
               variant={viewMode === "map" ? "default" : "outline"}
               size="sm"
               onClick={() => setViewMode("map")}
-              className="transition-all duration-300"
+              className={`transition-all duration-300 ${
+                viewMode === "map" 
+                  ? "bg-strandly-brown text-white hover:bg-[#8B4513]" 
+                  : "text-strandly-brown border-strandly-brown/30 hover:bg-strandly-brown/10"
+              }`}
             >
               <Map className="h-4 w-4 mr-2" />
               Map

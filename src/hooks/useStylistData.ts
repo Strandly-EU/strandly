@@ -206,18 +206,18 @@ export const useStylistData = () => {
           console.warn('⚠️ useStylistData: Portfolio fetch error for new stylist:', portfolioError);
         } else {
           console.log('✅ useStylistData: Portfolio images loaded for new stylist:', portfolioImages.length);
-          newStylistProfile.portfolio = portfolioImages;
+          (newStylistProfile as any).portfolio = portfolioImages;
         }
         
         // Create the stylist data structure
         const stylistData = {
           stylist: newStylistProfile,
           profile: {
-            first_name: newStylistProfile.first_name || '',
-            last_name: newStylistProfile.last_name || '',
+            first_name: (newStylistProfile as any).first_name || '',
+            last_name: (newStylistProfile as any).last_name || '',
             email: user.emailAddresses[0]?.emailAddress || '',
-            bio: newStylistProfile.bio || '',
-            phone_number: newStylistProfile.phone_number || ''
+            bio: (newStylistProfile as any).bio || '',
+            phone_number: (newStylistProfile as any).phone_number || ''
           }
         };
         

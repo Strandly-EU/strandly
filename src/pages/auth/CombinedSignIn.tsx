@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { SignIn, useAuth, useUser } from "@clerk/clerk-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import SignInErrorBoundary from "@/components/auth/SignInErrorBoundary";
 import SignInLoading from "@/components/auth/SignInLoading";
 import AccessibilityTest from "@/components/auth/AccessibilityTest";
@@ -11,8 +11,17 @@ const CombinedSignIn: React.FC = () => {
   const navigate = useNavigate();
   const { isSignedIn } = useAuth();
   const { user } = useUser();
-  const [userType, setUserType] = useState<"client" | "stylist">("client");
+  const [searchParams] = useSearchParams();
   const { canNavigate, recordNavigation } = useNavigationLock();
+  
+  // Get user type from URL params or localStorage, default to client
+  const getInitialUserType = (): "client" | "stylist" => {
+    const urlType = searchParams.get('type');
+    const storedType = localStorage.getItem('selectedUserType');
+    return (urlType as "client" | "stylist") || (storedType as "client" | "stylist") || "client";
+  };
+  
+  const [userType, setUserType] = useState<"client" | "stylist">(getInitialUserType());
 
   // Update user metadata when user type changes
   useEffect(() => {
@@ -37,6 +46,9 @@ const CombinedSignIn: React.FC = () => {
 
   useEffect(() => {
     if (isSignedIn) {
+      // Clear the stored user type selection
+      localStorage.removeItem('selectedUserType');
+      
       const redirectUrl =
         userType === "client" ? "/discovery" : "/stylist/dashboard";
       

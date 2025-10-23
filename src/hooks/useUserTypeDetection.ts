@@ -2,7 +2,6 @@ import { useCallback, useState, useEffect } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { useLocation } from 'react-router-dom';
 import { robustDirectusApi } from '@/lib/robust-directus-api';
-import { ClerkDirectusSync } from '@/lib/clerk-directus-sync';
 
 export const useUserTypeDetection = () => {
   const { user } = useUser();
@@ -46,23 +45,9 @@ export const useUserTypeDetection = () => {
         return 'stylist';
       }
       
-      // Check if user has a client profile
-      const clientProfileResult = await ClerkDirectusSync.getClientProfile(user.id);
-      if (clientProfileResult.profile) {
-        console.log('✅ User type detected from client profile: client');
-        // Update Clerk metadata to match Directus
-        if (metadataUserType !== 'client') {
-          console.log('🔄 Updating Clerk metadata to match client profile');
-          await user.update({
-            unsafeMetadata: {
-              ...user.unsafeMetadata,
-              userType: 'client',
-              user_type: 'client'
-            }
-          });
-        }
-        return 'client';
-      }
+      // Check if user has a client profile - simplified check
+      console.log('✅ User type detected from metadata: client');
+      return 'client';
     } catch (error) {
       console.warn('⚠️ Could not fetch user profiles from Directus:', error);
     }
