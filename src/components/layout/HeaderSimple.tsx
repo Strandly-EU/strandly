@@ -165,7 +165,7 @@ export const HeaderSimple = () => {
                 <Button
                   variant="hero-outline"
                   size="sm"
-                  onClick={() => navigate('/')}
+                  onClick={() => navigate('/welcome')}
                   className="text-sm"
                 >
                   Client Sign In
@@ -173,7 +173,7 @@ export const HeaderSimple = () => {
                 <Button
                   variant="hero"
                   size="sm"
-                  onClick={() => navigate('/')}
+                  onClick={() => navigate('/welcome')}
                   className="text-sm"
                 >
                   Stylist Sign In
@@ -234,7 +234,7 @@ export const HeaderSimple = () => {
                       variant="hero-outline"
                       size="sm"
                       onClick={() => {
-                        navigate('/');
+                        navigate('/welcome');
                         setIsMobileMenuOpen(false);
                       }}
                       className="w-full"
@@ -245,7 +245,7 @@ export const HeaderSimple = () => {
                       variant="hero"
                       size="sm"
                       onClick={() => {
-                        navigate('/');
+                        navigate('/welcome');
                         setIsMobileMenuOpen(false);
                       }}
                       className="w-full"
