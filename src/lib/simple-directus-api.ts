@@ -463,7 +463,7 @@ export const simpleDirectusApi = {
       const formData = new FormData();
       formData.append('file', imageFile);
       
-      const response = await fetch(`${DIRECTUS_URL}/files`, {
+      const response = await fetch(`${getDirectusUrl()}/files`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
@@ -499,7 +499,7 @@ export const simpleDirectusApi = {
         const formData = new FormData();
         formData.append('file', imageFile);
         
-        const response = await fetch(`${DIRECTUS_URL}/files`, {
+        const response = await fetch(`${getDirectusUrl()}/files`, {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
@@ -548,8 +548,8 @@ export const simpleDirectusApi = {
             id: img.id,
             directus_files_id: img.directus_files_id?.id || img.directus_files_id,
             url: img.directus_files_id?.id 
-              ? `${DIRECTUS_URL}/assets/${img.directus_files_id.id}?access_token=${DIRECTUS_TOKEN}`
-              : `${DIRECTUS_URL}/assets/${img.directus_files_id}?access_token=${DIRECTUS_TOKEN}`
+              ? `${getDirectusUrl()}/assets/${img.directus_files_id.id}?access_token=${DIRECTUS_TOKEN}`
+              : `${getDirectusUrl()}/assets/${img.directus_files_id}?access_token=${DIRECTUS_TOKEN}`
           })) || [],
           services: stylist.services?.map((s: any) => s.services_id).filter((s: any) => s !== null && s !== undefined) || []
         },
@@ -1003,7 +1003,7 @@ export const simpleDirectusApi = {
       const images = response[0].portfolio.map((img: any) => ({
         id: img.id, // This is the junction record ID
         directus_files_id: img.directus_files_id.id,
-        url: `${DIRECTUS_URL}/assets/${img.directus_files_id.id}`
+        url: `${getDirectusUrl()}/assets/${img.directus_files_id.id}`
       }));
       console.log('✅ Fetched portfolio images:', images.length);
       return images || [];
@@ -1019,7 +1019,7 @@ export const simpleDirectusApi = {
       const formData = new FormData();
       formData.append('file', image);
 
-      const fileResponse = await fetch(`${DIRECTUS_URL}/files`, {
+      const fileResponse = await fetch(`${getDirectusUrl()}/files`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
