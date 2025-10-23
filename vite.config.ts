@@ -8,6 +8,8 @@ export default defineConfig(() => ({
     'import.meta.env.VITE_DIRECTUS_URL': JSON.stringify('https://api.strandlyeu.com'),
     'import.meta.env.VITE_DIRECTUS_TOKEN': JSON.stringify('hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN'),
     'import.meta.env.VITE_DIRECTUS_STATIC_TOKEN': JSON.stringify('hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN'),
+    'import.meta.env.VITE_GOOGLE_MAPS_API_KEY': JSON.stringify('AIzaSyAKma4mB16ubJ0xlmcqfVLr_JLZE44PIu4'),
+    'import.meta.env.VITE_GOOGLE_CLIENT_ID': JSON.stringify('94959153788-cgdv5nn37rvaa3qickfn6uq1ts9is4ht.apps.googleusercontent.com'),
   },
   server: {
     host: "::",

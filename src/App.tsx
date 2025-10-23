@@ -53,16 +53,7 @@ function App() {
                 {/* Public Routes */}
                 <Route path="/" element={<ClientDiscovery />} />
                 <Route path="/welcome" element={<AuthLanding />} />
-                <Route 
-                  path="/search" 
-                  element={
-                    <ClientAuthProvider>
-                      <ClientRoute>
-                        <Search />
-                      </ClientRoute>
-                    </ClientAuthProvider>
-                  } 
-                />
+                <Route path="/search" element={<Search />} />
                 <Route path="/stylists/:id" element={<StylistProfile />} />
                 <Route path="/booking-demo" element={<BookingDemo />} />
                 <Route path="/portfolio-demo" element={<PortfolioDemo />} />
@@ -77,16 +68,7 @@ function App() {
                 <Route path="/signup" element={<SignUpChooserPage />} />
                 <Route path="/signup/client" element={<SignUpClientPage />} />
                 <Route path="/signup/stylist" element={<PersonalPage />} />
-                <Route 
-                  path="/discovery" 
-                  element={
-                    <ClientAuthProvider>
-                      <ClientRoute>
-                        <Search />
-                      </ClientRoute>
-                    </ClientAuthProvider>
-                  } 
-                />
+                <Route path="/discovery" element={<Search />} />
                 <Route 
                   path="/client/dashboard" 
                   element={
