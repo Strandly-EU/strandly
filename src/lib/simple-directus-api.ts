@@ -116,7 +116,12 @@ const getDirectusUrl = () => {
     const baseUrl = import.meta.env.VITE_DIRECTUS_URL || '/api';
     // If it's a relative path, construct full URL
     if (baseUrl.startsWith('/')) {
-      return `${window.location.origin}${baseUrl}`;
+      // Check if window is available (browser environment)
+      if (typeof window !== 'undefined' && window.location) {
+        return `${window.location.origin}${baseUrl}`;
+      }
+      // Fallback for server-side rendering or when window is not available
+      return `http://localhost:8084${baseUrl}`;
     }
     return baseUrl;
   }
