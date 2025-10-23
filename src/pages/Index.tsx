@@ -6,8 +6,19 @@ import { HowItWorks } from "@/components/sections/HowItWorks";
 import { Services } from "@/components/sections/Services";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { FAQ } from "@/components/sections/FAQ";
+import { CookieConsentBanner, CookieSettingsModal } from "@/components/CookieConsentBanner";
+import { useCookieConsent } from "@/hooks/useCookieConsent";
 
 const Index = () => {
+  const {
+    acceptAll,
+    rejectAll,
+    showCookieSettings,
+    hideCookieSettings,
+    showSettings,
+    saveCustomSettings
+  } = useCookieConsent();
+
   return (
     <div className="min-h-screen bg-background">
       <HeaderSimple />
@@ -20,6 +31,20 @@ const Index = () => {
         <FAQ />
       </main>
       <Footer />
+      
+      {/* Cookie Consent Banner */}
+      <CookieConsentBanner
+        onAccept={acceptAll}
+        onReject={rejectAll}
+        onCustomize={showCookieSettings}
+      />
+      
+      {/* Cookie Settings Modal */}
+      <CookieSettingsModal
+        isOpen={showSettings}
+        onClose={hideCookieSettings}
+        onSave={saveCustomSettings}
+      />
     </div>
   );
 };

@@ -11,6 +11,21 @@
   VITE_GOOGLE_MAPS_API_KEY = "AIzaSyAKma4mB16ubJ0xlmcqfVLr_JLZE44PIu4"
   VITE_GOOGLE_CLIENT_ID = "your_google_client_id_here"
 
+# Domain redirects - redirect apex domain to www
+[[redirects]]
+  from = "https://strandlyeu.com/*"
+  to = "https://www.strandlyeu.com/:splat"
+  status = 301
+  force = true
+
+# SPA fallback for www domain
+[[redirects]]
+  from = "https://www.strandlyeu.com/*"
+  to = "https://www.strandlyeu.com/index.html"
+  status = 200
+  conditions = {Role = ["visitor"]}
+
+# Catch-all for other paths
 [[redirects]]
   from = "/*"
   to = "/index.html"

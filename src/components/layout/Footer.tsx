@@ -98,22 +98,27 @@ export const Footer = () => {
               <h4 className="font-semibold mb-4 font-body">Legal</h4>
               <ul className="space-y-2">
                 <li>
-                  <a href="#" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
-                    Privacy Policy
+                  <a href="/impressum" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
+                    Impressum
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
+                  <a href="/datenschutz" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
+                    Datenschutz
+                  </a>
+                </li>
+                <li>
+                  <a href="/terms" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
                     Terms of Service
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
+                  <a href="/cookies" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
                     Cookie Policy
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
+                  <a href="/contact" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
                     Contact Us
                   </a>
                 </li>
