@@ -18,7 +18,7 @@ Strandly is a comprehensive platform that enables:
 - **Backend**: Directus CMS + Express.js API
 - **Database**: PostgreSQL
 - **Testing**: Vitest + Playwright
-- **Deployment**: Netlify + Render
+- **Deployment**: Sliplane (recommended) + Render + Vercel + Netlify
 
 ## 🚀 Getting Started
 
@@ -157,14 +157,29 @@ src/
 
 ## 🚀 Deployment
 
-### Production Build
+### Quick Deploy to Sliplane (Recommended)
 ```bash
-npm run build
+# 1. Prepare deployment package
+npm run sliplane:prepare
+
+# 2. Go to https://sliplane.io
+# 3. Sign in with GitHub
+# 4. Create new project: "strandly-pwa"
+# 5. Upload: strandly-pwa-deployment.tar.gz
+# 6. Configure environment variables
+# 7. Deploy!
 ```
 
-### Deploy to Netlify
+### Other Deployment Options
 ```bash
+# Production build
+npm run build
+
+# Deploy to Netlify
 npm run deploy:secure
+
+# Deploy to Vercel
+vercel --prod
 ```
 
 ### Environment Variables
@@ -172,6 +187,11 @@ Ensure all required environment variables are set in production:
 - `VITE_DIRECTUS_TOKEN`
 - `VITE_CLERK_PUBLISHABLE_KEY`
 - `VITE_DIRECTUS_URL`
+- `VITE_GOOGLE_MAPS_API_KEY`
+- `CLERK_WEBHOOK_SECRET`
+
+### Deployment Guide
+For detailed deployment instructions, see [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md)
 
 ## 📱 Features
 
