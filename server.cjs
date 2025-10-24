@@ -38,7 +38,7 @@ app.use((err, req, res, next) => {
 });
 
 // Directus configuration
-const DIRECTUS_URL = process.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com';
+const DIRECTUS_URL = process.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com';
 const DIRECTUS_TOKEN = process.env.VITE_DIRECTUS_TOKEN || 'hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN';
 
 // Auth endpoints
