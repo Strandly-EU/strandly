@@ -18,7 +18,7 @@ export interface RobustStylistProfile {
   business_name?: string;
   stylist_name?: string;
   bio?: string;
-  head_line?: string;
+  headline?: string;
   years_experience?: number;
   status: string;
   portfolio?: any[];
@@ -28,76 +28,18 @@ export interface RobustStylistProfile {
 
 // Directus configuration
 const getDirectusUrl = () => {
-  const baseUrl = import.meta.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com';
-
-  console.log('🔍 robust-directus-api getDirectusUrl - baseUrl:', baseUrl);
-  console.log('🔍 robust-directus-api getDirectusUrl - baseUrl type:', typeof baseUrl);
-  console.log('🔍 robust-directus-api getDirectusUrl - baseUrl length:', baseUrl?.length);
-  console.log('🔍 robust-directus-api getDirectusUrl - window.location:', typeof window !== 'undefined' ? window.location?.origin : 'undefined');
-
-  // Early detection: if we're on a Strandly domain and baseUrl is /api, use direct API
-  if (typeof window !== 'undefined' && window.location &&
-      window.location.hostname.includes('strandlyeu.com') &&
-      baseUrl === '/api') {
-    console.log('🔍 robust-directus-api getDirectusUrl - Early detection: Strandly domain with /api, using direct API');
-    return 'https://api.strandlyeu.com';
+  if (import.meta.env.DEV) {
+    return import.meta.env.VITE_DIRECTUS_URL || 'http://localhost:8055';
   }
-
-  // Check if baseUrl is valid and not empty
-  if (!baseUrl || typeof baseUrl !== 'string' || baseUrl.trim() === '') {
-    console.error('❌ Invalid or empty DIRECTUS_URL in robust-directus-api:', baseUrl);
-    console.log('🔍 robust-directus-api getDirectusUrl - using fallback URL: https://api.strandlyeu.com');
-    return 'https://api.strandlyeu.com';
-  }
-
-  // Handle relative URLs in development (proxy setup)
-  if (baseUrl.startsWith('/')) {
-    // Check if we're in production and the relative URL would create an invalid endpoint
-    if (typeof window !== 'undefined' && window.location) {
-      const fullUrl = `${window.location.origin}${baseUrl}`;
-      console.log('🔍 robust-directus-api getDirectusUrl - constructed URL:', fullUrl);
-
-      // If we're in production and the constructed URL would be invalid (like app.strandlyeu.com/api),
-      // use the direct API URL instead
-      if (window.location.hostname === 'app.strandlyeu.com' && baseUrl === '/api') {
-        console.log('🔍 robust-directus-api getDirectusUrl - Production detected, using direct API URL instead of proxy');
-        return 'https://api.strandlyeu.com';
-      }
-
-      // Additional check: if the constructed URL would result in a 502 error, use direct API
-      if (window.location.hostname.includes('strandlyeu.com') && baseUrl === '/api') {
-        console.log('🔍 robust-directus-api getDirectusUrl - Strandly domain detected, using direct API URL');
-        return 'https://api.strandlyeu.com';
-      }
-
-      return fullUrl;
-    }
-    // Fallback for server-side rendering
-    const fallbackUrl = `http://localhost:8083${baseUrl}`;
-    console.log('🔍 robust-directus-api getDirectusUrl - fallback URL:', fallbackUrl);
-    return fallbackUrl;
-  }
-
-  // Validate the URL for absolute URLs
-  try {
-    const url = new URL(baseUrl);
-    console.log('🔍 robust-directus-api getDirectusUrl - valid absolute URL:', baseUrl);
-    console.log('🔍 robust-directus-api getDirectusUrl - URL protocol:', url.protocol);
-    console.log('🔍 robust-directus-api getDirectusUrl - URL hostname:', url.hostname);
-    return baseUrl;
-  } catch (error) {
-    console.error('❌ Invalid DIRECTUS_URL in robust-directus-api:', baseUrl, error);
-    console.error('❌ Error details:', error instanceof Error ? error.message : String(error));
-    // Fallback to default production URL
-    console.log('🔍 robust-directus-api getDirectusUrl - using fallback URL: https://api.strandlyeu.com');
-    return 'https://api.strandlyeu.com';
-  }
+  return import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com';
 };
 
+const DIRECTUS_URL = getDirectusUrl();
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN;
 
-if (!DIRECTUS_TOKEN) {
+if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
   console.error('❌ Missing required environment variables:', {
+    DIRECTUS_URL: !!DIRECTUS_URL,
     DIRECTUS_TOKEN: !!DIRECTUS_TOKEN
   });
   throw new Error('Missing required environment variables');
@@ -105,12 +47,7 @@ if (!DIRECTUS_TOKEN) {
 
 // Helper function to make API calls with robust error handling
 async function robustDirectusRequest(endpoint: string, options: RequestInit = {}) {
-  const directusUrl = getDirectusUrl();
-  const url = `${directusUrl}${endpoint}`;
-  
-  console.log('🚀 NEW robustDirectusRequest - Using URL:', url);
-  console.log('🚀 NEW robustDirectusRequest - directusUrl:', directusUrl);
-  console.log('🚀 NEW robustDirectusRequest - endpoint:', endpoint);
+  const url = `${DIRECTUS_URL}${endpoint}`;
   
   try {
     const response = await fetch(url, {
@@ -196,19 +133,21 @@ function createFallbackUser(clerkUser: any): RobustUser {
   };
 }
 
-function createFallbackStylistProfile(clerkUserId: string, data: any): RobustStylistProfile {
+/*
+function _createFallbackStylistProfile(clerkUserId: string, data: any): RobustStylistProfile {
   return {
     id: `fallback_stylist_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
     clerk_user_id: clerkUserId,
     business_name: data.business_name || `${data.first_name} ${data.last_name}`,
     stylist_name: `${data.first_name} ${data.last_name}`,
     bio: data.bio || '',
-    head_line: data.head_line || '',
+    headline: data.headline || '',
     years_experience: data.years_experience || 0,
     status: 'active',
     created_via_fallback: true
   };
 }
+*/
 
 export const robustDirectusApi = {
   ...simpleDirectusApi,
@@ -317,60 +256,24 @@ export const robustDirectusApi = {
   },
 
   async createStylistProfile(clerkUserId: string, data: any) {
-    try {
-      console.log('👤 Creating stylist profile...', { clerkUserId });
-      
-      // First try Directus API
-      try {
-        const profileData = {
-          clerk_user_id: clerkUserId,
-          business_name: data.business_name || `${data.first_name} ${data.last_name}`,
-          stylist_name: `${data.first_name} ${data.last_name}`,
-          business_address: data.business_address || '',
-          business_phone: data.business_phone || '',
-          business_email: data.email,
-          years_experience: data.years_experience || 0,
-          experience_description: data.experience_description || 'Professional stylist',
-          achievements: [],
-          total_bookings: 0,
-          is_top_rated: false,
-          is_featured: false,
-          is_verified: false,
-          status: 'published',
-          ratings: 5.0,
-          badges: [],
-          bio: data.bio || '',
-          head_line: data.head_line || '',
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
-        };
-
-        const response = await robustDirectusRequest('/items/stylist_profiles', {
-          method: 'POST',
-          body: JSON.stringify(profileData)
-        });
-        
-        console.log('✅ Stylist profile created successfully in Directus');
-        return { profile: response.data, error: null };
-      } catch (error) {
-        if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
-          console.warn('⚠️ Directus API failed, creating fallback stylist profile');
-          
-          // Create fallback stylist profile
-          const fallbackProfile = createFallbackStylistProfile(clerkUserId, data);
-          const fallbackData = getFallbackData();
-          fallbackData.stylistProfiles[clerkUserId] = fallbackProfile;
-          saveFallbackData(fallbackData);
-          
-          console.log('✅ Stylist profile created successfully in fallback storage');
-          return { profile: fallbackProfile, error: null };
-        }
-        throw error;
-      }
-    } catch (error) {
-      console.error('❌ Failed to create stylist profile:', error);
-      return { profile: null, error: error instanceof Error ? error.message : 'Unknown error' };
-    }
+    console.log('🔄 WEBHOOK MODE: Skipping direct stylist profile creation');
+    console.log('📋 Profile data will be handled by webhook:', { clerkUserId, data });
+    
+    // Instead of creating directly, wait for webhook to create the profile
+    // Return a mock response to allow the flow to continue
+    return {
+      profile: {
+        clerk_user_id: clerkUserId,
+        business_name: data.business_name || `${data.first_name} ${data.last_name}`,
+        first_name: data.first_name,
+        last_name: data.last_name,
+        headline: data.headline || '',
+        bio: data.bio || '',
+        created_via_webhook: true,
+        message: 'Profile will be created by webhook with headline and availability'
+      },
+      error: null
+    };
   },
 
   async updateStylistProfile(clerkUserId: string, updateData: any) {
@@ -689,8 +592,7 @@ export const robustDirectusApi = {
         const formData = new FormData();
         formData.append('file', file);
         
-        const directusUrl = getDirectusUrl();
-        const response = await fetch(`${directusUrl}/files`, {
+        const response = await fetch(`${DIRECTUS_URL}/files`, {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
@@ -880,13 +782,12 @@ export const robustDirectusApi = {
         
         console.log('🔍 Portfolio response:', portfolioResponse);
         
-        const directusUrl = getDirectusUrl();
         const portfolioImages = portfolioResponse.data.portfolio?.map((img: any) => ({
           id: img.id,
           directus_files_id: img.directus_files_id?.id || img.directus_files_id,
           url: img.directus_files_id?.id 
-            ? `${directusUrl}/assets/${img.directus_files_id.id}?access_token=${DIRECTUS_TOKEN}`
-            : `${directusUrl}/assets/${img.directus_files_id}?access_token=${DIRECTUS_TOKEN}`
+            ? `${DIRECTUS_URL}/assets/${img.directus_files_id.id}?access_token=${DIRECTUS_TOKEN}`
+            : `${DIRECTUS_URL}/assets/${img.directus_files_id}?access_token=${DIRECTUS_TOKEN}`
         })) || [];
         
         console.log('✅ Portfolio images fetched successfully from Directus:', portfolioImages.length);
