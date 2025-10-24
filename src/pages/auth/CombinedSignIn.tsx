@@ -11,23 +11,43 @@ const CombinedSignIn: React.FC = () => {
   const navigate = useNavigate();
   const { isSignedIn } = useAuth();
   const { user } = useUser();
-  const [userType, setUserType] = useState<"client" | "stylist">("client");
+  const [userType, setUserType] = useState<"client" | "stylist" | null>(null);
   const { canNavigate, recordNavigation } = useNavigationLock();
 
-  // Update user metadata when user type changes
+  // Detect existing user type from metadata
+  useEffect(() => {
+    if (user && isSignedIn) {
+      const existingUserType = user.unsafeMetadata?.userType || user.publicMetadata?.userType;
+      if (existingUserType === 'stylist' || existingUserType === 'client') {
+        console.log(`🔍 CombinedSignIn: Detected existing user type: ${existingUserType}`);
+        setUserType(existingUserType);
+      } else {
+        // Only default to client if no existing user type is found
+        console.log('🔍 CombinedSignIn: No existing user type found, defaulting to client');
+        setUserType("client");
+      }
+    }
+  }, [user, isSignedIn]);
+
+  // Update user metadata when user type changes (only if it's different)
   useEffect(() => {
     const updateUserMetadata = async () => {
-      if (user && isSignedIn) {
-        try {
-          await user.update({
-            unsafeMetadata: {
-              ...user.unsafeMetadata,
-              userType: userType
-            }
-          });
-          console.log(`✅ Updated user metadata to: ${userType}`);
-        } catch (error) {
-          console.error('❌ Failed to update user metadata:', error);
+      if (user && isSignedIn && userType) {
+        const currentUserType = user.unsafeMetadata?.userType || user.publicMetadata?.userType;
+        if (currentUserType !== userType) {
+          try {
+            await user.update({
+              unsafeMetadata: {
+                ...user.unsafeMetadata,
+                userType: userType
+              }
+            });
+            console.log(`✅ Updated user metadata to: ${userType}`);
+          } catch (error) {
+            console.error('❌ Failed to update user metadata:', error);
+          }
+        } else {
+          console.log(`✅ User metadata already set to: ${userType}`);
         }
       }
     };
@@ -36,7 +56,7 @@ const CombinedSignIn: React.FC = () => {
   }, [user, userType, isSignedIn]);
 
   useEffect(() => {
-    if (isSignedIn) {
+    if (isSignedIn && userType) {
       const redirectUrl =
         userType === "client" ? "/discovery" : "/stylist/dashboard";
       
@@ -54,7 +74,7 @@ const CombinedSignIn: React.FC = () => {
   if (isSignedIn) {
     return (
       <SignInLoading
-        userType={userType}
+        userType={userType || "client"}
         message="Redirecting to your dashboard..."
       />
     );
@@ -71,6 +91,7 @@ const CombinedSignIn: React.FC = () => {
         alternativeLinkText: "Sign in here",
       };
     } else {
+      // Default to stylist for null or stylist userType
       return {
         fallbackRedirectUrl: "/stylist/dashboard",
         title: "Sign in as Stylist",

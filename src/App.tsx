@@ -23,6 +23,7 @@ import ClientDiscovery from "./pages/ClientDiscovery";
 import ClientDashboard from "./pages/client/ClientDashboard";
 import StylistDashboard from "./pages/dashboard/StylistDashboard";
 import { OnboardingRedirect } from "./components/auth/OnboardingRedirect";
+import { FixUserType } from "./components/debug/FixUserType";
 
 // Signup pages
 import SignUpChooserPage from "./pages/SignUpChooserPage";
@@ -60,6 +61,9 @@ function App() {
                 <Route path="/blog" element={<BlogPage />} />
                 <Route path="/blog/:slug" element={<BlogPost />} />
                 <Route path="/settings" element={<Settings />} />
+                
+                {/* Debug Routes */}
+                <Route path="/debug/fix-user-type" element={<FixUserType />} />
                 
                 {/* Authentication Routes */}
                 <Route path="/sign-in" element={<CombinedSignIn />} />
