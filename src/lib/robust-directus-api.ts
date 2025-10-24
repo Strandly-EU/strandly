@@ -28,17 +28,70 @@ export interface RobustStylistProfile {
 
 // Directus configuration
 const getDirectusUrl = () => {
-  // In development, construct full URL from relative path
-  if (import.meta.env.DEV) {
-    const baseUrl = import.meta.env.VITE_DIRECTUS_URL || '/api';
-    // If it's a relative path, construct full URL
-    if (baseUrl.startsWith('/')) {
-      return `${window.location.origin}${baseUrl}`;
-    }
-    return baseUrl;
+  const baseUrl = import.meta.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com';
+
+  console.log('🔍 robust-directus-api getDirectusUrl - baseUrl:', baseUrl);
+  console.log('🔍 robust-directus-api getDirectusUrl - baseUrl type:', typeof baseUrl);
+  console.log('🔍 robust-directus-api getDirectusUrl - baseUrl length:', baseUrl?.length);
+  console.log('🔍 robust-directus-api getDirectusUrl - window.location:', typeof window !== 'undefined' ? window.location?.origin : 'undefined');
+
+  // Early detection: if we're on a Strandly domain and baseUrl is /api, use direct API
+  if (typeof window !== 'undefined' && window.location &&
+      window.location.hostname.includes('strandlyeu.com') &&
+      baseUrl === '/api') {
+    console.log('🔍 robust-directus-api getDirectusUrl - Early detection: Strandly domain with /api, using direct API');
+    return 'https://api.strandlyeu.com';
   }
-  // In production, use the full URL
-  return import.meta.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com';
+
+  // Check if baseUrl is valid and not empty
+  if (!baseUrl || typeof baseUrl !== 'string' || baseUrl.trim() === '') {
+    console.error('❌ Invalid or empty DIRECTUS_URL in robust-directus-api:', baseUrl);
+    console.log('🔍 robust-directus-api getDirectusUrl - using fallback URL: https://api.strandlyeu.com');
+    return 'https://api.strandlyeu.com';
+  }
+
+  // Handle relative URLs in development (proxy setup)
+  if (baseUrl.startsWith('/')) {
+    // Check if we're in production and the relative URL would create an invalid endpoint
+    if (typeof window !== 'undefined' && window.location) {
+      const fullUrl = `${window.location.origin}${baseUrl}`;
+      console.log('🔍 robust-directus-api getDirectusUrl - constructed URL:', fullUrl);
+
+      // If we're in production and the constructed URL would be invalid (like app.strandlyeu.com/api),
+      // use the direct API URL instead
+      if (window.location.hostname === 'app.strandlyeu.com' && baseUrl === '/api') {
+        console.log('🔍 robust-directus-api getDirectusUrl - Production detected, using direct API URL instead of proxy');
+        return 'https://api.strandlyeu.com';
+      }
+
+      // Additional check: if the constructed URL would result in a 502 error, use direct API
+      if (window.location.hostname.includes('strandlyeu.com') && baseUrl === '/api') {
+        console.log('🔍 robust-directus-api getDirectusUrl - Strandly domain detected, using direct API URL');
+        return 'https://api.strandlyeu.com';
+      }
+
+      return fullUrl;
+    }
+    // Fallback for server-side rendering
+    const fallbackUrl = `http://localhost:8083${baseUrl}`;
+    console.log('🔍 robust-directus-api getDirectusUrl - fallback URL:', fallbackUrl);
+    return fallbackUrl;
+  }
+
+  // Validate the URL for absolute URLs
+  try {
+    const url = new URL(baseUrl);
+    console.log('🔍 robust-directus-api getDirectusUrl - valid absolute URL:', baseUrl);
+    console.log('🔍 robust-directus-api getDirectusUrl - URL protocol:', url.protocol);
+    console.log('🔍 robust-directus-api getDirectusUrl - URL hostname:', url.hostname);
+    return baseUrl;
+  } catch (error) {
+    console.error('❌ Invalid DIRECTUS_URL in robust-directus-api:', baseUrl, error);
+    console.error('❌ Error details:', error instanceof Error ? error.message : String(error));
+    // Fallback to default production URL
+    console.log('🔍 robust-directus-api getDirectusUrl - using fallback URL: https://api.strandlyeu.com');
+    return 'https://api.strandlyeu.com';
+  }
 };
 
 const DIRECTUS_URL = getDirectusUrl();
