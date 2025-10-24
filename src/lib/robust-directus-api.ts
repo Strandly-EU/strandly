@@ -108,7 +108,9 @@ async function robustDirectusRequest(endpoint: string, options: RequestInit = {}
   const directusUrl = getDirectusUrl();
   const url = `${directusUrl}${endpoint}`;
   
-  console.log('🔍 robustDirectusRequest - Using URL:', url);
+  console.log('🚀 NEW robustDirectusRequest - Using URL:', url);
+  console.log('🚀 NEW robustDirectusRequest - directusUrl:', directusUrl);
+  console.log('🚀 NEW robustDirectusRequest - endpoint:', endpoint);
   
   try {
     const response = await fetch(url, {
