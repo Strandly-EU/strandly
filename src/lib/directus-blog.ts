@@ -6,6 +6,14 @@ const getDirectusUrl = () => {
   console.log('🔍 directus-blog getDirectusUrl - baseUrl type:', typeof baseUrl);
   console.log('🔍 directus-blog getDirectusUrl - baseUrl length:', baseUrl?.length);
   
+  // Early detection: if we're on a Strandly domain and baseUrl is /api, use direct API
+  if (typeof window !== 'undefined' && window.location && 
+      window.location.hostname.includes('strandlyeu.com') && 
+      baseUrl === '/api') {
+    console.log('🔍 directus-blog getDirectusUrl - Early detection: Strandly domain with /api, using direct API');
+    return 'https://api.strandlyeu.com';
+  }
+  
   // Check if baseUrl is valid and not empty
   if (!baseUrl || typeof baseUrl !== 'string' || baseUrl.trim() === '') {
     console.error('❌ Invalid or empty DIRECTUS_URL in directus-blog:', baseUrl);

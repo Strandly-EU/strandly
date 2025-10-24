@@ -118,6 +118,14 @@ const getDirectusUrl = () => {
   console.log('🔍 getDirectusUrl - baseUrl length:', baseUrl?.length);
   console.log('🔍 getDirectusUrl - window.location:', typeof window !== 'undefined' ? window.location?.origin : 'undefined');
   
+  // Early detection: if we're on a Strandly domain and baseUrl is /api, use direct API
+  if (typeof window !== 'undefined' && window.location && 
+      window.location.hostname.includes('strandlyeu.com') && 
+      baseUrl === '/api') {
+    console.log('🔍 getDirectusUrl - Early detection: Strandly domain with /api, using direct API');
+    return 'https://api.strandlyeu.com';
+  }
+  
   // Check if baseUrl is valid and not empty
   if (!baseUrl || typeof baseUrl !== 'string' || baseUrl.trim() === '') {
     console.error('❌ Invalid or empty DIRECTUS_URL:', baseUrl);
@@ -136,6 +144,12 @@ const getDirectusUrl = () => {
       // use the direct API URL instead
       if (window.location.hostname === 'app.strandlyeu.com' && baseUrl === '/api') {
         console.log('🔍 getDirectusUrl - Production detected, using direct API URL instead of proxy');
+        return 'https://api.strandlyeu.com';
+      }
+      
+      // Additional check: if the constructed URL would result in a 502 error, use direct API
+      if (window.location.hostname.includes('strandlyeu.com') && baseUrl === '/api') {
+        console.log('🔍 getDirectusUrl - Strandly domain detected, using direct API URL');
         return 'https://api.strandlyeu.com';
       }
       
