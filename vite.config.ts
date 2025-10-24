@@ -30,6 +30,12 @@ export default defineConfig(() => ({
         secure: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
         configure: (proxy, _options) => {
+          proxy.on('proxyRes', (proxyRes, req, res) => {
+            // Add CORS headers
+            proxyRes.headers['Access-Control-Allow-Origin'] = '*';
+            proxyRes.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS';
+            proxyRes.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization';
+          });
           proxy.on('error', (err, _req, _res) => {
             console.log('Proxy error:', err);
           });
@@ -42,6 +48,12 @@ export default defineConfig(() => ({
         secure: true,
         rewrite: (path) => path.replace(/^\/directus/, ''),
         configure: (proxy, _options) => {
+          proxy.on('proxyRes', (proxyRes, req, res) => {
+            // Add CORS headers
+            proxyRes.headers['Access-Control-Allow-Origin'] = '*';
+            proxyRes.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS';
+            proxyRes.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization';
+          });
           proxy.on('error', (err, _req, _res) => {
             console.log('Directus proxy error:', err);
           });

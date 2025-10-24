@@ -1,0 +1,18 @@
+{
+  "name": "strandly-webhooks",
+  "type": "service",
+  "dockerfile": "Dockerfile.webhook",
+  "port": 3001,
+  "environment": {
+    "NODE_ENV": "production",
+    "PORT": "3001",
+    "VITE_DIRECTUS_URL": "https://strandly.onrender.com",
+    "DIRECTUS_TOKEN": "hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN",
+    "CLERK_WEBHOOK_SECRET": "whsec_+BcyuoWOpdsIGvnvxhtrEkFcueE66ApP"
+  },
+  "healthCheck": {
+    "path": "/health",
+    "interval": 30,
+    "timeout": 10
+  }
+}

@@ -1,44 +1,23 @@
 {
   "name": "strandly-pwa",
-  "type": "static",
-  "build": {
-    "command": "npm ci && npm run build",
-    "output": "dist"
-  },
+  "type": "service",
+  "dockerfile": "Dockerfile",
+  "port": 80,
   "environment": {
     "NODE_ENV": "production",
-    "VITE_DIRECTUS_URL": "https://strandly.onrender.com",
-    "VITE_DIRECTUS_TOKEN": "hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN",
+    "VITE_DIRECTUS_URL": "https://api.strandlyeu.com",
+    "VITE_DIRECTUS_TOKEN": "TGiIyGaYHwbxKeM1WfskDfk8TbYnCd8b",
     "VITE_GOOGLE_MAPS_API_KEY": "AIzaSyAKma4mB16ubJ0xlmcqfVLr_JLZE44PIu4",
-    "VITE_GOOGLE_CLIENT_ID": "your_google_client_id_here",
-    "CLERK_WEBHOOK_SECRET": "whsec_your_webhook_secret_here",
-    "DIRECTUS_URL": "https://strandly.onrender.com",
-    "DIRECTUS_TOKEN": "hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN"
+    "VITE_GOOGLE_CLIENT_ID": "94959153788-cgdv5nn37rvaa3qickfn6uq1ts9is4ht.apps.googleusercontent.com",
+    "CLERK_WEBHOOK_SECRET": "whsec_+BcyuoWOpdsIGvnvxhtrEkFcueE66ApP",
+    "DIRECTUS_URL": "https://api.strandlyeu.com",
+    "DIRECTUS_TOKEN": "TGiIyGaYHwbxKeM1WfskDfk8TbYnCd8b"
   },
-  "routes": [
-    {
-      "src": "/api/(.*)",
-      "dest": "https://strandly.onrender.com/$1",
-      "headers": {
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type, Authorization"
-      }
-    },
-    {
-      "src": "/directus/(.*)",
-      "dest": "https://strandly.onrender.com/$1",
-      "headers": {
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type, Authorization"
-      }
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/index.html"
-    }
-  ],
+  "healthCheck": {
+    "path": "/",
+    "interval": 30,
+    "timeout": 10
+  },
   "headers": {
     "/*": {
       "X-Frame-Options": "DENY",
@@ -51,3 +30,4 @@
     }
   }
 }
+
