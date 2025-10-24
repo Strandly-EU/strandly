@@ -5,6 +5,8 @@ import { Upload, Loader2, Trash2 } from 'lucide-react';
 import { useUser } from '@clerk/clerk-react';
 import { useToastSimple } from '@/hooks/use-toast-simple';
 import { robustDirectusApi } from '@/lib/robust-directus-api';
+import { useUpdateStatus } from '@/hooks/useUpdateStatus';
+import { UpdateStatusIndicator } from './UpdateStatusIndicator';
 
 interface ImageUploadProps {
   currentImage?: string | null;
@@ -33,6 +35,14 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { showSuccess, showError } = useToastSimple();
+  const updateStatus = useUpdateStatus({
+    onSuccess: () => {
+      showSuccess(`${title} updated successfully!`);
+    },
+    onError: (error) => {
+      showError(`Failed to update ${title.toLowerCase()}`, error.message);
+    }
+  });
 
   const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -55,37 +65,40 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
     try {
       console.log(`📤 Uploading ${imageType} image...`, { fileName: file.name });
       
-      // Upload the image
-      const result = await robustDirectusApi.uploadImage(file, imageType === 'cover' ? 'profile' : imageType);
-      
-      if (result.error || !result.image?.id) {
-        throw new Error(result.error || 'Failed to upload image');
-      }
+      await updateStatus.executeUpdate(async () => {
+        // Upload the image
+        const result = await robustDirectusApi.uploadImage(file, imageType === 'cover' ? 'profile' : imageType);
+        
+        if (result.error || !result.image?.id) {
+          throw new Error(result.error || 'Failed to upload image');
+        }
 
-      console.log(`✅ ${imageType} image uploaded successfully:`, result.image.id);
+        console.log(`✅ ${imageType} image uploaded successfully:`, result.image.id);
 
-      // Update the stylist profile with the new image
-      const { success, error: updateError } = await robustDirectusApi.updateStylistCoverImage(
-        user?.id || '',
-        result.image.id
-      );
+        // Update the stylist profile with the new image
+        const { success, error: updateError } = await robustDirectusApi.updateStylistCoverImage(
+          user?.id || '',
+          result.image.id
+        );
 
-      if (!success || updateError) {
-        throw new Error(updateError || 'Failed to update profile');
-      }
+        if (!success || updateError) {
+          throw new Error(updateError || 'Failed to update profile');
+        }
 
-      console.log(`✅ ${imageType} image updated successfully`);
+        console.log(`✅ ${imageType} image updated successfully`);
 
-      // Construct the image URL
-      const imageUrl = `${import.meta.env.VITE_DIRECTUS_URL}/assets/${result.image.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`;
-      
-      // Update the parent component
-      onImageUpdate(imageUrl);
-      
-      showSuccess(`${title} uploaded successfully!`);
+        // Construct the image URL
+        const imageUrl = `${import.meta.env.VITE_DIRECTUS_URL}/assets/${result.image.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`;
+        
+        // Update the parent component
+        onImageUpdate(imageUrl);
+        
+        return imageUrl;
+      }, `${title} uploaded successfully!`);
+
     } catch (error) {
       console.error(`❌ Failed to upload ${imageType} image:`, error);
-      showError(`Failed to upload ${title.toLowerCase()}. Please try again.`);
+      // Error handling is now managed by useUpdateStatus
     } finally {
       setIsUploading(false);
       // Reset file input
@@ -128,9 +141,16 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
   return (
     <Card className={`bg-background border-2 border-dashed border-strandly-brown/60 shadow-warm ${className}`}>
       <CardHeader>
-        <CardTitle className="text-xl font-display text-foreground flex items-center space-x-2">
-          {icon}
-          <span>{title}</span>
+        <CardTitle className="text-xl font-display text-foreground flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            {icon}
+            <span>{title}</span>
+          </div>
+          <UpdateStatusIndicator 
+            status={updateStatus.status} 
+            message={updateStatus.error?.message}
+            size="sm"
+          />
         </CardTitle>
       </CardHeader>
       <CardContent>

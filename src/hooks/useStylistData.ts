@@ -8,7 +8,7 @@ import { useUserTypeDetection } from '@/hooks/useUserTypeDetection';
 
 export const useStylistData = () => {
   const { user } = useUser();
-  const { showError } = useToastSimple();
+  const { showSuccess, showError } = useToastSimple();
   const { detectUserType, ensureUserType } = useUserTypeDetection();
   const [stylistData, setStylistData] = useState<StylistWithProfileData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -111,6 +111,12 @@ export const useStylistData = () => {
             phone_number: stylistProfile.phone_number || ''
           }
         };
+        
+        console.log('🔍 useStylistData: Phone number in stylist data:', {
+          phone_number: stylistProfile.phone_number,
+          phone_type: typeof stylistProfile.phone_number,
+          phone_length: stylistProfile.phone_number?.length
+        });
         
         setStylistData(stylistData);
       } else {
@@ -302,11 +308,17 @@ export const useStylistData = () => {
   const updateStylistData = async (updates: Partial<any>) => {
     if (!user?.id) {
       console.error('No user ID available for update');
+      showError("Authentication Error", "Please log in again to update your profile.");
       return;
     }
 
     try {
       console.log('🔄 Updating stylist data:', updates);
+      console.log('🔄 Phone number details:', {
+        phone_number: updates.phone_number,
+        phone_type: typeof updates.phone_number,
+        phone_length: updates.phone_number?.length
+      });
       
       // Use robustDirectusApi to update the stylist profile
       const result = await robustDirectusApi.updateStylistProfile(user.id, updates);
@@ -316,11 +328,14 @@ export const useStylistData = () => {
       }
       
       console.log('✅ Stylist data updated successfully');
+      showSuccess("Profile Updated", "Your stylist profile has been updated successfully.");
+      
       // Refetch the data to get the latest from the server
       await fetchStylistData();
     } catch (error) {
       console.error('❌ Error updating stylist data:', error);
-      showError("Failed to update stylist data");
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      showError("Update Failed", `Failed to update stylist data: ${errorMessage}`);
       throw error;
     }
   };

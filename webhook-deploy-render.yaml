@@ -18,3 +18,4 @@ services:
         value: whsec_+BcyuoWOpdsIGvnvxhtrEkFcueE66ApP
     healthCheckPath: /health
     autoDeploy: true
+

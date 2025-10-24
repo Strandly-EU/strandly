@@ -248,10 +248,11 @@ const AccountSettings: React.FC = () => {
       }
       
       setIsEditing(false);
-      showSuccess('Profile updated successfully!');
+      showSuccess('Profile Updated', 'Your profile has been updated successfully!');
     } catch (error) {
       console.error('Failed to save profile:', error);
-      showError('Failed to update profile. Please try again.');
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      showError('Update Failed', `Failed to update profile: ${errorMessage}`);
     } finally {
       setIsSaving(false);
     }

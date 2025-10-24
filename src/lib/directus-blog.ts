@@ -180,7 +180,29 @@ export const directusFetch = async (endpoint: string, options?: RequestInit) => 
 
 export const getDirectusAssetUrl = (assetId: string | null | undefined, params?: Record<string, string | number | boolean>) => {
   // Handle null/undefined/empty values
-  if (!assetId) return '';
+  if (!assetId) {
+    console.log('🔍 getDirectusAssetUrl: No assetId provided');
+    return '';
+  }
+  
+  console.log('🔍 getDirectusAssetUrl: Processing assetId:', {
+    assetId,
+    assetIdType: typeof assetId,
+    isString: typeof assetId === 'string',
+    isObject: typeof assetId === 'object'
+  });
+  
+  // Handle object case (Directus file object)
+  if (typeof assetId === 'object' && assetId !== null) {
+    const fileId = (assetId as any)?.directus_files_id || (assetId as any)?.id;
+    console.log('🔍 getDirectusAssetUrl: Object assetId, extracted fileId:', fileId);
+    if (fileId) {
+      assetId = fileId;
+    } else {
+      console.log('🔍 getDirectusAssetUrl: No valid fileId found in object');
+      return '';
+    }
+  }
   
   const isAbsolute = /^https?:\/\//i.test(assetId);
   const base = isAbsolute ? assetId : `${DIRECTUS_URL}/assets/${assetId}`;
@@ -207,9 +229,13 @@ export const getDirectusAssetUrl = (assetId: string | null | undefined, params?:
   const query = usp.toString();
   const finalUrl = query ? `${base}?${query}` : base;
   
-  if (import.meta.env.DEV) {
-
-  }
+  console.log('🔍 getDirectusAssetUrl: Final URL constructed:', {
+    base,
+    query,
+    finalUrl,
+    DIRECTUS_URL,
+    DIRECTUS_TOKEN: DIRECTUS_TOKEN ? 'Present' : 'Missing'
+  });
   
   return finalUrl;
 };

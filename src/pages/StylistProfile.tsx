@@ -153,7 +153,47 @@ export default function StylistProfile() {
   const stylistName = stylistToRender.business_name || stylistToRender.stylist_name || `${stylistToRender.user?.first_name || ''} ${stylistToRender.user?.last_name || ''}`.trim() || 'Unnamed Stylist';
   const stylistLocation = stylistToRender?.business_address || 'Location not available';
   const stylistRating = typeof stylistToRender?.ratings === 'number' ? stylistToRender.ratings : null;
-  const stylistImage = getDirectusAssetUrl(stylistToRender.cover_image) || getDirectusAssetUrl(stylistToRender.user?.avatar);
+  
+  // Debug cover image data
+  console.log('🔍 StylistProfile: Cover image data:', {
+    cover_image: stylistToRender.cover_image,
+    cover_image_type: typeof stylistToRender.cover_image,
+    user_avatar: stylistToRender.user?.avatar,
+    user_avatar_type: typeof stylistToRender.user?.avatar
+  });
+  
+  // Debug availability and social media data
+  console.log('🔍 StylistProfile: Availability data:', {
+    availability: stylistToRender.availability,
+    availability_type: typeof stylistToRender.availability,
+    availability_keys: stylistToRender.availability ? Object.keys(stylistToRender.availability) : 'N/A'
+  });
+  
+  console.log('🔍 StylistProfile: Social media data:', {
+    social_instagram: stylistToRender.social_instagram,
+    social_facebook: stylistToRender.social_facebook,
+    social_website: stylistToRender.social_website,
+    social_whatsapp: stylistToRender.social_whatsapp
+  });
+  
+  // Try manual URL construction first (same as StylistDashboard)
+  let stylistImage = '';
+  if (stylistToRender.cover_image) {
+    stylistImage = typeof stylistToRender.cover_image === 'string' 
+      ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${stylistToRender.cover_image}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
+      : `${import.meta.env.VITE_DIRECTUS_URL}/assets/${(stylistToRender.cover_image as any)?.directus_files_id || (stylistToRender.cover_image as any)?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`;
+  } else if (stylistToRender.user?.avatar) {
+    stylistImage = typeof stylistToRender.user.avatar === 'string' 
+      ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${stylistToRender.user.avatar}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
+      : `${import.meta.env.VITE_DIRECTUS_URL}/assets/${(stylistToRender.user.avatar as any)?.directus_files_id || (stylistToRender.user.avatar as any)?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`;
+  }
+  
+  // Fallback to getDirectusAssetUrl if manual construction fails
+  if (!stylistImage) {
+    stylistImage = getDirectusAssetUrl(stylistToRender.cover_image) || getDirectusAssetUrl(stylistToRender.user?.avatar);
+  }
+  
+  console.log('🔍 StylistProfile: Generated image URL:', stylistImage);
 
   // Contact preferred link: WhatsApp > website > Instagram
   const cleanWhatsapp = (stylistToRender.social_whatsapp || '').replace(/\D/g, '');
@@ -189,8 +229,19 @@ export default function StylistProfile() {
           <div className="lg:col-span-2 space-y-6">
             <div className="bg-card rounded-2xl overflow-hidden border border-border/30">
               {stylistImage ? (
-                <img src={stylistImage} alt={stylistName || 'Stylist'} className="w-full h-72 sm:h-96 object-cover" />
-              ) : (
+                <img 
+                  src={stylistImage} 
+                  alt={stylistName || 'Stylist'} 
+                  className="w-full h-72 sm:h-96 object-cover"
+                  onError={(e) => {
+                    console.error('❌ Image failed to load:', stylistImage);
+                    const target = e.target as HTMLImageElement;
+                    target.style.display = 'none';
+                    // Show fallback by hiding the image
+                  }}
+                />
+              ) : null}
+              {!stylistImage && (
                 <div className="w-full h-72 sm:h-96 flex flex-col items-center justify-center text-muted-foreground bg-gradient-to-br from-warm-white to-warm-beige">
                   <div className="w-16 h-16 rounded-full bg-cocoa-brown/10 flex items-center justify-center mb-3">
                     <ImageIcon className="h-7 w-7 text-cocoa-brown" />
@@ -217,6 +268,9 @@ export default function StylistProfile() {
                 )}
               </div>
             </div>
+
+            {/* Divider */}
+            <hr className="my-8 border-border/40" />
 
             {/* Services / Reviews Tabs */}
             <section className="bg-card rounded-2xl border border-border/30 p-6">
@@ -422,6 +476,10 @@ export default function StylistProfile() {
               </Tabs>
             </section>
           </div>
+          
+          {/* Divider */}
+          <hr className="my-8 border-border/40 lg:hidden" />
+          
           <aside className="space-y-6">
             <div className="bg-card rounded-2xl border border-border/30 p-6">
               {/* Map */}
@@ -459,12 +517,31 @@ export default function StylistProfile() {
 
               {/* Business Hours */}
               <div className="space-y-3">
+                <hr className="my-6 border-border/40" />
                 <h4 className="font-display text-lg text-foreground">Business Hours</h4>
                 {stylistToRender.availability && Object.keys(stylistToRender.availability).length > 0 ? (
                   <div className="grid grid-cols-2 gap-x-6 gap-y-2 font-body text-sm">
                     {days.map(({ key, label }) => {
-                      const value = (stylistToRender.availability as any)?.[key];
-                      const text = value === 'closed' ? 'Closed' : (value ? `${(value as any).start} – ${(value as any).end}` : 'Not available');
+                      // Parse availability data if it's a string (like in StylistDashboard)
+                      let availabilityData = stylistToRender.availability;
+                      if (typeof availabilityData === 'string') {
+                        try {
+                          availabilityData = JSON.parse(availabilityData);
+                        } catch (e) {
+                          console.error('Failed to parse availability data:', e);
+                        }
+                      }
+                      
+                      const value = (availabilityData as any)?.[key];
+                      console.log(`🔍 Business Hours Debug - ${label}:`, {
+                        key,
+                        value,
+                        value_type: typeof value,
+                        value_keys: value ? Object.keys(value) : 'N/A'
+                      });
+                      
+                      // Handle the correct data structure: { open: '08:00', close: '17:00', closed: false }
+                      const text = value?.closed ? 'Closed' : (value?.open && value?.close ? `${value.open} – ${value.close}` : 'Not available');
                       return (
                         <div key={String(key)} className="flex items-center justify-between border-b border-border/30 py-1">
                           <span className="text-muted-foreground">{label}</span>
@@ -485,20 +562,33 @@ export default function StylistProfile() {
 
               {/* Socials */}
               <div className="space-y-3">
+                <hr className="my-6 border-border/40" />
                 <h4 className="font-display text-lg text-foreground">Social Media</h4>
                 {(stylistToRender.social_instagram || stylistToRender.social_facebook || stylistToRender.social_website || stylistToRender.social_whatsapp) ? (
                   <div className="flex items-center gap-4 text-muted-foreground">
                     {stylistToRender.social_instagram && (
-                      <a aria-label="Instagram" href={`https://instagram.com/${stylistToRender.social_instagram}`} target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors"><Instagram className="h-5 w-5" /></a>
+                      <a aria-label="Instagram" href={`https://instagram.com/${stylistToRender.social_instagram}`} target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors">
+                        <Instagram className="h-5 w-5" />
+                        <span className="ml-2 text-sm">{stylistToRender.social_instagram}</span>
+                      </a>
                     )}
                     {stylistToRender.social_facebook && (
-                      <a aria-label="Facebook" href={`https://facebook.com/${stylistToRender.social_facebook}`} target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors"><Facebook className="h-5 w-5" /></a>
+                      <a aria-label="Facebook" href={`https://facebook.com/${stylistToRender.social_facebook}`} target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors">
+                        <Facebook className="h-5 w-5" />
+                        <span className="ml-2 text-sm">{stylistToRender.social_facebook}</span>
+                      </a>
                     )}
                     {stylistToRender.social_website && (
-                      <a aria-label="Website" href={stylistToRender.social_website.startsWith('http') ? stylistToRender.social_website : `https://${stylistToRender.social_website}`} target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors"><Globe className="h-5 w-5" /></a>
+                      <a aria-label="Website" href={stylistToRender.social_website.startsWith('http') ? stylistToRender.social_website : `https://${stylistToRender.social_website}`} target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors">
+                        <Globe className="h-5 w-5" />
+                        <span className="ml-2 text-sm">{stylistToRender.social_website}</span>
+                      </a>
                     )}
                     {stylistToRender.social_whatsapp && (
-                      <a aria-label="WhatsApp" href={`https://wa.me/${cleanWhatsapp}`} target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors"><MessageSquare className="h-5 w-5" /></a>
+                      <a aria-label="WhatsApp" href={`https://wa.me/${cleanWhatsapp}`} target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors">
+                        <MessageSquare className="h-5 w-5" />
+                        <span className="ml-2 text-sm">{stylistToRender.social_whatsapp}</span>
+                      </a>
                     )}
                   </div>
                 ) : (
@@ -516,7 +606,7 @@ export default function StylistProfile() {
 
         {/* Portfolio Gallery */}
         <section className="mt-12">
-          <div className="text-center mb-8">
+          <div className="text-left mb-8">
             <h2 className="font-display text-3xl text-foreground mb-2">See My Work</h2>
             <p className="font-body text-muted-foreground">
               {portfolioUrls.length > 0 

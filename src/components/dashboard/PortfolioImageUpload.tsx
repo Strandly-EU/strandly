@@ -10,6 +10,8 @@ import {
 import { useToastSimple } from '@/hooks/use-toast-simple';
 import { useUser } from '@clerk/clerk-react';
 import { robustDirectusApi } from '@/lib/robust-directus-api';
+import { useUpdateStatus } from '@/hooks/useUpdateStatus';
+import { UpdateStatusIndicator } from './UpdateStatusIndicator';
 
 interface PortfolioImage {
   id: string;
@@ -33,6 +35,14 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { showSuccess, showError } = useToastSimple();
+  const updateStatus = useUpdateStatus({
+    onSuccess: () => {
+      showSuccess('Portfolio images updated successfully!');
+    },
+    onError: (error) => {
+      showError('Failed to update portfolio images', error.message);
+    }
+  });
 
   // Debug logging
   console.log('🖼️ PortfolioImageUpload: currentImages received:', {
@@ -86,55 +96,57 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
         fileCount: files.length,
       });
 
-      // Upload each file using robust API
-      for (const file of files) {
-        try {
-          console.log('📤 Uploading file:', file.name);
+      await updateStatus.executeUpdate(async () => {
+        // Upload each file using robust API
+        for (const file of files) {
+          try {
+            console.log('📤 Uploading file:', file.name);
 
-          const result = await robustDirectusApi.uploadImage(file, 'portfolio');
-          
-          if (result.error) {
-            console.error('❌ Upload failed for', file.name, ':', result.error);
-            showError(`Failed to upload ${file.name}: ${result.error}`);
-          } else {
-            console.log('✅ File uploaded successfully:', result.image);
+            const result = await robustDirectusApi.uploadImage(file, 'portfolio');
             
-            const newImage: PortfolioImage = {
-              id: result.image.id,
-              directus_files_id: result.image.id,
-              url: `${import.meta.env.VITE_DIRECTUS_URL}/assets/${result.image.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
-            };
-            
-            newImages.push(newImage);
+            if (result.error) {
+              console.error('❌ Upload failed for', file.name, ':', result.error);
+              throw new Error(`Failed to upload ${file.name}: ${result.error}`);
+            } else {
+              console.log('✅ File uploaded successfully:', result.image);
+              
+              const newImage: PortfolioImage = {
+                id: result.image.id,
+                directus_files_id: result.image.id,
+                url: `${import.meta.env.VITE_DIRECTUS_URL}/assets/${result.image.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
+              };
+              
+              newImages.push(newImage);
+            }
+          } catch (error) {
+            console.error('❌ Failed to upload file:', file.name, error);
+            throw new Error(`Failed to upload ${file.name}: ${error instanceof Error ? error.message : 'Unknown error'}`);
           }
-        } catch (error) {
-          console.error('❌ Failed to upload file:', file.name, error);
-          showError(`Failed to upload ${file.name}: ${error instanceof Error ? error.message : 'Unknown error'}`);
         }
-      }
 
-      if (newImages.length > 0) {
-        // Update the stylist profile with new portfolio images
-        await updateStylistPortfolio([...(currentImages || []), ...newImages]);
-        
-        // Refresh portfolio data from the server to ensure persistence
-        const { images: refreshedImages, error: refreshError } = await robustDirectusApi.getStylistPortfolio(user?.id || '');
-        
-        if (refreshError) {
-          console.warn('⚠️ Failed to refresh portfolio data:', refreshError);
-          // Fallback to local state update
-          onImagesUpdate([...(currentImages || []), ...newImages]);
-        } else {
-          console.log('✅ Portfolio data refreshed from server:', refreshedImages.length);
-          onImagesUpdate(refreshedImages);
+        if (newImages.length > 0) {
+          // Update the stylist profile with new portfolio images
+          await updateStylistPortfolio([...(currentImages || []), ...newImages]);
+          
+          // Refresh portfolio data from the server to ensure persistence
+          const { images: refreshedImages, error: refreshError } = await robustDirectusApi.getStylistPortfolio(user?.id || '');
+          
+          if (refreshError) {
+            console.warn('⚠️ Failed to refresh portfolio data:', refreshError);
+            // Fallback to local state update
+            onImagesUpdate([...(currentImages || []), ...newImages]);
+          } else {
+            console.log('✅ Portfolio data refreshed from server:', refreshedImages.length);
+            onImagesUpdate(refreshedImages);
+          }
         }
-        
-        showSuccess(`${newImages.length} portfolio image(s) uploaded successfully!`);
-      }
+
+        return newImages;
+      }, `${newImages.length} portfolio image(s) uploaded successfully!`);
 
     } catch (error) {
       console.error('❌ Failed to upload portfolio images:', error);
-      showError(`Failed to upload portfolio images: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      // Error handling is now managed by useUpdateStatus
     } finally {
       setIsUploading(false);
     }
@@ -206,9 +218,16 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
   return (
     <Card className="bg-background border-2 border-dashed border-strandly-brown/60 shadow-warm">
       <CardHeader>
-        <CardTitle className="text-xl font-display text-foreground flex items-center space-x-2">
-          <ImageIcon className="w-5 h-5" />
-          <span>Portfolio Images</span>
+        <CardTitle className="text-xl font-display text-foreground flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <ImageIcon className="w-5 h-5" />
+            <span>Portfolio Images</span>
+          </div>
+          <UpdateStatusIndicator 
+            status={updateStatus.status} 
+            message={updateStatus.error?.message}
+            size="sm"
+          />
         </CardTitle>
       </CardHeader>
       <CardContent>

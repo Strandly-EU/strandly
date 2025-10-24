@@ -644,6 +644,27 @@ export const simpleDirectusApi = {
         return null;
       }
 
+      // Debug cover image data
+      console.log('🔍 getStylistById: Cover image data:', {
+        cover_image: stylistProfile.cover_image,
+        cover_image_type: typeof stylistProfile.cover_image,
+        cover_image_keys: stylistProfile.cover_image ? Object.keys(stylistProfile.cover_image) : 'N/A'
+      });
+      
+      // Debug availability and social media data
+      console.log('🔍 getStylistById: Availability data:', {
+        availability: stylistProfile.availability,
+        availability_type: typeof stylistProfile.availability
+      });
+      
+      console.log('🔍 getStylistById: Social media data:', {
+        social_instagram: stylistProfile.social_instagram,
+        social_facebook: stylistProfile.social_facebook,
+        social_website: stylistProfile.social_website,
+        social_whatsapp: stylistProfile.social_whatsapp,
+        social_links: stylistProfile.social_links
+      });
+
       // In the new architecture, we don't need to check for user_id
       // The stylist profile contains all the necessary information
       const user = {

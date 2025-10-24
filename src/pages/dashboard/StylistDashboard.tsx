@@ -6,6 +6,9 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import PhoneInput from 'react-phone-number-input';
+import type { Value as E164Number } from 'react-phone-number-input';
+import 'react-phone-number-input/style.css';
 import { 
   User, 
   Calendar, 
@@ -75,6 +78,7 @@ const StylistDashboard: React.FC = () => {
   const [isOpeningProfile, setIsOpeningProfile] = useState(false);
   const [portfolioImages, setPortfolioImages] = useState<any[]>([]);
   const [coverImage, setCoverImage] = useState<string | null>(null);
+  const [phone, setPhone] = useState<E164Number | undefined>();
 
   // Initialize portfolio images and cover image from stylist data
   useEffect(() => {
@@ -162,17 +166,22 @@ const StylistDashboard: React.FC = () => {
       
       // Update the local state immediately for better UX
       if (stylistData) {
-        updateStylistData({
+        await updateStylistData({
           stylist: {
             cover_image: imageUrl
           }
         });
+        
+        // Force a data refresh to ensure UI shows updated data
+        console.log('🔄 Refreshing data to show updated profile photo...');
+        await refetch();
       }
       
       showSuccess('Profile photo updated successfully!');
     } catch (error) {
       console.error('❌ Failed to update profile photo:', error);
-      showError('Failed to update profile photo. Please try again.');
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      showError('Failed to update profile photo', `Please try again. ${errorMessage}`);
     } finally {
       setIsUpdatingPhoto(false);
     }
@@ -187,11 +196,16 @@ const StylistDashboard: React.FC = () => {
             is_online: isOnline
           }
         });
+        
+        // Force a data refresh to ensure UI shows updated data
+        console.log('🔄 Refreshing data to show updated online status...');
+        await refetch();
       }
       showSuccess(`You are now ${isOnline ? 'online' : 'offline'}!`);
     } catch (error) {
       console.error('Failed to update online status:', error);
-      showError('Failed to update online status. Please try again.');
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      showError('Failed to update online status', `Please try again. ${errorMessage}`);
     } finally {
       setIsUpdatingOnline(false);
     }
@@ -207,9 +221,16 @@ const StylistDashboard: React.FC = () => {
         portfolio: images
       });
       console.log('✅ Portfolio images saved to backend');
+      
+      // Force a data refresh to ensure UI shows updated data
+      console.log('🔄 Refreshing data to show updated portfolio...');
+      await refetch();
+      
+      showSuccess('Portfolio images updated successfully!');
     } catch (error) {
       console.error('❌ Failed to save portfolio images:', error);
-      showError('Failed to save portfolio images. Please try again.');
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      showError('Failed to save portfolio images', `Please try again. ${errorMessage}`);
     }
   };
 
@@ -223,9 +244,16 @@ const StylistDashboard: React.FC = () => {
         cover_image: imageUrl
       });
       console.log('✅ Cover image saved to backend');
+      
+      // Force a data refresh to ensure UI shows updated data
+      console.log('🔄 Refreshing data to show updated cover image...');
+      await refetch();
+      
+      showSuccess('Cover image updated successfully!');
     } catch (error) {
       console.error('❌ Failed to save cover image:', error);
-      showError('Failed to save cover image. Please try again.');
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      showError('Failed to save cover image', `Please try again. ${errorMessage}`);
     }
   };
 
@@ -262,6 +290,9 @@ const StylistDashboard: React.FC = () => {
             social_website: displayStylistData.stylist.social_website || '',
             business_hours: businessHours
           });
+          
+          // Initialize phone state for international phone input
+          setPhone(displayStylistData.profile?.phone_number as E164Number || undefined);
     }
     setIsEditing(true);
   };
@@ -274,11 +305,15 @@ const StylistDashboard: React.FC = () => {
           business_name: editData.business_name,
           headline: editData.headline,
           bio: editData.bio,
-          phone_number: editData.phone_number,
+          phone_number: phone,
+          phone_type: typeof phone,
           social_instagram: editData.social_instagram,
           social_website: editData.social_website,
           availability: editData.business_hours
         });
+        
+        // Note: Optimistic updates are handled by the useStylistData hook
+        // The UI will update automatically when the data is refreshed
         
         // Update the stylist data using the robust API
         await updateStylistData({
@@ -288,15 +323,25 @@ const StylistDashboard: React.FC = () => {
           social_instagram: editData.social_instagram,
           social_website: editData.social_website,
           availability: editData.business_hours,
-          phone_number: editData.phone_number // Include phone_number in the main update
+          phone_number: phone // Use the international phone number
         });
         
         console.log('✅ Stylist data saved successfully');
+        
+        // Force a data refresh to ensure UI shows updated data
+        console.log('🔄 Refreshing data to show updated information...');
+        await refetch();
+        
         showSuccess('Business information updated successfully!');
         setIsEditing(false);
       } catch (error) {
         console.error('❌ Failed to update stylist data:', error);
         showError('Failed to save changes. Please try again.');
+        
+        // Revert optimistic update on error
+        if (stylistData) {
+          await refetch();
+        }
       } finally {
         setIsSaving(false);
       }
@@ -305,6 +350,8 @@ const StylistDashboard: React.FC = () => {
 
   const handleCancel = () => {
     setIsEditing(false);
+    // Reset phone state to current value
+    setPhone(displayStylistData?.profile?.phone_number as E164Number || undefined);
   };
 
 
@@ -1117,11 +1164,17 @@ const StylistDashboard: React.FC = () => {
                   </label>
                   {isEditing ? (
                     <div className="space-y-2">
-                      <Input
-                        value={editData.phone_number}
-                        onChange={(e) => setEditData({...editData, phone_number: e.target.value})}
+                      <PhoneInput
+                        international
+                        defaultCountry="US"
+                        value={phone}
+                        onChange={setPhone}
                         placeholder="Enter your phone number"
-                        className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
+                        className="w-full [&_.PhoneInputInput]:w-full [&_.PhoneInputInput]:p-3 [&_.PhoneInputInput]:bg-warm-beige [&_.PhoneInputInput]:border [&_.PhoneInputInput]:border-strandly-brown/30 [&_.PhoneInputInput]:rounded-md [&_.PhoneInputInput]:focus:border-strandly-brown [&_.PhoneInputInput]:focus:ring-strandly-brown [&_.PhoneInputInput]:focus:outline-none [&_.PhoneInputCountrySelect]:bg-warm-beige [&_.PhoneInputCountrySelect]:border [&_.PhoneInputCountrySelect]:border-strandly-brown/30 [&_.PhoneInputCountrySelect]:rounded-l-md [&_.PhoneInputCountrySelect]:border-r-0"
+                        style={{
+                          '--PhoneInputCountryFlag-height': '1.5em',
+                          '--PhoneInputCountrySelectArrow-color': '#6B3F1D',
+                        } as React.CSSProperties}
                       />
                       <p className="text-xs text-muted-foreground">
                         This will be linked to WhatsApp Business for client communication

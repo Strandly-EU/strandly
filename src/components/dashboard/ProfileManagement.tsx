@@ -69,14 +69,17 @@ export const ProfileManagement: React.FC<ProfileManagementProps> = ({ stylistDat
           stylist: { ...stylistData.stylist, ...updatedData.data }
         });
         
-        showSuccess("Profile updated successfully");
+        showSuccess("Profile Updated", "Your profile has been updated successfully");
         setIsEditing(false);
       } else {
-        throw new Error('Failed to update profile');
+        const errorData = await response.json().catch(() => ({}));
+        const errorMessage = errorData.error || errorData.message || 'Failed to update profile';
+        throw new Error(errorMessage);
       }
     } catch (error) {
       console.error('Error updating profile:', error);
-      showError("Failed to update profile");
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      showError("Update Failed", `Failed to update profile: ${errorMessage}`);
     } finally {
       setLoading(false);
     }
