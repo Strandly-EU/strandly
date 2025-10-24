@@ -31,7 +31,7 @@ const getDirectusUrl = () => {
   if (import.meta.env.DEV) {
     return import.meta.env.VITE_DIRECTUS_URL || 'http://localhost:8055';
   }
-  return import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com';
+  return import.meta.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com';
 };
 
 const DIRECTUS_URL = getDirectusUrl();
