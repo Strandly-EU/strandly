@@ -292,7 +292,13 @@ const StylistDashboard: React.FC = () => {
           });
           
           // Initialize phone state for international phone input
-          setPhone(displayStylistData.profile?.phone_number as E164Number || undefined);
+          const currentPhone = displayStylistData.profile?.phone_number as E164Number || undefined;
+          console.log('🔍 Phone initialization debug:', {
+            currentPhone,
+            phoneType: typeof currentPhone,
+            profile: displayStylistData.profile
+          });
+          setPhone(currentPhone);
     }
     setIsEditing(true);
   };
@@ -307,6 +313,7 @@ const StylistDashboard: React.FC = () => {
           bio: editData.bio,
           phone_number: phone,
           phone_type: typeof phone,
+          phone_length: phone?.length,
           social_instagram: editData.social_instagram,
           social_website: editData.social_website,
           availability: editData.business_hours
@@ -331,6 +338,11 @@ const StylistDashboard: React.FC = () => {
         // Force a data refresh to ensure UI shows updated data
         console.log('🔄 Refreshing data to show updated information...');
         await refetch();
+        
+        // Update the display data with the new phone number
+        if (displayStylistData.profile) {
+          displayStylistData.profile.phone_number = phone || '';
+        }
         
         showSuccess('Business information updated successfully!');
         setIsEditing(false);
@@ -1125,7 +1137,8 @@ const StylistDashboard: React.FC = () => {
               </Card>
             </div>
 
-            {/* Contact Information */}
+            {/* Contact Information - Hidden for now */}
+            {false && (
             <Card className="bg-background border-strandly-brown/30 shadow-warm">
               <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle className="text-xl font-display text-foreground">Contact Information</CardTitle>
@@ -1182,7 +1195,15 @@ const StylistDashboard: React.FC = () => {
                     </div>
                   ) : (
                     <div className="p-4 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
-                      {displayStylistData.profile && hasData(displayStylistData.profile.phone_number) ? (
+                      {(() => {
+                        const phoneNumber = displayStylistData.profile?.phone_number;
+                        console.log('🔍 Phone number display debug:', {
+                          phoneNumber,
+                          hasData: hasData(phoneNumber),
+                          profile: displayStylistData.profile
+                        });
+                        return phoneNumber && hasData(phoneNumber);
+                      })() ? (
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
                             <span className="text-foreground font-medium">{displayStylistData.profile.phone_number}</span>
@@ -1214,6 +1235,7 @@ const StylistDashboard: React.FC = () => {
                 </div>
               </CardContent>
             </Card>
+            )}
 
             {/* Business Hours */}
             <Card className="bg-background border-strandly-brown/30 shadow-warm">
