@@ -1,5 +1,53 @@
-const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || '/api';
+// Create proper URL for Directus SDK
+const getDirectusUrl = () => {
+  const baseUrl = import.meta.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com';
+  
+  console.log('🔍 directus-blog getDirectusUrl - baseUrl:', baseUrl);
+  console.log('🔍 directus-blog getDirectusUrl - baseUrl type:', typeof baseUrl);
+  console.log('🔍 directus-blog getDirectusUrl - baseUrl length:', baseUrl?.length);
+  
+  // Check if baseUrl is valid and not empty
+  if (!baseUrl || typeof baseUrl !== 'string' || baseUrl.trim() === '') {
+    console.error('❌ Invalid or empty DIRECTUS_URL in directus-blog:', baseUrl);
+    console.log('🔍 directus-blog getDirectusUrl - using fallback URL: https://api.strandlyeu.com');
+    return 'https://api.strandlyeu.com';
+  }
+  
+  // Handle relative URLs in development (proxy setup)
+  if (baseUrl.startsWith('/')) {
+    // In development, use the full URL with current origin
+    if (typeof window !== 'undefined' && window.location) {
+      const fullUrl = `${window.location.origin}${baseUrl}`;
+      console.log('🔍 directus-blog getDirectusUrl - constructed URL:', fullUrl);
+      return fullUrl;
+    }
+    // Fallback for server-side rendering
+    const fallbackUrl = `http://localhost:8083${baseUrl}`;
+    console.log('🔍 directus-blog getDirectusUrl - fallback URL:', fallbackUrl);
+    return fallbackUrl;
+  }
+  
+  // Validate the URL for absolute URLs
+  try {
+    const url = new URL(baseUrl);
+    console.log('🔍 directus-blog getDirectusUrl - valid absolute URL:', baseUrl);
+    console.log('🔍 directus-blog getDirectusUrl - URL protocol:', url.protocol);
+    console.log('🔍 directus-blog getDirectusUrl - URL hostname:', url.hostname);
+    return baseUrl;
+  } catch (error) {
+    console.error('❌ Invalid DIRECTUS_URL in directus-blog:', baseUrl, error);
+    console.error('❌ Error details:', error instanceof Error ? error.message : String(error));
+    // Fallback to default production URL
+    console.log('🔍 directus-blog getDirectusUrl - using fallback URL: https://api.strandlyeu.com');
+    return 'https://api.strandlyeu.com';
+  }
+};
+
+const DIRECTUS_URL = getDirectusUrl();
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || '';
+
+console.log('🔍 directus-blog Final DIRECTUS_URL:', DIRECTUS_URL);
+console.log('🔍 directus-blog Final DIRECTUS_TOKEN:', DIRECTUS_TOKEN ? 'Present' : 'Missing');
 
 class DirectusFetchError extends Error {
   status?: number;
