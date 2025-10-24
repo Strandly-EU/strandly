@@ -78,33 +78,32 @@ const StylistDashboard: React.FC = () => {
 
   // Initialize portfolio images and cover image from stylist data
   useEffect(() => {
+    // Only run when stylistData actually changes, not on every render
+    if (!stylistData) {
+      setPortfolioImages([]);
+      setCoverImage(null);
+      return;
+    }
+
     console.log('🔍 Dashboard: stylistData changed:', {
       hasStylistData: !!stylistData,
       hasStylist: !!stylistData?.stylist,
       hasPortfolio: !!stylistData?.stylist?.portfolio,
       portfolioLength: stylistData?.stylist?.portfolio?.length || 0,
-      portfolioData: stylistData?.stylist?.portfolio,
       hasCoverImage: !!stylistData?.stylist?.cover_image,
-      coverImage: stylistData?.stylist?.cover_image,
       loading: loading
     });
     
+    // Handle portfolio images
     if (stylistData?.stylist?.portfolio && Array.isArray(stylistData.stylist.portfolio)) {
       console.log('🖼️ Loading portfolio images from stylist data:', stylistData.stylist.portfolio.length);
-      console.log('🖼️ Portfolio images data:', stylistData.stylist.portfolio);
       setPortfolioImages(stylistData.stylist.portfolio);
     } else {
       console.log('🖼️ No portfolio images found in stylist data, clearing local state');
-      // Clear portfolio images if no stylist data
       setPortfolioImages([]);
     }
 
-    // Debug logging for portfolio images
-    console.log('🔍 DEBUG: Full stylist data:', stylistData);
-    console.log('🔍 DEBUG: Portfolio data:', stylistData?.stylist?.portfolio);
-    console.log('🔍 DEBUG: Cover image data:', stylistData?.stylist?.cover_image);
-
-    // Initialize cover image
+    // Handle cover image
     if (stylistData?.stylist?.cover_image) {
       console.log('🖼️ Loading cover image from stylist data:', stylistData.stylist.cover_image);
       const coverImageUrl = typeof stylistData.stylist.cover_image === 'string' 
@@ -115,7 +114,7 @@ const StylistDashboard: React.FC = () => {
       console.log('🖼️ No cover image found in stylist data, clearing local state');
       setCoverImage(null);
     }
-  }, [stylistData, loading]);
+  }, [stylistData?.stylist?.id, stylistData?.stylist?.portfolio?.length, stylistData?.stylist?.cover_image]);
 
   const handleExplore = () => {
     navigate('/search');
@@ -198,27 +197,35 @@ const StylistDashboard: React.FC = () => {
     }
   };
 
-  const handlePortfolioImagesUpdate = (images: any[]) => {
+  const handlePortfolioImagesUpdate = async (images: any[]) => {
+    console.log('🖼️ Portfolio images updated:', images.length);
     setPortfolioImages(images);
-    // Also update the stylist data if available
-    if (updateStylistData) {
-      updateStylistData({
-        stylist: {
-          portfolio: images
-        }
+    
+    // Update the stylist data in the backend
+    try {
+      await updateStylistData({
+        portfolio: images
       });
+      console.log('✅ Portfolio images saved to backend');
+    } catch (error) {
+      console.error('❌ Failed to save portfolio images:', error);
+      showError('Failed to save portfolio images. Please try again.');
     }
   };
 
-  const handleCoverImageUpdate = (imageUrl: string | null) => {
+  const handleCoverImageUpdate = async (imageUrl: string | null) => {
+    console.log('🖼️ Cover image updated:', imageUrl);
     setCoverImage(imageUrl);
-    // Also update the stylist data if available
-    if (updateStylistData) {
-      updateStylistData({
-        stylist: {
-          cover_image: imageUrl
-        }
+    
+    // Update the stylist data in the backend
+    try {
+      await updateStylistData({
+        cover_image: imageUrl
       });
+      console.log('✅ Cover image saved to backend');
+    } catch (error) {
+      console.error('❌ Failed to save cover image:', error);
+      showError('Failed to save cover image. Please try again.');
     }
   };
 
@@ -263,39 +270,26 @@ const StylistDashboard: React.FC = () => {
     if (displayStylistData?.stylist) {
       try {
         setIsSaving(true);
-            console.log('💾 Saving stylist data...', {
-              business_name: editData.business_name,
-              headline: editData.headline,
-              bio: editData.bio,
-              phone_number: editData.phone_number,
-              social_instagram: editData.social_instagram,
-              social_website: editData.social_website,
-              availability: editData.business_hours
-            });
-            
-            // Update the stylist data
-            await updateStylistData({
-              business_name: editData.business_name,
-              headline: editData.headline,
-              bio: editData.bio,
-              social_instagram: editData.social_instagram,
-              social_website: editData.social_website,
-              availability: editData.business_hours
-            });
-
-            // Update the profile data (phone_number)
-            if (displayStylistData.profile && editData.phone_number !== displayStylistData.profile.phone_number) {
-              await fetch(`${import.meta.env.VITE_DIRECTUS_URL}/items/profiles/${displayStylistData.profile.id}`, {
-                method: 'PATCH',
-                headers: {
-                  'Authorization': `Bearer ${import.meta.env.VITE_DIRECTUS_TOKEN}`,
-                  'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                  phone_number: editData.phone_number
-                }),
-              });
-            }
+        console.log('💾 Saving stylist data...', {
+          business_name: editData.business_name,
+          headline: editData.headline,
+          bio: editData.bio,
+          phone_number: editData.phone_number,
+          social_instagram: editData.social_instagram,
+          social_website: editData.social_website,
+          availability: editData.business_hours
+        });
+        
+        // Update the stylist data using the robust API
+        await updateStylistData({
+          business_name: editData.business_name,
+          headline: editData.headline,
+          bio: editData.bio,
+          social_instagram: editData.social_instagram,
+          social_website: editData.social_website,
+          availability: editData.business_hours,
+          phone_number: editData.phone_number // Include phone_number in the main update
+        });
         
         console.log('✅ Stylist data saved successfully');
         showSuccess('Business information updated successfully!');
