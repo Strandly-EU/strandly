@@ -143,7 +143,7 @@ export const useStylistData = () => {
           console.error('❌ useStylistData: Stylist profile creation error:', stylistError);
           
           // If it's a duplicate key error, try to update the existing profile
-          if (stylistError && stylistError.includes('duplicate')) {
+          if (stylistError && typeof stylistError === 'string' && (stylistError as string).includes('duplicate')) {
             console.log('🔄 useStylistData: Duplicate profile detected, trying to update existing profile...');
             
             // Try to fetch the existing profile and update it
@@ -198,34 +198,91 @@ export const useStylistData = () => {
 
         console.log('✅ useStylistData: Stylist profile created:', newStylistProfile);
 
-        // Clear the signup data from localStorage since it's now in the database
-        localStorage.removeItem('stylistOnboardingData');
-        console.log('🧹 useStylistData: Cleared signup data from localStorage');
-
-        // Fetch portfolio images for the new stylist
-        console.log('🔍 useStylistData: Fetching portfolio images for new stylist...');
-        const { images: portfolioImages, error: portfolioError } = await robustDirectusApi.getStylistPortfolio(user.id);
-        
-        if (portfolioError) {
-          console.warn('⚠️ useStylistData: Portfolio fetch error for new stylist:', portfolioError);
-        } else {
-          console.log('✅ useStylistData: Portfolio images loaded for new stylist:', portfolioImages.length);
-          newStylistProfile.portfolio = portfolioImages;
-        }
-        
-        // Create the stylist data structure
-        const stylistData = {
-          stylist: newStylistProfile,
-          profile: {
+        // Check if this is webhook mode
+        if (newStylistProfile && 'created_via_webhook' in newStylistProfile) {
+          console.log('🔄 useStylistData: Webhook mode detected, using mock data structure');
+          
+          // Create a proper mock stylist object for webhook mode
+          const mockStylist = {
+            id: 0, // Temporary ID for webhook mode
+            user_id: 0, // Temporary ID for webhook mode
+            clerk_user_id: newStylistProfile.clerk_user_id,
             first_name: newStylistProfile.first_name || '',
             last_name: newStylistProfile.last_name || '',
-            email: user.emailAddresses[0]?.emailAddress || '',
+            business_name: newStylistProfile.business_name || '',
+            phone_number: '', // Will be filled by webhook
+            headline: newStylistProfile.headline || '',
             bio: newStylistProfile.bio || '',
-            phone_number: newStylistProfile.phone_number || ''
+            ratings: 5.0,
+            total_reviews: 0,
+            total_bookings: 0,
+            total_revenue: 0,
+            years_experience: 0,
+            specialities: [],
+            badges: [],
+            services: [],
+            availability: null,
+            cover_image: '',
+            portfolio: [],
+            social_instagram: '',
+            social_website: '',
+            social_links: null,
+            location_latitude: 0,
+            location_longitude: 0,
+            is_featured: false,
+            is_verified: false,
+            is_online: false,
+            status: 'published' as const,
+            metadata: null,
+            date_created: new Date().toISOString(),
+            date_updated: new Date().toISOString(),
+            account_type: 'individual' as const,
+            business_license: '',
+            business_website: '',
+            created_via_webhook: true
+          };
+          
+          // Create the stylist data structure for webhook mode
+          const stylistData = {
+            stylist: mockStylist,
+            profile: {
+              first_name: newStylistProfile.first_name || '',
+              last_name: newStylistProfile.last_name || '',
+              email: user.emailAddresses[0]?.emailAddress || '',
+              bio: newStylistProfile.bio || '',
+              phone_number: '' // Will be filled by webhook
+            }
+          };
+          
+          setStylistData(stylistData);
+        } else {
+          // Normal mode - fetch portfolio images for the new stylist
+          console.log('🔍 useStylistData: Fetching portfolio images for new stylist...');
+          const { images: portfolioImages, error: portfolioError } = await robustDirectusApi.getStylistPortfolio(user.id);
+          
+          if (portfolioError) {
+            console.warn('⚠️ useStylistData: Portfolio fetch error for new stylist:', portfolioError);
+          } else {
+            console.log('✅ useStylistData: Portfolio images loaded for new stylist:', portfolioImages.length);
+            if (newStylistProfile && 'portfolio' in newStylistProfile) {
+              (newStylistProfile as any).portfolio = portfolioImages;
+            }
           }
-        };
-        
-        setStylistData(stylistData);
+          
+          // Create the stylist data structure
+          const stylistData = {
+            stylist: newStylistProfile,
+            profile: {
+              first_name: (newStylistProfile as any)?.first_name || '',
+              last_name: (newStylistProfile as any)?.last_name || '',
+              email: user.emailAddresses[0]?.emailAddress || '',
+              bio: (newStylistProfile as any)?.bio || '',
+              phone_number: (newStylistProfile as any)?.phone_number || ''
+            }
+          };
+          
+          setStylistData(stylistData);
+        }
       }
       
       clearTimeout(timeoutId); // Clear timeout on success
