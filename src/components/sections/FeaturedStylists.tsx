@@ -40,8 +40,8 @@ export const FeaturedStylists = () => {
 
   const data: Stylist[] = apiStylists.map((s: any) => {
     const fullName = [s.first_name, s.last_name].filter(Boolean).join(" ") || undefined;
-    const profileImage = getDirectusAssetUrl(s?.profile?.avatar);
-    const coverImage = getDirectusAssetUrl(s?.cover_image);
+    const profileImage = getDirectusAssetUrl(s?.profile?.avatar) || undefined;
+    const coverImage = getDirectusAssetUrl(s?.cover_image) || undefined;
     const services = mapServiceGroupsToServices(s.service_group_order);
     
     // Debug logging
@@ -56,7 +56,7 @@ export const FeaturedStylists = () => {
       name: fullName || undefined,
       location: [s.location_address, s.location_city, s.location_country].filter(Boolean).join(", ") || undefined,
       rating: typeof s.ratings === 'number' ? s.ratings : undefined,
-      image: profileImage || coverImage,
+      image: profileImage || coverImage || undefined,
       isTopRated: Boolean(s.is_featured) || (typeof s.ratings === 'number' ? s.ratings >= 4.5 : false),
       isFavorite: false,
       bio: s.bio,

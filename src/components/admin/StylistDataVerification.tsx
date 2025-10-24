@@ -184,7 +184,7 @@ export const StylistDataVerification = () => {
                     <div className="flex items-center gap-3">
                       {stylist.profile?.avatar ? (
                         <img
-                          src={getDirectusAssetUrl(stylist.profile.avatar)}
+                          src={getDirectusAssetUrl(stylist.profile.avatar) || ''}
                           alt={`${stylist.first_name} ${stylist.last_name}`}
                           className="w-12 h-12 rounded-full object-cover"
                         />

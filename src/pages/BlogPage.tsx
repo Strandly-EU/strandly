@@ -566,7 +566,7 @@ const BlogPage: React.FC = () => {
                           }`}>
                     {post.featured_image ? (
                       <img
-                        src={getDirectusAssetUrl(post.featured_image, { width: 800, quality: 80, fit: 'cover', format: 'webp' })}
+                        src={getDirectusAssetUrl(post.featured_image, { width: 800, quality: 80, fit: 'cover', format: 'webp' }) || ''}
                         srcSet={buildSrcSet(post.featured_image, [400, 600, 800, 1200], { format: 'webp', quality: 80 }) ?? undefined}
                         sizes={viewMode === 'list' ? '(min-width: 1024px) 320px, 100vw' : '(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw'}
                         alt={post.titles}

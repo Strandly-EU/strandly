@@ -315,7 +315,7 @@ const BlogPost: React.FC = () => {
           {post.featured_image && (
               <div className="relative mb-12 rounded-3xl overflow-hidden shadow-2xl">
             <img
-              src={getDirectusAssetUrl(post.featured_image, { width: 1200, quality: 85, fit: 'cover', format: 'webp' })}
+              src={getDirectusAssetUrl(post.featured_image, { width: 1200, quality: 85, fit: 'cover', format: 'webp' }) || ''}
               srcSet={buildSrcSet(post.featured_image, [600, 900, 1200, 1600], { format: 'webp', quality: 85 }) ?? undefined}
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 80vw"
               alt={post.titles}
