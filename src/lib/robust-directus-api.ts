@@ -689,7 +689,8 @@ export const robustDirectusApi = {
         const formData = new FormData();
         formData.append('file', file);
         
-        const response = await fetch(`${DIRECTUS_URL}/files`, {
+        const directusUrl = getDirectusUrl();
+        const response = await fetch(`${directusUrl}/files`, {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
