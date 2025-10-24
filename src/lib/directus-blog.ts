@@ -204,7 +204,7 @@ export const getDirectusAssetUrl = (assetId: string | null | undefined, params?:
     }
   }
   
-  const isAbsolute = /^https?:\/\//i.test(assetId);
+  const isAbsolute = assetId ? /^https?:\/\//i.test(assetId) : false;
   const base = isAbsolute ? assetId : `${DIRECTUS_URL}/assets/${assetId}`;
   const usp = new URLSearchParams();
   
@@ -217,7 +217,7 @@ export const getDirectusAssetUrl = (assetId: string | null | undefined, params?:
   // Append access token only for Directus-hosted assets (not for external URLs)
   try {
     const directusOrigin = new URL(DIRECTUS_URL).origin;
-    const baseOrigin = isAbsolute ? new URL(base).origin : directusOrigin;
+    const baseOrigin = isAbsolute && base ? new URL(base).origin : directusOrigin;
     const isDirectusHost = baseOrigin === directusOrigin;
     if (isDirectusHost && DIRECTUS_TOKEN && !usp.has('access_token')) {
       usp.set('access_token', DIRECTUS_TOKEN);

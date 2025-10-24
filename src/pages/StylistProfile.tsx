@@ -190,7 +190,7 @@ export default function StylistProfile() {
   
   // Fallback to getDirectusAssetUrl if manual construction fails
   if (!stylistImage) {
-    stylistImage = getDirectusAssetUrl(stylistToRender.cover_image) || getDirectusAssetUrl(stylistToRender.user?.avatar);
+    stylistImage = getDirectusAssetUrl(stylistToRender.cover_image) || getDirectusAssetUrl(stylistToRender.user?.avatar) || '';
   }
   
   console.log('🔍 StylistProfile: Generated image URL:', stylistImage);

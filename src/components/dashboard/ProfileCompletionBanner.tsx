@@ -11,7 +11,6 @@ interface ProfileCompletionBannerProps {
 }
 
 export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = ({
-  onDismiss,
   onEdit
 }) => {
   const { stylistData } = useStylistData();
