@@ -17,9 +17,14 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
   const { stylistData } = useStylistData();
   const [isDismissed, setIsDismissed] = React.useState(false);
 
-  if (!stylistData || isDismissed) {
+  if (!stylistData) {
     return null;
   }
+  
+  // Temporarily disable dismissal to ensure banner is always visible
+  // if (isDismissed) {
+  //   return null;
+  // }
 
   const calculateCompletion = () => {
     const fields = [
@@ -38,6 +43,17 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
         ? stylistData.profile?.[field.key as keyof typeof stylistData.profile]
         : (stylistData.stylist as any)?.[field.key];
       
+      // Debug phone number detection
+      if (field.key === 'phone_number') {
+        console.log('🔍 ProfileCompletionBanner: Phone number detection:', {
+          phoneNumber: value,
+          hasValue: !!value,
+          notEmpty: value !== '',
+          type: typeof value,
+          length: value?.length
+        });
+      }
+      
       if (field.key === 'portfolio') {
         return value && Array.isArray(value) && value.length > 0;
       }
@@ -51,6 +67,17 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
         const value = field.key === 'phone_number' 
           ? stylistData.profile?.[field.key as keyof typeof stylistData.profile]
           : (stylistData.stylist as any)?.[field.key];
+        
+        // Debug required fields detection
+        if (field.key === 'phone_number') {
+          console.log('🔍 ProfileCompletionBanner: Required phone number detection:', {
+            phoneNumber: value,
+            hasValue: !!value,
+            notEmpty: value !== '',
+            isRequired: field.required
+          });
+        }
+        
         return value && value !== '';
       });
 
@@ -74,6 +101,16 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
           ? stylistData.profile?.[field.key as keyof typeof stylistData.profile]
           : (stylistData.stylist as any)?.[field.key];
         
+        // Debug missing fields detection
+        if (field.key === 'phone_number') {
+          console.log('🔍 ProfileCompletionBanner: Missing phone number detection:', {
+            phoneNumber: value,
+            hasValue: !!value,
+            notEmpty: value !== '',
+            isMissing: !value || value === ''
+          });
+        }
+        
         if (field.key === 'portfolio') {
           return !value || !Array.isArray(value) || value.length === 0;
         }
@@ -84,6 +121,18 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
   };
 
   const completion = calculateCompletion();
+  
+  // Debug overall completion status
+  console.log('🔍 ProfileCompletionBanner: Overall completion status:', {
+    percentage: completion.percentage,
+    completedFields: completion.completedFields,
+    totalFields: completion.totalFields,
+    completedRequired: completion.completedRequired,
+    requiredFields: completion.requiredFields,
+    isRequiredComplete: completion.isRequiredComplete,
+    missingFields: completion.missingFields.map(f => f.label),
+    stylistData: stylistData ? 'Present' : 'Missing'
+  });
 
   const handleDismiss = () => {
     setIsDismissed(true);
@@ -108,14 +157,15 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
                 </p>
               </div>
             </div>
-            <Button
+            {/* Temporarily hide dismiss button */}
+            {/* <Button
               variant="ghost"
               size="sm"
               onClick={handleDismiss}
               className="text-green-600 hover:text-green-700"
             >
               <X className="w-4 h-4" />
-            </Button>
+            </Button> */}
           </div>
         </CardContent>
       </Card>
@@ -199,14 +249,15 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
             )}
           </div>
           
-          <Button
+          {/* Temporarily hide dismiss button to ensure banner stays visible */}
+          {/* <Button
             variant="ghost"
             size="sm"
             onClick={handleDismiss}
             className="text-[#e7cfb1] hover:text-[#e7cfb1]/80 hover:bg-warm-beige/10 ml-2"
           >
             <X className="w-4 h-4" />
-          </Button>
+          </Button> */}
         </div>
       </CardContent>
     </Card>
