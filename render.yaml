@@ -9,7 +9,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: VITE_DIRECTUS_URL
-        value: https://strandly.onrender.com
+        value: https://api.strandlyeu.com
       - key: VITE_DIRECTUS_TOKEN
         value: hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN
       - key: VITE_GOOGLE_MAPS_API_KEY
@@ -19,7 +19,7 @@ services:
       - key: CLERK_WEBHOOK_SECRET
         value: whsec_your_webhook_secret_here
       - key: DIRECTUS_URL
-        value: https://strandly.onrender.com
+        value: https://api.strandlyeu.com
       - key: DIRECTUS_TOKEN
         value: hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN
       - key: PORT
