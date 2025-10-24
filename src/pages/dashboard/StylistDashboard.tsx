@@ -1406,32 +1406,6 @@ const StylistDashboard: React.FC = () => {
               isUpdating={isUpdatingPhoto}
             />
 
-            {/* Debug Info - Temporary */}
-            <div className="mt-4 p-4 bg-yellow-100 border border-yellow-300 rounded text-sm">
-              <div className="flex justify-between items-start mb-2">
-                <strong>Debug Info:</strong>
-                <Button 
-                  onClick={() => window.location.reload()} 
-                  size="sm" 
-                  variant="outline"
-                  className="text-xs"
-                >
-                  Refresh Page
-                </Button>
-              </div>
-              stylistData exists: {stylistData ? 'Yes' : 'No'}<br/>
-              stylist exists: {stylistData?.stylist ? 'Yes' : 'No'}<br/>
-              portfolio exists: {stylistData?.stylist?.portfolio ? 'Yes' : 'No'}<br/>
-              portfolio length: {stylistData?.stylist?.portfolio?.length || 0}<br/>
-              portfolioImages length: {portfolioImages.length}<br/>
-              loading: {loading ? 'Yes' : 'No'}<br/>
-              <details className="mt-2">
-                <summary className="cursor-pointer">Portfolio data (click to expand)</summary>
-                <pre className="mt-2 text-xs overflow-auto max-h-32">
-                  {JSON.stringify(stylistData?.stylist?.portfolio, null, 2)}
-                </pre>
-              </details>
-            </div>
 
             {/* Cover Image */}
             <ImageUpload
