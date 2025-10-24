@@ -15,10 +15,18 @@ const getDirectusUrl = () => {
   
   // Handle relative URLs in development (proxy setup)
   if (baseUrl.startsWith('/')) {
-    // In development, use the full URL with current origin
+    // Check if we're in production and the relative URL would create an invalid endpoint
     if (typeof window !== 'undefined' && window.location) {
       const fullUrl = `${window.location.origin}${baseUrl}`;
       console.log('🔍 directus-blog getDirectusUrl - constructed URL:', fullUrl);
+      
+      // If we're in production and the constructed URL would be invalid (like app.strandlyeu.com/api),
+      // use the direct API URL instead
+      if (window.location.hostname === 'app.strandlyeu.com' && baseUrl === '/api') {
+        console.log('🔍 directus-blog getDirectusUrl - Production detected, using direct API URL instead of proxy');
+        return 'https://api.strandlyeu.com';
+      }
+      
       return fullUrl;
     }
     // Fallback for server-side rendering
