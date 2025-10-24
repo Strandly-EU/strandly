@@ -2,7 +2,7 @@ import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { CheckCircle, AlertCircle, Edit, X } from 'lucide-react';
+import { CheckCircle, AlertCircle, Edit } from 'lucide-react';
 import { useStylistData } from '@/hooks/useStylistData';
 
 interface ProfileCompletionBannerProps {
@@ -15,7 +15,7 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
   onEdit
 }) => {
   const { stylistData } = useStylistData();
-  const [isDismissed, setIsDismissed] = React.useState(false);
+  // const [isDismissed, setIsDismissed] = React.useState(false);
 
   if (!stylistData) {
     return null;
@@ -134,10 +134,10 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
     stylistData: stylistData ? 'Present' : 'Missing'
   });
 
-  const handleDismiss = () => {
-    setIsDismissed(true);
-    onDismiss?.();
-  };
+  // const handleDismiss = () => {
+  //   setIsDismissed(true);
+  //   onDismiss?.();
+  // };
 
   const handleEditField = (fieldKey: string) => {
     onEdit?.(fieldKey);

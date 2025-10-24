@@ -13,7 +13,7 @@ export const UserTypeRestorer: React.FC = () => {
   useEffect(() => {
     if (user) {
       const userType = user.unsafeMetadata?.userType || user.publicMetadata?.userType;
-      setCurrentUserType(userType || 'not set');
+      setCurrentUserType(userType ?? 'not set');
     }
   }, [user]);
 

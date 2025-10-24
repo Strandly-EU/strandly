@@ -1196,19 +1196,19 @@ const StylistDashboard: React.FC = () => {
                   ) : (
                     <div className="p-4 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                       {(() => {
-                        const phoneNumber = displayStylistData.profile?.phone_number;
+                        const phoneNumber = displayStylistData?.profile?.phone_number;
                         console.log('🔍 Phone number display debug:', {
                           phoneNumber,
                           hasData: hasData(phoneNumber),
-                          profile: displayStylistData.profile
+                          profile: displayStylistData?.profile
                         });
                         return phoneNumber && hasData(phoneNumber);
                       })() ? (
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
-                            <span className="text-foreground font-medium">{displayStylistData.profile.phone_number}</span>
+                            <span className="text-foreground font-medium">{displayStylistData?.profile?.phone_number}</span>
                             <a 
-                              href={`https://wa.me/${(displayStylistData.profile.phone_number || '').replace(/[^0-9]/g, '')}`}
+                              href={`https://wa.me/${(displayStylistData?.profile?.phone_number || '').replace(/[^0-9]/g, '')}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-2 px-3 py-1 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700 transition-colors"

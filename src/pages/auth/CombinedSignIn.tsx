@@ -134,7 +134,7 @@ const CombinedSignIn: React.FC = () => {
               {/* User Type Toggle */}
               <div className="mb-8 px-4 ">
                 <UserTypeToggle
-                  value={userType}
+                  value={userType || "client"}
                   onChange={setUserType}
                   className=""
                 />
