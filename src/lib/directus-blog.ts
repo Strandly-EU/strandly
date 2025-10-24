@@ -21,12 +21,16 @@ export const directusFetch = async (endpoint: string, options?: RequestInit) => 
   let proxyUrl = `/api${endpoint}`;
   if (DIRECTUS_TOKEN) {
     try {
-      const url = new URL(proxyUrl, typeof window !== 'undefined' ? window.location.origin : 'http://localhost');
+      const baseOrigin = typeof window !== 'undefined' && window.location?.origin 
+        ? window.location.origin 
+        : 'http://localhost:8083';
+      const url = new URL(proxyUrl, baseOrigin);
       if (!url.searchParams.has('access_token')) {
         url.searchParams.set('access_token', DIRECTUS_TOKEN);
       }
       proxyUrl = url.pathname + url.search;
-    } catch {
+    } catch (error) {
+      console.error('❌ Error constructing URL in directus-blog:', error);
       // noop
     }
   }
@@ -72,7 +76,10 @@ export const directusFetch = async (endpoint: string, options?: RequestInit) => 
             url.searchParams.set('access_token', DIRECTUS_TOKEN);
           }
           directUrl = url.toString();
-        } catch {
+        } catch (error) {
+          console.error('❌ Error constructing direct URL in directus-blog:', error);
+          console.error('❌ DIRECTUS_URL:', DIRECTUS_URL);
+          console.error('❌ endpoint:', endpoint);
           // noop
         }
       }
@@ -155,7 +162,10 @@ export const buildSrcSet = (assetId: string | null | undefined, widths: number[]
     try {
       const isDirectus = new URL(assetId).origin === new URL(DIRECTUS_URL).origin;
       if (!isDirectus) return '';
-    } catch {
+    } catch (error) {
+      console.error('❌ Error checking Directus origin in buildSrcSet:', error);
+      console.error('❌ assetId:', assetId);
+      console.error('❌ DIRECTUS_URL:', DIRECTUS_URL);
       return '';
     }
   }

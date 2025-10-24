@@ -111,26 +111,55 @@ export type StylistWithProfileData = StylistWithProfile;
 // Directus configuration
 // Create proper URL for Directus SDK
 const getDirectusUrl = () => {
-  // In development, construct full URL from relative path
-  if (import.meta.env.DEV) {
-    const baseUrl = import.meta.env.VITE_DIRECTUS_URL || '/api';
-    // If it's a relative path, construct full URL
-    if (baseUrl.startsWith('/')) {
-      // Check if window is available (browser environment)
-      if (typeof window !== 'undefined' && window.location) {
-        return `${window.location.origin}${baseUrl}`;
-      }
-      // Fallback for server-side rendering or when window is not available
-      return `http://localhost:8084${baseUrl}`;
-    }
-    return baseUrl;
+  const baseUrl = import.meta.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com';
+  
+  console.log('🔍 getDirectusUrl - baseUrl:', baseUrl);
+  console.log('🔍 getDirectusUrl - baseUrl type:', typeof baseUrl);
+  console.log('🔍 getDirectusUrl - baseUrl length:', baseUrl?.length);
+  console.log('🔍 getDirectusUrl - window.location:', typeof window !== 'undefined' ? window.location?.origin : 'undefined');
+  
+  // Check if baseUrl is valid and not empty
+  if (!baseUrl || typeof baseUrl !== 'string' || baseUrl.trim() === '') {
+    console.error('❌ Invalid or empty DIRECTUS_URL:', baseUrl);
+    console.log('🔍 getDirectusUrl - using fallback URL: https://api.strandlyeu.com');
+    return 'https://api.strandlyeu.com';
   }
-  // In production, use the full URL
-  return import.meta.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com';
+  
+  // Handle relative URLs in development (proxy setup)
+  if (baseUrl.startsWith('/')) {
+    // In development, use the full URL with current origin
+    if (typeof window !== 'undefined' && window.location) {
+      const fullUrl = `${window.location.origin}${baseUrl}`;
+      console.log('🔍 getDirectusUrl - constructed URL:', fullUrl);
+      return fullUrl;
+    }
+    // Fallback for server-side rendering
+    const fallbackUrl = `http://localhost:8083${baseUrl}`;
+    console.log('🔍 getDirectusUrl - fallback URL:', fallbackUrl);
+    return fallbackUrl;
+  }
+  
+  // Validate the URL for absolute URLs
+  try {
+    const url = new URL(baseUrl);
+    console.log('🔍 getDirectusUrl - valid absolute URL:', baseUrl);
+    console.log('🔍 getDirectusUrl - URL protocol:', url.protocol);
+    console.log('🔍 getDirectusUrl - URL hostname:', url.hostname);
+    return baseUrl;
+  } catch (error) {
+    console.error('❌ Invalid DIRECTUS_URL:', baseUrl, error);
+    console.error('❌ Error details:', error instanceof Error ? error.message : String(error));
+    // Fallback to default production URL
+    console.log('🔍 getDirectusUrl - using fallback URL: https://api.strandlyeu.com');
+    return 'https://api.strandlyeu.com';
+  }
 };
 
 const DIRECTUS_URL = getDirectusUrl();
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN;
+
+console.log('🔍 Final DIRECTUS_URL:', DIRECTUS_URL);
+console.log('🔍 Final DIRECTUS_TOKEN:', DIRECTUS_TOKEN ? 'Present' : 'Missing');
 
 if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
   console.error('❌ Missing required environment variables:', {
