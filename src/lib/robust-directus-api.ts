@@ -94,12 +94,10 @@ const getDirectusUrl = () => {
   }
 };
 
-const DIRECTUS_URL = getDirectusUrl();
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN;
 
-if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
+if (!DIRECTUS_TOKEN) {
   console.error('❌ Missing required environment variables:', {
-    DIRECTUS_URL: !!DIRECTUS_URL,
     DIRECTUS_TOKEN: !!DIRECTUS_TOKEN
   });
   throw new Error('Missing required environment variables');
@@ -107,7 +105,10 @@ if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
 
 // Helper function to make API calls with robust error handling
 async function robustDirectusRequest(endpoint: string, options: RequestInit = {}) {
-  const url = `${DIRECTUS_URL}${endpoint}`;
+  const directusUrl = getDirectusUrl();
+  const url = `${directusUrl}${endpoint}`;
+  
+  console.log('🔍 robustDirectusRequest - Using URL:', url);
   
   try {
     const response = await fetch(url, {
@@ -876,12 +877,13 @@ export const robustDirectusApi = {
         
         console.log('🔍 Portfolio response:', portfolioResponse);
         
+        const directusUrl = getDirectusUrl();
         const portfolioImages = portfolioResponse.data.portfolio?.map((img: any) => ({
           id: img.id,
           directus_files_id: img.directus_files_id?.id || img.directus_files_id,
           url: img.directus_files_id?.id 
-            ? `${DIRECTUS_URL}/assets/${img.directus_files_id.id}?access_token=${DIRECTUS_TOKEN}`
-            : `${DIRECTUS_URL}/assets/${img.directus_files_id}?access_token=${DIRECTUS_TOKEN}`
+            ? `${directusUrl}/assets/${img.directus_files_id.id}?access_token=${DIRECTUS_TOKEN}`
+            : `${directusUrl}/assets/${img.directus_files_id}?access_token=${DIRECTUS_TOKEN}`
         })) || [];
         
         console.log('✅ Portfolio images fetched successfully from Directus:', portfolioImages.length);
