@@ -10,14 +10,25 @@ const getDirectusUrl = () => {
   return import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com';
 };
 
-const DIRECTUS_URL = getDirectusUrl();
+// Get the proper Directus URL - handle proxy vs direct URLs
+let DIRECTUS_URL = getDirectusUrl();
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN;
+
+// Fix relative URLs for Directus SDK
+if (DIRECTUS_URL.startsWith('/')) {
+  // This is a relative URL (proxy), construct absolute URL
+  const protocol = window.location.protocol;
+  const host = window.location.host;
+  DIRECTUS_URL = `${protocol}//${host}${DIRECTUS_URL}`;
+  console.log('🔧 Converted relative URL to:', DIRECTUS_URL);
+}
 
 // Initialize Directus client with admin token only if we have the token
 let directus: any = null;
 
 console.log('🔍 Feedback service - Directus URL:', DIRECTUS_URL);
 console.log('🔍 Feedback service - Directus Token:', DIRECTUS_TOKEN ? 'Present' : 'Missing');
+顿了顿
 
 if (DIRECTUS_TOKEN) {
   try {
