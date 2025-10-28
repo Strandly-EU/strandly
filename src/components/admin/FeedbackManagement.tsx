@@ -164,7 +164,6 @@ export const FeedbackManagement: React.FC = () => {
                     return (
                       <React.Fragment key={feedback.id || 'no-id'}>
                         <TableRow className="cursor-pointer" onClick={() => toggleExpand(String(feedback.id || ''))}>
-第一批
                           <TableCell>
                             <Icon className="h-5 w-5" />
                           </TableCell>
