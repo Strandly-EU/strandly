@@ -1,17 +1,23 @@
 import { createDirectus, rest, staticToken, createItem } from '@directus/sdk';
 
 // Get environment variables
-const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL;
+const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || 'http://localhost:8083/api';
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN;
 
-if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
-  console.error('❌ Missing required environment variables for feedback service');
-}
+// Initialize Directus client with admin token only if we have the token
+let directus: any = null;
 
-// Initialize Directus client with admin token
-const directus = createDirectus(DIRECTUS_URL || '')
-  .with(rest())
-  .with(staticToken(DIRECTUS_TOKEN || ''));
+if (DIRECTUS_TOKEN) {
+  try {
+    directus = createDirectus(DIRECTUS_URL)
+      .with(rest())
+      .with(staticToken(DIRECTUS_TOKEN));
+  } catch (error) {
+    console.error('❌ Failed to initialize Directus client:', error);
+  }
+} else {
+  console.warn('⚠️ Directus token not configured, email sending only');
+}
 
 export interface FeedbackData {
   type: 'bug' | 'feature_request' | 'feedback' | 'general';
@@ -173,21 +179,34 @@ async function sendFeedbackEmail(feedback: FeedbackData): Promise<void> {
   `;
 
   // Send email using Directus email functionality
-  try {
-    await fetch(`${DIRECTUS_URL}/utils/send-mail`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        to: 'hello@strandlyeu.com',
-        subject: `[${feedback.type.toUpperCase()}] ${feedback.subject}`,
-        body: emailBody,
-      }),
-    });
-  } catch (error) {
-    console.warn('Failed to send email via Directus, will store in database instead:', error);
+  if (DIRECTUS_TOKEN) {
+    try {
+      const emailUrl = `${DIRECTUS_URL}/utils/send-mail`;
+      console.log('📧 Sending email to:', emailUrl);
+      
+      const response = await fetch(emailUrl, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          to: 'hello@strandlyeu.com',
+          subject: `[${feedback.type.toUpperCase()}] ${feedback.subject}`,
+          body: emailBody,
+        }),
+      });
+
+      if (response.ok) {
+        console.log('✅ Email sent successfully via Directus');
+      } else {
+        console.warn('⚠️ Failed to send email:', response.status, await response.text());
+      }
+    } catch (error) {
+      console.warn('⚠️ Failed to send email via Directus:', error);
+    }
+  } else {
+    console.warn('⚠️ Directus token not configured, email not sent');
   }
 }
 
@@ -223,11 +242,15 @@ export const feedbackService = {
       };
 
       // Try to create the feedback item in database
-      try {
-        const response = await directus.request(createItem('feedback', feedbackData));
-        console.log('✅ Feedback stored in database:', response);
-      } catch (dbError: any) {
-        console.warn('⚠️ Database not configured, email was still sent');
+      if (directus) {
+        try {
+          const response = await directus.request(createItem('feedback', feedbackData));
+          console.log('✅ Feedback stored in database:', response);
+        } catch (dbError: any) {
+          console.warn('⚠️ Database not configured, email was still sent');
+        }
+      } else {
+        console.log('ℹ️ Database not available, email only mode');
       }
       
       return { success: true };
