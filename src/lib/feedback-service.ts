@@ -2,26 +2,33 @@ import { createDirectus, rest, staticToken } from '@directus/sdk';
 
 // Get environment variables - need to construct proper URL
 const getDirectusUrl = () => {
+  const envUrl = import.meta.env.VITE_DIRECTUS_URL;
+  
   // In development, use the full URL
   if (import.meta.env.DEV) {
-    return import.meta.env.VITE_DIRECTUS_URL || 'http://localhost:8055';
+    return envUrl || 'http://localhost:8055';
   }
-  // In production, use the Directus server URL directly
-  return import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com';
+  
+  // In production, handle proxy vs direct URLs
+  // If env URL is a relative path (/api), use the production API directly
+  if (envUrl && envUrl.startsWith('/')) {
+    // For strandly.eu domains, use api.strandlyeu.com
+    if (window.location.hostname.includes('strandlyeu.com')) {
+      return 'https://api.strandlyeu.com';
+    }
+    // Construct absolute URL for other hosts
+    const protocol = window.location.protocol;
+    const host = window.location.host;
+    return `${protocol}//${host}${envUrl}`;
+  }
+  
+  // Use the provided URL or default production API
+  return envUrl || 'https://api.strandlyeu.com';
 };
 
-// Get the proper Directus URL - handle proxy vs direct URLs
-let DIRECTUS_URL = getDirectusUrl();
+// Get the proper Directus URL
+const DIRECTUS_URL = getDirectusUrl();
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN;
-
-// Fix relative URLs for Directus SDK
-if (DIRECTUS_URL.startsWith('/')) {
-  // This is a relative URL (proxy), construct absolute URL
-  const protocol = window.location.protocol;
-  const host = window.location.host;
-  DIRECTUS_URL = `${protocol}//${host}${DIRECTUS_URL}`;
-  console.log('🔧 Converted relative URL to:', DIRECTUS_URL);
-}
 
 // Initialize Directus client with admin token only if we have the token
 let directus: any = null;
