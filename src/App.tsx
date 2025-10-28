@@ -13,6 +13,7 @@ import PortfolioDemo from "./pages/PortfolioDemo";
 import BlogPage from "./pages/BlogPage";
 import BlogPost from "./pages/BlogPost";
 import Settings from "./pages/Settings";
+import FeedbackPage from "./pages/FeedbackPage";
 import FavoritesPage from "./components/favorites/FavoritesPage";
 import EditClientProfile from "./pages/EditClientProfile";
 
@@ -60,6 +61,7 @@ function App() {
                 <Route path="/portfolio-demo" element={<PortfolioDemo />} />
                 <Route path="/blog" element={<BlogPage />} />
                 <Route path="/blog/:slug" element={<BlogPost />} />
+                <Route path="/feedback" element={<FeedbackPage />} />
                 <Route path="/settings" element={<Settings />} />
                 
                 {/* Debug Routes */}
