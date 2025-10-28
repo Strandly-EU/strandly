@@ -260,10 +260,6 @@ const StylistSidebar = () => {
                 <h3 className="font-display text-lg text-foreground mb-2">Contact</h3>
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <Phone className="h-4 w-4 text-foreground/80" />
-                    <span className="text-foreground/80 text-sm">{stylistUser?.profile?.phone_number || 'Not provided'}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
                     <Mail className="h-4 w-4 text-foreground/80" />
                     <span className="text-foreground/80 text-sm">{stylistUser?.profile?.email || 'Not provided'}</span>
                   </div>

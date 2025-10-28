@@ -277,25 +277,6 @@ export const ProfileManagement: React.FC<ProfileManagementProps> = ({ stylistDat
               </div>
             )}
 
-            <div className="space-y-2">
-              <Label htmlFor="business_phone" className="text-sm font-medium text-foreground flex items-center space-x-2">
-                <Phone className="w-4 h-4" />
-                <span>Phone Number</span>
-              </Label>
-              {isEditing ? (
-                <Input
-                  id="business_phone"
-                  value={formData.business_phone}
-                  onChange={(e) => handleInputChange('business_phone', e.target.value)}
-                  placeholder="Enter phone number"
-                  className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
-                />
-              ) : (
-                <p className="text-muted-foreground p-2 bg-warm-beige rounded-md">
-                  {stylistData.stylist.business_phone || 'Not set'}
-                </p>
-              )}
-            </div>
           </div>
 
           {/* Social Media Links */}

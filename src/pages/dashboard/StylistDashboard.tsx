@@ -1197,41 +1197,13 @@ const StylistDashboard: React.FC = () => {
                     </div>
                   ) : (
                     <div className="p-4 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
-                      {(() => {
-                        const phoneNumber = displayStylistData?.profile?.phone_number;
-                        logger.debug('🔍 Phone number display debug:', {
-                          phoneNumber,
-                          hasData: hasData(phoneNumber),
-                          profile: displayStylistData?.profile
-                        });
-                        return phoneNumber && hasData(phoneNumber);
-                      })() ? (
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between">
-                            <span className="text-foreground font-medium">{displayStylistData?.profile?.phone_number}</span>
-                            <a 
-                              href={`https://wa.me/${(displayStylistData?.profile?.phone_number || '').replace(/[^0-9]/g, '')}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-2 px-3 py-1 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700 transition-colors"
-                            >
-                              <Phone className="w-4 h-4" />
-                              WhatsApp
-                            </a>
-                          </div>
-                          <p className="text-xs text-muted-foreground">
-                            Click WhatsApp button to open business chat
-                          </p>
-                        </div>
-                      ) : (
-                        <div className="text-center py-4">
-                          <Phone className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-                          <p className="text-muted-foreground italic flex items-center justify-center gap-2 opacity-75">
-                            <Phone className="w-4 h-4" />
-                            Add your phone number to enable WhatsApp Business
-                          </p>
-                        </div>
-                      )}
+                      <div className="text-center py-4">
+                        <Phone className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+                        <p className="text-muted-foreground italic flex items-center justify-center gap-2 opacity-75">
+                          <Phone className="w-4 h-4" />
+                          Phone number hidden from public profile
+                        </p>
+                      </div>
                     </div>
                   )}
                 </div>

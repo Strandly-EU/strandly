@@ -179,12 +179,6 @@ const PublicStylistProfile = () => {
                       {stylist.location_address}
                     </p>
                   )}
-                  {stylist.profile.phone_number && (
-                    <p className="flex items-center text-muted-foreground">
-                      <Phone className="w-4 h-4 mr-2" />
-                      {stylist.profile.phone_number}
-                    </p>
-                  )}
                   {stylist.profile.email && (
                     <p className="flex items-center text-muted-foreground">
                       <Mail className="w-4 h-4 mr-2" />
