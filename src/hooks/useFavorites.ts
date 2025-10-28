@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState, useEffect, useCallback } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { simpleDirectusApi } from '@/lib/simple-directus-api';
@@ -58,7 +60,7 @@ export function useFavorites() {
               });
               return stylists && stylists.length > 0 ? stylists[0] : null;
             } catch (error) {
-              console.warn(`Failed to fetch stylist ${stylistId}:`, error);
+              logger.warn(`Failed to fetch stylist ${stylistId}:`, error);
               return null;
             }
           });
@@ -73,7 +75,7 @@ export function useFavorites() {
         setFavorites([]);
       }
     } catch (error) {
-      console.error('Error fetching favorites:', error);
+      logger.error('Error fetching favorites:', error);
       setFavorites([]);
       setHasError(true);
     } finally {
@@ -119,7 +121,7 @@ export function useFavorites() {
         throw new Error('User profile not found');
       }
     } catch (error) {
-      console.error('Error adding to favorites:', error);
+      logger.error('Error adding to favorites:', error);
       showError('Failed to add to favorites. Please try again.');
       return false;
     } finally {
@@ -165,7 +167,7 @@ export function useFavorites() {
         throw new Error('User profile not found');
       }
     } catch (error) {
-      console.error('Error removing from favorites:', error);
+      logger.error('Error removing from favorites:', error);
       showError('Failed to remove from favorites. Please try again.');
       return false;
     } finally {

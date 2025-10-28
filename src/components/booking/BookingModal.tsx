@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useState, useEffect, useMemo } from "react";
 import { X, Clock, Euro, CreditCard, Smartphone, Shield, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -104,11 +106,11 @@ const BookingModal: React.FC<BookingModalProps> = ({
       if (response.ok) {
         setAvailableTimeSlots(result.timeSlots || []);
       } else {
-        console.error('Error checking availability:', result.error);
+        logger.error('Error checking availability:', result.error);
         setAvailableTimeSlots([]);
       }
     } catch (error) {
-      console.error('Error checking availability:', error);
+      logger.error('Error checking availability:', error);
       setAvailableTimeSlots([]);
     } finally {
       setLoadingAvailability(false);

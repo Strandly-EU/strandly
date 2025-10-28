@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -48,13 +50,13 @@ export const EnhancedServiceManagement: React.FC<ServiceManagementProps> = ({
   const [selectedTemplate, setSelectedTemplate] = useState<ServiceTemplate | null>(null);
 
   // Debug logging
-  console.log('🔍 EnhancedServiceManagement: stylistData received:', stylistData);
-  console.log('🔍 EnhancedServiceManagement: stylistData.stylist:', stylistData?.stylist);
-  console.log('🔍 EnhancedServiceManagement: stylistData.stylist.id:', stylistData?.stylist?.id);
+  logger.debug('🔍 EnhancedServiceManagement: stylistData received:', stylistData);
+  logger.debug('🔍 EnhancedServiceManagement: stylistData.stylist:', stylistData?.stylist);
+  logger.debug('🔍 EnhancedServiceManagement: stylistData.stylist.id:', stylistData?.stylist?.id);
 
   // Guard clause to prevent null reference errors
   if (!stylistData?.stylist?.id) {
-    console.log('❌ EnhancedServiceManagement: Guard clause triggered - stylistData.stylist.id is missing');
+    logger.debug('❌ EnhancedServiceManagement: Guard clause triggered - stylistData.stylist.id is missing');
     return (
       <Card className="bg-background border-strandly-brown/30 shadow-warm">
         <CardContent className="p-6">

@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState, useEffect, useRef } from 'react';
 import { useStylistAuth } from '@/contexts/StylistAuthContext';
 
@@ -75,7 +77,7 @@ const StylistSidebar = () => {
       refetchStylistUser?.();
       setIsEditing(false);
     } catch (error) {
-      console.error('Failed to save profile:', error);
+      logger.error('Failed to save profile:', error);
     } finally {
       setIsSaving(false);
     }
@@ -336,7 +338,7 @@ const ServicesTab = ({ stylistId }: TabPanelProps) => {
       const fetchedServices = await simpleDirectusApi.getServices(stylistId);
       setServices(fetchedServices);
     } catch (error) {
-      console.error('Failed to fetch services:', error);
+      logger.error('Failed to fetch services:', error);
     } finally {
       setIsLoading(false);
     }
@@ -365,7 +367,7 @@ const ServicesTab = ({ stylistId }: TabPanelProps) => {
         <Button 
           variant="outline" 
           className="bg-strandly-brown text-white border-strandly-brown hover:bg-strandly-brown/90"
-          onClick={() => console.log('Add service functionality not implemented yet')}
+          onClick={() => logger.debug('Add service functionality not implemented yet')}
         >
           <PlusCircle className="mr-2 h-4 w-4" />
           Add another service
@@ -418,7 +420,7 @@ const BusinessHoursTab = ({ stylistId }: TabPanelProps) => {
         setBusinessHours(stylist.stylist.availability);
       }
     } catch (error) {
-      console.error('Failed to fetch business hours:', error);
+      logger.error('Failed to fetch business hours:', error);
     } finally {
       setIsLoading(false);
     }
@@ -444,7 +446,7 @@ const BusinessHoursTab = ({ stylistId }: TabPanelProps) => {
       setIsSaving(true);
       await simpleDirectusApi.updateBusinessHours(String(stylistId), businessHours);
     } catch (error) {
-      console.error('Failed to save business hours:', error);
+      logger.error('Failed to save business hours:', error);
     } finally {
       setIsSaving(false);
     }
@@ -523,7 +525,7 @@ const PortfolioTab = ({ stylistId }: TabPanelProps) => {
       const images = await simpleDirectusApi.getPortfolioImages(String(stylistId));
       setPortfolioImages(images);
     } catch (error) {
-      console.error('Failed to fetch portfolio images:', error);
+      logger.error('Failed to fetch portfolio images:', error);
     } finally {
       setIsLoading(false);
     }
@@ -540,7 +542,7 @@ const PortfolioTab = ({ stylistId }: TabPanelProps) => {
       await simpleDirectusApi.uploadPortfolioImage(String(stylistId), file);
       fetchPortfolioImages();
     } catch (error) {
-      console.error('Failed to upload image:', error);
+      logger.error('Failed to upload image:', error);
     }
   };
 
@@ -550,7 +552,7 @@ const PortfolioTab = ({ stylistId }: TabPanelProps) => {
       await simpleDirectusApi.unlinkPortfolioImage(String(stylistId), portfolioImageId);
       fetchPortfolioImages();
     } catch (error) {
-      console.error('Failed to delete image:', error);
+      logger.error('Failed to delete image:', error);
     }
   };
 

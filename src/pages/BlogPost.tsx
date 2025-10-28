@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { directusFetch, getDirectusAssetUrl, buildSrcSet } from '@/lib/directus-blog';
@@ -122,11 +124,11 @@ const BlogPost: React.FC = () => {
           setError('Post not found.');
         }
       } catch (err) {
-        console.error('Failed to fetch post:', err);
+        logger.error('Failed to fetch post:', err);
         
         // Fallback data for development when API is not available
         if (import.meta.env.DEV) {
-          console.log('Using fallback data for development');
+          logger.debug('Using fallback data for development');
           const fallbackPost: Post = {
             id: '1',
             titles: 'Weekly Streak: Maintained a 7-day activity streak',

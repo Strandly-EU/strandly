@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useUser, useAuth } from '@clerk/clerk-react';
 
@@ -114,7 +116,7 @@ export function useBookings() {
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch bookings';
       setError(errorMessage);
-      console.error('Error fetching bookings:', err);
+      logger.error('Error fetching bookings:', err);
       throw err;
     } finally {
       setLoading(false);
@@ -156,7 +158,7 @@ export function useBookings() {
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to create booking';
       setError(errorMessage);
-      console.error('Error creating booking:', err);
+      logger.error('Error creating booking:', err);
       throw err;
     } finally {
       setLoading(false);
@@ -191,7 +193,7 @@ export function useBookings() {
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch booking';
       setError(errorMessage);
-      console.error('Error fetching booking:', err);
+      logger.error('Error fetching booking:', err);
       throw err;
     } finally {
       setLoading(false);
@@ -245,7 +247,7 @@ export function useBookings() {
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to update booking';
       setError(errorMessage);
-      console.error('Error updating booking:', err);
+      logger.error('Error updating booking:', err);
       throw err;
     } finally {
       setLoading(false);
@@ -291,7 +293,7 @@ export function useBookings() {
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to cancel booking';
       setError(errorMessage);
-      console.error('Error cancelling booking:', err);
+      logger.error('Error cancelling booking:', err);
       throw err;
     } finally {
       setLoading(false);
@@ -324,7 +326,7 @@ export function useBookings() {
 
       return result;
     } catch (err) {
-      console.error('Error checking availability:', err);
+      logger.error('Error checking availability:', err);
       throw err;
     }
   }, [user, isLoaded]);
@@ -332,7 +334,7 @@ export function useBookings() {
   // Load bookings on mount
   useEffect(() => {
     if (user && isLoaded) {
-      fetchBookings().catch(console.error);
+      fetchBookings().catch(logger.error);
     }
   }, [user, isLoaded, fetchBookings]);
 
@@ -358,7 +360,7 @@ export function useBookings() {
       // Refresh bookings
       await fetchBookings();
     } catch (err) {
-      console.error('Error updating booking status:', err);
+      logger.error('Error updating booking status:', err);
       throw err;
     }
   }, [user, isLoaded, getToken, fetchBookings]);

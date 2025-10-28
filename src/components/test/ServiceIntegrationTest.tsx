@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 // Service Integration Test Component
 // This component tests the complete service management flow from dashboard to client display
 
@@ -44,7 +46,7 @@ export const ServiceIntegrationTest: React.FC<ServiceIntegrationTestProps> = ({
     
     try {
       // Test 1: Seed realistic services
-      console.log('🧪 Test 1: Seeding realistic services');
+      logger.debug('🧪 Test 1: Seeding realistic services');
       const seeder = createServiceSeeder(stylistId);
       const seedResult = await seeder.seedServices();
       
@@ -62,7 +64,7 @@ export const ServiceIntegrationTest: React.FC<ServiceIntegrationTestProps> = ({
       }
       
       // Test 2: Verify services in stylist data
-      console.log('🧪 Test 2: Verifying services in stylist data');
+      logger.debug('🧪 Test 2: Verifying services in stylist data');
       const stylistResponse = await simpleDirectusApi.getStylistById(stylistId.toString());
       
       testResults.push({
@@ -77,7 +79,7 @@ export const ServiceIntegrationTest: React.FC<ServiceIntegrationTestProps> = ({
       setStylistData(stylistResponse);
       
       // Test 3: Verify services in client discovery data
-      console.log('🧪 Test 3: Verifying services in client discovery data');
+      logger.debug('🧪 Test 3: Verifying services in client discovery data');
       const stylistsResponse = await simpleDirectusApi.getStylists();
       const stylistInList = stylistsResponse.find(s => s.stylist.id === stylistId);
       
@@ -93,7 +95,7 @@ export const ServiceIntegrationTest: React.FC<ServiceIntegrationTestProps> = ({
       setClientViewData(stylistInList);
       
       // Test 4: Verify service data structure
-      console.log('🧪 Test 4: Verifying service data structure');
+      logger.debug('🧪 Test 4: Verifying service data structure');
       const services = stylistInList?.stylist?.services || [];
       const hasValidServices = services.every((service: any) => 
         service.name && 
@@ -112,7 +114,7 @@ export const ServiceIntegrationTest: React.FC<ServiceIntegrationTestProps> = ({
       });
       
       // Test 5: Test service display in client view
-      console.log('🧪 Test 5: Testing service display in client view');
+      logger.debug('🧪 Test 5: Testing service display in client view');
       const canDisplayServices = services.length > 0 && services.some((s: any) => s.is_active);
       
       testResults.push({
@@ -125,7 +127,7 @@ export const ServiceIntegrationTest: React.FC<ServiceIntegrationTestProps> = ({
       });
       
     } catch (error) {
-      console.error('❌ Integration test failed:', error);
+      logger.error('❌ Integration test failed:', error);
       testResults.push({
         test: 'Integration Test',
         success: false,
@@ -145,7 +147,7 @@ export const ServiceIntegrationTest: React.FC<ServiceIntegrationTestProps> = ({
       setClientViewData(null);
       setResults([]);
     } catch (error) {
-      console.error('Failed to clear services:', error);
+      logger.error('Failed to clear services:', error);
     }
   };
 

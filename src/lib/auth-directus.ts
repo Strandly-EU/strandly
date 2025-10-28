@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { createUser, updateUser, deleteUser } from '@directus/sdk'
 import directus from './directus-client'
 import { unifiedDirectusApi } from './unified-directus-api'
@@ -67,7 +69,7 @@ export const directusAuth = {
   async signOut() {
     try {
       // await directus.logout()
-      console.log('Logout not implemented for directus');
+      logger.debug('Logout not implemented for directus');
       return { error: null }
     } catch (error: any) {
       return { error: error.message }
@@ -88,7 +90,7 @@ export const directusAuth = {
   async refreshToken() {
     try {
       // await directus.refresh()
-      console.log('Refresh not implemented for directus');
+      logger.debug('Refresh not implemented for directus');
       return { error: null }
     } catch (error: any) {
       return { error: error.message }

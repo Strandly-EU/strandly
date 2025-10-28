@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -44,7 +46,7 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
       
       // Debug phone number detection
       if (field.key === 'phone_number') {
-        console.log('🔍 ProfileCompletionBanner: Phone number detection:', {
+        logger.debug('🔍 ProfileCompletionBanner: Phone number detection:', {
           phoneNumber: value,
           hasValue: !!value,
           notEmpty: value !== '',
@@ -69,7 +71,7 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
         
         // Debug required fields detection
         if (field.key === 'phone_number') {
-          console.log('🔍 ProfileCompletionBanner: Required phone number detection:', {
+          logger.debug('🔍 ProfileCompletionBanner: Required phone number detection:', {
             phoneNumber: value,
             hasValue: !!value,
             notEmpty: value !== '',
@@ -102,7 +104,7 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
         
         // Debug missing fields detection
         if (field.key === 'phone_number') {
-          console.log('🔍 ProfileCompletionBanner: Missing phone number detection:', {
+          logger.debug('🔍 ProfileCompletionBanner: Missing phone number detection:', {
             phoneNumber: value,
             hasValue: !!value,
             notEmpty: value !== '',
@@ -122,7 +124,7 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
   const completion = calculateCompletion();
   
   // Debug overall completion status
-  console.log('🔍 ProfileCompletionBanner: Overall completion status:', {
+  logger.debug('🔍 ProfileCompletionBanner: Overall completion status:', {
     percentage: completion.percentage,
     completedFields: completion.completedFields,
     totalFields: completion.totalFields,

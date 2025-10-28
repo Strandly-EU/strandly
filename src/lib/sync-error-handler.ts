@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 export interface SyncError {
   id: string;
   userId: string;
@@ -46,7 +48,7 @@ export class SyncErrorHandler {
       this.retryAttempts.set(errorId, attempts + 1);
       syncError.status = 'retrying';
       
-      console.log(`🔄 Retrying sync operation (attempt ${attempts + 1}/${this.maxRetries})`);
+      logger.debug(`🔄 Retrying sync operation (attempt ${attempts + 1}/${this.maxRetries})`);
       
       // Exponential backoff
       const delay = this.retryDelay * Math.pow(2, attempts);
@@ -99,9 +101,9 @@ export class SyncErrorHandler {
           throw new Error(`Unknown sync operation: ${context.operation}`);
       }
       
-      console.log('✅ Sync retry successful');
+      logger.debug('✅ Sync retry successful');
     } catch (error) {
-      console.error('❌ Sync retry failed:', error);
+      logger.error('❌ Sync retry failed:', error);
       throw error;
     }
   }
@@ -118,7 +120,7 @@ export class SyncErrorHandler {
   //   };
   //   
   //   // Log to console
-  //   console.error('Sync Error:', errorLog);
+  //   logger.error('Sync Error:', errorLog);
   //   
   //   // Log to external service (implement based on your logging solution)
   //   await this.logToExternalService(errorLog);
@@ -131,9 +133,9 @@ export class SyncErrorHandler {
   //   try {
   //     // Implement your preferred logging service
   //     // Examples: Sentry, LogRocket, DataDog, etc.
-  //     console.log('📝 Logging to external service:', errorLog);
+  //     logger.debug('📝 Logging to external service:', errorLog);
   //   } catch (error) {
-  //     console.error('❌ Failed to log to external service:', error);
+  //     logger.error('❌ Failed to log to external service:', error);
   //   }
   // }
   
@@ -152,13 +154,13 @@ export class SyncErrorHandler {
       };
       
       // Send notification to admin
-      console.error('🚨 Critical sync error requiring admin attention:', notification);
+      logger.error('🚨 Critical sync error requiring admin attention:', notification);
       
       // Implement your preferred notification method
       // Examples: Email, Slack, Discord, etc.
       await this.sendAdminNotification(notification);
     } catch (error) {
-      console.error('❌ Failed to notify admin:', error);
+      logger.error('❌ Failed to notify admin:', error);
     }
   }
   
@@ -168,9 +170,9 @@ export class SyncErrorHandler {
   private static async sendAdminNotification(notification: any): Promise<void> {
     try {
       // Implement your preferred notification method
-      console.log('📧 Sending admin notification:', notification);
+      logger.debug('📧 Sending admin notification:', notification);
     } catch (error) {
-      console.error('❌ Failed to send admin notification:', error);
+      logger.error('❌ Failed to send admin notification:', error);
     }
   }
   
@@ -268,7 +270,7 @@ export class SyncErrorHandler {
         success++;
       } catch (retryError) {
         failed++;
-        console.error('❌ Failed to retry error:', retryError);
+        logger.error('❌ Failed to retry error:', retryError);
       }
     }
     

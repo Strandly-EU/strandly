@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState, useEffect } from "react";
 import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
 import { secureDirectusApi, validateData, sanitizeData, handleApiError } from "@/lib/secure-directus-api";
@@ -45,12 +47,12 @@ export const SecureStylistGrid = ({
       return;
     }
     
-    console.log("Booking stylist:", stylist.name);
+    logger.debug("Booking stylist:", stylist.name);
     navigate(`/stylists/${stylist.id}`);
   };
 
   const handleToggleFavorite = (stylistId: string) => {
-    console.log("Toggling favorite for stylist:", stylistId);
+    logger.debug("Toggling favorite for stylist:", stylistId);
   };
 
   const { data: remoteStylists = [], isLoading, isError, error: queryError } = useQuery<StylistWithProfileData[]>({ 
@@ -70,7 +72,7 @@ export const SecureStylistGrid = ({
         
         return await secureDirectusApi.fetchStylists(filters);
       } catch (error) {
-        console.error('Failed to fetch stylists:', error);
+        logger.error('Failed to fetch stylists:', error);
         throw error;
       }
     },
@@ -108,7 +110,7 @@ export const SecureStylistGrid = ({
       });
       
       if (!validation.isValid) {
-        console.warn('Invalid skill data:', skill, validation.errors);
+        logger.warn('Invalid skill data:', skill, validation.errors);
         return null;
       }
       
@@ -148,7 +150,7 @@ export const SecureStylistGrid = ({
     });
     
     if (!validation.isValid) {
-      console.warn('Invalid stylist data:', s, validation.errors);
+      logger.warn('Invalid stylist data:', s, validation.errors);
       return null;
     }
     

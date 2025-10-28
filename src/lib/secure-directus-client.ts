@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useSecureAuth } from '../contexts/SecureAuthContext';
 
 // Secure API endpoints
@@ -232,7 +234,7 @@ export const validateSecureData = (data: any, schema: any): boolean => {
     
     return true;
   } catch (error) {
-    console.error('Data validation failed:', error);
+    logger.error('Data validation failed:', error);
     return false;
   }
 };
@@ -278,7 +280,7 @@ export const logAuditEvent = async (userId: string, action: string, resourceType
       }),
     }, userId);
   } catch (error) {
-    console.error('Audit logging failed:', error);
+    logger.error('Audit logging failed:', error);
   }
 };
 

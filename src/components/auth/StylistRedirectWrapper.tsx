@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useUser } from '@clerk/clerk-react';
@@ -28,16 +30,16 @@ export const StylistRedirectWrapper: React.FC<StylistRedirectWrapperProps> = ({ 
           if (!isOnDashboard) {
             const targetPath = '/dashboard';
             if (canNavigate(targetPath)) {
-              console.log('🎯 Redirecting stylist to dashboard');
+              logger.debug('🎯 Redirecting stylist to dashboard');
               recordNavigation(targetPath);
               navigate(targetPath, { replace: true });
             } else {
-              console.warn('🔒 StylistRedirectWrapper: Navigation blocked by lock');
+              logger.warn('🔒 StylistRedirectWrapper: Navigation blocked by lock');
             }
           }
         }
       } catch (error) {
-        console.error('Error in StylistRedirectWrapper:', error);
+        logger.error('Error in StylistRedirectWrapper:', error);
       }
     };
 

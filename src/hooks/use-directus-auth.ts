@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState, useEffect, useCallback } from 'react';
 import { useToastSimple } from './use-toast-simple';
 
@@ -96,7 +98,7 @@ export const useDirectusAuth = (): AuthState & AuthActions => {
       localStorage.setItem('strandly_user', JSON.stringify(userData));
       localStorage.setItem('strandly_auth_timestamp', Date.now().toString());
     } catch (error) {
-      console.error("Error persisting user data:", error);
+      logger.error("Error persisting user data:", error);
     }
   }, []);
 
@@ -120,7 +122,7 @@ export const useDirectusAuth = (): AuthState & AuthActions => {
         }
       }
     } catch (error) {
-      console.error("Error loading persisted user:", error);
+      logger.error("Error loading persisted user:", error);
       // Clear corrupted data
       localStorage.removeItem('strandly_user');
       localStorage.removeItem('strandly_auth_timestamp');
@@ -360,7 +362,7 @@ export const useDirectusAuth = (): AuthState & AuthActions => {
         setUser(null);
       }
     } catch (error) {
-      console.error("Error refreshing user:", error);
+      logger.error("Error refreshing user:", error);
       setUser(null);
     }
   }, [apiFetch, persistUserData]);

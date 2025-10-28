@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 export interface CalendarEvent {
   summary: string;
   description: string;
@@ -63,7 +65,7 @@ export class GoogleCalendarService {
       }
 
       if (!window.gapi) {
-        console.log('Google API failed to load');
+        logger.debug('Google API failed to load');
         return false;
       }
       
@@ -78,7 +80,7 @@ export class GoogleCalendarService {
 
       return true;
     } catch (error) {
-      console.log('Google Calendar initialization failed:', error);
+      logger.debug('Google Calendar initialization failed:', error);
       return false;
     }
   }
@@ -103,20 +105,20 @@ export class GoogleCalendarService {
   async signIn(): Promise<boolean> {
     try {
       if (!window.gapi || !window.gapi.auth2) {
-        console.log('Google Auth not available');
+        logger.debug('Google Auth not available');
         return false;
       }
       
       const authInstance = window.gapi.auth2.getAuthInstance();
       if (!authInstance) {
-        console.log('Auth instance not available');
+        logger.debug('Auth instance not available');
         return false;
       }
       
       const user = await authInstance.signIn();
       return user.isSignedIn();
     } catch (error) {
-      console.log('Google sign-in failed:', error);
+      logger.debug('Google sign-in failed:', error);
       return false;
     }
   }
@@ -127,7 +129,7 @@ export class GoogleCalendarService {
       const authInstance = window.gapi.auth2.getAuthInstance();
       await authInstance.signOut();
     } catch (error) {
-      console.error('Failed to sign out from Google:', error);
+      logger.error('Failed to sign out from Google:', error);
     }
   }
 
@@ -145,14 +147,14 @@ export class GoogleCalendarService {
   async createEvent(bookingData: BookingData): Promise<string | null> {
     try {
       if (!window.gapi || !window.gapi.client) {
-        console.log('Google API client not available');
+        logger.debug('Google API client not available');
         return null;
       }
 
       if (!this.isSignedIn()) {
         const signedIn = await this.signIn();
         if (!signedIn) {
-          console.log('User sign-in required for calendar events');
+          logger.debug('User sign-in required for calendar events');
           return null;
         }
       }
@@ -166,7 +168,7 @@ export class GoogleCalendarService {
 
       return response.result.id;
     } catch (error) {
-      console.log('Calendar event creation failed:', error);
+      logger.debug('Calendar event creation failed:', error);
       return null;
     }
   }
@@ -237,7 +239,7 @@ export class GoogleCalendarService {
 
       return response.result.items || [];
     } catch (error) {
-      console.error('Failed to get calendar events:', error);
+      logger.error('Failed to get calendar events:', error);
       return [];
     }
   }

@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useClientAuth } from '@/contexts/ClientAuthContext';
@@ -27,7 +29,7 @@ export const ClientRoute: React.FC<ClientRouteProps> = ({ children }) => {
 
     return <>{children}</>;
   } catch (error) {
-    console.error('ClientRoute error:', error);
+    logger.error('ClientRoute error:', error);
     return <Navigate to="/sign-in" replace />;
   }
 };

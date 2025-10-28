@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState, useEffect } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { usePwaStylistsWithProfiles } from '@/hooks/use-directus';
@@ -42,7 +44,7 @@ export const StylistDataVerification = () => {
       };
       setVerificationData(result);
     } catch (error) {
-      console.error('Verification failed:', error);
+      logger.error('Verification failed:', error);
     } finally {
       setIsVerifying(false);
     }

@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState, useEffect, useCallback } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { createDirectus, rest, readItems, updateItem, uploadFiles } from '@directus/sdk';
@@ -77,7 +79,7 @@ const OnboardingStylistPage = () => {
         const response = await directus.request(readItems('services'));
         setServices(Array.isArray(response) ? response : []);
       } catch (error) {
-        console.error("Error fetching services:", error);
+        logger.error("Error fetching services:", error);
       } finally {
         setServicesLoading(false);
       }
@@ -179,7 +181,7 @@ const OnboardingStylistPage = () => {
       window.location.href = '/profile';
 
     } catch (err: any) {
-      // console.error(err);
+      // logger.error(err);
     }
   };
 

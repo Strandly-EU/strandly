@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '@clerk/clerk-react';
@@ -14,7 +16,7 @@ export const useStylistRedirect = () => {
         // Get user metadata to check user type
         const userType = user.publicMetadata?.userType as string;
         
-        console.log('🔍 User type check:', { userType, currentPath: window.location.pathname });
+        logger.debug('🔍 User type check:', { userType, currentPath: window.location.pathname });
         
         if (userType === 'stylist') {
           // Check if user is already on the dashboard or in onboarding
@@ -24,16 +26,16 @@ export const useStylistRedirect = () => {
           const isInSignup = currentPath.startsWith('/sign-up');
           const isOnHome = currentPath === '/';
           
-          console.log('🎯 Redirect check:', { isOnDashboard, isInOnboarding, isInSignup, isOnHome });
+          logger.debug('🎯 Redirect check:', { isOnDashboard, isInOnboarding, isInSignup, isOnHome });
           
           // Redirect if on home page or other non-dashboard pages
           if (isOnHome || (!isOnDashboard && !isInOnboarding && !isInSignup)) {
-            console.log('🚀 Redirecting to dashboard...');
+            logger.debug('🚀 Redirecting to dashboard...');
             navigate('/dashboard', { replace: true });
           }
         }
       } catch (error) {
-        console.error('Error checking user type for redirect:', error);
+        logger.error('Error checking user type for redirect:', error);
       }
     };
 

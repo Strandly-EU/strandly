@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useState } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { Button } from '@/components/ui/button';
@@ -99,7 +101,7 @@ export const FeedbackForm: React.FC<FeedbackFormProps> = ({
         });
       }
     } catch (error) {
-      console.error('Error submitting feedback:', error);
+      logger.error('Error submitting feedback:', error);
       toast({
         title: 'An error occurred',
         description: 'Failed to submit feedback. Please try again later.',

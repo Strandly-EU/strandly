@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '@clerk/clerk-react';
@@ -20,23 +22,23 @@ export const OnboardingRedirect: React.FC<OnboardingRedirectProps> = ({ children
   useEffect(() => {
     const checkOnboardingStatus = async () => {
       if (!user?.id) {
-        console.log('🔍 OnboardingRedirect: No user ID, skipping check');
+        logger.debug('🔍 OnboardingRedirect: No user ID, skipping check');
         setIsChecking(false);
         return;
       }
 
-      console.log(`🔍 OnboardingRedirect: Checking onboarding status for ${userType} user:`, user.id);
+      logger.debug(`🔍 OnboardingRedirect: Checking onboarding status for ${userType} user:`, user.id);
 
       // Check if auth state is locked
       if (isAuthStateLocked()) {
-        console.warn('🔒 OnboardingRedirect: Auth state is locked, allowing access');
+        logger.warn('🔒 OnboardingRedirect: Auth state is locked, allowing access');
         setIsChecking(false);
         return;
       }
 
       // Check if we can perform this action
       if (!canPerformAction('checkOnboardingStatus')) {
-        console.warn('🔒 OnboardingRedirect: Action blocked by auth state lock');
+        logger.warn('🔒 OnboardingRedirect: Action blocked by auth state lock');
         setIsChecking(false);
         return;
       }
@@ -54,13 +56,13 @@ export const OnboardingRedirect: React.FC<OnboardingRedirectProps> = ({ children
               // Check if we have stylist onboarding data in localStorage as fallback
               const stylistOnboardingData = localStorage.getItem('stylistOnboardingData');
               if (stylistOnboardingData) {
-                console.log('✅ Found stylist onboarding data in localStorage, allowing access');
+                logger.debug('✅ Found stylist onboarding data in localStorage, allowing access');
                 setIsChecking(false);
                 return;
               }
               
-              console.warn('⚠️ No stylist profile found - this could be due to API permissions');
-              console.warn('⚠️ Allowing access to dashboard - user can complete onboarding later');
+              logger.warn('⚠️ No stylist profile found - this could be due to API permissions');
+              logger.warn('⚠️ Allowing access to dashboard - user can complete onboarding later');
               setIsChecking(false);
               return;
             }
@@ -77,7 +79,7 @@ export const OnboardingRedirect: React.FC<OnboardingRedirectProps> = ({ children
               return;
             }
           } catch (apiError) {
-            console.warn('⚠️ Could not check stylist onboarding status, allowing access to dashboard:', apiError);
+            logger.warn('⚠️ Could not check stylist onboarding status, allowing access to dashboard:', apiError);
             // If API is not available, allow access to dashboard
             // The user can complete onboarding later if needed
             setIsChecking(false);
@@ -90,8 +92,8 @@ export const OnboardingRedirect: React.FC<OnboardingRedirectProps> = ({ children
 
             if (profileError || !userProfile) {
               // No user profile found, but this could be due to API permissions
-              console.warn('⚠️ No user profile found - this could be due to API permissions');
-              console.warn('⚠️ Allowing access to discovery - user can complete onboarding later');
+              logger.warn('⚠️ No user profile found - this could be due to API permissions');
+              logger.warn('⚠️ Allowing access to discovery - user can complete onboarding later');
               setIsChecking(false);
               return;
             }
@@ -108,7 +110,7 @@ export const OnboardingRedirect: React.FC<OnboardingRedirectProps> = ({ children
               return;
             }
           } catch (apiError) {
-            console.warn('⚠️ Could not check client onboarding status, allowing access to discovery:', apiError);
+            logger.warn('⚠️ Could not check client onboarding status, allowing access to discovery:', apiError);
             // If API is not available, allow access to discovery
             // The user can complete onboarding later if needed
             setIsChecking(false);
@@ -116,7 +118,7 @@ export const OnboardingRedirect: React.FC<OnboardingRedirectProps> = ({ children
           }
         }
       } catch (error) {
-        console.error('Error checking onboarding status:', error);
+        logger.error('Error checking onboarding status:', error);
         // If there's an error, allow access to the main page
         // The user can complete onboarding later if needed
         setIsChecking(false);

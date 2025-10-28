@@ -2,6 +2,7 @@ import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useStylistAuth } from '@/contexts/StylistAuthContext';
 import { useUser } from '@clerk/clerk-react';
+import { logger } from '@/utils/logger';
 
 interface StylistRouteProps {
   children: React.ReactNode;
@@ -17,7 +18,7 @@ export const StylistRoute: React.FC<StylistRouteProps> = ({ children }) => {
     user = authContext.user;
     isLoading = authContext.isLoading;
   } catch (error) {
-    console.error('StylistRoute: Context error:', error);
+    logger.error('StylistRoute: Context error:', error);
     return <Navigate to="/sign-in" replace />;
   }
 

@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState, useEffect } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { useNavigate } from 'react-router-dom';
@@ -34,7 +36,7 @@ const CompletePage = () => {
     const syncStylistData = async () => {
       // If user is already synced, redirect immediately
       if (localStorage.getItem('stylistDataSynced')) {
-        console.log('✅ Stylist data already synced, redirecting to dashboard');
+        logger.debug('✅ Stylist data already synced, redirecting to dashboard');
         setSyncSuccess(true);
         setTimeout(() => {
           navigate('/dashboard', { replace: true });
@@ -47,8 +49,8 @@ const CompletePage = () => {
         setSyncError(null);
         
         try {
-          console.log('🔍 CompletePage: Raw onboarding data from localStorage:', stylistOnboardingData);
-          console.log('🔍 CompletePage: Clerk user data:', {
+          logger.debug('🔍 CompletePage: Raw onboarding data from localStorage:', stylistOnboardingData);
+          logger.debug('🔍 CompletePage: Clerk user data:', {
             id: user.id,
             firstName: user.firstName,
             lastName: user.lastName,
@@ -72,12 +74,12 @@ const CompletePage = () => {
             let portfolioFiles: File[] = [];
 
             if (stylistOnboardingData.cover_image && stylistOnboardingData.cover_image_name) {
-              console.log('🔄 Converting cover image from base64 to File...');
+              logger.debug('🔄 Converting cover image from base64 to File...');
               coverImageFile = convertBase64ToFile(stylistOnboardingData.cover_image, stylistOnboardingData.cover_image_name);
             }
 
             if (stylistOnboardingData.portfolio && stylistOnboardingData.portfolio_names) {
-              console.log('🔄 Converting portfolio images from base64 to Files...');
+              logger.debug('🔄 Converting portfolio images from base64 to Files...');
               portfolioFiles = stylistOnboardingData.portfolio.map((base64: string, index: number) => 
                 convertBase64ToFile(base64, stylistOnboardingData.portfolio_names![index])
               );
@@ -100,18 +102,18 @@ const CompletePage = () => {
               user_type: 'stylist' as const
             };
           
-          console.log('🔍 CompletePage: Prepared complete data for sync:', completeData);
+          logger.debug('🔍 CompletePage: Prepared complete data for sync:', completeData);
           
           const result = await SimpleSignupService.createStylistUser(user, completeData);
-          console.log('🔍 CompletePage: Sync result:', result);
+          logger.debug('🔍 CompletePage: Sync result:', result);
           
           if (result.success) {
-            console.log('✅ Complete stylist data with images synced successfully');
+            logger.debug('✅ Complete stylist data with images synced successfully');
             localStorage.setItem('stylistDataSynced', 'true');
             
             // Set user type in localStorage immediately for instant recognition
             localStorage.setItem('user_type', 'stylist');
-            console.log('✅ User type set to stylist in localStorage');
+            logger.debug('✅ User type set to stylist in localStorage');
             
             setSyncSuccess(true);
             
@@ -123,9 +125,9 @@ const CompletePage = () => {
                   user_type: 'stylist'
                 }
               });
-              console.log('✅ User type set to stylist in Clerk metadata');
+              logger.debug('✅ User type set to stylist in Clerk metadata');
             } catch (error) {
-              console.error('❌ Failed to set user type in Clerk metadata:', error);
+              logger.error('❌ Failed to set user type in Clerk metadata:', error);
             }
             
             // Clear onboarding data
@@ -139,8 +141,8 @@ const CompletePage = () => {
             throw new Error(result.error || 'Failed to sync stylist data');
           }
         } catch (error: any) {
-          console.error('❌ Stylist data sync failed:', error);
-          console.error('❌ Error details:', {
+          logger.error('❌ Stylist data sync failed:', error);
+          logger.error('❌ Error details:', {
             message: error.message,
             stack: error.stack,
             onboardingData: stylistOnboardingData,
@@ -231,7 +233,7 @@ const CompletePage = () => {
                         if (result.success) {
                           localStorage.setItem('stylistDataSynced', 'true');
                           localStorage.setItem('user_type', 'stylist');
-                          console.log('✅ User type set to stylist in localStorage (retry)');
+                          logger.debug('✅ User type set to stylist in localStorage (retry)');
                           setSyncSuccess(true);
                           setTimeout(() => {
                             navigate('/dashboard', { replace: true });
@@ -240,8 +242,8 @@ const CompletePage = () => {
                           throw new Error(result.error || 'Failed to sync stylist data');
                         }
                       } catch (error: any) {
-                        console.error('❌ Retry sync failed:', error);
-                        console.error('❌ Retry error details:', {
+                        logger.error('❌ Retry sync failed:', error);
+                        logger.error('❌ Retry error details:', {
                           message: error.message,
                           stack: error.stack,
                           onboardingData: stylistOnboardingData,
@@ -266,7 +268,7 @@ const CompletePage = () => {
                 
                 <button
                   onClick={() => {
-                    console.log('⚠️ User chose to continue without sync');
+                    logger.debug('⚠️ User chose to continue without sync');
                     localStorage.setItem('stylistDataSynced', 'true');
                     setSyncSuccess(true);
                     setTimeout(() => {

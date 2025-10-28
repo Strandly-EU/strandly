@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -56,7 +58,7 @@ export const SyncMonitoringDashboard: React.FC = () => {
       setRecentErrors(errors);
       setLastRefresh(new Date());
     } catch (error) {
-      console.error('Failed to load sync data:', error);
+      logger.error('Failed to load sync data:', error);
     } finally {
       setIsLoading(false);
     }
@@ -65,10 +67,10 @@ export const SyncMonitoringDashboard: React.FC = () => {
   const handleRetryFailedErrors = async () => {
     try {
       const result = await SyncErrorHandler.retryFailedErrors();
-      console.log(`Retry result: ${result.success} successful, ${result.failed} failed`);
+      logger.debug(`Retry result: ${result.success} successful, ${result.failed} failed`);
       await loadSyncData();
     } catch (error) {
-      console.error('Failed to retry errors:', error);
+      logger.error('Failed to retry errors:', error);
     }
   };
 

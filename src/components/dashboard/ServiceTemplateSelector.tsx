@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -96,7 +98,7 @@ export const ServiceTemplateSelector: React.FC<ServiceTemplateSelectorProps> = (
         });
         setTemplates(templateData);
       } else {
-        console.error('Failed to fetch templates:', response.status);
+        logger.error('Failed to fetch templates:', response.status);
         // Fallback: create some default templates
         setTemplates([
           {
@@ -124,7 +126,7 @@ export const ServiceTemplateSelector: React.FC<ServiceTemplateSelectorProps> = (
         ]);
       }
     } catch (error) {
-      console.error('Failed to fetch templates:', error);
+      logger.error('Failed to fetch templates:', error);
       // Fallback templates
       setTemplates([
         {

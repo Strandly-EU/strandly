@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useCallback, useState, useEffect } from 'react';
 import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
 import type { Library } from '@googlemaps/js-api-loader';
@@ -24,7 +26,7 @@ const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 const LIBRARIES: Library[] = ['places'];
 
 if (!API_KEY) {
-  console.error("❌ Google Maps API key not found. Please set VITE_GOOGLE_MAPS_API_KEY environment variable.");
+  logger.error("❌ Google Maps API key not found. Please set VITE_GOOGLE_MAPS_API_KEY environment variable.");
 }
 
 export const StylistLocationMap: React.FC<StylistLocationMapProps> = ({ stylist }) => {

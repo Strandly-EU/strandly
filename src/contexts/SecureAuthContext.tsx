@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { useClerk, useUser } from '@clerk/clerk-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -88,7 +90,7 @@ const validateUserSession = async (clerkUserId: string): Promise<SecureUser> => 
 
     return data.user;
   } catch (error) {
-    console.error('Session validation failed:', error);
+    logger.error('Session validation failed:', error);
     throw error;
   }
 };
@@ -113,7 +115,7 @@ const createSecureSession = async (clerkUserId: string): Promise<SecureUser> => 
 
     return data.user;
   } catch (error) {
-    console.error('Session creation failed:', error);
+    logger.error('Session creation failed:', error);
     throw error;
   }
 };
@@ -132,7 +134,7 @@ const clearSecureSession = async (): Promise<void> => {
       });
     }
   } catch (error) {
-    console.error('Logout failed:', error);
+    logger.error('Logout failed:', error);
   } finally {
     localStorage.removeItem('session_token');
   }
@@ -173,7 +175,7 @@ export const SecureAuthProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       setIsLoading(false);
     },
     onError: (error) => {
-      console.error('Session creation failed:', error);
+      logger.error('Session creation failed:', error);
       setIsLoading(false);
     },
   });
@@ -212,7 +214,7 @@ export const SecureAuthProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       const userData = await createSecureSession(clerkUserId);
       setUser(userData);
     } catch (error) {
-      console.error('Login failed:', error);
+      logger.error('Login failed:', error);
       throw error;
     } finally {
       setIsLoading(false);
@@ -228,7 +230,7 @@ export const SecureAuthProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       setUser(null);
       queryClient.clear();
     } catch (error) {
-      console.error('Logout failed:', error);
+      logger.error('Logout failed:', error);
     } finally {
       setIsLoading(false);
     }
@@ -242,7 +244,7 @@ export const SecureAuthProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       const userData = await validateUserSession(clerkUser.id);
       setUser(userData);
     } catch (error) {
-      console.error('Session refresh failed:', error);
+      logger.error('Session refresh failed:', error);
       await logout();
     }
   }, [clerkUser, logout]);
@@ -261,7 +263,7 @@ export const SecureAuthProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         body: JSON.stringify(updates),
       });
     } catch (error) {
-      console.error('User update failed:', error);
+      logger.error('User update failed:', error);
       throw error;
     }
   }, [user]);

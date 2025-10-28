@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { simpleDirectusApi, SimpleService } from '@/lib/simple-directus-api';
 import { robustDirectusApi } from '@/lib/robust-directus-api';
@@ -18,23 +20,23 @@ export function useServices(stylistId: number) {
   } = useQuery<SimpleService[], Error>({
     queryKey: ['stylistServices', stylistId],
     queryFn: async () => {
-      console.log('🔍 useServices: Fetching services for stylist:', stylistId, 'Type:', typeof stylistId);
+      logger.debug('🔍 useServices: Fetching services for stylist:', stylistId, 'Type:', typeof stylistId);
       
       // Try robust API first
       try {
         const result = await robustDirectusApi.getServices(stylistId);
         if (result.error) {
-          console.warn('⚠️ Robust API returned error, falling back to simple API:', result.error);
+          logger.warn('⚠️ Robust API returned error, falling back to simple API:', result.error);
           const servicesData = await simpleDirectusApi.getServices(stylistId);
-          console.log('📦 Services data received from simple API:', servicesData);
+          logger.debug('📦 Services data received from simple API:', servicesData);
           return servicesData;
         }
-        console.log('📦 Services data received from robust API:', result.services);
+        logger.debug('📦 Services data received from robust API:', result.services);
         return result.services;
       } catch (error) {
-        console.warn('⚠️ Robust API failed, falling back to simple API:', error);
+        logger.warn('⚠️ Robust API failed, falling back to simple API:', error);
         const servicesData = await simpleDirectusApi.getServices(stylistId);
-        console.log('📦 Services data received from simple API:', servicesData);
+        logger.debug('📦 Services data received from simple API:', servicesData);
         return servicesData;
       }
     },
@@ -49,9 +51,9 @@ export function useServices(stylistId: number) {
   const { data: junctions = [] } = useQuery<any[]>({
     queryKey: ['stylistServiceJunctions', stylistId],
     queryFn: async () => {
-      console.log('🔗 Fetching junctions for stylist:', stylistId);
+      logger.debug('🔗 Fetching junctions for stylist:', stylistId);
       const junctionsData = await simpleDirectusApi.getStylistServiceJunctions(stylistId);
-      console.log('🔗 Junctions data received:', junctionsData);
+      logger.debug('🔗 Junctions data received:', junctionsData);
       return junctionsData;
     },
     enabled: !!stylistId,
@@ -61,47 +63,47 @@ export function useServices(stylistId: number) {
   // Mutation for adding a service
   const addServiceMutation = useMutation<any, Error, Omit<SimpleService, 'id'>>({
     mutationFn: async (serviceData) => {
-      console.log('🔧 Creating service with data:', serviceData);
+      logger.debug('🔧 Creating service with data:', serviceData);
       
       // Try robust API first
       try {
         const result = await robustDirectusApi.createService(serviceData);
         if (result.error) {
-          console.warn('⚠️ Robust API returned error, falling back to simple API:', result.error);
+          logger.warn('⚠️ Robust API returned error, falling back to simple API:', result.error);
           const newService = await simpleDirectusApi.createService(serviceData);
-          console.log('✅ Service created via simple API:', newService);
+          logger.debug('✅ Service created via simple API:', newService);
           
           if (newService) {
-            console.log('🔗 Linking service to stylist:', stylistId, newService.id);
+            logger.debug('🔗 Linking service to stylist:', stylistId, newService.id);
             await simpleDirectusApi.linkServiceToStylist(stylistId, newService.id);
-            console.log('✅ Service linked successfully');
+            logger.debug('✅ Service linked successfully');
           }
           
           return newService;
         }
         
-        console.log('✅ Service created via robust API:', result.service);
+        logger.debug('✅ Service created via robust API:', result.service);
         
         if (result.service) {
-          console.log('🔗 Linking service to stylist:', stylistId, result.service.id);
+          logger.debug('🔗 Linking service to stylist:', stylistId, result.service.id);
           const linkResult = await robustDirectusApi.linkServiceToStylist(stylistId, result.service.id);
           if (linkResult.error) {
-            console.warn('⚠️ Failed to link service via robust API, trying simple API');
+            logger.warn('⚠️ Failed to link service via robust API, trying simple API');
             await simpleDirectusApi.linkServiceToStylist(stylistId, result.service.id);
           }
-          console.log('✅ Service linked successfully');
+          logger.debug('✅ Service linked successfully');
         }
         
         return result.service;
       } catch (error) {
-        console.warn('⚠️ Robust API failed, falling back to simple API:', error);
+        logger.warn('⚠️ Robust API failed, falling back to simple API:', error);
         const newService = await simpleDirectusApi.createService(serviceData);
-        console.log('✅ Service created via simple API:', newService);
+        logger.debug('✅ Service created via simple API:', newService);
         
         if (newService) {
-          console.log('🔗 Linking service to stylist:', stylistId, newService.id);
+          logger.debug('🔗 Linking service to stylist:', stylistId, newService.id);
           await simpleDirectusApi.linkServiceToStylist(stylistId, newService.id);
-          console.log('✅ Service linked successfully');
+          logger.debug('✅ Service linked successfully');
         }
         
         return newService;
@@ -135,7 +137,7 @@ export function useServices(stylistId: number) {
       showSuccess('Service created successfully');
     },
     onError: (error) => {
-      console.error('Failed to add service:', error);
+      logger.error('Failed to add service:', error);
       revertOptimisticUpdate();
       showError('Failed to create service');
     },
@@ -144,23 +146,23 @@ export function useServices(stylistId: number) {
   // Mutation for updating a service
   const updateServiceMutation = useMutation<any, Error, { serviceId: number; serviceData: Partial<SimpleService> }>({
     mutationFn: async ({ serviceId, serviceData }) => {
-      console.log('🔧 Updating service:', serviceId, serviceData);
+      logger.debug('🔧 Updating service:', serviceId, serviceData);
       
       // Try robust API first
       try {
         const result = await robustDirectusApi.updateService(serviceId, serviceData);
         if (result.error) {
-          console.warn('⚠️ Robust API returned error, falling back to simple API:', result.error);
+          logger.warn('⚠️ Robust API returned error, falling back to simple API:', result.error);
           const updatedService = await simpleDirectusApi.updateService(serviceId, serviceData);
-          console.log('✅ Service updated via simple API:', updatedService);
+          logger.debug('✅ Service updated via simple API:', updatedService);
           return updatedService;
         }
-        console.log('✅ Service updated via robust API:', result.service);
+        logger.debug('✅ Service updated via robust API:', result.service);
         return result.service;
       } catch (error) {
-        console.warn('⚠️ Robust API failed, falling back to simple API:', error);
+        logger.warn('⚠️ Robust API failed, falling back to simple API:', error);
         const updatedService = await simpleDirectusApi.updateService(serviceId, serviceData);
-        console.log('✅ Service updated via simple API:', updatedService);
+        logger.debug('✅ Service updated via simple API:', updatedService);
         return updatedService;
       }
     },
@@ -176,7 +178,7 @@ export function useServices(stylistId: number) {
       showSuccess('Service updated successfully');
     },
     onError: (error) => {
-      console.error('Failed to update service:', error);
+      logger.error('Failed to update service:', error);
       revertOptimisticUpdate();
       showError('Failed to update service');
     },
@@ -185,33 +187,33 @@ export function useServices(stylistId: number) {
   // Mutation for deleting a service
   const deleteServiceMutation = useMutation<void, Error, number>({
     mutationFn: async (serviceId) => {
-      console.log('🗑️ Deleting service:', serviceId);
+      logger.debug('🗑️ Deleting service:', serviceId);
       
       // Find the junction record to get its ID
       const junction = junctions.find(j => j.services_id === serviceId);
-      console.log('🔗 Found junction:', junction);
+      logger.debug('🔗 Found junction:', junction);
       
       if (junction) {
-        console.log('🔓 Unlinking service from stylist:', junction.id);
+        logger.debug('🔓 Unlinking service from stylist:', junction.id);
         await simpleDirectusApi.unlinkServiceFromStylist(junction.id);
       }
       
-      console.log('🗑️ Deleting service from database:', serviceId);
+      logger.debug('🗑️ Deleting service from database:', serviceId);
       
       // Try robust API first
       try {
         const result = await robustDirectusApi.deleteService(serviceId);
         if (result.error) {
-          console.warn('⚠️ Robust API returned error, falling back to simple API:', result.error);
+          logger.warn('⚠️ Robust API returned error, falling back to simple API:', result.error);
           await simpleDirectusApi.deleteService(serviceId);
-          console.log('✅ Service deleted via simple API');
+          logger.debug('✅ Service deleted via simple API');
         } else {
-          console.log('✅ Service deleted via robust API');
+          logger.debug('✅ Service deleted via robust API');
         }
       } catch (error) {
-        console.warn('⚠️ Robust API failed, falling back to simple API:', error);
+        logger.warn('⚠️ Robust API failed, falling back to simple API:', error);
         await simpleDirectusApi.deleteService(serviceId);
-        console.log('✅ Service deleted via simple API');
+        logger.debug('✅ Service deleted via simple API');
       }
     },
     onMutate: async (serviceId) => {
@@ -227,7 +229,7 @@ export function useServices(stylistId: number) {
       showSuccess('Service deleted successfully');
     },
     onError: (error) => {
-      console.error('Failed to delete service:', error);
+      logger.error('Failed to delete service:', error);
       revertOptimisticUpdate();
       showError('Failed to delete service');
     },
@@ -236,9 +238,9 @@ export function useServices(stylistId: number) {
   // Mutation for toggling active status
   const toggleActiveMutation = useMutation<any, Error, { serviceId: number; isActive: boolean }>({
     mutationFn: async ({ serviceId, isActive }) => {
-      console.log('🔄 Toggling service status:', serviceId, isActive);
+      logger.debug('🔄 Toggling service status:', serviceId, isActive);
       const updatedService = await simpleDirectusApi.updateService(serviceId, { is_active: isActive });
-      console.log('✅ Service status updated');
+      logger.debug('✅ Service status updated');
       return updatedService;
     },
     onMutate: async ({ serviceId, isActive }) => {
@@ -253,7 +255,7 @@ export function useServices(stylistId: number) {
       showSuccess(`Service ${isActive ? 'activated' : 'deactivated'} successfully`);
     },
     onError: (error) => {
-      console.error('Failed to toggle service status:', error);
+      logger.error('Failed to toggle service status:', error);
       revertOptimisticUpdate();
       showError('Failed to update service status');
     },

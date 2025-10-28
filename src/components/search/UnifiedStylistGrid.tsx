@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
@@ -36,12 +38,12 @@ export const UnifiedStylistGrid = ({
   const [stylists, setStylists] = useState<StylistWithProfileData[]>([]);
   
   const handleBookNow = (stylist: Stylist) => {
-    console.log("Booking stylist:", stylist.name);
+    logger.debug("Booking stylist:", stylist.name);
     navigate(`/stylists/${stylist.id}`);
   };
 
   const handleToggleFavorite = (stylistId: string) => {
-    console.log("Toggling favorite for stylist:", stylistId);
+    logger.debug("Toggling favorite for stylist:", stylistId);
     // TODO: Implement favorite toggle logic
   };
 
@@ -53,26 +55,26 @@ export const UnifiedStylistGrid = ({
         setIsError(false);
         setError(null);
         
-        console.log("🔄 Fetching stylists from simple API...");
+        logger.debug("🔄 Fetching stylists from simple API...");
         const stylistsData = await simpleDirectusApi.searchStylists({ query });
         
-        console.log(`✅ Fetched ${stylistsData.length} stylists from simple API`);
+        logger.debug(`✅ Fetched ${stylistsData.length} stylists from simple API`);
         
         // Debug logging for services
         stylistsData.forEach((stylistData, index) => {
           const services = stylistData.stylist.services || [];
-          console.log(`🔍 Stylist ${index + 1}: ${stylistData.stylist.business_name} (ID: ${stylistData.stylist.id})`);
-          console.log(`   Services: ${services.length}`);
+          logger.debug(`🔍 Stylist ${index + 1}: ${stylistData.stylist.business_name} (ID: ${stylistData.stylist.id})`);
+          logger.debug(`   Services: ${services.length}`);
           if (services.length > 0) {
             services.forEach((service: any, serviceIndex: number) => {
-              console.log(`     ${serviceIndex + 1}. ${service.name} - €${service.price}`);
+              logger.debug(`     ${serviceIndex + 1}. ${service.name} - €${service.price}`);
             });
           }
         });
         
         setStylists(stylistsData);
       } catch (err) {
-        console.error("❌ Failed to fetch stylists:", err);
+        logger.error("❌ Failed to fetch stylists:", err);
         setIsError(true);
         setError(err as Error);
       } finally {
@@ -121,7 +123,7 @@ export const UnifiedStylistGrid = ({
   // Calculate distances when stylists and location are available
   useEffect(() => {
     if (stylists.length > 0 && userLocation) {
-      console.log("📍 Calculating distances for stylists...");
+      logger.debug("📍 Calculating distances for stylists...");
       
       const stylistLocations = stylists
         .filter(s => s.stylist.location_latitude && s.stylist.location_longitude)
@@ -136,7 +138,7 @@ export const UnifiedStylistGrid = ({
 
       const stylistsWithDistances = calculateDistances(stylistLocations, userLocation);
       setStylistsWithDistance(stylistsWithDistances);
-      console.log("✅ Distances calculated:", stylistsWithDistances.length, "stylists");
+      logger.debug("✅ Distances calculated:", stylistsWithDistances.length, "stylists");
     } else {
       // Transform stylists without distance calculation
       const transformedStylists = stylists.map(stylist => {
@@ -217,9 +219,9 @@ export const UnifiedStylistGrid = ({
   });
 
   // Debug logging
-  console.log("Unified StylistGrid - Stylists:", sortedStylists.length);
-  console.log("Is loading:", isLoading);
-  console.log("Is error:", isError);
+  logger.debug("Unified StylistGrid - Stylists:", sortedStylists.length);
+  logger.debug("Is loading:", isLoading);
+  logger.debug("Is error:", isError);
 
   if (isLoading) {
     return (
@@ -264,7 +266,7 @@ export const UnifiedStylistGrid = ({
         const transformedStylist = transformStylistData(originalStylist);
         
         // Debug logging for services
-        console.log('🔍 UnifiedStylistGrid rendering StylistCard:', {
+        logger.debug('🔍 UnifiedStylistGrid rendering StylistCard:', {
           stylistId: stylist.id,
           stylistName: transformedStylist.name,
           services: transformedStylist.services,

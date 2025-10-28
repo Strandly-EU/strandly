@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useRef, useCallback } from 'react';
 
 // Global navigation lock to prevent infinite loops
@@ -25,12 +27,12 @@ class NavigationLock {
   lockNavigation(): void {
     this.isLocked = true;
     this.lockTime = Date.now();
-    console.warn('🔒 Navigation locked to prevent infinite loops');
+    logger.warn('🔒 Navigation locked to prevent infinite loops');
   }
 
   unlockNavigation(): void {
     this.isLocked = false;
-    console.log('🔓 Navigation unlocked');
+    logger.debug('🔓 Navigation unlocked');
   }
 }
 
@@ -46,7 +48,7 @@ export const useNavigationLock = () => {
 
     // Check if navigation is globally locked
     if (lock.current.isNavigationLocked()) {
-      console.warn('🔒 Navigation blocked by global lock');
+      logger.warn('🔒 Navigation blocked by global lock');
       return false;
     }
 
@@ -58,13 +60,13 @@ export const useNavigationLock = () => {
 
     // Check if we're trying to navigate to the same path
     if (lastNavigationRef.current === path) {
-      console.warn('🔒 Navigation blocked: already on this path');
+      logger.warn('🔒 Navigation blocked: already on this path');
       return false;
     }
 
     // Check for too many rapid navigations (max 3 per 10 seconds)
     if (navigationCountRef.current >= 3 && timeSinceLastNav < 10000) {
-      console.warn('🔒 Navigation blocked: too many rapid navigations');
+      logger.warn('🔒 Navigation blocked: too many rapid navigations');
       lock.current.lockNavigation();
       return false;
     }

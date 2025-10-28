@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { readMe, updateUser, deleteUser, createItem } from '@directus/sdk'
 import directus, { directusAdmin } from './directus-client'
 
@@ -71,7 +73,7 @@ export const directusAuthMCP = {
       
       // Clear the admin token after use
       // await directusAdmin.logout()
-      console.log('Logout not implemented for directusAdmin');
+      logger.debug('Logout not implemented for directusAdmin');
       
       // Combine user and profile data
       const combinedUserData = {
@@ -109,7 +111,7 @@ export const directusAuthMCP = {
   async signOut() {
     try {
       // await directus.logout()
-      console.log('Logout not implemented for directus');
+      logger.debug('Logout not implemented for directus');
       
       // Clear stored tokens
       localStorage.removeItem('directus_access_token')
@@ -174,7 +176,7 @@ export const directusAuthMCP = {
       
       // Clear the admin token after use
       // await directusAdmin.logout()
-      console.log('Logout not implemented for directusAdmin');
+      logger.debug('Logout not implemented for directusAdmin');
       
       // Update stored user data
       if (user) {
@@ -198,7 +200,7 @@ export const directusAuthMCP = {
       
       // Clear the admin token after use
       // await directusAdmin.logout()
-      console.log('Logout not implemented for directusAdmin');
+      logger.debug('Logout not implemented for directusAdmin');
       
       return { error: null }
     } catch (error: any) {
@@ -236,7 +238,7 @@ export const directusAuthMCP = {
         }
       }
     } catch (error) {
-      console.error("Error loading persisted user:", error)
+      logger.error("Error loading persisted user:", error)
       // Clear corrupted data
       localStorage.removeItem('directus_user')
       localStorage.removeItem('directus_user_timestamp')
@@ -253,7 +255,7 @@ export const directusAuthMCP = {
         return Date.now() < expiryTime
       }
     } catch (error) {
-      console.error("Error checking token validity:", error) 
+      logger.error("Error checking token validity:", error) 
     }
     return false
   },

@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { secureApiCall } from './secure-directus-client';
 
 // Secure API endpoints that replace the insecure Directus calls
@@ -9,7 +11,7 @@ export const secureDirectusApi = {
         method: 'GET',
       });
     } catch (error) {
-      console.error('Failed to fetch stylists:', error);
+      logger.error('Failed to fetch stylists:', error);
       throw error;
     }
   },
@@ -21,7 +23,7 @@ export const secureDirectusApi = {
         method: 'GET',
       });
     } catch (error) {
-      console.error(`Failed to fetch stylist ${id}:`, error);
+      logger.error(`Failed to fetch stylist ${id}:`, error);
       throw error;
     }
   },
@@ -35,7 +37,7 @@ export const secureDirectusApi = {
         stylists.filter(stylist => stylist.is_featured)
       );
     } catch (error) {
-      console.error('Failed to fetch featured stylists:', error);
+      logger.error('Failed to fetch featured stylists:', error);
       throw error;
     }
   },
@@ -47,7 +49,7 @@ export const secureDirectusApi = {
         method: 'GET',
       });
     } catch (error) {
-      console.error('Failed to fetch user profile:', error);
+      logger.error('Failed to fetch user profile:', error);
       throw error;
     }
   },
@@ -60,7 +62,7 @@ export const secureDirectusApi = {
         body: JSON.stringify(updates),
       });
     } catch (error) {
-      console.error('Failed to update user profile:', error);
+      logger.error('Failed to update user profile:', error);
       throw error;
     }
   },
@@ -80,7 +82,7 @@ export const secureDirectusApi = {
         method: 'GET',
       });
     } catch (error) {
-      console.error('Failed to fetch appointments:', error);
+      logger.error('Failed to fetch appointments:', error);
       throw error;
     }
   },
@@ -93,7 +95,7 @@ export const secureDirectusApi = {
         body: JSON.stringify(appointmentData),
       });
     } catch (error) {
-      console.error('Failed to book appointment:', error);
+      logger.error('Failed to book appointment:', error);
       throw error;
     }
   },
@@ -106,7 +108,7 @@ export const secureDirectusApi = {
         body: JSON.stringify(updates),
       });
     } catch (error) {
-      console.error(`Failed to update appointment ${appointmentId}:`, error);
+      logger.error(`Failed to update appointment ${appointmentId}:`, error);
       throw error;
     }
   },
@@ -118,7 +120,7 @@ export const secureDirectusApi = {
         method: 'POST',
       });
     } catch (error) {
-      console.error(`Failed to cancel appointment ${appointmentId}:`, error);
+      logger.error(`Failed to cancel appointment ${appointmentId}:`, error);
       throw error;
     }
   },
@@ -130,7 +132,7 @@ export const secureDirectusApi = {
         method: 'GET',
       });
     } catch (error) {
-      console.error(`Failed to fetch reviews for stylist ${stylistId}:`, error);
+      logger.error(`Failed to fetch reviews for stylist ${stylistId}:`, error);
       throw error;
     }
   },
@@ -143,7 +145,7 @@ export const secureDirectusApi = {
         body: JSON.stringify(reviewData),
       });
     } catch (error) {
-      console.error('Failed to create review:', error);
+      logger.error('Failed to create review:', error);
       throw error;
     }
   },
@@ -163,7 +165,7 @@ export const secureDirectusApi = {
         },
       });
     } catch (error) {
-      console.error('Failed to upload file:', error);
+      logger.error('Failed to upload file:', error);
       throw error;
     }
   },
@@ -252,7 +254,7 @@ export const validateData = (data: any, schema: any): { isValid: boolean; errors
     
     return { isValid: errors.length === 0, errors };
   } catch (error) {
-    console.error('Validation error:', error);
+    logger.error('Validation error:', error);
     return { isValid: false, errors: ['Validation failed'] };
   }
 };

@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useEffect } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { useLocation } from 'react-router-dom';
@@ -77,7 +79,7 @@ export const ClerkUserMetadataUpdater = ({ children }: { children: React.ReactNo
             // }
           });
         } catch (error) {
-          console.error('Error setting user type:', error);
+          logger.error('Error setting user type:', error);
         }
       }
     };

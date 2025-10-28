@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
@@ -26,27 +28,27 @@ const SSOCallback = () => {
           setStatus('success');
           
           // Debug logging
-          console.log('🔍 SSO Callback Debug Info:');
-          console.log('  - User:', user);
-          console.log('  - Public Metadata:', user.publicMetadata);
-          console.log('  - Private Metadata:', (user as any).privateMetadata);
-          console.log('  - Unsafe Metadata:', user.unsafeMetadata);
+          logger.debug('🔍 SSO Callback Debug Info:');
+          logger.debug('  - User:', user);
+          logger.debug('  - Public Metadata:', user.publicMetadata);
+          logger.debug('  - Private Metadata:', (user as any).privateMetadata);
+          logger.debug('  - Unsafe Metadata:', user.unsafeMetadata);
           
           // Get user type from Clerk metadata
           const userType = user.unsafeMetadata?.userType as string;
-          console.log('  - Detected User Type:', userType);
+          logger.debug('  - Detected User Type:', userType);
           
           // Redirect based on user type
           setTimeout(() => {
-            console.log('🚀 Redirecting based on user type:', userType);
+            logger.debug('🚀 Redirecting based on user type:', userType);
             if (userType === 'stylist') {
-              console.log('  → Redirecting to stylist dashboard');
+              logger.debug('  → Redirecting to stylist dashboard');
               navigate('/dashboard', { replace: true });
             } else if (userType === 'client') {
-              console.log('  → Redirecting to discovery page');
+              logger.debug('  → Redirecting to discovery page');
               navigate('/', { replace: true });
             } else {
-              console.log('  → No user type detected, redirecting to home');
+              logger.debug('  → No user type detected, redirecting to home');
               navigate('/', { replace: true });
             }
           }, 2000);
@@ -64,7 +66,7 @@ const SSOCallback = () => {
           }
         }
       } catch (err) {
-        console.error('SSO Callback Error:', err);
+        logger.error('SSO Callback Error:', err);
         setStatus('error');
         setErrorMessage('An unexpected error occurred during authentication');
       }
@@ -84,7 +86,7 @@ const SSOCallback = () => {
   const handleGoToProfile = () => {
     const derivedType = user?.unsafeMetadata?.userType as 'stylist' | 'client' | undefined;
     // eslint-disable-next-line no-console
-    console.debug('[SSOCallback] Go to Profile decision', { unsafeMetadata: user?.unsafeMetadata, derivedType });
+    logger.debug('[SSOCallback] Go to Profile decision', { unsafeMetadata: user?.unsafeMetadata, derivedType });
     if (derivedType === 'stylist') {
       navigate('/edit-stylist-profile', { replace: true });
     } else if (derivedType === 'client') {

@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { Component, ErrorInfo, ReactNode } from "react";
 import { useToastSimple } from "@/hooks/use-toast-simple";
 
@@ -20,7 +22,7 @@ class ErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error("ErrorBoundary caught an error:", error, errorInfo);
+    logger.error("ErrorBoundary caught an error:", error, errorInfo);
   }
 
   public render() {

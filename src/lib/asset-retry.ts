@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 // Asset retry mechanism for handling 429 errors on static assets
 interface AssetRetryOptions {
   maxRetries?: number;
@@ -23,11 +25,11 @@ export async function retryAssetLoad<T>(
 
   for (let attempt = 0; attempt <= config.maxRetries; attempt++) {
     try {
-      console.log(`🔄 Asset load attempt ${attempt + 1}/${config.maxRetries + 1}`);
+      logger.debug(`🔄 Asset load attempt ${attempt + 1}/${config.maxRetries + 1}`);
       const result = await assetLoader();
       
       if (attempt > 0) {
-        console.log(`✅ Asset loaded successfully on attempt ${attempt + 1}`);
+        logger.debug(`✅ Asset loaded successfully on attempt ${attempt + 1}`);
       }
       
       return result;
@@ -52,12 +54,12 @@ export async function retryAssetLoad<T>(
         config.maxDelay
       );
 
-      console.log(`⏳ Waiting ${delay}ms before retrying asset load...`);
+      logger.debug(`⏳ Waiting ${delay}ms before retrying asset load...`);
       await new Promise(resolve => setTimeout(resolve, delay));
     }
   }
 
-  console.error(`❌ Asset load failed after ${config.maxRetries + 1} attempts:`, lastError);
+  logger.error(`❌ Asset load failed after ${config.maxRetries + 1} attempts:`, lastError);
   throw lastError;
 }
 
@@ -100,7 +102,7 @@ export function loadAssetsWithRetry() {
     return; // Skip retry mechanism for non-Render environments
   }
 
-  console.log('🔄 Render environment detected - enabling asset retry mechanism');
+  logger.debug('🔄 Render environment detected - enabling asset retry mechanism');
 
   // Intercept fetch requests for assets only
   const originalFetch = window.fetch;

@@ -220,7 +220,7 @@ async function sendFeedbackEmail(_feedback: FeedbackData): Promise<void> {
 
   // Email will be sent automatically by Directus flow when feedback is created
   // No need to send email manually
-  console.log('📧 Email will be sent by Directus flow when feedback is saved');
+  logger.debug('📧 Email will be sent by Directus flow when feedback is saved');
   */
 }
 
@@ -296,7 +296,7 @@ export const feedbackService = {
       
       return response.data || [];
     } catch (error: any) {
-      console.error('❌ Failed to fetch feedback:', error);
+      logger.error('❌ Failed to fetch feedback:', error);
       return [];
     }
   },
@@ -315,7 +315,7 @@ export const feedbackService = {
       
       return response.data || [];
     } catch (error: any) {
-      console.error('❌ Failed to fetch user feedback:', error);
+      logger.error('❌ Failed to fetch user feedback:', error);
       return [];
     }
   }

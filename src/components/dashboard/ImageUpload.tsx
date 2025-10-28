@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -63,7 +65,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
     setIsUploading(true);
 
     try {
-      console.log(`📤 Uploading ${imageType} image...`, { fileName: file.name });
+      logger.debug(`📤 Uploading ${imageType} image...`, { fileName: file.name });
       
       await updateStatus.executeUpdate(async () => {
         // Upload the image
@@ -73,7 +75,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
           throw new Error(result.error || 'Failed to upload image');
         }
 
-        console.log(`✅ ${imageType} image uploaded successfully:`, result.image.id);
+        logger.debug(`✅ ${imageType} image uploaded successfully:`, result.image.id);
 
         // Update the stylist profile with the new image
         const { success, error: updateError } = await robustDirectusApi.updateStylistCoverImage(
@@ -85,7 +87,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
           throw new Error(updateError || 'Failed to update profile');
         }
 
-        console.log(`✅ ${imageType} image updated successfully`);
+        logger.debug(`✅ ${imageType} image updated successfully`);
 
         // Construct the image URL
         const imageUrl = `${import.meta.env.VITE_DIRECTUS_URL}/assets/${result.image.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`;
@@ -97,7 +99,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
       }, `${title} uploaded successfully!`);
 
     } catch (error) {
-      console.error(`❌ Failed to upload ${imageType} image:`, error);
+      logger.error(`❌ Failed to upload ${imageType} image:`, error);
       // Error handling is now managed by useUpdateStatus
     } finally {
       setIsUploading(false);
@@ -110,7 +112,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
 
   const handleRemoveImage = async () => {
     try {
-      console.log(`🗑️ Removing ${imageType} image...`);
+      logger.debug(`🗑️ Removing ${imageType} image...`);
       
       // Update the stylist profile to remove the image
       const { success, error: updateError } = await robustDirectusApi.updateStylistCoverImage(
@@ -122,14 +124,14 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
         throw new Error(updateError || 'Failed to remove image');
       }
 
-      console.log(`✅ ${imageType} image removed successfully`);
+      logger.debug(`✅ ${imageType} image removed successfully`);
 
       // Update the parent component
       onImageUpdate(null);
       
       showSuccess(`${title} removed successfully!`);
     } catch (error) {
-      console.error(`❌ Failed to remove ${imageType} image:`, error);
+      logger.error(`❌ Failed to remove ${imageType} image:`, error);
       showError(`Failed to remove ${title.toLowerCase()}. Please try again.`);
     }
   };
@@ -178,10 +180,10 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
                   alt={title}
                   className="max-w-full h-64 object-cover rounded-lg border border-strandly-brown/20 hover:shadow-lg transition-shadow"
                   onLoad={() => {
-                    console.log(`✅ ${imageType} image loaded successfully:`, currentImage);
+                    logger.debug(`✅ ${imageType} image loaded successfully:`, currentImage);
                   }}
                   onError={(e) => {
-                    console.error(`❌ Failed to load ${imageType} image:`, {
+                    logger.error(`❌ Failed to load ${imageType} image:`, {
                       currentImage,
                       imageType
                     });

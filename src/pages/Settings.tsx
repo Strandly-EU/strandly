@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState, useEffect } from "react";
 import { useUser } from "@clerk/clerk-react";
 import { Button } from "@/components/ui/button";
@@ -93,7 +95,7 @@ export default function Settings() {
       }
       
       // For now, just show success since we need to implement proper profile update
-      console.log('Profile update data:', data);
+      logger.debug('Profile update data:', data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['user-profile', user?.id] });
@@ -105,7 +107,7 @@ export default function Settings() {
   });
 
   const handleSave = (section: string) => {
-    console.log(`Saving ${section}...`);
+    logger.debug(`Saving ${section}...`);
     if (section === 'profile') {
       updateProfileMutation.mutate({
         first_name: formData.firstName,

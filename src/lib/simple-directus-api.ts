@@ -1,4 +1,5 @@
 import { createDirectus, rest, createItem, readItem, readItems, updateItem, deleteItem, staticToken } from '@directus/sdk';
+import { logger } from '@/utils/logger';
 
 export interface SimpleStylist {
   id: number;
@@ -113,23 +114,23 @@ export type StylistWithProfileData = StylistWithProfile;
 const getDirectusUrl = () => {
   const baseUrl = import.meta.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com';
   
-  console.log('🔍 getDirectusUrl - baseUrl:', baseUrl);
-  console.log('🔍 getDirectusUrl - baseUrl type:', typeof baseUrl);
-  console.log('🔍 getDirectusUrl - baseUrl length:', baseUrl?.length);
-  console.log('🔍 getDirectusUrl - window.location:', typeof window !== 'undefined' ? window.location?.origin : 'undefined');
+  logger.debug('🔍 getDirectusUrl - baseUrl:', baseUrl);
+  logger.debug('🔍 getDirectusUrl - baseUrl type:', typeof baseUrl);
+  logger.debug('🔍 getDirectusUrl - baseUrl length:', baseUrl?.length);
+  logger.debug('🔍 getDirectusUrl - window.location:', typeof window !== 'undefined' ? window.location?.origin : 'undefined');
   
   // Early detection: if we're on a Strandly domain and baseUrl is /api, use direct API
   if (typeof window !== 'undefined' && window.location && 
       window.location.hostname.includes('strandlyeu.com') && 
       baseUrl === '/api') {
-    console.log('🔍 getDirectusUrl - Early detection: Strandly domain with /api, using direct API');
+    logger.debug('🔍 getDirectusUrl - Early detection: Strandly domain with /api, using direct API');
     return 'https://api.strandlyeu.com';
   }
   
   // Check if baseUrl is valid and not empty
   if (!baseUrl || typeof baseUrl !== 'string' || baseUrl.trim() === '') {
-    console.error('❌ Invalid or empty DIRECTUS_URL:', baseUrl);
-    console.log('🔍 getDirectusUrl - using fallback URL: https://api.strandlyeu.com');
+    logger.error('❌ Invalid or empty DIRECTUS_URL:', baseUrl);
+    logger.debug('🔍 getDirectusUrl - using fallback URL: https://api.strandlyeu.com');
     return 'https://api.strandlyeu.com';
   }
   
@@ -138,18 +139,18 @@ const getDirectusUrl = () => {
     // Check if we're in production and the relative URL would create an invalid endpoint
     if (typeof window !== 'undefined' && window.location) {
       const fullUrl = `${window.location.origin}${baseUrl}`;
-      console.log('🔍 getDirectusUrl - constructed URL:', fullUrl);
+      logger.debug('🔍 getDirectusUrl - constructed URL:', fullUrl);
       
       // If we're in production and the constructed URL would be invalid (like app.strandlyeu.com/api),
       // use the direct API URL instead
       if (window.location.hostname === 'app.strandlyeu.com' && baseUrl === '/api') {
-        console.log('🔍 getDirectusUrl - Production detected, using direct API URL instead of proxy');
+        logger.debug('🔍 getDirectusUrl - Production detected, using direct API URL instead of proxy');
         return 'https://api.strandlyeu.com';
       }
       
       // Additional check: if the constructed URL would result in a 502 error, use direct API
       if (window.location.hostname.includes('strandlyeu.com') && baseUrl === '/api') {
-        console.log('🔍 getDirectusUrl - Strandly domain detected, using direct API URL');
+        logger.debug('🔍 getDirectusUrl - Strandly domain detected, using direct API URL');
         return 'https://api.strandlyeu.com';
       }
       
@@ -157,22 +158,22 @@ const getDirectusUrl = () => {
     }
     // Fallback for server-side rendering
     const fallbackUrl = `http://localhost:8083${baseUrl}`;
-    console.log('🔍 getDirectusUrl - fallback URL:', fallbackUrl);
+    logger.debug('🔍 getDirectusUrl - fallback URL:', fallbackUrl);
     return fallbackUrl;
   }
   
   // Validate the URL for absolute URLs
   try {
     const url = new URL(baseUrl);
-    console.log('🔍 getDirectusUrl - valid absolute URL:', baseUrl);
-    console.log('🔍 getDirectusUrl - URL protocol:', url.protocol);
-    console.log('🔍 getDirectusUrl - URL hostname:', url.hostname);
+    logger.debug('🔍 getDirectusUrl - valid absolute URL:', baseUrl);
+    logger.debug('🔍 getDirectusUrl - URL protocol:', url.protocol);
+    logger.debug('🔍 getDirectusUrl - URL hostname:', url.hostname);
     return baseUrl;
   } catch (error) {
-    console.error('❌ Invalid DIRECTUS_URL:', baseUrl, error);
-    console.error('❌ Error details:', error instanceof Error ? error.message : String(error));
+    logger.error('❌ Invalid DIRECTUS_URL:', baseUrl, error);
+    logger.error('❌ Error details:', error instanceof Error ? error.message : String(error));
     // Fallback to default production URL
-    console.log('🔍 getDirectusUrl - using fallback URL: https://api.strandlyeu.com');
+    logger.debug('🔍 getDirectusUrl - using fallback URL: https://api.strandlyeu.com');
     return 'https://api.strandlyeu.com';
   }
 };
@@ -180,11 +181,11 @@ const getDirectusUrl = () => {
 const DIRECTUS_URL = getDirectusUrl();
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN;
 
-console.log('🔍 Final DIRECTUS_URL:', DIRECTUS_URL);
-console.log('🔍 Final DIRECTUS_TOKEN:', DIRECTUS_TOKEN ? 'Present' : 'Missing');
+logger.debug('🔍 Final DIRECTUS_URL:', DIRECTUS_URL);
+logger.debug('🔍 Final DIRECTUS_TOKEN:', DIRECTUS_TOKEN ? 'Present' : 'Missing');
 
 if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
-  console.error('❌ Missing required environment variables:', {
+  logger.error('❌ Missing required environment variables:', {
     DIRECTUS_URL: !!DIRECTUS_URL,
     DIRECTUS_TOKEN: !!DIRECTUS_TOKEN
   });
@@ -202,13 +203,13 @@ export const simpleDirectusApi = {
       const response = await directus.request(readItems(collection, query));
       return response || [];
     } catch (error: any) {
-      console.error(`❌ Failed to read items from ${collection}:`, error);
+      logger.error(`❌ Failed to read items from ${collection}:`, error);
       
       // Check if it's a 403 permission error
       if (error?.response?.status === 403) {
-        console.warn(`⚠️ Permission denied: API token lacks read permissions for ${collection}`);
-        console.warn('⚠️ This is likely a backend configuration issue');
-        console.warn('⚠️ Returning empty array to allow flow to continue');
+        logger.warn(`⚠️ Permission denied: API token lacks read permissions for ${collection}`);
+        logger.warn('⚠️ This is likely a backend configuration issue');
+        logger.warn('⚠️ Returning empty array to allow flow to continue');
         
         // Return empty array to allow the flow to continue
         return [];
@@ -221,7 +222,7 @@ export const simpleDirectusApi = {
 
   async getUserProfileByClerkId(clerkUserId: string): Promise<any> {
     try {
-      console.log('🔍 Fetching user profile by Clerk ID:', clerkUserId);
+      logger.debug('🔍 Fetching user profile by Clerk ID:', clerkUserId);
       
       const response = await directus.request(readItems('user_profiles', {
         filter: { clerk_user_id: { _eq: clerkUserId } },
@@ -229,14 +230,14 @@ export const simpleDirectusApi = {
       }));
       
       if (response && response.length > 0) {
-        console.log('✅ Found user profile:', response[0]);
+        logger.debug('✅ Found user profile:', response[0]);
         return response[0];
       }
       
-      console.log('❌ No user profile found for Clerk ID:', clerkUserId);
+      logger.debug('❌ No user profile found for Clerk ID:', clerkUserId);
       return null;
     } catch (error: any) {
-      console.error('❌ Failed to fetch user profile by Clerk ID:', error);
+      logger.error('❌ Failed to fetch user profile by Clerk ID:', error);
       return null;
     }
   },
@@ -266,16 +267,16 @@ export const simpleDirectusApi = {
     };
     
     try {
-      console.log('🔄 Creating user profile:', userData);
-      console.log('📋 Prepared profile data:', profileData);
+      logger.debug('🔄 Creating user profile:', userData);
+      logger.debug('📋 Prepared profile data:', profileData);
       
       // Try SDK call first
       try {
         const response = await directus.request(createItem('user_profiles', profileData));
-        console.log('✅ User profile created via SDK:', response);
+        logger.success('✅ User profile created via SDK:', response);
         return response;
       } catch (sdkError: any) {
-        console.warn('⚠️ SDK call failed, trying direct API call:', sdkError?.message);
+        logger.warn('⚠️ SDK call failed, trying direct API call:', sdkError?.message);
         
         // Fallback to direct API call
         const directResponse = await fetch(`${getDirectusUrl()}/items/user_profiles`, {
@@ -298,15 +299,15 @@ export const simpleDirectusApi = {
         }
         
         const directData = await directResponse.json();
-        console.log('✅ User profile created via direct API:', directData);
+        logger.success('✅ User profile created via direct API:', directData);
         return directData.data || directData;
       }
     } catch (error: any) {
       // Check if it's a 403 permission error first
       if (error?.response?.status === 403) {
-        console.warn('⚠️ Permission denied: API token lacks create permissions for user_profiles');
-        console.warn('⚠️ This is likely a backend configuration issue');
-        console.warn('⚠️ User can still proceed with authentication');
+        logger.warn('⚠️ Permission denied: API token lacks create permissions for user_profiles');
+        logger.warn('⚠️ This is likely a backend configuration issue');
+        logger.warn('⚠️ User can still proceed with authentication');
         
         // Return a mock response to allow the flow to continue
         return {
@@ -326,27 +327,27 @@ export const simpleDirectusApi = {
       
       // Check if it's a 400 bad request error
       if (error?.response?.status === 400) {
-        console.warn('⚠️ Bad Request: Invalid data sent to user_profiles');
-        console.warn('⚠️ Data being sent:', profileData);
-        console.warn('⚠️ Error details:', error?.response?.data);
+        logger.warn('⚠️ Bad Request: Invalid data sent to user_profiles');
+        logger.warn('⚠️ Data being sent:', profileData);
+        logger.warn('⚠️ Error details:', error?.response?.data);
         
         // Check if it's a unique constraint violation (user already exists)
         const errorData = error?.response?.data;
         if (errorData?.errors?.[0]?.extensions?.code === 'RECORD_NOT_UNIQUE') {
-          console.log('✅ User already exists, fetching existing profile...');
+          logger.debug('✅ User already exists, fetching existing profile...');
           try {
             // Try to fetch the existing user profile
             const existingUser = await this.getUserProfileByClerkId(profileData.clerk_user_id);
             if (existingUser) {
-              console.log('✅ Found existing user profile:', existingUser);
+              logger.success('✅ Found existing user profile:', existingUser);
               return existingUser;
             }
           } catch (fetchError) {
-            console.warn('⚠️ Failed to fetch existing user profile:', fetchError);
+            logger.warn('⚠️ Failed to fetch existing user profile:', fetchError);
           }
         }
         
-        console.warn('⚠️ This might be due to missing required fields or invalid field values');
+        logger.warn('⚠️ This might be due to missing required fields or invalid field values');
         
         // Return a mock response to allow the flow to continue
         return {
@@ -365,8 +366,8 @@ export const simpleDirectusApi = {
       }
       
       // Log other errors
-      console.error('❌ Failed to create user profile:', error);
-      console.error('❌ Error response:', error?.response?.data);
+      logger.error('❌ Failed to create user profile:', error);
+      logger.error('❌ Error response:', error?.response?.data);
       throw error;
     }
   },
@@ -406,15 +407,15 @@ export const simpleDirectusApi = {
     business_license?: string;
   }): Promise<any> {
     try {
-      console.log('🔄 Creating stylist profile:', stylistData);
+      logger.debug('🔄 Creating stylist profile:', stylistData);
       
       // Try SDK call first
       try {
         const response = await directus.request(createItem('stylist_profiles', stylistData));
-        console.log('✅ Stylist profile created via SDK:', response);
+        logger.debug('✅ Stylist profile created via SDK:', response);
         return response;
       } catch (sdkError: any) {
-        console.warn('⚠️ SDK call failed, trying direct API call:', sdkError?.message);
+        logger.warn('⚠️ SDK call failed, trying direct API call:', sdkError?.message);
         
         // Fallback to direct API call
         const directResponse = await fetch(`${getDirectusUrl()}/items/stylist_profiles`, {
@@ -437,15 +438,15 @@ export const simpleDirectusApi = {
         }
         
         const directData = await directResponse.json();
-        console.log('✅ Stylist profile created via direct API:', directData);
+        logger.debug('✅ Stylist profile created via direct API:', directData);
         return directData.data || directData;
       }
     } catch (error: any) {
       // Check if it's a 403 permission error first
       if (error?.response?.status === 403) {
-        console.warn('⚠️ Permission denied: API token lacks create permissions for stylist_profiles');
-        console.warn('⚠️ This is likely a backend configuration issue');
-        console.warn('⚠️ User can still proceed with authentication');
+        logger.warn('⚠️ Permission denied: API token lacks create permissions for stylist_profiles');
+        logger.warn('⚠️ This is likely a backend configuration issue');
+        logger.warn('⚠️ User can still proceed with authentication');
         
         // Return a mock response to allow the flow to continue
         return {
@@ -457,10 +458,10 @@ export const simpleDirectusApi = {
       
       // Check if it's a 400 bad request error
       if (error?.response?.status === 400) {
-        console.warn('⚠️ Bad Request: Invalid data sent to stylist_profiles');
-        console.warn('⚠️ Data being sent:', stylistData);
-        console.warn('⚠️ Error details:', error?.response?.data);
-        console.warn('⚠️ This might be due to missing required fields or invalid field values');
+        logger.warn('⚠️ Bad Request: Invalid data sent to stylist_profiles');
+        logger.warn('⚠️ Data being sent:', stylistData);
+        logger.warn('⚠️ Error details:', error?.response?.data);
+        logger.warn('⚠️ This might be due to missing required fields or invalid field values');
         
         // Return a mock response to allow the flow to continue
         return {
@@ -471,8 +472,8 @@ export const simpleDirectusApi = {
       }
       
       // Log other errors
-      console.error('❌ Failed to create stylist profile:', error);
-      console.error('❌ Error response:', error?.response?.data);
+      logger.error('❌ Failed to create stylist profile:', error);
+      logger.error('❌ Error response:', error?.response?.data);
       throw error;
     }
   },
@@ -488,16 +489,16 @@ export const simpleDirectusApi = {
     preferences: any;
   }): Promise<any> {
     try {
-      console.log('🔄 Creating client profile:', clientData);
+      logger.debug('🔄 Creating client profile:', clientData);
       const response = await directus.request(createItem('client_profiles', clientData));
-      console.log('✅ Client profile created:', response);
+      logger.debug('✅ Client profile created:', response);
       return response;
     } catch (error: any) {
       // Check if it's a 403 permission error first
       if (error?.response?.status === 403) {
-        console.warn('⚠️ Permission denied: API token lacks create permissions for client_profiles');
-        console.warn('⚠️ This is likely a backend configuration issue');
-        console.warn('⚠️ User can still proceed with authentication');
+        logger.warn('⚠️ Permission denied: API token lacks create permissions for client_profiles');
+        logger.warn('⚠️ This is likely a backend configuration issue');
+        logger.warn('⚠️ User can still proceed with authentication');
         
         // Return a mock response to allow the flow to continue
         return {
@@ -508,14 +509,14 @@ export const simpleDirectusApi = {
       }
       
       // Log other errors
-      console.error('❌ Failed to create client profile:', error);
+      logger.error('❌ Failed to create client profile:', error);
       throw error;
     }
   },
 
   async uploadCoverImage(stylistId: number, imageFile: File): Promise<any> {
     try {
-      console.log('📤 Uploading cover image for stylist:', stylistId);
+      logger.debug('📤 Uploading cover image for stylist:', stylistId);
       const formData = new FormData();
       formData.append('file', imageFile);
       
@@ -532,7 +533,7 @@ export const simpleDirectusApi = {
       }
 
       const fileData = await response.json();
-      console.log('✅ Cover image uploaded:', fileData.data.id);
+      logger.debug('✅ Cover image uploaded:', fileData.data.id);
 
       // Update stylist profile with cover image
       await directus.request(updateItem('stylist_profiles', stylistId, {
@@ -541,14 +542,14 @@ export const simpleDirectusApi = {
 
       return fileData.data;
     } catch (error) {
-      console.error('❌ Failed to upload cover image:', error);
+      logger.error('❌ Failed to upload cover image:', error);
       throw error;
     }
   },
 
   async uploadMultiplePortfolioImages(stylistId: number, imageFiles: File[]): Promise<any[]> {
     try {
-      console.log('📤 Uploading portfolio images for stylist:', stylistId);
+      logger.debug('📤 Uploading portfolio images for stylist:', stylistId);
       const uploadedFiles = [];
 
       for (const imageFile of imageFiles) {
@@ -569,7 +570,7 @@ export const simpleDirectusApi = {
 
         const fileData = await response.json();
         uploadedFiles.push(fileData.data.id);
-        console.log('✅ Portfolio image uploaded:', fileData.data.id);
+        logger.debug('✅ Portfolio image uploaded:', fileData.data.id);
       }
 
       // Link portfolio images through junction table
@@ -578,19 +579,19 @@ export const simpleDirectusApi = {
           stylist_profiles_id: parseInt(stylistId.toString()),
           directus_files_id: fileId
         }));
-        console.log('✅ Portfolio image linked to stylist:', fileId, 'with stylist ID:', parseInt(stylistId.toString()));
+        logger.debug('✅ Portfolio image linked to stylist:', fileId, 'with stylist ID:', parseInt(stylistId.toString()));
       }
 
       return uploadedFiles;
     } catch (error) {
-      console.error('❌ Failed to upload portfolio images:', error);
+      logger.error('❌ Failed to upload portfolio images:', error);
       throw error;
     }
   },
 
   async getStylists(): Promise<StylistWithProfileData[]> {
     try {
-      console.log('🔍 Fetching stylists...');
+      logger.debug('🔍 Fetching stylists...');
       const response = await directus.request(readItems('stylist_profiles', {
         fields: ['*', 'portfolio.*', 'portfolio.directus_files_id.*', 'services.services_id.*']
       }));
@@ -621,17 +622,17 @@ export const simpleDirectusApi = {
         }
       }));
 
-      console.log('✅ Fetched stylists with profiles, portfolio, and services:', result.length);
+      logger.debug('✅ Fetched stylists with profiles, portfolio, and services:', result.length);
       return result;
     } catch (error) {
-      console.error('❌ Failed to fetch stylists:', error);
+      logger.error('❌ Failed to fetch stylists:', error);
       return [];
     }
   },
 
   async getStylistById(stylistId: string): Promise<StylistWithProfileData | null> {
     try {
-      console.log('🔍 Fetching stylist by ID...', { stylistId });
+      logger.debug('🔍 Fetching stylist by ID...', { stylistId });
 
       const response = await directus.request(readItems('stylist_profiles', {
         filter: { id: { _eq: stylistId } },
@@ -640,24 +641,24 @@ export const simpleDirectusApi = {
 
       const stylistProfile = response[0];
       if (!stylistProfile) {
-        console.log('📭 No stylist found with that ID');
+        logger.debug('📭 No stylist found with that ID');
         return null;
       }
 
       // Debug cover image data
-      console.log('🔍 getStylistById: Cover image data:', {
+      logger.debug('🔍 getStylistById: Cover image data:', {
         cover_image: stylistProfile.cover_image,
         cover_image_type: typeof stylistProfile.cover_image,
         cover_image_keys: stylistProfile.cover_image ? Object.keys(stylistProfile.cover_image) : 'N/A'
       });
       
       // Debug availability and social media data
-      console.log('🔍 getStylistById: Availability data:', {
+      logger.debug('🔍 getStylistById: Availability data:', {
         availability: stylistProfile.availability,
         availability_type: typeof stylistProfile.availability
       });
       
-      console.log('🔍 getStylistById: Social media data:', {
+      logger.debug('🔍 getStylistById: Social media data:', {
         social_instagram: stylistProfile.social_instagram,
         social_facebook: stylistProfile.social_facebook,
         social_website: stylistProfile.social_website,
@@ -686,17 +687,17 @@ export const simpleDirectusApi = {
         profile: user as SimpleProfile,
       };
 
-      console.log('✅ Fetched single stylist with profile:', result);
+      logger.debug('✅ Fetched single stylist with profile:', result);
       return result;
     } catch (error) {
-      console.error('❌ Failed to fetch stylist by ID:', error);
+      logger.error('❌ Failed to fetch stylist by ID:', error);
       return null;
     }
   },
 
   async getFeaturedStylists(limit: number = 6): Promise<StylistWithProfileData[]> {
     try {
-      console.log('⭐ Fetching featured stylists...');
+      logger.debug('⭐ Fetching featured stylists...');
 
       // First try to get stylists with high ratings or is_featured
       let response = await directus.request(readItems('stylist_profiles', {
@@ -707,7 +708,7 @@ export const simpleDirectusApi = {
 
       // If no high-rated stylists, get any stylists as fallback
       if (stylists.length === 0) {
-        console.log('📭 No high-rated stylists found, fetching any stylists...');
+        logger.debug('📭 No high-rated stylists found, fetching any stylists...');
         response = await directus.request(readItems('stylist_profiles', {
           limit,
           sort: ['-date_created']
@@ -716,7 +717,7 @@ export const simpleDirectusApi = {
       }
 
       if (stylists.length === 0) {
-        console.log('📭 No stylists found in database');
+        logger.debug('📭 No stylists found in database');
         return [];
       }
 
@@ -740,14 +741,14 @@ export const simpleDirectusApi = {
             } as SimpleProfile
           });
         } catch (error) {
-          console.warn(`Failed to process featured stylist ${stylist.clerk_user_id}:`, error);
+          logger.warn(`Failed to process featured stylist ${stylist.clerk_user_id}:`, error);
         }
       }
 
-      console.log('✅ Featured stylists with profiles:', featuredStylists.length);
+      logger.debug('✅ Featured stylists with profiles:', featuredStylists.length);
       return featuredStylists;
     } catch (error) {
-      console.error('❌ Failed to fetch featured stylists:', error);
+      logger.error('❌ Failed to fetch featured stylists:', error);
       return [];
     }
   },
@@ -761,7 +762,7 @@ export const simpleDirectusApi = {
     limit?: number;
   } = {}): Promise<StylistWithProfileData[]> {
     try {
-      console.log('🔍 Searching stylists with filters:', filters);
+      logger.debug('🔍 Searching stylists with filters:', filters);
 
       const filter: any = {};
       
@@ -793,7 +794,7 @@ export const simpleDirectusApi = {
       const stylists = response || [];
 
       if (stylists.length === 0) {
-        console.log('📭 No search results found in database');
+        logger.debug('📭 No search results found in database');
         return [];
       }
 
@@ -820,35 +821,35 @@ export const simpleDirectusApi = {
             } as SimpleProfile
           });
         } catch (error) {
-          console.warn(`Failed to process search result ${stylist.clerk_user_id}:`, error);
+          logger.warn(`Failed to process search result ${stylist.clerk_user_id}:`, error);
         }
       }
 
-      console.log('✅ Search results with profiles:', searchResults.length);
+      logger.debug('✅ Search results with profiles:', searchResults.length);
       return searchResults;
     } catch (error) {
-      console.error('❌ Failed to search stylists:', error);
+      logger.error('❌ Failed to search stylists:', error);
       return [];
     }
   },
 
   async getReviewsForStylist(stylistId: string): Promise<any[]> {
     try {
-      console.log('📝 Fetching reviews for stylist...', { stylistId });
+      logger.debug('📝 Fetching reviews for stylist...', { stylistId });
       const response = await directus.request(readItems('reviews', {
         filter: { stylist: { _eq: stylistId } }
       }));
-      console.log('✅ Fetched reviews:', response.length);
+      logger.debug('✅ Fetched reviews:', response.length);
       return response || [];
     } catch (error) {
-      console.error('❌ Failed to fetch reviews:', error);
+      logger.error('❌ Failed to fetch reviews:', error);
       return [];
     }
   },
 
   async getServices(stylistId: number): Promise<SimpleService[]> {
     try {
-      console.log('🔍 Fetching services for stylist...', { stylistId });
+      logger.debug('🔍 Fetching services for stylist...', { stylistId });
       
       // First try to get services via the junction table
       try {
@@ -859,10 +860,10 @@ export const simpleDirectusApi = {
         const services = junctionResponse
           ?.map((j: any) => j.services_id)
           .filter((service: any) => service != null) || [];
-        console.log('✅ Fetched services via junction table:', services.length);
+        logger.debug('✅ Fetched services via junction table:', services.length);
         return services;
       } catch (junctionError) {
-        console.warn('⚠️ Junction table query failed, trying direct relation:', junctionError);
+        logger.warn('⚠️ Junction table query failed, trying direct relation:', junctionError);
         
         // Fallback to direct relation query
         const response = await directus.request(readItems('stylist_profiles', {
@@ -872,54 +873,54 @@ export const simpleDirectusApi = {
         const services = response[0]?.services
           ?.map((s: any) => s.services_id)
           .filter((service: any) => service != null) || [];
-        console.log('✅ Fetched services via direct relation:', services.length);
+        logger.debug('✅ Fetched services via direct relation:', services.length);
         return services;
       }
     } catch (error) {
-      console.error('❌ Failed to fetch services:', error);
+      logger.error('❌ Failed to fetch services:', error);
       return [];
     }
   },
 
   async createService(serviceData: any): Promise<any> {
     try {
-      console.log('🔧 Creating service...', { name: serviceData.name });
+      logger.debug('🔧 Creating service...', { name: serviceData.name });
       const response = await directus.request(createItem('services', serviceData));
-      console.log('✅ Service created:', response);
+      logger.debug('✅ Service created:', response);
       return response;
     } catch (error) {
-      console.error('❌ Failed to create service:', error);
+      logger.error('❌ Failed to create service:', error);
       return null;
     }
   },
 
   async deleteService(serviceId: number): Promise<boolean> {
     try {
-      console.log('🗑️ Deleting service...', { serviceId });
+      logger.debug('🗑️ Deleting service...', { serviceId });
       await directus.request(deleteItem('services', serviceId));
-      console.log('✅ Service deleted');
+      logger.debug('✅ Service deleted');
       return true;
     } catch (error) {
-      console.error('❌ Failed to delete service:', error);
+      logger.error('❌ Failed to delete service:', error);
       return false;
     }
   },
 
   async updateService(serviceId: number, serviceData: any): Promise<any> {
     try {
-      console.log('🔧 Updating service...', { serviceId });
+      logger.debug('🔧 Updating service...', { serviceId });
       const response = await directus.request(updateItem('services', serviceId, serviceData));
-      console.log('✅ Service updated:', response);
+      logger.debug('✅ Service updated:', response);
       return response;
     } catch (error) {
-      console.error('❌ Failed to update service:', error);
+      logger.error('❌ Failed to update service:', error);
       return null;
     }
   },
 
   async linkServiceToStylist(stylistId: number, serviceId: number): Promise<any> {
     try {
-      console.log('🔗 Linking service to stylist...', { stylistId, serviceId });
+      logger.debug('🔗 Linking service to stylist...', { stylistId, serviceId });
       
       // First check if the link already exists
       const existingLinks = await directus.request(readItems('stylist_profiles_services', {
@@ -930,7 +931,7 @@ export const simpleDirectusApi = {
       }));
       
       if (existingLinks && existingLinks.length > 0) {
-        console.log('✅ Service already linked to stylist');
+        logger.debug('✅ Service already linked to stylist');
         return existingLinks[0];
       }
       
@@ -939,140 +940,140 @@ export const simpleDirectusApi = {
         stylist_profiles_id: stylistId,
         services_id: serviceId
       }));
-      console.log('✅ Service linked to stylist:', response);
+      logger.debug('✅ Service linked to stylist:', response);
       return response;
     } catch (error) {
-      console.error('❌ Failed to link service to stylist:', error);
-      console.error('Error details:', error);
+      logger.error('❌ Failed to link service to stylist:', error);
+      logger.error('Error details:', error);
       return null;
     }
   },
 
   async unlinkServiceFromStylist(junctionId: number): Promise<void> {
     try {
-      console.log('🔓 Unlinking service from stylist...', { junctionId });
+      logger.debug('🔓 Unlinking service from stylist...', { junctionId });
       await directus.request(deleteItem('stylist_profiles_services', junctionId));
-      console.log('✅ Service unlinked from stylist');
+      logger.debug('✅ Service unlinked from stylist');
     } catch (error) {
-      console.error('❌ Failed to unlink service from stylist:', error);
+      logger.error('❌ Failed to unlink service from stylist:', error);
     }
   },
 
   async getStylistServiceJunctions(stylistId: number): Promise<any[]> {
     try {
-      console.log('🔍 Fetching stylist service junctions...', { stylistId });
+      logger.debug('🔍 Fetching stylist service junctions...', { stylistId });
       const response = await directus.request(readItems('stylist_profiles_services', {
         filter: { stylist_profiles_id: { _eq: stylistId } }
       }));
-      console.log('✅ Fetched service junctions:', response.length);
+      logger.debug('✅ Fetched service junctions:', response.length);
       return response || [];
     } catch (error) {
-      console.error('❌ Failed to fetch service junctions:', error);
+      logger.error('❌ Failed to fetch service junctions:', error);
       return [];
     }
   },
 
   async getStylistBookings(stylistId: number): Promise<any[]> {
     try {
-      console.log('📅 Fetching bookings for stylist...', { stylistId });
+      logger.debug('📅 Fetching bookings for stylist...', { stylistId });
       const response = await directus.request(readItems('bookings', {
         filter: { stylist_id: { _eq: stylistId } },
         fields: ['*', 'client_id.*', 'service_id.*'],
         sort: ['-date_created']
       }));
-      console.log('✅ Fetched bookings:', response.length);
+      logger.debug('✅ Fetched bookings:', response.length);
       return response || [];
     } catch (error) {
-      console.error('❌ Failed to fetch bookings:', error);
+      logger.error('❌ Failed to fetch bookings:', error);
       return [];
     }
   },
 
   async updateBookingStatus(bookingId: string, status: string): Promise<any> {
     try {
-      console.log('🔄 Updating booking status...', { bookingId, status });
+      logger.debug('🔄 Updating booking status...', { bookingId, status });
       const response = await directus.request(updateItem('bookings', bookingId, { status }));
-      console.log('✅ Booking status updated');
+      logger.debug('✅ Booking status updated');
       return response;
     } catch (error) {
-      console.error('❌ Failed to update booking status:', error);
+      logger.error('❌ Failed to update booking status:', error);
       throw error;
     }
   },
 
   async getStylistReviews(stylistId: number): Promise<any[]> {
     try {
-      console.log('⭐ Fetching reviews for stylist...', { stylistId });
+      logger.debug('⭐ Fetching reviews for stylist...', { stylistId });
       const response = await directus.request(readItems('reviews', {
         filter: { stylist_id: { _eq: stylistId } },
         fields: ['*', 'client_id.*', 'booking_id.*'],
         sort: ['-date_created']
       }));
-      console.log('✅ Fetched reviews:', response.length);
+      logger.debug('✅ Fetched reviews:', response.length);
       return response || [];
     } catch (error) {
-      console.error('❌ Failed to fetch reviews:', error);
+      logger.error('❌ Failed to fetch reviews:', error);
       return [];
     }
   },
 
   async addReviewResponse(reviewId: string, response: string): Promise<any> {
     try {
-      console.log('💬 Adding review response...', { reviewId });
+      logger.debug('💬 Adding review response...', { reviewId });
       const result = await directus.request(updateItem('reviews', reviewId, {
         stylist_response: response,
         response_date: new Date().toISOString()
       }));
-      console.log('✅ Review response added');
+      logger.debug('✅ Review response added');
       return result;
     } catch (error) {
-      console.error('❌ Failed to add review response:', error);
+      logger.error('❌ Failed to add review response:', error);
       throw error;
     }
   },
 
   async flagReview(reviewId: string): Promise<any> {
     try {
-      console.log('🚩 Flagging review...', { reviewId });
+      logger.debug('🚩 Flagging review...', { reviewId });
       const result = await directus.request(updateItem('reviews', reviewId, {
         status: 'flagged',
         flagged_date: new Date().toISOString()
       }));
-      console.log('✅ Review flagged');
+      logger.debug('✅ Review flagged');
       return result;
     } catch (error) {
-      console.error('❌ Failed to flag review:', error);
+      logger.error('❌ Failed to flag review:', error);
       throw error;
     }
   },
 
   async updateStylistProfile(stylistId: number, profileData: any): Promise<any> {
     try {
-      console.log('👤 Updating stylist profile...', { stylistId, profileData });
+      logger.debug('👤 Updating stylist profile...', { stylistId, profileData });
       const result = await directus.request(updateItem('stylist_profiles', stylistId, profileData));
-      console.log('✅ Stylist profile updated');
+      logger.debug('✅ Stylist profile updated');
       return result;
     } catch (error) {
-      console.error('❌ Failed to update stylist profile:', error);
+      logger.error('❌ Failed to update stylist profile:', error);
       throw error;
     }
   },
 
   async updateUserProfile(profileId: string, profileData: any): Promise<any> {
     try {
-      console.log('👤 Updating user profile...', { profileId, profileData });
+      logger.debug('👤 Updating user profile...', { profileId, profileData });
       const result = await directus.request(updateItem('profiles', profileId, profileData));
-      console.log('✅ User profile updated');
+      logger.debug('✅ User profile updated');
       return result;
     } catch (error) {
-      console.error('❌ Failed to update user profile:', error);
+      logger.error('❌ Failed to update user profile:', error);
       throw error;
     }
   },
 
   async getPortfolioImages(stylistId: string): Promise<SimplePortfolioImage[]> {
     try {
-      console.log('🖼️ Fetching portfolio images for stylist...', { stylistId });
+      logger.debug('🖼️ Fetching portfolio images for stylist...', { stylistId });
       const response = await directus.request(readItems('stylist_profiles', {
         filter: { id: { _eq: stylistId } },
         fields: ['portfolio.*', 'portfolio.directus_files_id.id']
@@ -1082,17 +1083,17 @@ export const simpleDirectusApi = {
         directus_files_id: img.directus_files_id.id,
         url: `${getDirectusUrl()}/assets/${img.directus_files_id.id}`
       }));
-      console.log('✅ Fetched portfolio images:', images.length);
+      logger.debug('✅ Fetched portfolio images:', images.length);
       return images || [];
     } catch (error) {
-      console.error('❌ Failed to fetch portfolio images:', error);
+      logger.error('❌ Failed to fetch portfolio images:', error);
       return [];
     }
   },
 
   async uploadPortfolioImage(stylistId: string, image: File): Promise<any> {
     try {
-      console.log('📤 Uploading portfolio image...', { stylistId, imageName: image.name });
+      logger.debug('📤 Uploading portfolio image...', { stylistId, imageName: image.name });
       const formData = new FormData();
       formData.append('file', image);
 
@@ -1122,38 +1123,38 @@ export const simpleDirectusApi = {
         }
       }));
 
-      console.log('✅ Image uploaded and linked to stylist profile');
+      logger.debug('✅ Image uploaded and linked to stylist profile');
       return response;
     } catch (error) {
-      console.error('❌ Failed to upload portfolio image:', error);
+      logger.error('❌ Failed to upload portfolio image:', error);
       return null;
     }
   },
 
   async unlinkPortfolioImage(stylistId: string, portfolioImageId: number): Promise<void> {
     try {
-      console.log('🗑️ Unlinking portfolio image...', { stylistId, portfolioImageId });
+      logger.debug('🗑️ Unlinking portfolio image...', { stylistId, portfolioImageId });
       await directus.request(updateItem('stylist_profiles', stylistId, {
         portfolio: {
           delete: [portfolioImageId]
         }
       }));
-      console.log('✅ Portfolio image unlinked');
+      logger.debug('✅ Portfolio image unlinked');
     } catch (error) {
-      console.error('❌ Failed to unlink portfolio image:', error);
+      logger.error('❌ Failed to unlink portfolio image:', error);
     }
   },
 
   async updateBusinessHours(stylistId: string, businessHours: SimpleBusinessHours): Promise<any> {
     try {
-      console.log('🏢 Updating business hours for stylist...', { stylistId });
+      logger.debug('🏢 Updating business hours for stylist...', { stylistId });
       const response = await directus.request(updateItem('stylist_profiles', stylistId, {
         availability: businessHours
       }));
-      console.log('✅ Business hours updated');
+      logger.debug('✅ Business hours updated');
       return response;
     } catch (error) {
-      console.error('❌ Failed to update business hours:', error);
+      logger.error('❌ Failed to update business hours:', error);
       return null;
     }
   },
@@ -1170,7 +1171,7 @@ export const simpleDirectusApi = {
     status: string;
   }) {
     try {
-      console.log('🔍 Creating or getting client profile:', clientData.id);
+      logger.debug('🔍 Creating or getting client profile:', clientData.id);
       
       // First try to get existing client profile
       const existingClientProfiles = await directus.request(readItems('client_profiles', {
@@ -1179,13 +1180,13 @@ export const simpleDirectusApi = {
       }));
 
       if (existingClientProfiles.length > 0) {
-        console.log('✅ Found existing client profile');
+        logger.debug('✅ Found existing client profile');
         return existingClientProfiles[0];
       }
 
       // Validate required fields before creating
       if (!clientData.id || !clientData.email) {
-        console.warn('⚠️ Missing required fields for client profile creation');
+        logger.warn('⚠️ Missing required fields for client profile creation');
         return null;
       }
 
@@ -1208,27 +1209,27 @@ export const simpleDirectusApi = {
         booking_history: []
       }));
 
-      console.log('✅ Created new client profile');
+      logger.debug('✅ Created new client profile');
       return clientProfile;
     } catch (error: any) {
       // Check if it's a 400 validation error
       if (error?.response?.status === 400) {
-        console.warn('⚠️ Validation error: Invalid data for client profile creation');
-        console.warn('⚠️ This might be due to missing required fields or invalid data format');
-        console.warn('⚠️ Client can still proceed with authentication');
+        logger.warn('⚠️ Validation error: Invalid data for client profile creation');
+        logger.warn('⚠️ This might be due to missing required fields or invalid data format');
+        logger.warn('⚠️ Client can still proceed with authentication');
         return null;
       }
       
       // Check if it's a 403 permission error
       if (error?.response?.status === 403) {
-        console.warn('⚠️ Permission denied: API token lacks create permissions for client_profiles');
-        console.warn('⚠️ This is likely a backend configuration issue');
-        console.warn('⚠️ Client can still proceed with authentication');
+        logger.warn('⚠️ Permission denied: API token lacks create permissions for client_profiles');
+        logger.warn('⚠️ This is likely a backend configuration issue');
+        logger.warn('⚠️ Client can still proceed with authentication');
         return null;
       }
       
       // Log other errors
-      console.error('❌ Failed to create/get client profile:', error);
+      logger.error('❌ Failed to create/get client profile:', error);
       return null;
     }
   },
@@ -1237,16 +1238,16 @@ export const simpleDirectusApi = {
 
   async updateStylistLocation(stylistId: string, location: any): Promise<any> {
     try {
-      console.log('🔄 Updating stylist location:', stylistId);
+      logger.debug('🔄 Updating stylist location:', stylistId);
       const response = await directus.request(updateItem('stylist_profiles', stylistId, {
         location_latitude: location.latitude,
         location_longitude: location.longitude,
         business_address: location.address
       }));
-      console.log('✅ Stylist location updated:', response);
+      logger.debug('✅ Stylist location updated:', response);
       return response;
     } catch (error) {
-      console.error('❌ Failed to update stylist location:', error);
+      logger.error('❌ Failed to update stylist location:', error);
       throw error;
     }
   },
@@ -1257,7 +1258,7 @@ export const simpleDirectusApi = {
       const response = await directus.request(readItem('services', serviceId));
       return response;
     } catch (error) {
-      console.error('❌ Failed to get service by ID:', error);
+      logger.error('❌ Failed to get service by ID:', error);
       return null;
     }
   },
@@ -1270,7 +1271,7 @@ export const simpleDirectusApi = {
       }));
       return response;
     } catch (error) {
-      console.error('❌ Failed to get all services:', error);
+      logger.error('❌ Failed to get all services:', error);
       return [];
     }
   },
@@ -1286,7 +1287,7 @@ export const simpleDirectusApi = {
       }));
       return response;
     } catch (error) {
-      console.error('❌ Failed to get junction entries:', error);
+      logger.error('❌ Failed to get junction entries:', error);
       return [];
     }
   },
@@ -1299,7 +1300,7 @@ export const simpleDirectusApi = {
       }));
       return response;
     } catch (error) {
-      console.error('❌ Failed to get stylist junction entries:', error);
+      logger.error('❌ Failed to get stylist junction entries:', error);
       return [];
     }
   },
@@ -1311,7 +1312,7 @@ export const simpleDirectusApi = {
       }));
       return response;
     } catch (error) {
-      console.error('❌ Failed to get service junction entries:', error);
+      logger.error('❌ Failed to get service junction entries:', error);
       return [];
     }
   },
@@ -1319,10 +1320,10 @@ export const simpleDirectusApi = {
   async deleteJunctionEntry(junctionId: number): Promise<boolean> {
     try {
       await directus.request(deleteItem('stylist_profiles_services', junctionId));
-      console.log('✅ Junction entry deleted:', junctionId);
+      logger.debug('✅ Junction entry deleted:', junctionId);
       return true;
     } catch (error) {
-      console.error('❌ Failed to delete junction entry:', error);
+      logger.error('❌ Failed to delete junction entry:', error);
       return false;
     }
   }

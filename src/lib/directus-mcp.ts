@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { readMe, createUser, updateUser, deleteUser } from '@directus/sdk'
 import directus from './directus-client'
 
@@ -72,7 +74,7 @@ export const directusAuth = {
   async signOut() {
     try {
       // await directus.logout()
-      console.log('Logout not implemented for directus');
+      logger.debug('Logout not implemented for directus');
       
       // Clear stored tokens
       localStorage.removeItem('directus_access_token')
@@ -182,7 +184,7 @@ export const directusAuth = {
         }
       }
     } catch (error) {
-      console.error("Error loading persisted user:", error)
+      logger.error("Error loading persisted user:", error)
       // Clear corrupted data
       localStorage.removeItem('directus_user')
       localStorage.removeItem('directus_user_timestamp')
@@ -199,7 +201,7 @@ export const directusAuth = {
         return Date.now() < expiryTime
       }
   } catch (error) {
-      console.error("Error checking token validity:", error)
+      logger.error("Error checking token validity:", error)
     }
     return false
   },

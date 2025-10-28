@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState, useEffect } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -91,7 +93,7 @@ const ResetPassword = () => {
 
     try {
       // For now, just simulate success since Clerk handles password reset differently
-      console.log('Password reset would be handled by Clerk');
+      logger.debug('Password reset would be handled by Clerk');
       await new Promise(resolve => setTimeout(resolve, 1000));
       setIsSuccess(true);
     } catch (err) {

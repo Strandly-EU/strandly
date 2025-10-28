@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
 import { useToastSimple } from "@/hooks/use-toast-simple";
 import { hybridAuth, HybridUser } from "@/lib/auth-hybrid";
@@ -183,9 +185,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       localStorage.setItem('strandly_user', JSON.stringify(userData));
       localStorage.setItem('strandly_auth_timestamp', Date.now().toString());
-      console.log("✅ User data persisted successfully");
+      logger.debug("✅ User data persisted successfully");
     } catch (error) {
-      console.error("❌ Error persisting user data:", error);
+      logger.error("❌ Error persisting user data:", error);
     }
   }, []);
 
@@ -195,7 +197,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       const storedUser = localStorage.getItem('strandly_user');
       const timestamp = localStorage.getItem('strandly_auth_timestamp');
       
-      console.log("🔍 Checking persisted user data:", { storedUser: !!storedUser, timestamp });
+      logger.debug("🔍 Checking persisted user data:", { storedUser: !!storedUser, timestamp });
       
       if (storedUser && timestamp) {
         const userData = JSON.parse(storedUser);
@@ -203,19 +205,19 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         
         // Check if auth data is less than 24 hours old
         if (Date.now() - authTime < 24 * 60 * 60 * 1000) {
-          console.log("✅ Found valid persisted user:", userData);
+          logger.debug("✅ Found valid persisted user:", userData);
           return userData;
         } else {
-          console.log("⏰ Auth data expired, clearing...");
+          logger.debug("⏰ Auth data expired, clearing...");
           // Clear expired data
           localStorage.removeItem('strandly_user');
           localStorage.removeItem('strandly_auth_timestamp');
         }
       } else {
-        console.log("❌ No persisted user data found");
+        logger.debug("❌ No persisted user data found");
       }
     } catch (error) {
-      console.error("❌ Error loading persisted user:", error);
+      logger.error("❌ Error loading persisted user:", error);
       // Clear corrupted data
       localStorage.removeItem('strandly_user');
       localStorage.removeItem('strandly_auth_timestamp');
@@ -240,7 +242,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
               persistUserData(mappedUser);
               setIsLoading(false);
             } catch (error) {
-              console.error('❌ Error processing auth state change:', error);
+              logger.error('❌ Error processing auth state change:', error);
               setIsLoading(false);
               setUser(null);
             }
@@ -256,17 +258,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           try {
             subscription.unsubscribe();
           } catch (error) {
-            console.error('❌ Error unsubscribing from auth:', error);
+            logger.error('❌ Error unsubscribing from auth:', error);
           }
         };
       } catch (error) {
-        console.error('❌ Error setting up auth listener:', error);
+        logger.error('❌ Error setting up auth listener:', error);
         if (retryCount < maxRetries) {
           retryCount++;
-          console.log(`🔄 Retrying auth setup (${retryCount}/${maxRetries})...`);
+          logger.debug(`🔄 Retrying auth setup (${retryCount}/${maxRetries})...`);
           setTimeout(setupAuthListener, retryDelay);
         } else {
-          console.error('❌ Max retries reached for auth setup');
+          logger.error('❌ Max retries reached for auth setup');
           setIsLoading(false);
         }
       }
@@ -294,7 +296,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       }
 
       // If no persisted data, try to get current user from Directus
-      console.log("🔍 Checking current user from Directus...");
+      logger.debug("🔍 Checking current user from Directus...");
       
       try {
         const me = await apiFetch<any>("/api/users/me");
@@ -315,11 +317,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           setUser(null);
         }
       } catch (error) {
-        console.log("❌ No valid session found");
+        logger.debug("❌ No valid session found");
         setUser(null);
       }
     } catch (error) {
-      console.error("Error checking auth:", error);
+      logger.error("Error checking auth:", error);
       setUser(null);
     } finally {
       setInitialLoadComplete(true);
@@ -335,7 +337,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     if (isLoaded && clerkUser && !user && initialLoadComplete) {
       setIsLoading(true);
       try {
-        console.log("🔄 Syncing Clerk user with Directus...");
+        logger.debug("🔄 Syncing Clerk user with Directus...");
         
         // Create unified user in Directus
         // Enhanced user type detection with fallbacks
@@ -352,20 +354,20 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
               firstNameLower.includes('stylist') || 
               lastNameLower.includes('stylist')) {
             userType = 'stylist';
-            console.log(`🔍 Fallback detection: User ${email} detected as stylist based on email/name pattern`);
+            logger.debug(`🔍 Fallback detection: User ${email} detected as stylist based on email/name pattern`);
           } else {
             userType = 'client';
           }
         }
         
-        console.log(`🔍 DEBUG: User Type Detection`);
-        console.log(`  - Clerk User ID: ${clerkUser.id}`);
-        console.log(`  - Email: ${clerkUser.emailAddresses[0]?.emailAddress}`);
-        console.log(`  - First Name: ${clerkUser.firstName}`);
-        console.log(`  - Last Name: ${clerkUser.lastName}`);
-        console.log(`  - Unsafe Metadata:`, clerkUser.unsafeMetadata);
-        console.log(`  - Public Metadata:`, clerkUser.publicMetadata);
-        console.log(`  - Detected User Type: ${userType}`);
+        logger.debug(`🔍 DEBUG: User Type Detection`);
+        logger.debug(`  - Clerk User ID: ${clerkUser.id}`);
+        logger.debug(`  - Email: ${clerkUser.emailAddresses[0]?.emailAddress}`);
+        logger.debug(`  - First Name: ${clerkUser.firstName}`);
+        logger.debug(`  - Last Name: ${clerkUser.lastName}`);
+        logger.debug(`  - Unsafe Metadata:`, clerkUser.unsafeMetadata);
+        logger.debug(`  - Public Metadata:`, clerkUser.publicMetadata);
+        logger.debug(`  - Detected User Type: ${userType}`);
         
         const unifiedUserData = {
           id: clerkUser.id, // Use Clerk user ID as primary key
@@ -396,22 +398,22 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           }
         };
         
-        console.log(`📝 DEBUG: Unified User Data`);
-        console.log(`  - Data to be sent:`, JSON.stringify(unifiedUserData, null, 2));
+        logger.debug(`📝 DEBUG: Unified User Data`);
+        logger.debug(`  - Data to be sent:`, JSON.stringify(unifiedUserData, null, 2));
         
         let directusId: string | undefined;
         try {
-          console.log(`🔄 Creating unified user in Directus...`);
-          console.log(`  - Collection: user_profiles`);
+          logger.debug(`🔄 Creating unified user in Directus...`);
+          logger.debug(`  - Collection: user_profiles`);
           
           const response = await directus.request(
             createItem('user_profiles', unifiedUserData)
           );
           directusId = response.id;
-          console.log(`✅ Unified user created in Directus successfully!`);
-          console.log(`  - Directus ID: ${directusId}`);
-          console.log(`  - User Type: ${userType}`);
-          console.log(`  - Response:`, response);
+          logger.debug(`✅ Unified user created in Directus successfully!`);
+          logger.debug(`  - Directus ID: ${directusId}`);
+          logger.debug(`  - User Type: ${userType}`);
+          logger.debug(`  - Response:`, response);
           
           // Create role-specific profile
           if (userType === 'stylist') {
@@ -421,27 +423,27 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           }
           
         } catch (directusError: unknown) {
-          console.error(`❌ Directus creation failed:`, directusError);
-          console.error(`  - Error type:`, typeof directusError);
+          logger.error(`❌ Directus creation failed:`, directusError);
+          logger.error(`  - Error type:`, typeof directusError);
           if (typeof directusError === 'object' && directusError !== null) {
               const errorObj = directusError as DirectusAPIError;
-              console.error(`  - Error message:`, errorObj.message);
-              console.error(`  - Error details:`, errorObj.errors);
+              logger.error(`  - Error message:`, errorObj.message);
+              logger.error(`  - Error details:`, errorObj.errors);
           }
-          console.error(`  - Full error:`, JSON.stringify(directusError, null, 2));
+          logger.error(`  - Full error:`, JSON.stringify(directusError, null, 2));
         }
         
         if (!directusId) {
-          console.warn("⚠️ Could not create user in Directus. User will be created in Clerk only.");
-          console.warn("  - This means the user will only exist in Clerk authentication");
-          console.warn("  - They won't appear in Directus admin panel");
-          console.warn("  - Profile data won't be synced to Directus");
+          logger.warn("⚠️ Could not create user in Directus. User will be created in Clerk only.");
+          logger.warn("  - This means the user will only exist in Clerk authentication");
+          logger.warn("  - They won't appear in Directus admin panel");
+          logger.warn("  - Profile data won't be synced to Directus");
         } else {
-          console.log(`🎉 User creation completed successfully!`);
-          console.log(`  - Clerk User ID: ${clerkUser.id}`);
-          console.log(`  - Directus ID: ${directusId}`);
-          console.log(`  - User Type: ${userType}`);
-          console.log(`  - Collection: ${userType === 'stylist' ? 'stylists' : 'users'}`);
+          logger.debug(`🎉 User creation completed successfully!`);
+          logger.debug(`  - Clerk User ID: ${clerkUser.id}`);
+          logger.debug(`  - Directus ID: ${directusId}`);
+          logger.debug(`  - User Type: ${userType}`);
+          logger.debug(`  - Collection: ${userType === 'stylist' ? 'stylists' : 'users'}`);
         }
 
         const mappedUser: User = {
@@ -459,7 +461,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setUser(mappedUser);
         persistUserData(mappedUser);
       } catch (error) {
-        console.error("Error syncing clerk user", error);
+        logger.error("Error syncing clerk user", error);
       } finally {
         setIsLoading(false);
       }
@@ -533,7 +535,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         throw new Error("No user data received");
       }
     } catch (error: any) {
-      console.error("Login error:", error);
+      logger.error("Login error:", error);
       // Ensure no stale auth state is persisted on failed login
       setUser(null);
       try {
@@ -580,16 +582,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const logout = async () => {
     try {
-      console.log('🚪 Starting logout process...');
+      logger.debug('🚪 Starting logout process...');
       
       // Call Directus logout endpoint
       await apiFetch("/api/auth/logout", { 
         method: "POST" 
       });
       
-      console.log('✅ Logout successful');
+      logger.debug('✅ Logout successful');
     } catch (error) {
-      console.error('❌ Logout error:', error);
+      logger.error('❌ Logout error:', error);
       // Continue with logout even if API call fails
     } finally {
       // Always clear local state regardless of API success
@@ -629,7 +631,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setUser(null);
       }
     } catch (error) {
-      console.error("Error refreshing user:", error);
+      logger.error("Error refreshing user:", error);
       setUser(null);
     }
   };
@@ -706,7 +708,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }) => {
     setIsLoading(true);
     try {
-      console.log('🚀 Creating Google user in Directus:', userData);
+      logger.debug('🚀 Creating Google user in Directus:', userData);
       
       // Create user profile in Directus using hybrid auth
       const { user: hybridUser, error } = await hybridAuth.createGoogleUser(userData);
@@ -755,9 +757,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       };
 
       await directus.request(createItem('stylist_profiles', stylistProfileData));
-      console.log(`✅ Stylist profile created for user: ${userId}`);
+      logger.debug(`✅ Stylist profile created for user: ${userId}`);
     } catch (error) {
-      console.error('❌ Stylist profile creation failed:', error);
+      logger.error('❌ Stylist profile creation failed:', error);
       // Don't throw error - profile can be created later
     }
   };
@@ -787,9 +789,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       };
 
       await directus.request(createItem('client_profiles', clientProfileData));
-      console.log(`✅ Client profile created for user: ${userId}`);
+      logger.debug(`✅ Client profile created for user: ${userId}`);
     } catch (error) {
-      console.error('❌ Client profile creation failed:', error);
+      logger.error('❌ Client profile creation failed:', error);
       // Don't throw error - profile can be created later
     }
   };

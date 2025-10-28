@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import { useUser } from "@clerk/clerk-react";
@@ -11,7 +13,7 @@ const NotFound = () => {
   const navigate = useNavigate();
   const { user, isSignedIn } = useUser();
   useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
+    logger.error("404 Error: User attempted to access non-existent route:", location.pathname);
   }, [location.pathname]);
 
   // Check if this is an authentication-related route
@@ -34,25 +36,25 @@ const NotFound = () => {
 
   const handleGoToProfile = () => {
     // Debug logging
-    console.log('🔍 NotFound Profile Debug Info:');
-    console.log('  - Is Signed In:', isSignedIn);
-    console.log('  - User:', user);
-    console.log('  - User Type:', localStorage.getItem('user_type'));
-    console.log('  - Public Metadata:', user?.publicMetadata);
-    console.log('  - Unsafe Metadata:', user?.unsafeMetadata);
-    console.log('  - User Type:', user?.unsafeMetadata?.userType);
+    logger.debug('🔍 NotFound Profile Debug Info:');
+    logger.debug('  - Is Signed In:', isSignedIn);
+    logger.debug('  - User:', user);
+    logger.debug('  - User Type:', localStorage.getItem('user_type'));
+    logger.debug('  - Public Metadata:', user?.publicMetadata);
+    logger.debug('  - Unsafe Metadata:', user?.unsafeMetadata);
+    logger.debug('  - User Type:', user?.unsafeMetadata?.userType);
     
     if (isSignedIn && (user?.unsafeMetadata?.userType === 'stylist' || user?.unsafeMetadata?.userType === 'client')) {
-      console.log(`  → Redirecting to profile edit page for ${user?.unsafeMetadata?.userType}`);
+      logger.debug(`  → Redirecting to profile edit page for ${user?.unsafeMetadata?.userType}`);
       navigate('/profile/edit', { replace: true });
     } else {
-      console.log('  → No user type detected, redirecting to home');
+      logger.debug('  → No user type detected, redirecting to home');
       navigate('/', { replace: true });
     }
   };
 
   const handleGoToDashboard = () => {
-    console.log('🔄 NotFound: Redirecting to dashboard');
+    logger.debug('🔄 NotFound: Redirecting to dashboard');
     navigate('/dashboard', { replace: true });
   };
 

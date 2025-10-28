@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 // Enterprise-grade authentication service with circuit breaker and retry logic
 import { AuthStateMachine, type AuthState, type AuthContext } from './auth-state-machine';
 import type { User } from '../types/user';
@@ -118,7 +120,7 @@ export class AuthService {
       
       this.stateMachine.transition('LOGOUT');
     } catch (error) {
-      console.error('Logout error:', error);
+      logger.error('Logout error:', error);
       // Still transition to logout state even if there's an error
       this.stateMachine.transition('LOGOUT');
     }
@@ -259,7 +261,7 @@ export class AuthService {
         isVerified: false,
       };
     } catch (error) {
-      console.error('Token validation error:', error);
+      logger.error('Token validation error:', error);
       return null;
     }
   }
@@ -283,7 +285,7 @@ export class AuthService {
     // Refresh token every 50 minutes (tokens typically last 1 hour)
     this.refreshTimeout = setTimeout(() => {
       this.refreshToken().catch(error => {
-        console.error('Token refresh failed:', error);
+        logger.error('Token refresh failed:', error);
         this.stateMachine.transition('REFRESH_FAILURE', { error: error.message });
       });
     }, 50 * 60 * 1000);
@@ -301,7 +303,7 @@ export class AuthService {
     try {
       localStorage.setItem('strandly_auth_token', token);
     } catch (error) {
-      console.error('Failed to store token:', error);
+      logger.error('Failed to store token:', error);
     }
   }
 
@@ -309,7 +311,7 @@ export class AuthService {
     try {
       localStorage.removeItem('strandly_auth_token');
     } catch (error) {
-      console.error('Failed to clear token:', error);
+      logger.error('Failed to clear token:', error);
     }
   }
 

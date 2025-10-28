@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { Component, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -23,7 +25,7 @@ class SignInErrorBoundaryClass extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error('SignIn Error Boundary caught an error:', error, errorInfo);
+    logger.error('SignIn Error Boundary caught an error:', error, errorInfo);
   }
 
   render() {

@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
@@ -56,7 +58,7 @@ const AuthCallback = () => {
           navigate('/login');
         }
       } catch (error) {
-        console.error('❌ Auth callback error:', error);
+        logger.error('❌ Auth callback error:', error);
         navigate('/login?error=auth_callback_failed');
       }
     };
@@ -68,7 +70,7 @@ const AuthCallback = () => {
 
   const handleSignupComplete = async (userType: 'stylist' | 'client', location?: LocationData) => {
     if (!userInfo) {
-      console.error('❌ No user info available for signup');
+      logger.error('❌ No user info available for signup');
       navigate('/login?error=no_user_info');
       return;
     }
@@ -98,7 +100,7 @@ const AuthCallback = () => {
       navigate('/');
 
     } catch (error) {
-      console.error('❌ Error during final signup steps:', error);
+      logger.error('❌ Error during final signup steps:', error);
       navigate('/login?error=signup_failed');
     }
   };

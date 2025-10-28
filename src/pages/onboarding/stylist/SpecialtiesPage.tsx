@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MultiSelect } from '@/components/ui/MultiSelect';
@@ -26,7 +28,7 @@ const SpecialtiesPage = () => {
       try {
         setIsLoading(true);
         setError(null);
-        console.log('🔍 Fetching services from Directus...');
+        logger.debug('🔍 Fetching services from Directus...');
         
         // Try to fetch services from Directus
         const response = await fetch(`${import.meta.env.VITE_DIRECTUS_URL}/items/services`, {
@@ -38,13 +40,13 @@ const SpecialtiesPage = () => {
         
         if (response.ok) {
           const data = await response.json();
-          console.log('✅ Services fetched from Directus:', data);
+          logger.debug('✅ Services fetched from Directus:', data);
           setServices(data.data || []);
         } else {
           throw new Error(`HTTP ${response.status}: ${response.statusText}`);
         }
       } catch (err) {
-        console.error('❌ Failed to fetch services from Directus:', err);
+        logger.error('❌ Failed to fetch services from Directus:', err);
         setError('Using default specialties. You can add custom ones later.');
         // Fallback to hardcoded services if API fails
         setServices([

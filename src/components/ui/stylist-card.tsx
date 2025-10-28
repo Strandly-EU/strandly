@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import * as React from "react";
 import { useNavigate } from "react-router-dom";
 import { Heart, Euro, Award, Users, CheckCircle } from "lucide-react";
@@ -83,7 +85,7 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
         e.stopPropagation();
       }
       
-      console.log('🔍 Favorite button clicked for stylist:', stylist.id);
+      logger.debug('🔍 Favorite button clicked for stylist:', stylist.id);
       
       try {
         if (onToggleFavorite) {
@@ -92,7 +94,7 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
           await toggleFavorite(String(stylist.id));
         }
       } catch (error) {
-        console.error('❌ Failed to toggle favorite:', error);
+        logger.error('❌ Failed to toggle favorite:', error);
       }
     };
 
@@ -287,7 +289,7 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
           {/* Services Section */}
           {(() => {
             // Debug logging for services in StylistCard
-            console.log('🏷️ StylistCard rendering:', {
+            logger.debug('🏷️ StylistCard rendering:', {
               stylistId: stylist.id,
               stylistName: stylist.name,
               services: stylist.services,

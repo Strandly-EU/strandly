@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 // Turnstile cleanup utility to prevent multiple instances
 export class TurnstileCleanup {
   private static instance: TurnstileCleanup;
@@ -43,7 +45,7 @@ export class TurnstileCleanup {
       const turnstileWidgets = document.querySelectorAll('[data-cf-turnstile]');
       
       if (turnstileWidgets.length > 1) {
-        console.warn(`🧹 Cleaning up ${turnstileWidgets.length} Turnstile widgets (keeping only the first one)`);
+        logger.warn(`🧹 Cleaning up ${turnstileWidgets.length} Turnstile widgets (keeping only the first one)`);
         
         // Keep only the first widget, remove the rest
         for (let i = 1; i < turnstileWidgets.length; i++) {
@@ -54,7 +56,7 @@ export class TurnstileCleanup {
         }
       }
     } catch (error) {
-      console.warn('⚠️ Error during Turnstile cleanup:', error);
+      logger.warn('⚠️ Error during Turnstile cleanup:', error);
     } finally {
       this.isCleaning = false;
     }
@@ -77,7 +79,7 @@ export class TurnstileCleanup {
         }
       });
     } catch (error) {
-      console.warn('⚠️ Error during Turnstile cleanup:', error);
+      logger.warn('⚠️ Error during Turnstile cleanup:', error);
     }
   }
 

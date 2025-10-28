@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 // Legacy stylist sync service - now using SimpleSignupService instead
 
 // This file is kept for backward compatibility but should not be used
@@ -27,7 +29,7 @@ export class StylistSyncService {
     clerkUser: any,
     onboardingData: StylistOnboardingData
   ): Promise<{ success: boolean; stylistId?: string; error?: string }> {
-    console.warn('⚠️ StylistSyncService.syncStylistData is deprecated. Use SimpleSignupService.createStylistUser instead.');
+    logger.warn('⚠️ StylistSyncService.syncStylistData is deprecated. Use SimpleSignupService.createStylistUser instead.');
     
     // Import SimpleSignupService dynamically to avoid circular dependencies
     const { SimpleSignupService } = await import('./simple-signup-service');
@@ -58,7 +60,7 @@ export class StylistSyncService {
         return { success: false, error: result.error };
       }
     } catch (error: any) {
-      console.error('❌ Stylist sync failed:', error);
+      logger.error('❌ Stylist sync failed:', error);
       return { success: false, error: error.message };
     }
   }

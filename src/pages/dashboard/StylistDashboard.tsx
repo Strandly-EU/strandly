@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -89,7 +91,7 @@ const StylistDashboard: React.FC = () => {
       return;
     }
 
-    console.log('🔍 Dashboard: stylistData changed:', {
+    logger.debug('🔍 Dashboard: stylistData changed:', {
       hasStylistData: !!stylistData,
       hasStylist: !!stylistData?.stylist,
       hasPortfolio: !!stylistData?.stylist?.portfolio,
@@ -100,22 +102,22 @@ const StylistDashboard: React.FC = () => {
     
     // Handle portfolio images
     if (stylistData?.stylist?.portfolio && Array.isArray(stylistData.stylist.portfolio)) {
-      console.log('🖼️ Loading portfolio images from stylist data:', stylistData.stylist.portfolio.length);
+      logger.debug('🖼️ Loading portfolio images from stylist data:', stylistData.stylist.portfolio.length);
       setPortfolioImages(stylistData.stylist.portfolio);
     } else {
-      console.log('🖼️ No portfolio images found in stylist data, clearing local state');
+      logger.debug('🖼️ No portfolio images found in stylist data, clearing local state');
       setPortfolioImages([]);
     }
 
     // Handle cover image
     if (stylistData?.stylist?.cover_image) {
-      console.log('🖼️ Loading cover image from stylist data:', stylistData.stylist.cover_image);
+      logger.debug('🖼️ Loading cover image from stylist data:', stylistData.stylist.cover_image);
       const coverImageUrl = typeof stylistData.stylist.cover_image === 'string' 
         ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${stylistData.stylist.cover_image}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
         : `${import.meta.env.VITE_DIRECTUS_URL}/assets/${(stylistData.stylist.cover_image as any)?.directus_files_id || (stylistData.stylist.cover_image as any)?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`;
       setCoverImage(coverImageUrl);
     } else {
-      console.log('🖼️ No cover image found in stylist data, clearing local state');
+      logger.debug('🖼️ No cover image found in stylist data, clearing local state');
       setCoverImage(null);
     }
   }, [stylistData?.stylist?.id, stylistData?.stylist?.portfolio?.length, stylistData?.stylist?.cover_image]);
@@ -129,7 +131,7 @@ const StylistDashboard: React.FC = () => {
       await signOut();
       showSuccess('Signed out successfully!');
     } catch (error) {
-      console.error('Failed to sign out:', error);
+      logger.error('Failed to sign out:', error);
       showError('Failed to sign out. Please try again.');
     }
   };
@@ -148,7 +150,7 @@ const StylistDashboard: React.FC = () => {
         }
       });
     } catch (error) {
-      console.error('Failed to open Clerk profile:', error);
+      logger.error('Failed to open Clerk profile:', error);
       showError('Failed to open profile settings. Please try again.');
     } finally {
       setIsOpeningProfile(false);
@@ -162,7 +164,7 @@ const StylistDashboard: React.FC = () => {
   const handlePhotoUpdate = async (imageUrl: string | null) => {
     setIsUpdatingPhoto(true);
     try {
-      console.log('🔄 Updating profile photo:', imageUrl);
+      logger.debug('🔄 Updating profile photo:', imageUrl);
       
       // Update the local state immediately for better UX
       if (stylistData) {
@@ -173,13 +175,13 @@ const StylistDashboard: React.FC = () => {
         });
         
         // Force a data refresh to ensure UI shows updated data
-        console.log('🔄 Refreshing data to show updated profile photo...');
+        logger.debug('🔄 Refreshing data to show updated profile photo...');
         await refetch();
       }
       
       showSuccess('Profile photo updated successfully!');
     } catch (error) {
-      console.error('❌ Failed to update profile photo:', error);
+      logger.error('❌ Failed to update profile photo:', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
       showError('Failed to update profile photo', `Please try again. ${errorMessage}`);
     } finally {
@@ -198,12 +200,12 @@ const StylistDashboard: React.FC = () => {
         });
         
         // Force a data refresh to ensure UI shows updated data
-        console.log('🔄 Refreshing data to show updated online status...');
+        logger.debug('🔄 Refreshing data to show updated online status...');
         await refetch();
       }
       showSuccess(`You are now ${isOnline ? 'online' : 'offline'}!`);
     } catch (error) {
-      console.error('Failed to update online status:', error);
+      logger.error('Failed to update online status:', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
       showError('Failed to update online status', `Please try again. ${errorMessage}`);
     } finally {
@@ -212,7 +214,7 @@ const StylistDashboard: React.FC = () => {
   };
 
   const handlePortfolioImagesUpdate = async (images: any[]) => {
-    console.log('🖼️ Portfolio images updated:', images.length);
+    logger.debug('🖼️ Portfolio images updated:', images.length);
     setPortfolioImages(images);
     
     // Update the stylist data in the backend
@@ -220,22 +222,22 @@ const StylistDashboard: React.FC = () => {
       await updateStylistData({
         portfolio: images
       });
-      console.log('✅ Portfolio images saved to backend');
+      logger.debug('✅ Portfolio images saved to backend');
       
       // Force a data refresh to ensure UI shows updated data
-      console.log('🔄 Refreshing data to show updated portfolio...');
+      logger.debug('🔄 Refreshing data to show updated portfolio...');
       await refetch();
       
       showSuccess('Portfolio images updated successfully!');
     } catch (error) {
-      console.error('❌ Failed to save portfolio images:', error);
+      logger.error('❌ Failed to save portfolio images:', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
       showError('Failed to save portfolio images', `Please try again. ${errorMessage}`);
     }
   };
 
   const handleCoverImageUpdate = async (imageUrl: string | null) => {
-    console.log('🖼️ Cover image updated:', imageUrl);
+    logger.debug('🖼️ Cover image updated:', imageUrl);
     setCoverImage(imageUrl);
     
     // Update the stylist data in the backend
@@ -243,15 +245,15 @@ const StylistDashboard: React.FC = () => {
       await updateStylistData({
         cover_image: imageUrl
       });
-      console.log('✅ Cover image saved to backend');
+      logger.debug('✅ Cover image saved to backend');
       
       // Force a data refresh to ensure UI shows updated data
-      console.log('🔄 Refreshing data to show updated cover image...');
+      logger.debug('🔄 Refreshing data to show updated cover image...');
       await refetch();
       
       showSuccess('Cover image updated successfully!');
     } catch (error) {
-      console.error('❌ Failed to save cover image:', error);
+      logger.error('❌ Failed to save cover image:', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
       showError('Failed to save cover image', `Please try again. ${errorMessage}`);
     }
@@ -277,7 +279,7 @@ const StylistDashboard: React.FC = () => {
             : displayStylistData.stylist.availability;
           businessHours = { ...businessHours, ...parsed };
         } catch (e) {
-          console.log('Using default business hours');
+          logger.debug('Using default business hours');
         }
       }
 
@@ -293,7 +295,7 @@ const StylistDashboard: React.FC = () => {
           
           // Initialize phone state for international phone input
           const currentPhone = displayStylistData.profile?.phone_number as E164Number || undefined;
-          console.log('🔍 Phone initialization debug:', {
+          logger.debug('🔍 Phone initialization debug:', {
             currentPhone,
             phoneType: typeof currentPhone,
             profile: displayStylistData.profile
@@ -307,7 +309,7 @@ const StylistDashboard: React.FC = () => {
     if (displayStylistData?.stylist) {
       try {
         setIsSaving(true);
-        console.log('💾 Saving stylist data...', {
+        logger.debug('💾 Saving stylist data...', {
           business_name: editData.business_name,
           headline: editData.headline,
           bio: editData.bio,
@@ -333,10 +335,10 @@ const StylistDashboard: React.FC = () => {
           phone_number: phone // Use the international phone number
         });
         
-        console.log('✅ Stylist data saved successfully');
+        logger.debug('✅ Stylist data saved successfully');
         
         // Force a data refresh to ensure UI shows updated data
-        console.log('🔄 Refreshing data to show updated information...');
+        logger.debug('🔄 Refreshing data to show updated information...');
         await refetch();
         
         // Update the display data with the new phone number
@@ -347,7 +349,7 @@ const StylistDashboard: React.FC = () => {
         showSuccess('Business information updated successfully!');
         setIsEditing(false);
       } catch (error) {
-        console.error('❌ Failed to update stylist data:', error);
+        logger.error('❌ Failed to update stylist data:', error);
         showError('Failed to save changes. Please try again.');
         
         // Revert optimistic update on error
@@ -384,11 +386,11 @@ const StylistDashboard: React.FC = () => {
   useEffect(() => {
     // Only check in production and if we don't have a stylist user
     if (!stylistUser && import.meta.env.PROD) {
-      console.log('🔍 StylistDashboard: Checking user authentication and type...');
+      logger.debug('🔍 StylistDashboard: Checking user authentication and type...');
       
       // Check if auth state is locked to prevent infinite loops
       if (isAuthStateLocked()) {
-        console.warn('🔒 StylistDashboard: Auth state is locked, allowing access to prevent infinite loop');
+        logger.warn('🔒 StylistDashboard: Auth state is locked, allowing access to prevent infinite loop');
         return; // Allow access to prevent infinite loop
       }
 
@@ -397,13 +399,13 @@ const StylistDashboard: React.FC = () => {
       const userType = localStorage.getItem('user_type');
       
       if (stylistOnboardingData || userType === 'stylist') {
-        console.log('✅ StylistDashboard: Found stylist indicators, allowing access');
+        logger.debug('✅ StylistDashboard: Found stylist indicators, allowing access');
         return; // Allow access based on stored data
       }
 
       // Check if user is authenticated with Clerk but not recognized as stylist
       if (clerkUser && clerkLoaded) {
-        console.log('🔍 StylistDashboard: User is authenticated with Clerk but not recognized as stylist');
+        logger.debug('🔍 StylistDashboard: User is authenticated with Clerk but not recognized as stylist');
         
         // Try to set user type based on current route
         if (canPerformAction('setUserType')) {
@@ -415,11 +417,11 @@ const StylistDashboard: React.FC = () => {
               userType: 'stylist'
             }
           }).then(() => {
-            console.log('✅ StylistDashboard: User type set to stylist in Clerk metadata');
+            logger.debug('✅ StylistDashboard: User type set to stylist in Clerk metadata');
             // Set in localStorage as backup
             localStorage.setItem('user_type', 'stylist');
           }).catch((error) => {
-            console.warn('⚠️ StylistDashboard: Failed to set user type in Clerk metadata:', error);
+            logger.warn('⚠️ StylistDashboard: Failed to set user type in Clerk metadata:', error);
           });
           
           // Allow access while user type is being set
@@ -429,11 +431,11 @@ const StylistDashboard: React.FC = () => {
 
       // Only redirect if we can perform the action and no stylist indicators found
       if (canPerformAction('redirectToSignIn')) {
-        console.log('🚫 StylistDashboard: No stylist indicators found, redirecting to sign-in');
+        logger.debug('🚫 StylistDashboard: No stylist indicators found, redirecting to sign-in');
         recordAction('redirectToSignIn');
         navigate('/sign-in', { replace: true });
       } else {
-        console.warn('🔒 StylistDashboard: Redirect blocked by auth state lock');
+        logger.warn('🔒 StylistDashboard: Redirect blocked by auth state lock');
         // Allow access to prevent infinite loop
       }
     }
@@ -446,11 +448,11 @@ const StylistDashboard: React.FC = () => {
     const userType = localStorage.getItem('user_type');
     
     if (stylistOnboardingData || userType === 'stylist') {
-      console.log('🔍 StylistDashboard: Found stylist indicators, allowing access as fallback');
+      logger.debug('🔍 StylistDashboard: Found stylist indicators, allowing access as fallback');
       // Allow access even if not recognized as stylist
     } else if (clerkUser && clerkLoaded) {
       // User is authenticated with Clerk, allow access
-      console.log('🔍 StylistDashboard: User is authenticated with Clerk, allowing access');
+      logger.debug('🔍 StylistDashboard: User is authenticated with Clerk, allowing access');
     } else {
       return (
         <div className="min-h-screen flex items-center justify-center bg-background">
@@ -469,7 +471,7 @@ const StylistDashboard: React.FC = () => {
   // Initialize stylist data if not already done
   useEffect(() => {
     if (clerkUser?.id && !stylistData) {
-      console.log('🔄 Initializing stylist data for Clerk user:', clerkUser.id);
+      logger.debug('🔄 Initializing stylist data for Clerk user:', clerkUser.id);
       // Force refresh of stylist data - removed window.location.reload() to prevent app glitching
       // The useStylistData hook will handle data fetching automatically
     }
@@ -733,12 +735,12 @@ const StylistDashboard: React.FC = () => {
           <ProfilePhotoUpload
             currentImage={(() => {
               const coverImage = stylistData?.stylist?.cover_image;
-              console.log('🔍 DEBUG: Cover image data for ProfilePhotoUpload:', coverImage);
+              logger.debug('🔍 DEBUG: Cover image data for ProfilePhotoUpload:', coverImage);
               if (coverImage) {
                 const imageUrl = typeof coverImage === 'string' 
                   ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${coverImage}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
                   : `${import.meta.env.VITE_DIRECTUS_URL}/assets/${(coverImage as any)?.directus_files_id || (coverImage as any)?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`;
-                console.log('🔍 DEBUG: Constructed image URL:', imageUrl);
+                logger.debug('🔍 DEBUG: Constructed image URL:', imageUrl);
                 return imageUrl;
               }
               return undefined;
@@ -1197,7 +1199,7 @@ const StylistDashboard: React.FC = () => {
                     <div className="p-4 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                       {(() => {
                         const phoneNumber = displayStylistData?.profile?.phone_number;
-                        console.log('🔍 Phone number display debug:', {
+                        logger.debug('🔍 Phone number display debug:', {
                           phoneNumber,
                           hasData: hasData(phoneNumber),
                           profile: displayStylistData?.profile
@@ -1495,7 +1497,7 @@ const StylistDashboard: React.FC = () => {
               stylistData={stylistData}
               onUpdate={async () => {
                 // Refresh data without page reload to prevent app glitching
-                console.log('🔄 Service updated, refreshing data...');
+                logger.debug('🔄 Service updated, refreshing data...');
                 await refetch();
               }}
             />

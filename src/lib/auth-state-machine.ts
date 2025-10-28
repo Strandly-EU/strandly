@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 // Enterprise-grade authentication state machine with circuit breaker and retry logic
 import type { User } from '../types/user';
 
@@ -245,7 +247,7 @@ export class AuthStateMachine {
       try {
         listener(this.state, this.getContext())
       } catch (error) {
-        console.error('Error in auth state machine listener:', error)
+        logger.error('Error in auth state machine listener:', error)
       }
     })
   }

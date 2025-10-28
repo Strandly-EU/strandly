@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useRef, useCallback } from 'react';
 
 // Global authentication state lock to prevent infinite loops
@@ -68,20 +70,20 @@ class AuthStateLock {
       this.lastAction = action;
     }
 
-    console.log(`🔒 AuthStateLock: Action '${action}' recorded (count: ${this.actionCount})`);
+    logger.debug(`🔒 AuthStateLock: Action '${action}' recorded (count: ${this.actionCount})`);
   }
 
   lockAuthState(): void {
     this.isLocked = true;
     this.lockTime = Date.now();
-    console.warn('🔒 AuthStateLock: Authentication state locked to prevent infinite loops');
+    logger.warn('🔒 AuthStateLock: Authentication state locked to prevent infinite loops');
   }
 
   unlockAuthState(): void {
     this.isLocked = false;
     this.actionCount = 0;
     this.lastAction = '';
-    console.log('🔓 AuthStateLock: Authentication state unlocked');
+    logger.debug('🔓 AuthStateLock: Authentication state unlocked');
   }
 }
 

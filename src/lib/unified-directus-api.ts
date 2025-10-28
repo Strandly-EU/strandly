@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { simpleDirectusApi } from './simple-directus-api';
 
 // Type definitions
@@ -120,7 +122,7 @@ const DIRECTUS_URL = getDirectusUrl();
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN;
 
 if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
-  console.error('❌ Missing required environment variables:', {
+  logger.error('❌ Missing required environment variables:', {
     DIRECTUS_URL: !!DIRECTUS_URL,
     DIRECTUS_TOKEN: !!DIRECTUS_TOKEN
   });
@@ -188,7 +190,7 @@ export const unifiedDirectusApi = {
   
   async getCurrentUser(userId: string) {
     try {
-      console.log('🔍 Getting current user from Directus...', { userId, userIdType: typeof userId });
+      logger.debug('🔍 Getting current user from Directus...', { userId, userIdType: typeof userId });
       if (!userId || userId === 'NaN' || userId === 'undefined') {
         throw new Error(`Invalid user ID: ${userId}`);
       }
@@ -196,14 +198,14 @@ export const unifiedDirectusApi = {
       const users = response.data || [];
       return { user: users[0] || null, error: null };
     } catch (error) {
-      console.error('❌ Failed to get current user:', error);
+      logger.error('❌ Failed to get current user:', error);
       return { user: null, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   },
 
   async getUserByClerkId(clerkUserId: string) {
     try {
-      console.log('🔍 Getting user by Clerk ID...', { clerkUserId, clerkUserIdType: typeof clerkUserId });
+      logger.debug('🔍 Getting user by Clerk ID...', { clerkUserId, clerkUserIdType: typeof clerkUserId });
       if (!clerkUserId || clerkUserId === 'NaN' || clerkUserId === 'undefined') {
         throw new Error(`Invalid Clerk user ID: ${clerkUserId}`);
       }
@@ -211,14 +213,14 @@ export const unifiedDirectusApi = {
       const users = response.data || [];
       return { user: users[0] || null, error: null };
     } catch (error) {
-      console.error('❌ Failed to get user by Clerk ID:', error);
+      logger.error('❌ Failed to get user by Clerk ID:', error);
       return { user: null, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   },
 
   async createUserFromClerk(clerkUser: any) {
     try {
-      console.log('👤 Creating user from Clerk data...', { clerkUserId: clerkUser.id });
+      logger.debug('👤 Creating user from Clerk data...', { clerkUserId: clerkUser.id });
       const userData = {
         clerk_user_id: clerkUser.id,
         email: clerkUser.emailAddresses[0]?.emailAddress,
@@ -241,7 +243,7 @@ export const unifiedDirectusApi = {
                 firstNameLower.includes('stylist') || 
                 lastNameLower.includes('stylist')) {
               userType = 'stylist';
-              console.log(`🔍 Fallback detection: User ${email} detected as stylist based on email/name pattern`);
+              logger.debug(`🔍 Fallback detection: User ${email} detected as stylist based on email/name pattern`);
             } else {
               userType = 'client';
             }
@@ -257,26 +259,26 @@ export const unifiedDirectusApi = {
       });
       return { user: response.data, error: null };
     } catch (error) {
-      console.error('❌ Failed to create user from Clerk:', error);
+      logger.error('❌ Failed to create user from Clerk:', error);
       return { user: null, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   },
 
   async getStylistProfile(clerkUserId: string) {
     try {
-      console.log('🔍 Getting stylist profile...', { clerkUserId });
+      logger.debug('🔍 Getting stylist profile...', { clerkUserId });
       const response = await directusRequest(`/items/stylist_profiles?filter[clerk_user_id][_eq]=${clerkUserId}`);
       const profiles = response.data || [];
       return { profile: profiles[0] || null, error: null };
     } catch (error) {
-      console.error('❌ Failed to get stylist profile:', error);
+      logger.error('❌ Failed to get stylist profile:', error);
       return { profile: null, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   },
 
   async createStylistProfile(clerkUserId: string, data: any) {
     try {
-      console.log('👤 Creating stylist profile...', { clerkUserId });
+      logger.debug('👤 Creating stylist profile...', { clerkUserId });
       const profileData = {
         clerk_user_id: clerkUserId,
         business_name: data.business_name || `${data.first_name} ${data.last_name}`,
@@ -306,7 +308,7 @@ export const unifiedDirectusApi = {
       });
       return { profile: response.data, error: null };
     } catch (error) {
-      console.error('❌ Failed to create stylist profile:', error);
+      logger.error('❌ Failed to create stylist profile:', error);
       return { profile: null, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   }

@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState, useEffect } from 'react';
 
 export interface CookieSettings {
@@ -29,7 +31,7 @@ export const useCookieConsent = () => {
         const parsedSettings = JSON.parse(savedSettings);
         setSettings(parsedSettings);
       } catch (error) {
-        console.error('Error parsing cookie settings:', error);
+        logger.error('Error parsing cookie settings:', error);
       }
     }
   }, []);

@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 /**
  * Service Linking Manager
  * 
@@ -56,11 +58,11 @@ export class ServiceLinkingManager {
     serviceId: number
   ): Promise<{ success: boolean; error?: string; linkId?: number }> {
     try {
-      console.log('🔗 Linking service to stylist:', { stylistId, serviceId });
+      logger.debug('🔗 Linking service to stylist:', { stylistId, serviceId });
       
       // Handle fallback stylist IDs
       if (typeof stylistId === 'string' && stylistId.startsWith('fallback_stylist_')) {
-        console.warn('⚠️ Cannot link service to fallback stylist. Please complete your profile first.');
+        logger.warn('⚠️ Cannot link service to fallback stylist. Please complete your profile first.');
         return { success: false, error: 'Please complete your stylist profile before linking services' };
       }
       
@@ -80,14 +82,14 @@ export class ServiceLinkingManager {
       const linkResult = await robustDirectusApi.linkServiceToStylist(Number(stylistId), serviceId);
       
       if (linkResult.junction && !linkResult.error) {
-        console.log('✅ Service successfully linked to stylist');
+        logger.debug('✅ Service successfully linked to stylist');
         return { success: true, linkId: linkResult.junction.id };
       } else {
-        console.error('❌ Failed to link service:', linkResult.error || 'Unknown error');
+        logger.error('❌ Failed to link service:', linkResult.error || 'Unknown error');
         return { success: false, error: linkResult.error || 'Failed to link service' };
       }
     } catch (error: any) {
-      console.error('❌ Error linking service to stylist:', error);
+      logger.error('❌ Error linking service to stylist:', error);
       return { success: false, error: error.message || 'Unknown error' };
     }
   }
@@ -100,11 +102,11 @@ export class ServiceLinkingManager {
     serviceId: number
   ): Promise<{ success: boolean; error?: string }> {
     try {
-      console.log('🔓 Unlinking service from stylist:', { stylistId, serviceId });
+      logger.debug('🔓 Unlinking service from stylist:', { stylistId, serviceId });
       
       // Handle fallback stylist IDs
       if (typeof stylistId === 'string' && stylistId.startsWith('fallback_stylist_')) {
-        console.warn('⚠️ Cannot unlink service from fallback stylist.');
+        logger.warn('⚠️ Cannot unlink service from fallback stylist.');
         return { success: false, error: 'Please complete your stylist profile first' };
       }
       
@@ -120,10 +122,10 @@ export class ServiceLinkingManager {
         await simpleDirectusApi.deleteJunctionEntry(junction.id);
       }
       
-      console.log('✅ Service successfully unlinked from stylist');
+      logger.debug('✅ Service successfully unlinked from stylist');
       return { success: true };
     } catch (error: any) {
-      console.error('❌ Error unlinking service from stylist:', error);
+      logger.error('❌ Error unlinking service from stylist:', error);
       return { success: false, error: error.message || 'Unknown error' };
     }
   }
@@ -135,11 +137,11 @@ export class ServiceLinkingManager {
     stylistId: number | string
   ): Promise<ServiceWithStylist[]> {
     try {
-      console.log('📋 Fetching stylist services with details:', stylistId);
+      logger.debug('📋 Fetching stylist services with details:', stylistId);
       
       // Handle fallback stylist IDs
       if (typeof stylistId === 'string' && stylistId.startsWith('fallback_stylist_')) {
-        console.warn('⚠️ Cannot fetch services for fallback stylist.');
+        logger.warn('⚠️ Cannot fetch services for fallback stylist.');
         return [];
       }
       
@@ -181,10 +183,10 @@ export class ServiceLinkingManager {
         };
       });
       
-      console.log(`✅ Found ${servicesWithStylist.length} services for stylist`);
+      logger.debug(`✅ Found ${servicesWithStylist.length} services for stylist`);
       return servicesWithStylist;
     } catch (error: any) {
-      console.error('❌ Error fetching stylist services with details:', error);
+      logger.error('❌ Error fetching stylist services with details:', error);
       return [];
     }
   }
@@ -194,7 +196,7 @@ export class ServiceLinkingManager {
    */
   static async getAvailableServicesForLinking(): Promise<any[]> {
     try {
-      console.log('📋 Fetching available services for linking');
+      logger.debug('📋 Fetching available services for linking');
       
       // Get all services
       const allServices = await simpleDirectusApi.getAllServices();
@@ -205,10 +207,10 @@ export class ServiceLinkingManager {
         service.name && service.is_active !== false
       );
       
-      console.log(`✅ Found ${availableServices.length} available services`);
+      logger.debug(`✅ Found ${availableServices.length} available services`);
       return availableServices;
     } catch (error: any) {
-      console.error('❌ Error fetching available services:', error);
+      logger.error('❌ Error fetching available services:', error);
       return [];
     }
   }
@@ -232,11 +234,11 @@ export class ServiceLinkingManager {
     }
   ): Promise<{ success: boolean; serviceId?: number; error?: string }> {
     try {
-      console.log('🆕 Creating and linking custom service:', serviceData);
+      logger.debug('🆕 Creating and linking custom service:', serviceData);
       
       // Handle fallback stylist IDs
       if (typeof stylistId === 'string' && stylistId.startsWith('fallback_stylist_')) {
-        console.warn('⚠️ Cannot create service for fallback stylist.');
+        logger.warn('⚠️ Cannot create service for fallback stylist.');
         return { success: false, error: 'Please complete your stylist profile before creating services' };
       }
       
@@ -258,7 +260,7 @@ export class ServiceLinkingManager {
       const linkResult = await this.linkServiceToStylist(stylistId, service.id);
       
       if (linkResult.success) {
-        console.log('✅ Custom service created and linked successfully');
+        logger.debug('✅ Custom service created and linked successfully');
         return { success: true, serviceId: service.id };
       } else {
         // If linking fails, we should clean up the created service
@@ -266,7 +268,7 @@ export class ServiceLinkingManager {
         return { success: false, error: linkResult.error };
       }
     } catch (error: any) {
-      console.error('❌ Error creating and linking service:', error);
+      logger.error('❌ Error creating and linking service:', error);
       return { success: false, error: error.message || 'Unknown error' };
     }
   }
@@ -289,19 +291,19 @@ export class ServiceLinkingManager {
     }>
   ): Promise<{ success: boolean; error?: string }> {
     try {
-      console.log('🔄 Updating linked service:', { serviceId, updates });
+      logger.debug('🔄 Updating linked service:', { serviceId, updates });
       
       // Update the service
       const updatedService = await simpleDirectusApi.updateService(serviceId, updates);
       
       if (updatedService) {
-        console.log('✅ Service updated successfully');
+        logger.debug('✅ Service updated successfully');
         return { success: true };
       } else {
         return { success: false, error: 'Failed to update service' };
       }
     } catch (error: any) {
-      console.error('❌ Error updating service:', error);
+      logger.error('❌ Error updating service:', error);
       return { success: false, error: error.message || 'Unknown error' };
     }
   }
@@ -313,7 +315,7 @@ export class ServiceLinkingManager {
     serviceId: number
   ): Promise<{ success: boolean; error?: string }> {
     try {
-      console.log('🗑️ Deleting service and unlinking:', serviceId);
+      logger.debug('🗑️ Deleting service and unlinking:', serviceId);
       
       // First, unlink from all stylists
       const allJunctions = await simpleDirectusApi.getServiceJunctionEntries(serviceId);
@@ -326,13 +328,13 @@ export class ServiceLinkingManager {
       const deleted = await simpleDirectusApi.deleteService(serviceId);
       
       if (deleted) {
-        console.log('✅ Service deleted and unlinked successfully');
+        logger.debug('✅ Service deleted and unlinked successfully');
         return { success: true };
       } else {
         return { success: false, error: 'Failed to delete service' };
       }
     } catch (error: any) {
-      console.error('❌ Error deleting service:', error);
+      logger.error('❌ Error deleting service:', error);
       return { success: false, error: error.message || 'Unknown error' };
     }
   }

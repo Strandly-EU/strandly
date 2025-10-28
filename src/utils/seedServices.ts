@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 // Service Seeding Utility
 // This file contains utilities to seed the database with realistic service data for testing
 
@@ -125,52 +127,52 @@ export class ServiceSeeder {
 
   async seedServices(): Promise<{ success: boolean; error?: string; services?: SimpleService[] }> {
     try {
-      console.log('🌱 Seeding services for stylist:', this.stylistId);
+      logger.debug('🌱 Seeding services for stylist:', this.stylistId);
       
       const createdServices: SimpleService[] = [];
       
       for (const serviceData of realisticServices) {
         try {
-          console.log('📝 Creating service:', serviceData.name);
+          logger.debug('📝 Creating service:', serviceData.name);
           
           // Try robust API first
           let service: SimpleService | null = null;
           try {
             const result = await robustDirectusApi.createService(serviceData);
             if (result.error) {
-              console.warn('⚠️ Robust API failed, trying simple API:', result.error);
+              logger.warn('⚠️ Robust API failed, trying simple API:', result.error);
               service = await simpleDirectusApi.createService(serviceData);
             } else {
               service = result.service;
             }
           } catch (error) {
-            console.warn('⚠️ Robust API failed, trying simple API:', error);
+            logger.warn('⚠️ Robust API failed, trying simple API:', error);
             service = await simpleDirectusApi.createService(serviceData);
           }
           
           if (!service) {
-            console.error('❌ Failed to create service:', serviceData.name);
+            logger.error('❌ Failed to create service:', serviceData.name);
             continue;
           }
           
-          console.log('✅ Service created:', service.name, service.id);
+          logger.debug('✅ Service created:', service.name, service.id);
           
           // Link service to stylist
           try {
-            console.log('🔗 Linking service to stylist:', service.id, 'to stylist:', this.stylistId);
+            logger.debug('🔗 Linking service to stylist:', service.id, 'to stylist:', this.stylistId);
             const linkResult = await robustDirectusApi.linkServiceToStylist(this.stylistId, service.id);
             if (linkResult.error) {
-              console.warn('⚠️ Failed to link via robust API, trying simple API:', linkResult.error);
+              logger.warn('⚠️ Failed to link via robust API, trying simple API:', linkResult.error);
               const simpleLinkResult = await simpleDirectusApi.linkServiceToStylist(this.stylistId, service.id);
               if (!simpleLinkResult) {
                 throw new Error('Simple API linking also failed');
               }
-              console.log('✅ Service linked to stylist via simple API');
+              logger.debug('✅ Service linked to stylist via simple API');
             } else {
-              console.log('✅ Service linked to stylist via robust API');
+              logger.debug('✅ Service linked to stylist via robust API');
             }
           } catch (error) {
-            console.error('❌ Failed to link service:', service.name, error);
+            logger.error('❌ Failed to link service:', service.name, error);
             throw error; // Re-throw to stop the seeding process
           }
           
@@ -180,26 +182,26 @@ export class ServiceSeeder {
           await new Promise(resolve => setTimeout(resolve, 100));
           
         } catch (error) {
-          console.error('❌ Failed to create service:', serviceData.name, error);
+          logger.error('❌ Failed to create service:', serviceData.name, error);
         }
       }
       
-      console.log('🌱 Seeding completed. Created services:', createdServices.length);
+      logger.debug('🌱 Seeding completed. Created services:', createdServices.length);
       return { success: true, services: createdServices };
       
     } catch (error) {
-      console.error('❌ Service seeding failed:', error);
+      logger.error('❌ Service seeding failed:', error);
       return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   }
 
   async clearServices(): Promise<{ success: boolean; error?: string }> {
     try {
-      console.log('🧹 Clearing services for stylist:', this.stylistId);
+      logger.debug('🧹 Clearing services for stylist:', this.stylistId);
       
       // Get current services
       const services = await simpleDirectusApi.getServices(this.stylistId);
-      console.log('📋 Found services to delete:', services.length);
+      logger.debug('📋 Found services to delete:', services.length);
       
       // Delete each service
       for (const service of services) {
@@ -215,23 +217,23 @@ export class ServiceSeeder {
           // Delete junction record
           for (const junction of junctions) {
             await simpleDirectusApi.unlinkServiceFromStylist(junction.id);
-            console.log('✅ Unlinked service:', service.name);
+            logger.debug('✅ Unlinked service:', service.name);
           }
           
           // Delete service
           await simpleDirectusApi.deleteService(service.id);
-          console.log('✅ Deleted service:', service.name);
+          logger.debug('✅ Deleted service:', service.name);
           
         } catch (error) {
-          console.error('❌ Failed to delete service:', service.name, error);
+          logger.error('❌ Failed to delete service:', service.name, error);
         }
       }
       
-      console.log('🧹 Services cleared successfully');
+      logger.debug('🧹 Services cleared successfully');
       return { success: true };
       
     } catch (error) {
-      console.error('❌ Failed to clear services:', error);
+      logger.error('❌ Failed to clear services:', error);
       return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   }

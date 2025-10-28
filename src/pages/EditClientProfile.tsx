@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState, useEffect, useMemo } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -67,7 +69,7 @@ const ClientSidebar = () => {
       refetchClientUser();
       setIsEditing(false);
     } catch (error) {
-      console.error('Failed to save client profile:', error);
+      logger.error('Failed to save client profile:', error);
     } finally {
       setIsSaving(false);
     }
@@ -299,7 +301,7 @@ const FavoritesTab = () => {
         // For now, show empty state
         setFavoriteStylists([]);
       } catch (error) {
-        console.error('Failed to fetch favorite stylists:', error);
+        logger.error('Failed to fetch favorite stylists:', error);
       } finally {
         setIsLoading(false);
       }
@@ -354,7 +356,7 @@ const AppointmentsTab = () => {
         // TODO: Implement appointments API call
         setAppointments([]);
       } catch (error) {
-        console.error('Failed to fetch appointments:', error);
+        logger.error('Failed to fetch appointments:', error);
       } finally {
         setIsLoading(false);
       }

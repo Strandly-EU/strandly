@@ -1,23 +1,25 @@
+import { logger } from '@/utils/logger';
+
 // Create proper URL for Directus SDK
 const getDirectusUrl = () => {
   const baseUrl = import.meta.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com';
   
-  console.log('🔍 directus-blog getDirectusUrl - baseUrl:', baseUrl);
-  console.log('🔍 directus-blog getDirectusUrl - baseUrl type:', typeof baseUrl);
-  console.log('🔍 directus-blog getDirectusUrl - baseUrl length:', baseUrl?.length);
+  logger.debug('🔍 directus-blog getDirectusUrl - baseUrl:', baseUrl);
+  logger.debug('🔍 directus-blog getDirectusUrl - baseUrl type:', typeof baseUrl);
+  logger.debug('🔍 directus-blog getDirectusUrl - baseUrl length:', baseUrl?.length);
   
   // Early detection: if we're on a Strandly domain and baseUrl is /api, use direct API
   if (typeof window !== 'undefined' && window.location && 
       window.location.hostname.includes('strandlyeu.com') && 
       baseUrl === '/api') {
-    console.log('🔍 directus-blog getDirectusUrl - Early detection: Strandly domain with /api, using direct API');
+    logger.debug('🔍 directus-blog getDirectusUrl - Early detection: Strandly domain with /api, using direct API');
     return 'https://api.strandlyeu.com';
   }
   
   // Check if baseUrl is valid and not empty
   if (!baseUrl || typeof baseUrl !== 'string' || baseUrl.trim() === '') {
-    console.error('❌ Invalid or empty DIRECTUS_URL in directus-blog:', baseUrl);
-    console.log('🔍 directus-blog getDirectusUrl - using fallback URL: https://api.strandlyeu.com');
+    logger.error('❌ Invalid or empty DIRECTUS_URL in directus-blog:', baseUrl);
+    logger.debug('🔍 directus-blog getDirectusUrl - using fallback URL: https://api.strandlyeu.com');
     return 'https://api.strandlyeu.com';
   }
   
@@ -26,12 +28,12 @@ const getDirectusUrl = () => {
     // Check if we're in production and the relative URL would create an invalid endpoint
     if (typeof window !== 'undefined' && window.location) {
       const fullUrl = `${window.location.origin}${baseUrl}`;
-      console.log('🔍 directus-blog getDirectusUrl - constructed URL:', fullUrl);
+      logger.debug('🔍 directus-blog getDirectusUrl - constructed URL:', fullUrl);
       
       // If we're in production and the constructed URL would be invalid (like app.strandlyeu.com/api),
       // use the direct API URL instead
       if (window.location.hostname === 'app.strandlyeu.com' && baseUrl === '/api') {
-        console.log('🔍 directus-blog getDirectusUrl - Production detected, using direct API URL instead of proxy');
+        logger.debug('🔍 directus-blog getDirectusUrl - Production detected, using direct API URL instead of proxy');
         return 'https://api.strandlyeu.com';
       }
       
@@ -39,22 +41,22 @@ const getDirectusUrl = () => {
     }
     // Fallback for server-side rendering
     const fallbackUrl = `http://localhost:8083${baseUrl}`;
-    console.log('🔍 directus-blog getDirectusUrl - fallback URL:', fallbackUrl);
+    logger.debug('🔍 directus-blog getDirectusUrl - fallback URL:', fallbackUrl);
     return fallbackUrl;
   }
   
   // Validate the URL for absolute URLs
   try {
     const url = new URL(baseUrl);
-    console.log('🔍 directus-blog getDirectusUrl - valid absolute URL:', baseUrl);
-    console.log('🔍 directus-blog getDirectusUrl - URL protocol:', url.protocol);
-    console.log('🔍 directus-blog getDirectusUrl - URL hostname:', url.hostname);
+    logger.debug('🔍 directus-blog getDirectusUrl - valid absolute URL:', baseUrl);
+    logger.debug('🔍 directus-blog getDirectusUrl - URL protocol:', url.protocol);
+    logger.debug('🔍 directus-blog getDirectusUrl - URL hostname:', url.hostname);
     return baseUrl;
   } catch (error) {
-    console.error('❌ Invalid DIRECTUS_URL in directus-blog:', baseUrl, error);
-    console.error('❌ Error details:', error instanceof Error ? error.message : String(error));
+    logger.error('❌ Invalid DIRECTUS_URL in directus-blog:', baseUrl, error);
+    logger.error('❌ Error details:', error instanceof Error ? error.message : String(error));
     // Fallback to default production URL
-    console.log('🔍 directus-blog getDirectusUrl - using fallback URL: https://api.strandlyeu.com');
+    logger.debug('🔍 directus-blog getDirectusUrl - using fallback URL: https://api.strandlyeu.com');
     return 'https://api.strandlyeu.com';
   }
 };
@@ -62,8 +64,8 @@ const getDirectusUrl = () => {
 const DIRECTUS_URL = getDirectusUrl();
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || '';
 
-console.log('🔍 directus-blog Final DIRECTUS_URL:', DIRECTUS_URL);
-console.log('🔍 directus-blog Final DIRECTUS_TOKEN:', DIRECTUS_TOKEN ? 'Present' : 'Missing');
+logger.debug('🔍 directus-blog Final DIRECTUS_URL:', DIRECTUS_URL);
+logger.debug('🔍 directus-blog Final DIRECTUS_TOKEN:', DIRECTUS_TOKEN ? 'Present' : 'Missing');
 
 class DirectusFetchError extends Error {
   status?: number;
@@ -94,12 +96,12 @@ export const directusFetch = async (endpoint: string, options?: RequestInit) => 
       }
       proxyUrl = url.pathname + url.search;
     } catch (error) {
-      console.error('❌ Error constructing URL in directus-blog:', error);
+      logger.error('❌ Error constructing URL in directus-blog:', error);
       // noop
     }
   }
   if (import.meta.env.DEV) {
-    console.log('[Directus] Proxy request →', proxyUrl);
+    logger.debug('[Directus] Proxy request →', proxyUrl);
   }
   
   try {
@@ -127,11 +129,11 @@ export const directusFetch = async (endpoint: string, options?: RequestInit) => 
 
     return response.json();
   } catch (error) {
-    console.error('[Directus] Proxy error', error);
+    logger.error('[Directus] Proxy error', error);
     
     // Fallback to direct API call
     try {
-      console.log('[Directus] Falling back to direct API call...');
+      logger.debug('[Directus] Falling back to direct API call...');
       let directUrl = `${DIRECTUS_URL}${endpoint}`;
       if (DIRECTUS_TOKEN) {
         try {
@@ -141,9 +143,9 @@ export const directusFetch = async (endpoint: string, options?: RequestInit) => 
           }
           directUrl = url.toString();
         } catch (error) {
-          console.error('❌ Error constructing direct URL in directus-blog:', error);
-          console.error('❌ DIRECTUS_URL:', DIRECTUS_URL);
-          console.error('❌ endpoint:', endpoint);
+          logger.error('❌ Error constructing direct URL in directus-blog:', error);
+          logger.error('❌ DIRECTUS_URL:', DIRECTUS_URL);
+          logger.error('❌ endpoint:', endpoint);
           // noop
         }
       }
@@ -172,7 +174,7 @@ export const directusFetch = async (endpoint: string, options?: RequestInit) => 
 
       return response.json();
     } catch (directError) {
-      console.error('[Directus] Direct call failed', directError);
+      logger.error('[Directus] Direct call failed', directError);
       throw directError;
     }
   }
@@ -181,11 +183,11 @@ export const directusFetch = async (endpoint: string, options?: RequestInit) => 
 export const getDirectusAssetUrl = (assetId: string | null | undefined, params?: Record<string, string | number | boolean>) => {
   // Handle null/undefined/empty values
   if (!assetId) {
-    console.log('🔍 getDirectusAssetUrl: No assetId provided');
+    logger.debug('🔍 getDirectusAssetUrl: No assetId provided');
     return '';
   }
   
-  console.log('🔍 getDirectusAssetUrl: Processing assetId:', {
+  logger.debug('🔍 getDirectusAssetUrl: Processing assetId:', {
     assetId,
     assetIdType: typeof assetId,
     isString: typeof assetId === 'string',
@@ -195,11 +197,11 @@ export const getDirectusAssetUrl = (assetId: string | null | undefined, params?:
   // Handle object case (Directus file object)
   if (typeof assetId === 'object' && assetId !== null) {
     const fileId = (assetId as any)?.directus_files_id || (assetId as any)?.id;
-    console.log('🔍 getDirectusAssetUrl: Object assetId, extracted fileId:', fileId);
+    logger.debug('🔍 getDirectusAssetUrl: Object assetId, extracted fileId:', fileId);
     if (fileId) {
       assetId = fileId;
     } else {
-      console.log('🔍 getDirectusAssetUrl: No valid fileId found in object');
+      logger.debug('🔍 getDirectusAssetUrl: No valid fileId found in object');
       return '';
     }
   }
@@ -229,7 +231,7 @@ export const getDirectusAssetUrl = (assetId: string | null | undefined, params?:
   const query = usp.toString();
   const finalUrl = query ? `${base}?${query}` : base;
   
-  console.log('🔍 getDirectusAssetUrl: Final URL constructed:', {
+  logger.debug('🔍 getDirectusAssetUrl: Final URL constructed:', {
     base,
     query,
     finalUrl,
@@ -253,9 +255,9 @@ export const buildSrcSet = (assetId: string | null | undefined, widths: number[]
       const isDirectus = new URL(assetId).origin === new URL(DIRECTUS_URL).origin;
       if (!isDirectus) return '';
     } catch (error) {
-      console.error('❌ Error checking Directus origin in buildSrcSet:', error);
-      console.error('❌ assetId:', assetId);
-      console.error('❌ DIRECTUS_URL:', DIRECTUS_URL);
+      logger.error('❌ Error checking Directus origin in buildSrcSet:', error);
+      logger.error('❌ assetId:', assetId);
+      logger.error('❌ DIRECTUS_URL:', DIRECTUS_URL);
       return '';
     }
   }

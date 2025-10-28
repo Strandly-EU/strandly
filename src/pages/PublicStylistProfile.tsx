@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { simpleDirectusApi } from "@/lib/simple-directus-api";
@@ -32,7 +34,7 @@ const PublicStylistProfile = () => {
       
       setIsLoading(true);
       try {
-        console.log('🔍 Fetching stylist profile for ID:', id);
+        logger.debug('🔍 Fetching stylist profile for ID:', id);
         
         // First try to get stylist by ID using simple API
         const stylistData = await simpleDirectusApi.getStylistById(id);
@@ -41,12 +43,12 @@ const PublicStylistProfile = () => {
           throw new Error("Stylist not found");
         }
 
-        console.log('✅ Stylist data fetched:', stylistData);
+        logger.debug('✅ Stylist data fetched:', stylistData);
         setStylist(stylistData as any);
 
         // Fetch services for this stylist
         const servicesData = await simpleDirectusApi.getServices(Number(id));
-        console.log('✅ Services fetched:', servicesData);
+        logger.debug('✅ Services fetched:', servicesData);
         setServices(servicesData);
 
         // For now, set empty reviews - we can implement this later
@@ -57,7 +59,7 @@ const PublicStylistProfile = () => {
           distribution: {}
         });
       } catch (error) {
-        console.error("Error fetching stylist:", error);
+        logger.error("Error fetching stylist:", error);
       } finally {
         setIsLoading(false);
       }

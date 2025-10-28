@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { simpleDirectusApi } from '@/lib/simple-directus-api';
 import { useToastSimple } from '@/hooks/use-toast-simple';
@@ -15,9 +17,9 @@ export function useReviews(stylistId: number) {
   } = useQuery<any[], Error>({
     queryKey: ['stylistReviews', stylistId],
     queryFn: async () => {
-      console.log('🔍 Fetching reviews for stylist:', stylistId);
+      logger.debug('🔍 Fetching reviews for stylist:', stylistId);
       const reviewsData = await simpleDirectusApi.getStylistReviews(stylistId);
-      console.log('📦 Reviews data received:', reviewsData);
+      logger.debug('📦 Reviews data received:', reviewsData);
       return reviewsData;
     },
     enabled: !!stylistId,
@@ -30,9 +32,9 @@ export function useReviews(stylistId: number) {
   // Mutation for adding review response
   const addResponseMutation = useMutation<any, Error, { reviewId: string; response: string }>({
     mutationFn: async ({ reviewId, response }) => {
-      console.log('💬 Adding review response:', reviewId);
+      logger.debug('💬 Adding review response:', reviewId);
       const updatedReview = await simpleDirectusApi.addReviewResponse(reviewId, response);
-      console.log('✅ Review response added:', updatedReview);
+      logger.debug('✅ Review response added:', updatedReview);
       return updatedReview;
     },
     onSuccess: () => {
@@ -40,7 +42,7 @@ export function useReviews(stylistId: number) {
       showSuccess('Reply posted successfully!');
     },
     onError: (error) => {
-      console.error('Failed to add review response:', error);
+      logger.error('Failed to add review response:', error);
       showError('Failed to post reply');
     },
   });
@@ -48,9 +50,9 @@ export function useReviews(stylistId: number) {
   // Mutation for flagging review
   const flagReviewMutation = useMutation<any, Error, string>({
     mutationFn: async (reviewId) => {
-      console.log('🚩 Flagging review:', reviewId);
+      logger.debug('🚩 Flagging review:', reviewId);
       const flaggedReview = await simpleDirectusApi.flagReview(reviewId);
-      console.log('✅ Review flagged:', flaggedReview);
+      logger.debug('✅ Review flagged:', flaggedReview);
       return flaggedReview;
     },
     onSuccess: () => {
@@ -58,7 +60,7 @@ export function useReviews(stylistId: number) {
       showSuccess('Review flagged for review');
     },
     onError: (error) => {
-      console.error('Failed to flag review:', error);
+      logger.error('Failed to flag review:', error);
       showError('Failed to flag review');
     },
   });

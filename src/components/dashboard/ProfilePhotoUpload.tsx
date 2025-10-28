@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -39,14 +41,14 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
   const { showSuccess, showError } = useToastSimple();
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    console.log('🔄 File selected:', event.target.files);
+    logger.debug('🔄 File selected:', event.target.files);
     const file = event.target.files?.[0];
     if (!file) {
-      console.log('❌ No file selected');
+      logger.debug('❌ No file selected');
       return;
     }
 
-    console.log('📁 File details:', {
+    logger.debug('📁 File details:', {
       name: file.name,
       type: file.type,
       size: file.size
@@ -54,19 +56,19 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
-      console.log('❌ Invalid file type:', file.type);
+      logger.debug('❌ Invalid file type:', file.type);
       showError('Please select a valid image file');
       return;
     }
 
     // Validate file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      console.log('❌ File too large:', file.size);
+      logger.debug('❌ File too large:', file.size);
       showError('Image size must be less than 5MB');
       return;
     }
 
-    console.log('✅ File validation passed, starting upload...');
+    logger.debug('✅ File validation passed, starting upload...');
 
     // Create preview
     const reader = new FileReader();
@@ -83,7 +85,7 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
     setIsUploading(true);
     
     try {
-      console.log('🔄 Starting image upload...', {
+      logger.debug('🔄 Starting image upload...', {
         fileName: file.name,
         fileSize: file.size,
         fileType: file.type,
@@ -96,7 +98,7 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
         throw new Error(result.error);
       }
 
-      console.log('✅ Image uploaded successfully:', result.image);
+      logger.debug('✅ Image uploaded successfully:', result.image);
       
       // Update the stylist profile with the new cover image
       await updateStylistCoverImage(result.image.id);
@@ -106,7 +108,7 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
       onImageUpdate(imageUrl);
       showSuccess('Profile photo updated successfully!');
     } catch (error) {
-      console.error('❌ Failed to upload image:', error);
+      logger.error('❌ Failed to upload image:', error);
       showError(`Failed to upload profile photo: ${error instanceof Error ? error.message : 'Unknown error'}`);
       setPreviewUrl(null);
     } finally {
@@ -116,7 +118,7 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
 
   const updateStylistCoverImage = async (imageId: string | null) => {
     try {
-      console.log('🔄 Updating stylist cover image...', {
+      logger.debug('🔄 Updating stylist cover image...', {
         imageId,
         userId: user?.id,
       });
@@ -136,7 +138,7 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
         throw new Error(result.error);
       }
 
-      console.log('✅ Stylist cover image updated successfully');
+      logger.debug('✅ Stylist cover image updated successfully');
 
       // Also update the user profile with the same image for consistency
       try {
@@ -145,21 +147,21 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
           await robustDirectusApi.updateUserProfile(userProfileResult.user.id, {
             profile_picture: imageId
           });
-          console.log('✅ User profile also updated with cover image');
+          logger.debug('✅ User profile also updated with cover image');
         }
       } catch (userProfileError) {
-        console.warn('⚠️ Failed to update user profile, but stylist profile was updated:', userProfileError);
+        logger.warn('⚠️ Failed to update user profile, but stylist profile was updated:', userProfileError);
       }
 
     } catch (error) {
-      console.error('❌ Failed to update stylist profile:', error);
+      logger.error('❌ Failed to update stylist profile:', error);
       throw error;
     }
   };
 
   const handleRemoveImage = async () => {
     try {
-      console.log('🗑️ Removing profile photo...');
+      logger.debug('🗑️ Removing profile photo...');
       
       // Update the stylist profile to remove cover image
       await updateStylistCoverImage(null);
@@ -167,7 +169,7 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
       setPreviewUrl(null);
       showSuccess('Profile photo removed successfully!');
     } catch (error) {
-      console.error('❌ Failed to remove image:', error);
+      logger.error('❌ Failed to remove image:', error);
       showError('Failed to remove profile photo. Please try again.');
     }
   };
@@ -194,7 +196,7 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
                     alt="Profile"
                     className="w-full h-full object-cover rounded-full"
                     onError={(e) => {
-                      console.error('❌ Failed to load profile image:', displayImage);
+                      logger.error('❌ Failed to load profile image:', displayImage);
                       e.currentTarget.style.display = 'none';
                     }}
                   />
@@ -245,8 +247,8 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
               <div className="flex flex-wrap gap-2">
                 <Button
                   onClick={() => {
-                    console.log('🔄 Change Photo button clicked');
-                    console.log('📁 File input ref:', fileInputRef.current);
+                    logger.debug('🔄 Change Photo button clicked');
+                    logger.debug('📁 File input ref:', fileInputRef.current);
                     fileInputRef.current?.click();
                   }}
                   disabled={isUploading || isUpdating}

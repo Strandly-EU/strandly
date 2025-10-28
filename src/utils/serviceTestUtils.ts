@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 // Service Test Utilities
 // This file contains utilities to test and debug service management functionality
 
@@ -89,85 +91,85 @@ export class ServiceTestManager {
 
   async testServiceCreation(): Promise<{ success: boolean; error?: string; serviceId?: number }> {
     try {
-      console.log('🧪 Testing service creation for stylist:', this.stylistId);
+      logger.debug('🧪 Testing service creation for stylist:', this.stylistId);
       
       const testService = mockServices[0];
-      console.log('📝 Creating test service:', testService);
+      logger.debug('📝 Creating test service:', testService);
 
       // Test robust API first
       try {
         const result = await robustDirectusApi.createService(testService);
         if (result.error) {
-          console.warn('⚠️ Robust API failed, testing simple API:', result.error);
+          logger.warn('⚠️ Robust API failed, testing simple API:', result.error);
           const service = await simpleDirectusApi.createService(testService);
           if (!service) {
             throw new Error('Simple API also failed to create service');
           }
-          console.log('✅ Service created via simple API:', service.id);
+          logger.debug('✅ Service created via simple API:', service.id);
           return { success: true, serviceId: service.id };
         }
         
-        console.log('✅ Service created via robust API:', result.service?.id);
+        logger.debug('✅ Service created via robust API:', result.service?.id);
         
         // Link service to stylist
         if (result.service) {
           const linkResult = await robustDirectusApi.linkServiceToStylist(this.stylistId, result.service.id);
           if (linkResult.error) {
-            console.warn('⚠️ Failed to link via robust API, trying simple API');
+            logger.warn('⚠️ Failed to link via robust API, trying simple API');
             await simpleDirectusApi.linkServiceToStylist(this.stylistId, result.service.id);
           }
-          console.log('✅ Service linked successfully');
+          logger.debug('✅ Service linked successfully');
         }
         
         return { success: true, serviceId: result.service?.id };
       } catch (error) {
-        console.warn('⚠️ Robust API failed, testing simple API:', error);
+        logger.warn('⚠️ Robust API failed, testing simple API:', error);
         const service = await simpleDirectusApi.createService(testService);
         if (!service) {
           throw new Error('Both APIs failed to create service');
         }
         
         await simpleDirectusApi.linkServiceToStylist(this.stylistId, service.id);
-        console.log('✅ Service created and linked via simple API:', service.id);
+        logger.debug('✅ Service created and linked via simple API:', service.id);
         return { success: true, serviceId: service.id };
       }
     } catch (error) {
-      console.error('❌ Service creation test failed:', error);
+      logger.error('❌ Service creation test failed:', error);
       return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   }
 
   async testServiceRetrieval(): Promise<{ success: boolean; error?: string; services?: SimpleService[] }> {
     try {
-      console.log('🧪 Testing service retrieval for stylist:', this.stylistId);
+      logger.debug('🧪 Testing service retrieval for stylist:', this.stylistId);
       
       // Test robust API first
       try {
         const result = await robustDirectusApi.getServices(this.stylistId);
         if (result.error) {
-          console.warn('⚠️ Robust API failed, testing simple API:', result.error);
+          logger.warn('⚠️ Robust API failed, testing simple API:', result.error);
           const services = await simpleDirectusApi.getServices(this.stylistId);
-          console.log('✅ Services retrieved via simple API:', services.length);
+          logger.debug('✅ Services retrieved via simple API:', services.length);
           return { success: true, services };
         }
         
-        console.log('✅ Services retrieved via robust API:', result.services.length);
+        logger.debug('✅ Services retrieved via robust API:', result.services.length);
         return { success: true, services: result.services };
       } catch (error) {
-        console.warn('⚠️ Robust API failed, testing simple API:', error);
+        logger.warn('⚠️ Robust API failed, testing simple API:', error);
         const services = await simpleDirectusApi.getServices(this.stylistId);
-        console.log('✅ Services retrieved via simple API:', services.length);
+        logger.debug('✅ Services retrieved via simple API:', services.length);
         return { success: true, services };
       }
     } catch (error) {
-      console.error('❌ Service retrieval test failed:', error);
+      logger.error('❌ Service retrieval test failed:', error);
       return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   }
 
   async testServiceUpdate(serviceId: number): Promise<{ success: boolean; error?: string }> {
     try {
-      console.log('🧪 Testing service update for service:', serviceId);
+      logger.debug('🧪 Testing service update for service:', serviceId);
       
       const updateData = {
         name: 'Updated Test Service',
@@ -179,89 +181,89 @@ export class ServiceTestManager {
       try {
         const result = await robustDirectusApi.updateService(serviceId, updateData);
         if (result.error) {
-          console.warn('⚠️ Robust API failed, testing simple API:', result.error);
+          logger.warn('⚠️ Robust API failed, testing simple API:', result.error);
           await simpleDirectusApi.updateService(serviceId, updateData);
-          console.log('✅ Service updated via simple API');
+          logger.debug('✅ Service updated via simple API');
           return { success: true };
         }
         
-        console.log('✅ Service updated via robust API');
+        logger.debug('✅ Service updated via robust API');
         return { success: true };
       } catch (error) {
-        console.warn('⚠️ Robust API failed, testing simple API:', error);
+        logger.warn('⚠️ Robust API failed, testing simple API:', error);
         await simpleDirectusApi.updateService(serviceId, updateData);
-        console.log('✅ Service updated via simple API');
+        logger.debug('✅ Service updated via simple API');
         return { success: true };
       }
     } catch (error) {
-      console.error('❌ Service update test failed:', error);
+      logger.error('❌ Service update test failed:', error);
       return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   }
 
   async testServiceDeletion(serviceId: number): Promise<{ success: boolean; error?: string }> {
     try {
-      console.log('🧪 Testing service deletion for service:', serviceId);
+      logger.debug('🧪 Testing service deletion for service:', serviceId);
       
       // Test robust API first
       try {
         const result = await robustDirectusApi.deleteService(serviceId);
         if (result.error) {
-          console.warn('⚠️ Robust API failed, testing simple API:', result.error);
+          logger.warn('⚠️ Robust API failed, testing simple API:', result.error);
           await simpleDirectusApi.deleteService(serviceId);
-          console.log('✅ Service deleted via simple API');
+          logger.debug('✅ Service deleted via simple API');
           return { success: true };
         }
         
-        console.log('✅ Service deleted via robust API');
+        logger.debug('✅ Service deleted via robust API');
         return { success: true };
       } catch (error) {
-        console.warn('⚠️ Robust API failed, testing simple API:', error);
+        logger.warn('⚠️ Robust API failed, testing simple API:', error);
         await simpleDirectusApi.deleteService(serviceId);
-        console.log('✅ Service deleted via simple API');
+        logger.debug('✅ Service deleted via simple API');
         return { success: true };
       }
     } catch (error) {
-      console.error('❌ Service deletion test failed:', error);
+      logger.error('❌ Service deletion test failed:', error);
       return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   }
 
   async runFullTest(): Promise<{ success: boolean; results: any[] }> {
-    console.log('🧪 Running full service management test for stylist:', this.stylistId);
+    logger.debug('🧪 Running full service management test for stylist:', this.stylistId);
     
     const results: any[] = [];
     
     // Test 1: Service Creation
-    console.log('📝 Test 1: Service Creation');
+    logger.debug('📝 Test 1: Service Creation');
     const createResult = await this.testServiceCreation();
     results.push({ test: 'creation', ...createResult });
     
     if (!createResult.success) {
-      console.error('❌ Service creation failed, stopping tests');
+      logger.error('❌ Service creation failed, stopping tests');
       return { success: false, results };
     }
     
     // Test 2: Service Retrieval
-    console.log('📝 Test 2: Service Retrieval');
+    logger.debug('📝 Test 2: Service Retrieval');
     const retrieveResult = await this.testServiceRetrieval();
     results.push({ test: 'retrieval', ...retrieveResult });
     
     // Test 3: Service Update
     if (createResult.serviceId) {
-      console.log('📝 Test 3: Service Update');
+      logger.debug('📝 Test 3: Service Update');
       const updateResult = await this.testServiceUpdate(createResult.serviceId);
       results.push({ test: 'update', ...updateResult });
       
       // Test 4: Service Deletion
-      console.log('📝 Test 4: Service Deletion');
+      logger.debug('📝 Test 4: Service Deletion');
       const deleteResult = await this.testServiceDeletion(createResult.serviceId);
       results.push({ test: 'deletion', ...deleteResult });
     }
     
     const allSuccessful = results.every(r => r.success);
-    console.log('🧪 Full test completed:', allSuccessful ? 'SUCCESS' : 'FAILED');
-    console.log('📊 Results:', results);
+    logger.debug('🧪 Full test completed:', allSuccessful ? 'SUCCESS' : 'FAILED');
+    logger.debug('📊 Results:', results);
     
     return { success: allSuccessful, results };
   }

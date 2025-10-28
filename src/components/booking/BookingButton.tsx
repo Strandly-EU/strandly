@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useState } from "react";
 import { Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -70,7 +72,7 @@ const BookingButton: React.FC<BookingButtonProps> = ({
       alert(`Booking confirmed for ${stylist.name} on ${bookingData.date.toLocaleDateString()} at ${bookingData.time}.\n\nPayment: €${bookingData.total.toFixed(2)} via ${paymentMethodName}`);
       
     } catch (error: any) {
-      console.error('Booking error:', error);
+      logger.error('Booking error:', error);
       alert(`Failed to create booking: ${error?.message || error?.toString() || 'Unknown error'}`);
     }
   };

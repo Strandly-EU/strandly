@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useEffect, useState, useMemo } from 'react';
 import { directusFetch, getDirectusAssetUrl, buildSrcSet } from '@/lib/directus-blog';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -131,15 +133,15 @@ const BlogPage: React.FC = () => {
           setPostTags(tagsResponse.data as PostTag[]);
         }
       } catch (err: any) {
-        console.groupCollapsed('%cBlog data fetch failed', 'color:#b45309');
-        console.error('Reason:', err?.message || err);
+        logger.groupCollapsed('%cBlog data fetch failed', 'color:#b45309');
+        logger.error('Reason:', err?.message || err);
         if (err && typeof err === 'object') {
           if (err.endpoint || err.url || err.status) {
-            console.table([{ endpoint: err.endpoint, url: err.url, status: err.status }]);
-            if (err.details) console.debug('Details:', err.details);
+            logger.table([{ endpoint: err.endpoint, url: err.url, status: err.status }]);
+            if (err.details) logger.debug('Details:', err.details);
           }
         }
-        console.groupEnd();
+        logger.groupEnd();
         setError("We're having trouble loading articles right now. Please try again shortly.");
       } finally {
         setLoading(false);

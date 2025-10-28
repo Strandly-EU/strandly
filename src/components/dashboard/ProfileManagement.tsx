@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -77,7 +79,7 @@ export const ProfileManagement: React.FC<ProfileManagementProps> = ({ stylistDat
         throw new Error(errorMessage);
       }
     } catch (error) {
-      console.error('Error updating profile:', error);
+      logger.error('Error updating profile:', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
       showError("Update Failed", `Failed to update profile: ${errorMessage}`);
     } finally {
@@ -259,7 +261,7 @@ export const ProfileManagement: React.FC<ProfileManagementProps> = ({ stylistDat
                 placeholder="Enter your business location"
                 required
                 onLocationSelect={(location) => {
-                  console.log('Location selected:', location);
+                  logger.debug('Location selected:', location);
                   // You can store additional location data here if needed
                 }}
               />

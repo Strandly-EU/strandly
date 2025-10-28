@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { createDirectus, rest, createItem, updateItem, staticToken } from '@directus/sdk';
 import { SyncStatusMonitor } from './sync-status-monitor';
 import { unifiedDirectusApi } from './unified-directus-api';
@@ -7,7 +9,7 @@ const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL;
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN;
 
 if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
-  console.error('❌ Missing required environment variables:', {
+  logger.error('❌ Missing required environment variables:', {
     DIRECTUS_URL: !!DIRECTUS_URL,
     DIRECTUS_TOKEN: !!DIRECTUS_TOKEN
   });
@@ -29,7 +31,7 @@ async function withRetry<T>(operation: () => Promise<T>, maxRetries = MAX_RETRIE
     try {
       return await operation();
     } catch (error) {
-      console.error(`❌ Attempt ${attempt}/${maxRetries} failed:`, error);
+      logger.error(`❌ Attempt ${attempt}/${maxRetries} failed:`, error);
       
       if (attempt === maxRetries) {
         throw error;
@@ -37,7 +39,7 @@ async function withRetry<T>(operation: () => Promise<T>, maxRetries = MAX_RETRIE
       
       // Exponential backoff
       const delay = RETRY_DELAY * Math.pow(2, attempt - 1);
-      console.log(`⏳ Retrying in ${delay}ms...`);
+      logger.debug(`⏳ Retrying in ${delay}ms...`);
       await new Promise(resolve => setTimeout(resolve, delay));
     }
   }
@@ -128,7 +130,7 @@ export class UnifiedSyncService {
     userType: 'stylist' | 'client' = 'client'
   ): Promise<{ success: boolean; error?: string; userId?: string }> {
     try {
-      console.log(`🔄 Creating unified user: ${clerkUser.emailAddresses[0]?.emailAddress}, type: ${userType}`);
+      logger.debug(`🔄 Creating unified user: ${clerkUser.emailAddresses[0]?.emailAddress}, type: ${userType}`);
 
       // Record sync attempt
       await SyncStatusMonitor.recordSyncAttempt(clerkUser.id, 'pending');
@@ -139,7 +141,7 @@ export class UnifiedSyncService {
         throw new Error(error);
       }
 
-      console.log(`✅ Unified user created: ${user.id}`);
+      logger.debug(`✅ Unified user created: ${user.id}`);
 
       // 2. Create role-specific profile
       if (userType === 'stylist') {
@@ -148,7 +150,7 @@ export class UnifiedSyncService {
         await withRetry(() => this.createClientProfile(clerkUser.id, clerkUser));
       }
 
-      console.log(`✅ Complete user profile created successfully`);
+      logger.debug(`✅ Complete user profile created successfully`);
       
       // Record successful sync
       await SyncStatusMonitor.recordSyncAttempt(clerkUser.id, 'success');
@@ -156,7 +158,7 @@ export class UnifiedSyncService {
       return { success: true, userId: clerkUser.id };
 
     } catch (error: any) {
-      console.error('❌ User creation failed:', error);
+      logger.error('❌ User creation failed:', error);
       
       // Record failed sync
       await SyncStatusMonitor.recordSyncAttempt(clerkUser.id, 'failed', error.message);
@@ -189,7 +191,7 @@ export class UnifiedSyncService {
       throw new Error(error);
     }
 
-    console.log(`✅ Stylist profile created for user: ${userId}`);
+    logger.debug(`✅ Stylist profile created for user: ${userId}`);
   }
 
   /**
@@ -219,7 +221,7 @@ export class UnifiedSyncService {
     };
 
     await directus.request(createItem('client_profiles', profileData));
-    console.log(`✅ Client profile created for user: ${userId}`);
+    logger.debug(`✅ Client profile created for user: ${userId}`);
   }
 
   /**
@@ -248,10 +250,10 @@ export class UnifiedSyncService {
       };
 
       await directus.request(createItem('user_profiles', fallbackData));
-      console.log(`⚠️ Fallback user created for manual processing: ${clerkUser.emailAddresses[0]?.emailAddress}`);
+      logger.debug(`⚠️ Fallback user created for manual processing: ${clerkUser.emailAddresses[0]?.emailAddress}`);
     } catch (fallbackError) {
-      console.error('❌ Even fallback user creation failed:', fallbackError);
-      console.error('🚨 CRITICAL: User sync completely failed for:', clerkUser.emailAddresses[0]?.emailAddress);
+      logger.error('❌ Even fallback user creation failed:', fallbackError);
+      logger.error('🚨 CRITICAL: User sync completely failed for:', clerkUser.emailAddresses[0]?.emailAddress);
     }
   }
 
@@ -270,10 +272,10 @@ export class UnifiedSyncService {
         }));
       });
 
-      console.log(`✅ User updated: ${userId}`);
+      logger.debug(`✅ User updated: ${userId}`);
       return { success: true };
     } catch (error: any) {
-      console.error('❌ User update failed:', error);
+      logger.error('❌ User update failed:', error);
       return { success: false, error: error.message };
     }
   }
@@ -284,7 +286,7 @@ export class UnifiedSyncService {
   static async getUserByClerkId(clerkId: string): Promise<UnifiedUserData | null> {
     const { user, error } = await unifiedDirectusApi.getUserByClerkId(clerkId);
     if (error) {
-      console.error('❌ Failed to get user by Clerk ID:', error);
+      logger.error('❌ Failed to get user by Clerk ID:', error);
       return null;
     }
     return user;

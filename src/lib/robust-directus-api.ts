@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { simpleDirectusApi } from './simple-directus-api';
 
 // Type definitions
@@ -38,7 +40,7 @@ const DIRECTUS_URL = getDirectusUrl();
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN;
 
 if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
-  console.error('❌ Missing required environment variables:', {
+  logger.error('❌ Missing required environment variables:', {
     DIRECTUS_URL: !!DIRECTUS_URL,
     DIRECTUS_TOKEN: !!DIRECTUS_TOKEN
   });
@@ -66,15 +68,15 @@ async function robustDirectusRequest(endpoint: string, options: RequestInit = {}
       
       // Handle specific error cases
       if (response.status === 403) {
-        console.warn('⚠️ Permission denied: API token lacks create permissions for user_profiles');
-        console.warn('⚠️ This is likely a backend configuration issue');
-        console.warn('⚠️ User can still proceed with authentication');
+        logger.warn('⚠️ Permission denied: API token lacks create permissions for user_profiles');
+        logger.warn('⚠️ This is likely a backend configuration issue');
+        logger.warn('⚠️ User can still proceed with authentication');
         throw new Error('PERMISSION_DENIED');
       }
       
       if (response.status === 400) {
-        console.warn('⚠️ Bad request: Invalid data format or duplicate record');
-        console.warn('⚠️ Response details:', parsed);
+        logger.warn('⚠️ Bad request: Invalid data format or duplicate record');
+        logger.warn('⚠️ Response details:', parsed);
         throw new Error('BAD_REQUEST');
       }
       
@@ -89,7 +91,7 @@ async function robustDirectusRequest(endpoint: string, options: RequestInit = {}
     if (error instanceof Error && error.message === 'BAD_REQUEST') {
       throw error;
     }
-    console.error('❌ Directus request failed:', error);
+    logger.error('❌ Directus request failed:', error);
     throw error;
   }
 }
@@ -116,7 +118,7 @@ function saveFallbackData(data: FallbackData) {
   try {
     localStorage.setItem(FALLBACK_STORAGE_KEY, JSON.stringify(data));
   } catch (error) {
-    console.warn('⚠️ Failed to save fallback data:', error);
+    logger.warn('⚠️ Failed to save fallback data:', error);
   }
 }
 
@@ -154,7 +156,7 @@ export const robustDirectusApi = {
   
   async getUserByClerkId(clerkUserId: string) {
     try {
-      console.log('🔍 Getting user by Clerk ID...', { clerkUserId });
+      logger.debug('🔍 Getting user by Clerk ID...', { clerkUserId });
       
       // First try Directus API
       try {
@@ -164,27 +166,27 @@ export const robustDirectusApi = {
           return { user: users[0], error: null };
         }
       } catch (error) {
-        console.warn('⚠️ Directus API failed, checking fallback data:', error);
+        logger.warn('⚠️ Directus API failed, checking fallback data:', error);
       }
       
       // Fallback to localStorage
       const fallbackData = getFallbackData();
       const fallbackUser = fallbackData.users[clerkUserId];
       if (fallbackUser) {
-        console.log('✅ Found user in fallback data');
+        logger.debug('✅ Found user in fallback data');
         return { user: fallbackUser, error: null };
       }
       
       return { user: null, error: null };
     } catch (error) {
-      console.error('❌ Failed to get user by Clerk ID:', error);
+      logger.error('❌ Failed to get user by Clerk ID:', error);
       return { user: null, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   },
 
   async createUserFromClerk(clerkUser: any) {
     try {
-      console.log('👤 Creating user from Clerk data...', { clerkUserId: clerkUser.id });
+      logger.debug('👤 Creating user from Clerk data...', { clerkUserId: clerkUser.id });
       
       // First try Directus API
       try {
@@ -202,11 +204,11 @@ export const robustDirectusApi = {
           body: JSON.stringify(userData)
         });
         
-        console.log('✅ User created successfully in Directus');
+        logger.debug('✅ User created successfully in Directus');
         return { user: response.data, error: null };
       } catch (error) {
         if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
-          console.warn('⚠️ Directus API failed, creating fallback user');
+          logger.warn('⚠️ Directus API failed, creating fallback user');
           
           // Create fallback user
           const fallbackUser = createFallbackUser(clerkUser);
@@ -214,20 +216,20 @@ export const robustDirectusApi = {
           fallbackData.users[clerkUser.id] = fallbackUser;
           saveFallbackData(fallbackData);
           
-          console.log('✅ User created successfully in fallback storage');
+          logger.debug('✅ User created successfully in fallback storage');
           return { user: fallbackUser, error: null };
         }
         throw error;
       }
     } catch (error) {
-      console.error('❌ Failed to create user from Clerk:', error);
+      logger.error('❌ Failed to create user from Clerk:', error);
       return { user: null, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   },
 
   async getStylistProfile(clerkUserId: string) {
     try {
-      console.log('🔍 Getting stylist profile...', { clerkUserId });
+      logger.debug('🔍 Getting stylist profile...', { clerkUserId });
       
       // First try Directus API
       try {
@@ -237,27 +239,27 @@ export const robustDirectusApi = {
           return { profile: profiles[0], error: null };
         }
       } catch (error) {
-        console.warn('⚠️ Directus API failed, checking fallback data:', error);
+        logger.warn('⚠️ Directus API failed, checking fallback data:', error);
       }
       
       // Fallback to localStorage
       const fallbackData = getFallbackData();
       const fallbackProfile = fallbackData.stylistProfiles[clerkUserId];
       if (fallbackProfile) {
-        console.log('✅ Found stylist profile in fallback data');
+        logger.debug('✅ Found stylist profile in fallback data');
         return { profile: fallbackProfile, error: null };
       }
       
       return { profile: null, error: null };
     } catch (error) {
-      console.error('❌ Failed to get stylist profile:', error);
+      logger.error('❌ Failed to get stylist profile:', error);
       return { profile: null, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   },
 
   async createStylistProfile(clerkUserId: string, data: any) {
-    console.log('🔄 WEBHOOK MODE: Skipping direct stylist profile creation');
-    console.log('📋 Profile data will be handled by webhook:', { clerkUserId, data });
+    logger.debug('🔄 WEBHOOK MODE: Skipping direct stylist profile creation');
+    logger.debug('📋 Profile data will be handled by webhook:', { clerkUserId, data });
     
     // Instead of creating directly, wait for webhook to create the profile
     // Return a mock response to allow the flow to continue
@@ -278,7 +280,7 @@ export const robustDirectusApi = {
 
   async updateStylistProfile(clerkUserId: string, updateData: any) {
     try {
-      console.log('👤 Updating stylist profile...', { clerkUserId, updateData });
+      logger.debug('👤 Updating stylist profile...', { clerkUserId, updateData });
       
       // First try Directus API
       try {
@@ -296,11 +298,11 @@ export const robustDirectusApi = {
           body: JSON.stringify(updateData)
         });
         
-        console.log('✅ Stylist profile updated successfully in Directus');
+        logger.debug('✅ Stylist profile updated successfully in Directus');
         return { profile: response.data, error: null };
       } catch (error) {
         if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
-          console.warn('⚠️ Directus API failed, updating fallback stylist profile');
+          logger.warn('⚠️ Directus API failed, updating fallback stylist profile');
           
           // Update fallback stylist profile
           const fallbackData = getFallbackData();
@@ -312,7 +314,7 @@ export const robustDirectusApi = {
             };
             saveFallbackData(fallbackData);
             
-            console.log('✅ Stylist profile updated successfully in fallback storage');
+            logger.debug('✅ Stylist profile updated successfully in fallback storage');
             return { profile: fallbackData.stylistProfiles[clerkUserId], error: null };
           } else {
             throw new Error('Stylist profile not found in fallback storage');
@@ -321,14 +323,14 @@ export const robustDirectusApi = {
         throw error;
       }
     } catch (error) {
-      console.error('❌ Failed to update stylist profile:', error);
+      logger.error('❌ Failed to update stylist profile:', error);
       return { profile: null, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   },
 
   async updateUserProfile(profileId: string, updateData: any) {
     try {
-      console.log('👤 Updating user profile...', { profileId, updateData });
+      logger.debug('👤 Updating user profile...', { profileId, updateData });
       
       // First try Directus API
       try {
@@ -337,11 +339,11 @@ export const robustDirectusApi = {
           body: JSON.stringify(updateData)
         });
         
-        console.log('✅ User profile updated successfully in Directus');
+        logger.debug('✅ User profile updated successfully in Directus');
         return { profile: response.data, error: null };
       } catch (error) {
         if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
-          console.warn('⚠️ Directus API failed, updating fallback user profile');
+          logger.warn('⚠️ Directus API failed, updating fallback user profile');
           
           // Update fallback user profile
           const fallbackData = getFallbackData();
@@ -353,7 +355,7 @@ export const robustDirectusApi = {
             };
             saveFallbackData(fallbackData);
             
-            console.log('✅ User profile updated successfully in fallback storage');
+            logger.debug('✅ User profile updated successfully in fallback storage');
             return { profile: fallbackData.userProfiles[profileId], error: null };
           } else {
             throw new Error('User profile not found in fallback storage');
@@ -362,7 +364,7 @@ export const robustDirectusApi = {
         throw error;
       }
     } catch (error) {
-      console.error('❌ Failed to update user profile:', error);
+      logger.error('❌ Failed to update user profile:', error);
       return { profile: null, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   },
@@ -370,13 +372,13 @@ export const robustDirectusApi = {
   // Junction table methods
   async getStylistJunctionEntries(stylistId: number): Promise<{ junctions: any[]; error?: string }> {
     try {
-      console.log('🔗 Getting stylist junction entries...', { stylistId });
+      logger.debug('🔗 Getting stylist junction entries...', { stylistId });
       
       const response = await robustDirectusRequest(`/items/stylist_profiles_services?filter[stylist_profiles_id][_eq]=${stylistId}&fields=*&sort=-date_created`);
-      console.log('✅ Junction entries fetched successfully:', response.data?.length || 0);
+      logger.debug('✅ Junction entries fetched successfully:', response.data?.length || 0);
       return { junctions: response.data || [] };
     } catch (error: any) {
-      console.error('❌ Failed to get junction entries:', error);
+      logger.error('❌ Failed to get junction entries:', error);
       return { junctions: [], error: error.message };
     }
   },
@@ -384,16 +386,16 @@ export const robustDirectusApi = {
   // Services API with robust error handling
   async getServices(stylistId: number) {
     try {
-      console.log('🔍 Getting services for stylist...', { stylistId });
+      logger.debug('🔍 Getting services for stylist...', { stylistId });
       
       // First try Directus API - get services through junction table
       try {
         const response = await robustDirectusRequest(`/items/stylist_profiles_services?filter[stylist_profiles_id][_eq]=${stylistId}&fields=services_id.*`);
         const services = response.data?.map((junction: any) => junction.services_id).filter(Boolean) || [];
-        console.log('✅ Services fetched successfully from Directus:', services.length);
+        logger.debug('✅ Services fetched successfully from Directus:', services.length);
         return { services, error: null };
       } catch (error) {
-        console.warn('⚠️ Directus API failed, using fallback services data:', error);
+        logger.warn('⚠️ Directus API failed, using fallback services data:', error);
         
         // Fallback to mock services
         const fallbackServices = [
@@ -421,18 +423,18 @@ export const robustDirectusApi = {
           }
         ];
         
-        console.log('✅ Using fallback services data:', fallbackServices.length);
+        logger.debug('✅ Using fallback services data:', fallbackServices.length);
         return { services: fallbackServices, error: null };
       }
     } catch (error) {
-      console.error('❌ Failed to get services:', error);
+      logger.error('❌ Failed to get services:', error);
       return { services: [], error: error instanceof Error ? error.message : 'Unknown error' };
     }
   },
 
   async createService(serviceData: any) {
     try {
-      console.log('🔧 Creating service...', serviceData);
+      logger.debug('🔧 Creating service...', serviceData);
       
       // First try Directus API
       try {
@@ -441,11 +443,11 @@ export const robustDirectusApi = {
           body: JSON.stringify(serviceData)
         });
         
-        console.log('✅ Service created successfully in Directus');
+        logger.debug('✅ Service created successfully in Directus');
         return { service: response.data, error: null };
       } catch (error) {
         if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
-          console.warn('⚠️ Directus API failed, creating fallback service');
+          logger.warn('⚠️ Directus API failed, creating fallback service');
           
           // Create fallback service
           const fallbackService = {
@@ -456,20 +458,20 @@ export const robustDirectusApi = {
             created_via_fallback: true
           };
           
-          console.log('✅ Service created successfully in fallback storage');
+          logger.debug('✅ Service created successfully in fallback storage');
           return { service: fallbackService, error: null };
         }
         throw error;
       }
     } catch (error) {
-      console.error('❌ Failed to create service:', error);
+      logger.error('❌ Failed to create service:', error);
       return { service: null, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   },
 
   async updateService(serviceId: number, updateData: any) {
     try {
-      console.log('🔧 Updating service...', { serviceId, updateData });
+      logger.debug('🔧 Updating service...', { serviceId, updateData });
       
       // First try Directus API
       try {
@@ -478,11 +480,11 @@ export const robustDirectusApi = {
           body: JSON.stringify(updateData)
         });
         
-        console.log('✅ Service updated successfully in Directus');
+        logger.debug('✅ Service updated successfully in Directus');
         return { service: response.data, error: null };
       } catch (error) {
         if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
-          console.warn('⚠️ Directus API failed, updating fallback service');
+          logger.warn('⚠️ Directus API failed, updating fallback service');
           
           // Update fallback service (in a real app, you'd store this in localStorage)
           const fallbackService = {
@@ -492,20 +494,20 @@ export const robustDirectusApi = {
             updated_via_fallback: true
           };
           
-          console.log('✅ Service updated successfully in fallback storage');
+          logger.debug('✅ Service updated successfully in fallback storage');
           return { service: fallbackService, error: null };
         }
         throw error;
       }
     } catch (error) {
-      console.error('❌ Failed to update service:', error);
+      logger.error('❌ Failed to update service:', error);
       return { service: null, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   },
 
   async deleteService(serviceId: number) {
     try {
-      console.log('🗑️ Deleting service...', { serviceId });
+      logger.debug('🗑️ Deleting service...', { serviceId });
       
       // First try Directus API
       try {
@@ -513,38 +515,38 @@ export const robustDirectusApi = {
           method: 'DELETE'
         });
         
-        console.log('✅ Service deleted successfully from Directus');
+        logger.debug('✅ Service deleted successfully from Directus');
         return { success: true, error: null };
       } catch (error) {
         if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
-          console.warn('⚠️ Directus API failed, deleting fallback service');
+          logger.warn('⚠️ Directus API failed, deleting fallback service');
           
           // In a real app, you'd remove from localStorage
-          console.log('✅ Service deleted successfully from fallback storage');
+          logger.debug('✅ Service deleted successfully from fallback storage');
           return { success: true, error: null };
         }
         throw error;
       }
     } catch (error) {
-      console.error('❌ Failed to delete service:', error);
+      logger.error('❌ Failed to delete service:', error);
       return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   },
 
   async linkServiceToStylist(stylistId: number, serviceId: number) {
     try {
-      console.log('🔗 Linking service to stylist...', { stylistId, serviceId });
+      logger.debug('🔗 Linking service to stylist...', { stylistId, serviceId });
       
       // First check if the link already exists
       try {
         const existingLinks = await robustDirectusRequest(`/items/stylist_profiles_services?filter[stylist_profiles_id][_eq]=${stylistId}&filter[services_id][_eq]=${serviceId}`);
         
         if (existingLinks.data && existingLinks.data.length > 0) {
-          console.log('✅ Service already linked to stylist');
+          logger.debug('✅ Service already linked to stylist');
           return { junction: existingLinks.data[0], error: null };
         }
       } catch (checkError) {
-        console.warn('⚠️ Could not check existing links:', checkError);
+        logger.warn('⚠️ Could not check existing links:', checkError);
       }
       
       // First try Directus API
@@ -557,11 +559,11 @@ export const robustDirectusApi = {
           })
         });
         
-        console.log('✅ Service linked successfully in Directus');
+        logger.debug('✅ Service linked successfully in Directus');
         return { junction: response.data, error: null };
       } catch (error) {
         if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
-          console.warn('⚠️ Directus API failed, linking fallback service');
+          logger.warn('⚠️ Directus API failed, linking fallback service');
           
           // Create fallback junction
           const fallbackJunction = {
@@ -571,13 +573,13 @@ export const robustDirectusApi = {
             created_via_fallback: true
           };
           
-          console.log('✅ Service linked successfully in fallback storage');
+          logger.debug('✅ Service linked successfully in fallback storage');
           return { junction: fallbackJunction, error: null };
         }
         throw error;
       }
     } catch (error) {
-      console.error('❌ Failed to link service:', error);
+      logger.error('❌ Failed to link service:', error);
       return { junction: null, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   },
@@ -585,7 +587,7 @@ export const robustDirectusApi = {
   // Image handling with robust error handling
   async uploadImage(file: File, type: 'profile' | 'portfolio' = 'profile') {
     try {
-      console.log('📤 Uploading image...', { fileName: file.name, type });
+      logger.debug('📤 Uploading image...', { fileName: file.name, type });
       
       // First try Directus API
       try {
@@ -605,10 +607,10 @@ export const robustDirectusApi = {
         }
 
         const fileData = await response.json();
-        console.log('✅ Image uploaded successfully to Directus:', fileData.data.id);
+        logger.debug('✅ Image uploaded successfully to Directus:', fileData.data.id);
         return { image: fileData.data, error: null };
       } catch (error) {
-        console.warn('⚠️ Directus API failed, creating fallback image');
+        logger.warn('⚠️ Directus API failed, creating fallback image');
         
         // Create fallback image data
         const fallbackImage = {
@@ -622,18 +624,18 @@ export const robustDirectusApi = {
           created_via_fallback: true
         };
         
-        console.log('✅ Image created successfully in fallback storage');
+        logger.debug('✅ Image created successfully in fallback storage');
         return { image: fallbackImage, error: null };
       }
     } catch (error) {
-      console.error('❌ Failed to upload image:', error);
+      logger.error('❌ Failed to upload image:', error);
       return { image: null, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   },
 
   async updateStylistCoverImage(clerkUserId: string, imageId: string) {
     try {
-      console.log('🖼️ Updating stylist cover image...', { clerkUserId, imageId });
+      logger.debug('🖼️ Updating stylist cover image...', { clerkUserId, imageId });
       
       const result = await this.updateStylistProfile(clerkUserId, {
         cover_image: imageId
@@ -643,17 +645,17 @@ export const robustDirectusApi = {
         throw new Error(result.error);
       }
       
-      console.log('✅ Stylist cover image updated successfully');
+      logger.debug('✅ Stylist cover image updated successfully');
       return { success: true, error: null };
     } catch (error) {
-      console.error('❌ Failed to update stylist cover image:', error);
+      logger.error('❌ Failed to update stylist cover image:', error);
       return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   },
 
   async updateStylistPortfolio(clerkUserId: string, imageIds: string[]) {
     try {
-      console.log('🖼️ Updating stylist portfolio...', { clerkUserId, imageIds });
+      logger.debug('🖼️ Updating stylist portfolio...', { clerkUserId, imageIds });
       
       // First try Directus API
       try {
@@ -675,7 +677,7 @@ export const robustDirectusApi = {
         const toCreate = imageIds.filter(id => !currentFileIds.includes(id));
         const toDelete = currentFileIds.filter((id: string) => !imageIds.includes(id));
         
-        console.log('🔍 Portfolio update analysis:', {
+        logger.debug('🔍 Portfolio update analysis:', {
           currentFileIds,
           newImageIds: imageIds,
           toCreate,
@@ -725,11 +727,11 @@ export const robustDirectusApi = {
           }
         }
         
-        console.log('✅ Stylist portfolio updated successfully in Directus');
+        logger.debug('✅ Stylist portfolio updated successfully in Directus');
         return { success: true, error: null };
       } catch (error) {
         if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
-          console.warn('⚠️ Directus API failed, updating fallback stylist profile');
+          logger.warn('⚠️ Directus API failed, updating fallback stylist profile');
           
           // Update fallback stylist profile
           const fallbackData = getFallbackData();
@@ -741,7 +743,7 @@ export const robustDirectusApi = {
             };
             saveFallbackData(fallbackData);
 
-            console.log('✅ Stylist portfolio updated successfully in fallback storage');
+            logger.debug('✅ Stylist portfolio updated successfully in fallback storage');
             return { success: true, error: null };
           } else {
             throw new Error('Stylist profile not found in fallback storage');
@@ -750,7 +752,7 @@ export const robustDirectusApi = {
         throw error;
       }
     } catch (error) {
-      console.error('❌ Failed to update stylist portfolio:', error);
+      logger.error('❌ Failed to update stylist portfolio:', error);
       return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   },
@@ -758,29 +760,29 @@ export const robustDirectusApi = {
   // Get portfolio images for a stylist
   async getStylistPortfolio(clerkUserId: string) {
     try {
-      console.log('🖼️ Fetching stylist portfolio...', { clerkUserId });
+      logger.debug('🖼️ Fetching stylist portfolio...', { clerkUserId });
       
       // First try Directus API
       try {
         // Find the stylist profile first
-        console.log('🔍 Looking for stylist profile with clerk_user_id:', clerkUserId);
+        logger.debug('🔍 Looking for stylist profile with clerk_user_id:', clerkUserId);
         const stylistResponse = await robustDirectusRequest(`/items/stylist_profiles?filter[clerk_user_id][_eq]=${clerkUserId}`);
         
-        console.log('🔍 Stylist response:', stylistResponse);
+        logger.debug('🔍 Stylist response:', stylistResponse);
         
         if (!stylistResponse.data || stylistResponse.data.length === 0) {
-          console.log('❌ No stylist profile found for clerk_user_id:', clerkUserId);
+          logger.debug('❌ No stylist profile found for clerk_user_id:', clerkUserId);
           throw new Error('Stylist profile not found');
         }
         
         const stylistId = stylistResponse.data[0].id;
-        console.log('✅ Found stylist profile with ID:', stylistId);
+        logger.debug('✅ Found stylist profile with ID:', stylistId);
         
         // Fetch portfolio images
-        console.log('🔍 Fetching portfolio images for stylist ID:', stylistId);
+        logger.debug('🔍 Fetching portfolio images for stylist ID:', stylistId);
         const portfolioResponse = await robustDirectusRequest(`/items/stylist_profiles/${stylistId}?fields=portfolio.*,portfolio.directus_files_id.*`);
         
-        console.log('🔍 Portfolio response:', portfolioResponse);
+        logger.debug('🔍 Portfolio response:', portfolioResponse);
         
         const portfolioImages = portfolioResponse.data.portfolio?.map((img: any) => ({
           id: img.id,
@@ -790,25 +792,25 @@ export const robustDirectusApi = {
             : `${DIRECTUS_URL}/assets/${img.directus_files_id}?access_token=${DIRECTUS_TOKEN}`
         })) || [];
         
-        console.log('✅ Portfolio images fetched successfully from Directus:', portfolioImages.length);
-        console.log('✅ Portfolio images data:', portfolioImages);
+        logger.debug('✅ Portfolio images fetched successfully from Directus:', portfolioImages.length);
+        logger.debug('✅ Portfolio images data:', portfolioImages);
         return { images: portfolioImages, error: null };
       } catch (error) {
-        console.log('❌ Directus API error:', error);
+        logger.debug('❌ Directus API error:', error);
         if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
-          console.warn('⚠️ Directus API failed, using fallback portfolio data');
+          logger.warn('⚠️ Directus API failed, using fallback portfolio data');
           
           // Get fallback portfolio data
           const fallbackData = getFallbackData();
           const fallbackImages = fallbackData.stylistProfiles[clerkUserId]?.portfolio || [];
           
-          console.log('✅ Portfolio images fetched from fallback storage:', fallbackImages.length);
+          logger.debug('✅ Portfolio images fetched from fallback storage:', fallbackImages.length);
           return { images: fallbackImages, error: null };
         }
         throw error;
       }
     } catch (error) {
-      console.error('❌ Failed to fetch portfolio images:', error);
+      logger.error('❌ Failed to fetch portfolio images:', error);
       return { images: [], error: error instanceof Error ? error.message : 'Unknown error' };
     }
   },

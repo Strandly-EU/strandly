@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -129,7 +131,7 @@ const AccountSettings: React.FC = () => {
       await user.createEmailAddress({ email: formData.email });
       showSuccess('Email update request sent! Please check your email to verify the new address.');
     } catch (error: any) {
-      console.error('Failed to update email:', error);
+      logger.error('Failed to update email:', error);
       showError(error.errors?.[0]?.message || 'Failed to update email. Please try again.');
     } finally {
       setIsUpdatingEmail(false);
@@ -152,7 +154,7 @@ const AccountSettings: React.FC = () => {
     setIsUpdatingPassword(true);
     try {
       // await user.update({ password: formData.new_password });
-      console.log('Password update not implemented yet');
+      logger.debug('Password update not implemented yet');
       showSuccess('Password updated successfully!');
       setFormData(prev => ({
         ...prev,
@@ -161,7 +163,7 @@ const AccountSettings: React.FC = () => {
         confirm_password: ''
       }));
     } catch (error: any) {
-      console.error('Failed to update password:', error);
+      logger.error('Failed to update password:', error);
       showError(error.errors?.[0]?.message || 'Failed to update password. Please try again.');
     } finally {
       setIsUpdatingPassword(false);
@@ -173,7 +175,7 @@ const AccountSettings: React.FC = () => {
       await signOut();
       showSuccess('Signed out successfully!');
     } catch (error) {
-      console.error('Failed to sign out:', error);
+      logger.error('Failed to sign out:', error);
       showError('Failed to sign out. Please try again.');
     }
   };
@@ -192,7 +194,7 @@ const AccountSettings: React.FC = () => {
       await user.delete();
       showSuccess('Account deleted successfully!');
     } catch (error: any) {
-      console.error('Failed to delete account:', error);
+      logger.error('Failed to delete account:', error);
       showError(error.errors?.[0]?.message || 'Failed to delete account. Please try again.');
     } finally {
       setIsDeletingAccount(false);
@@ -207,7 +209,7 @@ const AccountSettings: React.FC = () => {
     setIsSaving(true);
     
     try {
-      console.log('Saving profile data:', formData);
+      logger.debug('Saving profile data:', formData);
       
       // Update stylist profile
       if (stylistData?.stylist.id) {
@@ -250,7 +252,7 @@ const AccountSettings: React.FC = () => {
       setIsEditing(false);
       showSuccess('Profile Updated', 'Your profile has been updated successfully!');
     } catch (error) {
-      console.error('Failed to save profile:', error);
+      logger.error('Failed to save profile:', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
       showError('Update Failed', `Failed to update profile: ${errorMessage}`);
     } finally {

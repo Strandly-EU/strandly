@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
@@ -18,7 +20,7 @@ export const UnifiedFeaturedStylists = () => {
   };
 
   const handleToggleFavorite = (stylistId: string) => {
-    console.log("Toggling favorite for stylist:", stylistId);
+    logger.debug("Toggling favorite for stylist:", stylistId);
     // TODO: Implement favorite toggle logic
   };
 
@@ -30,15 +32,15 @@ export const UnifiedFeaturedStylists = () => {
         setIsError(false);
         setError(null);
         
-        console.log("🔄 Fetching featured stylists from simple API...");
+        logger.debug("🔄 Fetching featured stylists from simple API...");
         const featuredStylists = await simpleDirectusApi.getFeaturedStylists(6);
         
-        console.log(`✅ Fetched ${featuredStylists.length} featured stylists from simple API`);
-        console.log('📊 Featured stylists data:', featuredStylists);
+        logger.debug(`✅ Fetched ${featuredStylists.length} featured stylists from simple API`);
+        logger.debug('📊 Featured stylists data:', featuredStylists);
         
         // If no stylists found, use sample data for demonstration
         if (featuredStylists.length === 0) {
-          console.log('🎭 No stylists found, using sample data for demonstration');
+          logger.debug('🎭 No stylists found, using sample data for demonstration');
           const sampleStylists: StylistWithProfileData[] = [
             {
               stylist: {
@@ -163,7 +165,7 @@ export const UnifiedFeaturedStylists = () => {
           setStylists(featuredStylists);
         }
       } catch (err) {
-        console.error("❌ Failed to fetch featured stylists:", err);
+        logger.error("❌ Failed to fetch featured stylists:", err);
         setIsError(true);
         setError(err as Error);
       } finally {
@@ -290,7 +292,7 @@ export const UnifiedFeaturedStylists = () => {
   const transformedStylists = stylists.map(transformStylistData);
   const totalGroups = Math.ceil(transformedStylists.length / 3);
 
-  console.log('🎠 Carousel debug:', {
+  logger.debug('🎠 Carousel debug:', {
     totalStylists: transformedStylists.length,
     totalGroups,
     transformedStylists: transformedStylists.map(s => ({ id: s.id, name: s.name }))
@@ -312,7 +314,7 @@ export const UnifiedFeaturedStylists = () => {
           <CarouselContent className="-ml-1 md:-ml-2">
             {Array.from({ length: totalGroups }).map((_, groupIndex) => {
               const groupStylists = transformedStylists.slice(groupIndex * 3, (groupIndex + 1) * 3);
-              console.log(`🎠 Group ${groupIndex}:`, groupStylists.map(s => s.name));
+              logger.debug(`🎠 Group ${groupIndex}:`, groupStylists.map(s => s.name));
               
               return (
                 <CarouselItem key={groupIndex} className="pl-1 md:pl-2">

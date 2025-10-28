@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -57,7 +59,7 @@ export const GoogleSignupFlow: React.FC<GoogleSignupFlowProps> = ({
     try {
       await onComplete(selectedType, location || undefined);
     } catch (error) {
-      console.error('Error completing Google signup:', error);
+      logger.error('Error completing Google signup:', error);
     } finally {
       setIsLoading(false);
     }

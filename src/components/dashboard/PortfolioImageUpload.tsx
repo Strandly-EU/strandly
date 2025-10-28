@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -30,7 +32,7 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
   onImagesUpdate,
   isUpdating = false
 }) => {
-  console.log('🔍 DEBUG: PortfolioImageUpload received currentImages:', currentImages);
+  logger.debug('🔍 DEBUG: PortfolioImageUpload received currentImages:', currentImages);
   const { user } = useUser();
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -45,7 +47,7 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
   });
 
   // Debug logging
-  console.log('🖼️ PortfolioImageUpload: currentImages received:', {
+  logger.debug('🖼️ PortfolioImageUpload: currentImages received:', {
     length: currentImages?.length || 0,
     images: currentImages,
     isArray: Array.isArray(currentImages),
@@ -92,7 +94,7 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
     const newImages: PortfolioImage[] = [];
 
     try {
-      console.log('🔄 Starting portfolio image upload...', {
+      logger.debug('🔄 Starting portfolio image upload...', {
         fileCount: files.length,
       });
 
@@ -100,15 +102,15 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
         // Upload each file using robust API
         for (const file of files) {
           try {
-            console.log('📤 Uploading file:', file.name);
+            logger.debug('📤 Uploading file:', file.name);
 
             const result = await robustDirectusApi.uploadImage(file, 'portfolio');
             
             if (result.error) {
-              console.error('❌ Upload failed for', file.name, ':', result.error);
+              logger.error('❌ Upload failed for', file.name, ':', result.error);
               throw new Error(`Failed to upload ${file.name}: ${result.error}`);
             } else {
-              console.log('✅ File uploaded successfully:', result.image);
+              logger.debug('✅ File uploaded successfully:', result.image);
               
               const newImage: PortfolioImage = {
                 id: result.image.id,
@@ -119,7 +121,7 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
               newImages.push(newImage);
             }
           } catch (error) {
-            console.error('❌ Failed to upload file:', file.name, error);
+            logger.error('❌ Failed to upload file:', file.name, error);
             throw new Error(`Failed to upload ${file.name}: ${error instanceof Error ? error.message : 'Unknown error'}`);
           }
         }
@@ -132,11 +134,11 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
           const { images: refreshedImages, error: refreshError } = await robustDirectusApi.getStylistPortfolio(user?.id || '');
           
           if (refreshError) {
-            console.warn('⚠️ Failed to refresh portfolio data:', refreshError);
+            logger.warn('⚠️ Failed to refresh portfolio data:', refreshError);
             // Fallback to local state update
             onImagesUpdate([...(currentImages || []), ...newImages]);
           } else {
-            console.log('✅ Portfolio data refreshed from server:', refreshedImages.length);
+            logger.debug('✅ Portfolio data refreshed from server:', refreshedImages.length);
             onImagesUpdate(refreshedImages);
           }
         }
@@ -145,7 +147,7 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
       }, `${newImages.length} portfolio image(s) uploaded successfully!`);
 
     } catch (error) {
-      console.error('❌ Failed to upload portfolio images:', error);
+      logger.error('❌ Failed to upload portfolio images:', error);
       // Error handling is now managed by useUpdateStatus
     } finally {
       setIsUploading(false);
@@ -154,7 +156,7 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
 
   const updateStylistPortfolio = async (images: PortfolioImage[]) => {
     try {
-      console.log('🔄 Updating stylist portfolio...', {
+      logger.debug('🔄 Updating stylist portfolio...', {
         imageCount: images.length,
         userId: user?.id,
       });
@@ -171,24 +173,24 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
         throw new Error(result.error);
       }
 
-      console.log('✅ Stylist portfolio updated successfully');
+      logger.debug('✅ Stylist portfolio updated successfully');
 
     } catch (error) {
-      console.error('❌ Failed to update stylist portfolio:', error);
+      logger.error('❌ Failed to update stylist portfolio:', error);
       throw error;
     }
   };
 
   const handleRemoveImage = async (imageToRemove: PortfolioImage) => {
     try {
-      console.log('🗑️ Removing portfolio image:', imageToRemove);
+      logger.debug('🗑️ Removing portfolio image:', imageToRemove);
       
       const updatedImages = (currentImages || []).filter(img => img.id !== imageToRemove.id);
-      console.log('🗑️ Updated images after removal:', updatedImages.length);
+      logger.debug('🗑️ Updated images after removal:', updatedImages.length);
       
       // Extract file IDs for the API call
       const imageIds = updatedImages.map(img => img.directus_files_id || img.id);
-      console.log('🗑️ Image IDs to keep:', imageIds);
+      logger.debug('🗑️ Image IDs to keep:', imageIds);
       
       await updateStylistPortfolio(imageIds as unknown as PortfolioImage[]);
       
@@ -196,17 +198,17 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
       const { images: refreshedImages, error: refreshError } = await robustDirectusApi.getStylistPortfolio(user?.id || '');
       
       if (refreshError) {
-        console.warn('⚠️ Failed to refresh portfolio data after removal:', refreshError);
+        logger.warn('⚠️ Failed to refresh portfolio data after removal:', refreshError);
         // Fallback to local state update
         onImagesUpdate(updatedImages);
       } else {
-        console.log('✅ Portfolio data refreshed from server after removal:', refreshedImages.length);
+        logger.debug('✅ Portfolio data refreshed from server after removal:', refreshedImages.length);
         onImagesUpdate(refreshedImages);
       }
       
       showSuccess('Portfolio image removed successfully!');
     } catch (error) {
-      console.error('❌ Failed to remove image:', error);
+      logger.error('❌ Failed to remove image:', error);
       showError('Failed to remove portfolio image. Please try again.');
     }
   };
@@ -259,10 +261,10 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
                     alt={`Portfolio ${index + 1}`}
                     className="w-full h-full object-cover"
                     onLoad={() => {
-                      console.log('✅ Image loaded successfully:', image.id, image.url);
+                      logger.debug('✅ Image loaded successfully:', image.id, image.url);
                     }}
                     onError={(e) => {
-                      console.error('❌ Failed to load image:', {
+                      logger.error('❌ Failed to load image:', {
                         image,
                         url: image.url,
                         directus_files_id: image.directus_files_id,

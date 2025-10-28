@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { GoogleMap, useJsApiLoader, Marker } from "@react-google-maps/api";
@@ -21,10 +23,10 @@ const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 const LIBRARIES: ("places")[] = ['places'];
 
 if (!API_KEY) {
-  console.error("❌ Google Maps API key not found. Please set VITE_GOOGLE_MAPS_API_KEY environment variable.");
+  logger.error("❌ Google Maps API key not found. Please set VITE_GOOGLE_MAPS_API_KEY environment variable.");
 }
 
-console.log("🔑 StylistMap - API Key configured:", !!API_KEY);
+logger.debug("🔑 StylistMap - API Key configured:", !!API_KEY);
 
 export const StylistMap = () => {
   const navigate = useNavigate();
@@ -38,7 +40,7 @@ export const StylistMap = () => {
 
   useEffect(() => {
     if (stylists) {
-      console.log("🗺️ StylistMap - Stylist locations:", stylists.map((s: any) => ({
+      logger.debug("🗺️ StylistMap - Stylist locations:", stylists.map((s: any) => ({
         id: s.id,
         name: s.name,
         lat: s.location_latitude,
@@ -66,7 +68,7 @@ export const StylistMap = () => {
 
       const stylistsWithDistances = calculateDistances(stylistLocations, userLocation);
       setStylistsWithDistance(stylistsWithDistances);
-      console.log("📍 Stylists with distances:", stylistsWithDistances);
+      logger.debug("📍 Stylists with distances:", stylistsWithDistances);
     }
   }, [stylists, userLocation, calculateDistances]);
 
@@ -78,7 +80,7 @@ export const StylistMap = () => {
 
   useEffect(() => {
     if (loadError) {
-      console.error("🗺️ Google Maps load error:", loadError);
+      logger.error("🗺️ Google Maps load error:", loadError);
     }
   }, [loadError]);
 
@@ -236,7 +238,7 @@ export const StylistMap = () => {
   }
 
   if (loadError) {
-    console.error("🗺️ Google Maps load error:", loadError);
+    logger.error("🗺️ Google Maps load error:", loadError);
     return (
       <div className="h-[600px] flex items-center justify-center bg-muted rounded-lg">
         <div className="text-center">
@@ -312,7 +314,7 @@ export const StylistMap = () => {
           const lat = parseFloat(stylist.location_latitude) || 51.5074;
           const lng = parseFloat(stylist.location_longitude) || -0.1278;
           
-          console.log(`🗺️ Marker for ${stylist.name}: lat=${lat}, lng=${lng}`);
+          logger.debug(`🗺️ Marker for ${stylist.name}: lat=${lat}, lng=${lng}`);
           
           // Create marker icon only when Google Maps is loaded
           const markerIcon = window.google?.maps ? {

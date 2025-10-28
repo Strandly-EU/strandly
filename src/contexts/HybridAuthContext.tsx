@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { supabase } from "@/lib/supabase";
 import { User as SupabaseUser } from "@supabase/supabase-js";
@@ -58,13 +60,13 @@ export const HybridAuthProvider: React.FC<HybridAuthProviderProps> = ({ children
   const [isLoading, setIsLoading] = useState(true);
 
   const showLoginError = (message: string) => {
-    console.error('Login error:', message);
+    logger.error('Login error:', message);
     // You can add toast notification here if needed
   };
 
   const loadDirectusProfile = async (userId: string, email: string) => {
     // Placeholder implementation
-    console.log('Loading Directus profile for:', userId, email);
+    logger.debug('Loading Directus profile for:', userId, email);
     return null;
   };
 
@@ -101,7 +103,7 @@ export const HybridAuthProvider: React.FC<HybridAuthProviderProps> = ({ children
       
       return userProfile;
     } catch (error) {
-      console.error("Error loading user profile:", error);
+      logger.error("Error loading user profile:", error);
       throw error;
     }
   };
@@ -131,7 +133,7 @@ export const HybridAuthProvider: React.FC<HybridAuthProviderProps> = ({ children
               localStorage.removeItem('supabase.auth.token');
             }
           } catch (error) {
-            console.error("Error parsing stored auth data:", error);
+            logger.error("Error parsing stored auth data:", error);
             // Clear invalid data
             localStorage.removeItem('user');
             localStorage.removeItem('supabase.auth.token');
@@ -146,7 +148,7 @@ export const HybridAuthProvider: React.FC<HybridAuthProviderProps> = ({ children
           await loadUserProfile(session.user);
         }
       } catch (error) {
-        console.error("Error initializing auth:", error);
+        logger.error("Error initializing auth:", error);
       } finally {
         setIsLoading(false);
       }
@@ -275,7 +277,7 @@ export const HybridAuthProvider: React.FC<HybridAuthProviderProps> = ({ children
       
       toastNotifications.showSuccess("Signed out successfully");
     } catch (error) {
-      console.error("Sign out error:", error);
+      logger.error("Sign out error:", error);
       toastNotifications.showError("Failed to sign out");
     }
   };

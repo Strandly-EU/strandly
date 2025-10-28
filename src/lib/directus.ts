@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 /**
  * MIGRATED TO UNIFIED API STRUCTURE
  * =================================
@@ -59,16 +61,16 @@ export const directusApi = {
    * Fetch all stylists - now uses unified API
    */
   async fetchStylists(): Promise<PwaStylist[]> {
-    console.log('🔄 Migrating fetchStylists to unified API...');
+    logger.debug('🔄 Migrating fetchStylists to unified API...');
     try {
       const response = await unifiedDirectusApi.search.searchStylists({
         limit: 50
       });
       const stylists = response.data || [];
-      console.log(`✅ Fetched ${stylists.length} stylists from unified API`);
+      logger.debug(`✅ Fetched ${stylists.length} stylists from unified API`);
       return stylists;
     } catch (error) {
-      console.error('❌ Failed to fetch stylists from unified API:', error);
+      logger.error('❌ Failed to fetch stylists from unified API:', error);
       // Fallback to empty array
       return [];
     }
@@ -78,17 +80,17 @@ export const directusApi = {
    * Fetch single stylist - now uses unified API
    */
   async fetchStylist(id: string): Promise<PwaStylist | null> {
-    console.log(`🔄 Migrating fetchStylist(${id}) to unified API...`);
+    logger.debug(`🔄 Migrating fetchStylist(${id}) to unified API...`);
     try {
       // Accept multiple identifier types; unified API handles resolution
       const response = await unifiedDirectusApi.stylists.getPublicStylistProfile(String(id));
       if (response && response.data) {
-        console.log(`✅ Fetched stylist ${id} from unified API`);
+        logger.debug(`✅ Fetched stylist ${id} from unified API`);
         return response.data;
       }
       return null;
     } catch (error) {
-      console.error(`❌ Failed to fetch stylist ${id} from unified API:`, error);
+      logger.error(`❌ Failed to fetch stylist ${id} from unified API:`, error);
       return null;
     }
   },
@@ -97,14 +99,14 @@ export const directusApi = {
    * Fetch featured stylists - now uses unified API
    */
   async fetchFeaturedStylists(): Promise<PwaStylist[]> {
-    console.log('🔄 Migrating fetchFeaturedStylists to unified API...');
+    logger.debug('🔄 Migrating fetchFeaturedStylists to unified API...');
     try {
       const response = await unifiedDirectusApi.search.getFeaturedStylists(10);
       const featuredStylists = response.data || [];
-      console.log(`✅ Fetched ${featuredStylists.length} featured stylists from unified API`);
+      logger.debug(`✅ Fetched ${featuredStylists.length} featured stylists from unified API`);
       return featuredStylists;
     } catch (error) {
-      console.error('❌ Failed to fetch featured stylists from unified API:', error);
+      logger.error('❌ Failed to fetch featured stylists from unified API:', error);
       return [];
     }
   },
@@ -113,7 +115,7 @@ export const directusApi = {
    * Fetch services - TODO: Implement in unified API
    */
   async fetchServices(stylistId: string): Promise<any[]> {
-    console.log(`🔄 fetchServices(${stylistId}) - TODO: Implement in unified API`);
+    logger.debug(`🔄 fetchServices(${stylistId}) - TODO: Implement in unified API`);
     // TODO: Implement services in unified API
     return [];
   },
@@ -122,7 +124,7 @@ export const directusApi = {
    * Fetch reviews - TODO: Implement in unified API
    */
   async fetchReviews(stylistId: string): Promise<any[]> {
-    console.log(`🔄 fetchReviews(${stylistId}) - TODO: Implement in unified API`);
+    logger.debug(`🔄 fetchReviews(${stylistId}) - TODO: Implement in unified API`);
     // TODO: Implement reviews in unified API
     return [];
   },
@@ -131,7 +133,7 @@ export const directusApi = {
    * Fetch skills by IDs - TODO: Implement in unified API
    */
   async fetchSkillsByIds(skillIds: number[]): Promise<any[]> {
-    console.log(`🔄 fetchSkillsByIds(${skillIds}) - TODO: Implement in unified API`);
+    logger.debug(`🔄 fetchSkillsByIds(${skillIds}) - TODO: Implement in unified API`);
     // TODO: Implement skills in unified API
     return [];
   },
@@ -140,7 +142,7 @@ export const directusApi = {
    * Fetch all services - TODO: Implement in unified API
    */
   async fetchAllServices(): Promise<any[]> {
-    console.log('🔄 fetchAllServices - TODO: Implement in unified API');
+    logger.debug('🔄 fetchAllServices - TODO: Implement in unified API');
     // TODO: Implement services in unified API
     return [];
   },
@@ -149,7 +151,7 @@ export const directusApi = {
    * Fetch stylist services - TODO: Implement in unified API
    */
   async fetchStylistServices(stylistId: string): Promise<any[]> {
-    console.log(`🔄 fetchStylistServices(${stylistId}) - TODO: Implement in unified API`);
+    logger.debug(`🔄 fetchStylistServices(${stylistId}) - TODO: Implement in unified API`);
     // TODO: Implement stylist services in unified API
     return [];
   }
@@ -219,7 +221,7 @@ export const transformUnifiedToLegacy = (stylist: StylistWithUser): any => {
  * Check migration status and log warnings for deprecated usage
  */
 export const checkMigrationStatus = () => {
-  console.warn(`
+  logger.warn(`
 🔄 MIGRATION IN PROGRESS
 ========================
 

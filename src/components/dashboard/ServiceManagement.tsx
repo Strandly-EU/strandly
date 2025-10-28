@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -25,13 +27,13 @@ const ServiceManagement: React.FC<ServiceManagementProps> = ({
   const [editingService, setEditingService] = useState<SimpleService | null>(null);
 
   // Debug logging
-  console.log('🔍 ServiceManagement: stylistData received:', stylistData);
-  console.log('🔍 ServiceManagement: stylistData.stylist:', stylistData?.stylist);
-  console.log('🔍 ServiceManagement: stylistData.stylist.id:', stylistData?.stylist?.id);
+  logger.debug('🔍 ServiceManagement: stylistData received:', stylistData);
+  logger.debug('🔍 ServiceManagement: stylistData.stylist:', stylistData?.stylist);
+  logger.debug('🔍 ServiceManagement: stylistData.stylist.id:', stylistData?.stylist?.id);
 
   // Guard clause to prevent null reference errors
   if (!stylistData?.stylist?.id) {
-    console.log('❌ ServiceManagement: Guard clause triggered - stylistData.stylist.id is missing');
+    logger.debug('❌ ServiceManagement: Guard clause triggered - stylistData.stylist.id is missing');
     return (
       <Card className="bg-background border-strandly-brown/30 shadow-warm">
         <CardContent className="p-6">
@@ -75,20 +77,20 @@ const ServiceManagement: React.FC<ServiceManagementProps> = ({
 
   const handleSaveService = async (serviceData: Omit<SimpleService, 'id'>) => {
     try {
-      console.log('💾 Saving service:', serviceData);
+      logger.debug('💾 Saving service:', serviceData);
       if (editingService) {
-        console.log('✏️ Updating existing service:', editingService.id);
+        logger.debug('✏️ Updating existing service:', editingService.id);
         await updateService(editingService.id, serviceData);
       } else {
-        console.log('➕ Creating new service');
+        logger.debug('➕ Creating new service');
         await addService(serviceData);
       }
-      console.log('✅ Service saved successfully');
+      logger.debug('✅ Service saved successfully');
       setIsDialogOpen(false);
       setEditingService(null);
       onUpdate?.();
     } catch (error) {
-      console.error('Failed to save service:', error);
+      logger.error('Failed to save service:', error);
       // Error handling is now managed by React Query mutations
     }
   };
@@ -99,7 +101,7 @@ const ServiceManagement: React.FC<ServiceManagementProps> = ({
         await deleteService(serviceId);
         onUpdate?.();
       } catch (error) {
-        console.error('Failed to delete service:', error);
+        logger.error('Failed to delete service:', error);
         // Error handling is now managed by React Query mutations
       }
     }
@@ -110,7 +112,7 @@ const ServiceManagement: React.FC<ServiceManagementProps> = ({
       await toggleActive(serviceId, isActive);
       onUpdate?.();
     } catch (error) {
-      console.error('Failed to toggle service status:', error);
+      logger.error('Failed to toggle service status:', error);
       // Error handling is now managed by React Query mutations
     }
   };

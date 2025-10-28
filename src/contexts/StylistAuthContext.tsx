@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { createContext, useContext, ReactNode, useEffect, useState, useCallback, useRef } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { simpleDirectusApi } from '@/lib/simple-directus-api';
@@ -28,7 +30,7 @@ const StylistAuthContext = createContext<StylistAuthContextType | undefined>(und
 export const useStylistAuth = () => {
   const context = useContext(StylistAuthContext);
   if (!context) {
-    console.error('useStylistAuth must be used within a StylistAuthProvider');
+    logger.error('useStylistAuth must be used within a StylistAuthProvider');
     // Return a fallback context to prevent crashes
     return {
       user: null,
@@ -77,13 +79,13 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
 
     // Check circuit breaker
     if (circuitBreaker.current) {
-      console.warn('⚠️ Circuit breaker is open, stopping attempts');
+      logger.warn('⚠️ Circuit breaker is open, stopping attempts');
       return;
     }
 
     // Check retry limit
     if (retryCount.current >= maxRetries) {
-      console.warn('⚠️ Maximum retry limit reached, opening circuit breaker');
+      logger.warn('⚠️ Maximum retry limit reached, opening circuit breaker');
       circuitBreaker.current = true;
       lockNavigation(); // Lock navigation to prevent loops
       return;
@@ -91,7 +93,7 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
 
     // Rate limiting check
     if (!canMakeUserProfileCall(clerkUser.id)) {
-      console.warn('⚠️ Rate limit exceeded for user profile creation, skipping...');
+      logger.warn('⚠️ Rate limit exceeded for user profile creation, skipping...');
       return;
     }
 
@@ -105,7 +107,7 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
       const userType = localStorage.getItem('user_type');
       
       if (stylistOnboardingData || userType === 'stylist') {
-        console.log('✅ StylistAuthContext: Found stylist indicators, creating user without API call');
+        logger.debug('✅ StylistAuthContext: Found stylist indicators, creating user without API call');
         
         // Create user object without API calls to avoid 403 errors
         setUser({
@@ -129,14 +131,14 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
         const { user: userProfile, error: profileError } = await robustDirectusApi.createUserFromClerk(clerkUser);
         
         if (profileError) {
-          console.warn('⚠️ Profile creation failed:', profileError);
+          logger.warn('⚠️ Profile creation failed:', profileError);
           throw new Error(profileError);
         }
 
         if (userProfile) {
           // Get stylist profile with rate limiting
           if (!canMakeStylistDataCall(clerkUser.id)) {
-            console.warn('⚠️ Rate limit exceeded for stylist data fetch, using fallback...');
+            logger.warn('⚠️ Rate limit exceeded for stylist data fetch, using fallback...');
             // Set user with basic data if rate limited
             setUser({
               id: clerkUser.id,
@@ -171,7 +173,7 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
           retryCount.current = 0; // Reset retry count on success
         }
       } catch (apiError) {
-        console.warn('⚠️ API call failed, but user has stylist indicators, proceeding anyway:', apiError);
+        logger.warn('⚠️ API call failed, but user has stylist indicators, proceeding anyway:', apiError);
         
         // Even if API fails, create user if we have stylist indicators
         setUser({
@@ -189,7 +191,7 @@ export const StylistAuthProvider: React.FC<StylistAuthProviderProps> = ({ childr
         retryCount.current = 0; // Reset retry count on success
       }
     } catch (err) {
-      console.error('❌ Stylist auth error:', err);
+      logger.error('❌ Stylist auth error:', err);
       retryCount.current += 1; // Increment retry count on error
       setError('Failed to load stylist profile');
       setUser(null);

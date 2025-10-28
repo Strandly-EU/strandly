@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { createContext, useContext, ReactNode, useEffect, useState } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { simpleDirectusApi } from '@/lib/simple-directus-api';
@@ -103,11 +105,11 @@ export const UnifiedAuthProvider: React.FC<UnifiedAuthProviderProps> = ({ childr
         } catch (profileError: any) {
           // Check if it's a 403 permission error
           if (profileError?.response?.status === 403) {
-            console.warn('⚠️ Permission denied: API token lacks create permissions for user_profiles');
-            console.warn('⚠️ This is likely a backend configuration issue');
-            console.warn('⚠️ User can still proceed with authentication');
+            logger.warn('⚠️ Permission denied: API token lacks create permissions for user_profiles');
+            logger.warn('⚠️ This is likely a backend configuration issue');
+            logger.warn('⚠️ User can still proceed with authentication');
           } else {
-            console.warn('⚠️ Could not create user profile in Directus:', profileError);
+            logger.warn('⚠️ Could not create user profile in Directus:', profileError);
           }
           
           // Set user data even if profile creation failed
@@ -125,7 +127,7 @@ export const UnifiedAuthProvider: React.FC<UnifiedAuthProviderProps> = ({ childr
         }
       }
     } catch (err) {
-      console.error('Error fetching unified user:', err);
+      logger.error('Error fetching unified user:', err);
       setError(err instanceof Error ? err.message : 'Failed to fetch user');
     } finally {
       setIsLoading(false);

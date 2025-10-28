@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useStylistAuth } from '@/contexts/StylistAuthContext';
@@ -14,7 +16,7 @@ export const StylistRouteSimple: React.FC<StylistRouteProps> = ({ children }) =>
     user = authContext.user;
     isLoading = authContext.isLoading;
   } catch (error) {
-    console.error('StylistRouteSimple: Context error:', error);
+    logger.error('StylistRouteSimple: Context error:', error);
     return <Navigate to="/sign-in" replace />;
   }
 

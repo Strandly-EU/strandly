@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useUnifiedAuth } from '@/contexts/UnifiedAuthContext';
@@ -17,7 +19,7 @@ export const useUserNavigation = () => {
 
   useEffect(() => {
     if (isLoading) {
-      console.log('🔄 Navigation: Still loading auth...');
+      logger.debug('🔄 Navigation: Still loading auth...');
       return; // wait for auth to resolve
     }
 
@@ -26,7 +28,7 @@ export const useUserNavigation = () => {
 
     // Prevent infinite navigation loops
     if (lastNavigationRef.current === path) {
-      console.log('🔄 Navigation: Already navigated to this path, skipping');
+      logger.debug('🔄 Navigation: Already navigated to this path, skipping');
       return;
     }
 
@@ -47,18 +49,18 @@ export const useUserNavigation = () => {
 
     // Prevent too many rapid navigations (max 2 per 10 seconds)
     if (navigationCountRef.current >= 2 && (now - navigationWindowRef.current) < 10000) {
-      console.log('🔄 Navigation: Too many rapid navigations, stopping');
+      logger.debug('🔄 Navigation: Too many rapid navigations, stopping');
       return;
     }
     
     // Update last navigation time
     lastNavigationTimeRef.current = now;
 
-    console.log('🧭 Navigation check:', { path, userType, isLoading, user, navigationCount: navigationCountRef.current });
+    logger.debug('🧭 Navigation check:', { path, userType, isLoading, user, navigationCount: navigationCountRef.current });
 
     // If no user type from context, check localStorage fallback
     if (!userType) {
-      console.log('❌ Navigation: No user type from context, checking localStorage fallback');
+      logger.debug('❌ Navigation: No user type from context, checking localStorage fallback');
       
       // Check localStorage for user type
       const localStorageUserType = localStorage.getItem('user_type') as 'client' | 'stylist' | null;
@@ -66,7 +68,7 @@ export const useUserNavigation = () => {
       
       // If we have a user but no user_type in context, use localStorage
       if (user && localStorageUserType) {
-        console.log('✅ Using localStorage user type for navigation:', localStorageUserType);
+        logger.debug('✅ Using localStorage user type for navigation:', localStorageUserType);
         // Continue with navigation logic using localStorageUserType as userType
         const effectiveUserType = localStorageUserType;
         
@@ -87,7 +89,7 @@ export const useUserNavigation = () => {
         // Special case: If user is on complete page and has stylist data, redirect to dashboard
         if (path === '/onboarding/stylist/complete') {
           if (hasStylistData) {
-            console.log('🎯 Complete page detected with stylist data, redirecting to dashboard');
+            logger.debug('🎯 Complete page detected with stylist data, redirecting to dashboard');
             lastNavigationRef.current = '/dashboard';
             navigationCountRef.current++;
             navigate('/dashboard', { replace: true });
@@ -102,7 +104,7 @@ export const useUserNavigation = () => {
           const isDashboardArea = path.startsWith('/dashboard') || path.startsWith('/edit-stylist-profile');
           const isPublicRoute = path === '/' || path === '/search' || path.startsWith('/stylists/') || path.startsWith('/blog');
 
-          console.log('🎯 Stylist navigation check (localStorage):', { 
+          logger.debug('🎯 Stylist navigation check (localStorage):', { 
             path, 
             isAuth, 
             isOnboarding, 
@@ -113,7 +115,7 @@ export const useUserNavigation = () => {
 
           // From auth or client-only pages, send stylists to dashboard (unless onboarding or public routes)
           if (!isOnboarding && !isDashboardArea && !isPublicRoute && (isAuth || path.startsWith('/edit-client-profile'))) {
-            console.log('✅ Redirecting stylist to dashboard (localStorage)');
+            logger.debug('✅ Redirecting stylist to dashboard (localStorage)');
             lastNavigationRef.current = '/dashboard';
             navigationCountRef.current++;
             navigate('/dashboard', { replace: true });
@@ -122,7 +124,7 @@ export const useUserNavigation = () => {
           
           // If stylist is on root path and authenticated, redirect to dashboard
           if (path === '/' && user) {
-            console.log('✅ Redirecting authenticated stylist from home to dashboard (localStorage)');
+            logger.debug('✅ Redirecting authenticated stylist from home to dashboard (localStorage)');
             lastNavigationRef.current = '/dashboard';
             navigationCountRef.current++;
             navigate('/dashboard', { replace: true });
@@ -146,7 +148,7 @@ export const useUserNavigation = () => {
       if (path === '/') {
         // Only redirect stylists, let clients stay on home page
         if ((localStorageUserType === 'stylist' && hasStylistData) || (!localStorageUserType && hasStylistData)) {
-          console.log('✅ Redirecting stylist to dashboard using localStorage data');
+          logger.debug('✅ Redirecting stylist to dashboard using localStorage data');
           if (!localStorageUserType) {
             localStorage.setItem('user_type', 'stylist');
           }
@@ -178,7 +180,7 @@ export const useUserNavigation = () => {
     if (path === '/onboarding/stylist/complete') {
       const hasStylistData = localStorage.getItem('stylistOnboardingData') || localStorage.getItem('stylistDataSynced');
       if (hasStylistData) {
-        console.log('🎯 Complete page detected with stylist data, redirecting to dashboard');
+        logger.debug('🎯 Complete page detected with stylist data, redirecting to dashboard');
         lastNavigationRef.current = '/dashboard';
         navigationCountRef.current++;
         navigate('/dashboard', { replace: true });
@@ -193,7 +195,7 @@ export const useUserNavigation = () => {
       const isDashboardArea = path.startsWith('/dashboard') || path.startsWith('/edit-stylist-profile');
       const isPublicRoute = path === '/' || path === '/search' || path.startsWith('/stylists/') || path.startsWith('/blog');
 
-      console.log('🎯 Stylist navigation check:', { 
+      logger.debug('🎯 Stylist navigation check:', { 
         path, 
         isAuth, 
         isOnboarding, 
@@ -204,7 +206,7 @@ export const useUserNavigation = () => {
 
       // From auth or client-only pages, send stylists to dashboard (unless onboarding or public routes)
       if (!isOnboarding && !isDashboardArea && !isPublicRoute && (isAuth || path.startsWith('/edit-client-profile'))) {
-        console.log('✅ Redirecting stylist to dashboard');
+        logger.debug('✅ Redirecting stylist to dashboard');
         lastNavigationRef.current = '/dashboard';
         navigationCountRef.current++;
         navigate('/dashboard', { replace: true });
@@ -213,7 +215,7 @@ export const useUserNavigation = () => {
       
       // If stylist is on root path and authenticated, redirect to dashboard
       if (path === '/' && user) {
-        console.log('✅ Redirecting authenticated stylist from home to dashboard');
+        logger.debug('✅ Redirecting authenticated stylist from home to dashboard');
         lastNavigationRef.current = '/dashboard';
         navigationCountRef.current++;
         navigate('/dashboard', { replace: true });

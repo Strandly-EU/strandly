@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 
 // import { addStylist } from './directus-mcp'; // Function not exported
 import { newStylists } from './stylist-data';
@@ -8,7 +10,7 @@ async function main() {
       // const newStylist = await addStylist(stylist); // Function not available
       
     } catch (error) {
-      console.error(`Failed to add stylist: ${(stylist.profile as any)?.first_name}`, error);
+      logger.error(`Failed to add stylist: ${(stylist.profile as any)?.first_name}`, error);
     }
   }
 }

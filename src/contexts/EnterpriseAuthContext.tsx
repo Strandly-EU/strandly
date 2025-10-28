@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 // Enterprise-grade authentication context with circuit breaker and retry logic
 import React, { createContext, useContext, ReactNode, useEffect, useState } from 'react';
 import { useEnterpriseAuth, type UseEnterpriseAuthReturn } from '../hooks/useEnterpriseAuth';
@@ -112,7 +114,7 @@ export const EnterpriseAuthProvider: React.FC<EnterpriseAuthProviderProps> = ({ 
   // Auto-initialize on mount
   useEffect(() => {
     auth.initialize().catch(error => {
-      console.error('Auth initialization failed:', error);
+      logger.error('Auth initialization failed:', error);
     });
   }, []);
 

@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useParams } from "react-router-dom";
 import { usePwaReviews } from "@/hooks/use-directus";
 import { useQuery } from "@tanstack/react-query";
@@ -155,7 +157,7 @@ export default function StylistProfile() {
   const stylistRating = typeof stylistToRender?.ratings === 'number' ? stylistToRender.ratings : null;
   
   // Debug cover image data
-  console.log('🔍 StylistProfile: Cover image data:', {
+  logger.debug('🔍 StylistProfile: Cover image data:', {
     cover_image: stylistToRender.cover_image,
     cover_image_type: typeof stylistToRender.cover_image,
     user_avatar: stylistToRender.user?.avatar,
@@ -163,13 +165,13 @@ export default function StylistProfile() {
   });
   
   // Debug availability and social media data
-  console.log('🔍 StylistProfile: Availability data:', {
+  logger.debug('🔍 StylistProfile: Availability data:', {
     availability: stylistToRender.availability,
     availability_type: typeof stylistToRender.availability,
     availability_keys: stylistToRender.availability ? Object.keys(stylistToRender.availability) : 'N/A'
   });
   
-  console.log('🔍 StylistProfile: Social media data:', {
+  logger.debug('🔍 StylistProfile: Social media data:', {
     social_instagram: stylistToRender.social_instagram,
     social_facebook: stylistToRender.social_facebook,
     social_website: stylistToRender.social_website,
@@ -216,7 +218,7 @@ export default function StylistProfile() {
     stylistImage = getDirectusAssetUrl(stylistToRender.cover_image) || getDirectusAssetUrl(stylistToRender.user?.avatar) || '';
   }
   
-  console.log('🔍 StylistProfile: Generated image URL:', stylistImage);
+  logger.debug('🔍 StylistProfile: Generated image URL:', stylistImage);
 
   // Contact preferred link: WhatsApp > website > Instagram
   const cleanWhatsapp = (stylistToRender.social_whatsapp || '').replace(/\D/g, '');
@@ -257,7 +259,7 @@ export default function StylistProfile() {
                   alt={stylistName || 'Stylist'} 
                   className="w-full h-72 sm:h-96 object-cover"
                   onError={(e) => {
-                    console.error('❌ Image failed to load:', stylistImage);
+                    logger.error('❌ Image failed to load:', stylistImage);
                     const target = e.target as HTMLImageElement;
                     target.style.display = 'none';
                     // Show fallback by hiding the image
@@ -551,12 +553,12 @@ export default function StylistProfile() {
                         try {
                           availabilityData = JSON.parse(availabilityData);
                         } catch (e) {
-                          console.error('Failed to parse availability data:', e);
+                          logger.error('Failed to parse availability data:', e);
                         }
                       }
                       
                       const value = (availabilityData as any)?.[key];
-                      console.log(`🔍 Business Hours Debug - ${label}:`, {
+                      logger.debug(`🔍 Business Hours Debug - ${label}:`, {
                         key,
                         value,
                         value_type: typeof value,

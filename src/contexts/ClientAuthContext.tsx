@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { createContext, useContext, ReactNode, useEffect, useState, useCallback, useRef } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { simpleDirectusApi } from '@/lib/simple-directus-api';
@@ -24,7 +26,7 @@ const ClientAuthContext = createContext<ClientAuthContextType | undefined>(undef
 export const useClientAuth = () => {
   const context = useContext(ClientAuthContext);
   if (!context) {
-    console.error('useClientAuth must be used within a ClientAuthProvider');
+    logger.error('useClientAuth must be used within a ClientAuthProvider');
     // Return fallback context instead of throwing
     return {
       user: null,
@@ -69,7 +71,7 @@ export const ClientAuthProvider: React.FC<ClientAuthProviderProps> = ({ children
 
     // Rate limiting check
     if (!canMakeUserProfileCall(clerkUser.id)) {
-      console.warn('⚠️ Rate limit exceeded for client profile creation, skipping...');
+      logger.warn('⚠️ Rate limit exceeded for client profile creation, skipping...');
       return;
     }
 
@@ -94,7 +96,7 @@ export const ClientAuthProvider: React.FC<ClientAuthProviderProps> = ({ children
           bio: '',
         });
       } else {
-        console.log('✅ User profile already exists, using existing profile');
+        logger.debug('✅ User profile already exists, using existing profile');
       }
 
       // Create or get client profile
@@ -125,7 +127,7 @@ export const ClientAuthProvider: React.FC<ClientAuthProviderProps> = ({ children
         resetUserProfileRateLimit(clerkUser.id);
       }
     } catch (err) {
-      console.error('❌ Client auth error:', err);
+      logger.error('❌ Client auth error:', err);
       setError('Failed to load client profile');
       setUser(null);
     } finally {

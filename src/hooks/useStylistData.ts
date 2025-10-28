@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState, useEffect } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { StylistWithProfileData } from '@/lib/simple-directus-api';
@@ -15,7 +17,7 @@ export const useStylistData = () => {
 
   const fetchStylistData = async () => {
     if (!user) {
-      console.log('🔍 useStylistData: No user, skipping fetch');
+      logger.debug('🔍 useStylistData: No user, skipping fetch');
       setLoading(false);
       return;
     }
@@ -23,7 +25,7 @@ export const useStylistData = () => {
     // Use the new user type detection system
     let userType = await detectUserType();
     
-    console.log('🔍 useStylistData: User type check:', { 
+    logger.debug('🔍 useStylistData: User type check:', { 
       detectedType: userType,
       unsafeMetadataUserType: user.unsafeMetadata?.userType,
       unsafeMetadataUser_type: user.unsafeMetadata?.user_type,
@@ -34,7 +36,7 @@ export const useStylistData = () => {
     
     // If no user type detected, try to ensure it's set
     if (!userType) {
-      console.log('🔍 useStylistData: No user type detected, attempting to ensure...');
+      logger.debug('🔍 useStylistData: No user type detected, attempting to ensure...');
       userType = await ensureUserType();
     }
     
@@ -42,7 +44,7 @@ export const useStylistData = () => {
     if (!userType) {
       const stylistOnboardingData = localStorage.getItem('stylistOnboardingData');
       if (stylistOnboardingData) {
-        console.log('🔍 useStylistData: Found stylist onboarding data, treating as stylist');
+        logger.debug('🔍 useStylistData: Found stylist onboarding data, treating as stylist');
         userType = 'stylist';
         // Set user type in metadata for future use
         try {
@@ -52,49 +54,49 @@ export const useStylistData = () => {
               userType: 'stylist'
             }
           });
-          console.log('✅ User type set to stylist based on onboarding data');
+          logger.debug('✅ User type set to stylist based on onboarding data');
         } catch (error) {
-          console.warn('⚠️ Failed to set user type in metadata:', error);
+          logger.warn('⚠️ Failed to set user type in metadata:', error);
         }
       }
     }
     
     if (userType !== 'stylist') {
-      console.log('🔍 useStylistData: User is not a stylist:', userType);
+      logger.debug('🔍 useStylistData: User is not a stylist:', userType);
       setLoading(false);
       return;
     }
     
-    console.log('🔍 useStylistData: Fetching data for stylist:', user.id);
+    logger.debug('🔍 useStylistData: Fetching data for stylist:', user.id);
     
     try {
       setLoading(true);
       
       // Add timeout to prevent infinite loading
       const timeoutId = setTimeout(() => {
-        console.error('❌ useStylistData: Fetch timeout');
+        logger.error('❌ useStylistData: Fetch timeout');
         setLoading(false);
         setStylistData(null);
       }, 10000); // 10 second timeout
       
       // Skip user_profiles lookup - work directly with stylist_profiles using clerk_user_id
-      console.log('🔍 useStylistData: Working directly with stylist_profiles using clerk_user_id:', user.id);
+      logger.debug('🔍 useStylistData: Working directly with stylist_profiles using clerk_user_id:', user.id);
 
       // Now fetch stylist profile using robust API directly
-      console.log('🔍 useStylistData: Fetching stylist profile using robust API...');
+      logger.debug('🔍 useStylistData: Fetching stylist profile using robust API...');
       const { profile: stylistProfile, error: stylistError } = await robustDirectusApi.getStylistProfile(user.id);
       
       if (stylistProfile && !stylistError) {
-        console.log('✅ useStylistData: Found stylist profile:', stylistProfile);
+        logger.debug('✅ useStylistData: Found stylist profile:', stylistProfile);
         
         // Fetch portfolio images using robust API to ensure we get the latest data
-        console.log('🔍 useStylistData: Fetching portfolio images...');
+        logger.debug('🔍 useStylistData: Fetching portfolio images...');
         const { images: portfolioImages, error: portfolioError } = await robustDirectusApi.getStylistPortfolio(user.id);
         
         if (portfolioError) {
-          console.warn('⚠️ useStylistData: Portfolio fetch error:', portfolioError);
+          logger.warn('⚠️ useStylistData: Portfolio fetch error:', portfolioError);
         } else {
-          console.log('✅ useStylistData: Portfolio images loaded:', portfolioImages.length);
+          logger.debug('✅ useStylistData: Portfolio images loaded:', portfolioImages.length);
           // Update the stylist data with portfolio images
           stylistProfile.portfolio = portfolioImages;
         }
@@ -112,7 +114,7 @@ export const useStylistData = () => {
           }
         };
         
-        console.log('🔍 useStylistData: Phone number in stylist data:', {
+        logger.debug('🔍 useStylistData: Phone number in stylist data:', {
           phone_number: stylistProfile.phone_number,
           phone_type: typeof stylistProfile.phone_number,
           phone_length: stylistProfile.phone_number?.length
@@ -127,14 +129,14 @@ export const useStylistData = () => {
         if (stylistOnboardingData) {
           try {
             signupData = JSON.parse(stylistOnboardingData);
-            console.log('📦 useStylistData: Found signup data in localStorage:', signupData);
+            logger.debug('📦 useStylistData: Found signup data in localStorage:', signupData);
           } catch (error) {
-            console.warn('⚠️ useStylistData: Failed to parse signup data:', error);
+            logger.warn('⚠️ useStylistData: Failed to parse signup data:', error);
           }
         }
 
         // Create new stylist profile using robust API with signup data if available
-        console.log('🔄 useStylistData: Creating new stylist profile');
+        logger.debug('🔄 useStylistData: Creating new stylist profile');
         const { profile: newStylistProfile, error: stylistError } = await robustDirectusApi.createStylistProfile(user.id, {
           first_name: signupData?.first_name || user.firstName,
           last_name: signupData?.last_name || user.lastName,
@@ -146,18 +148,18 @@ export const useStylistData = () => {
         });
 
         if (stylistError || !newStylistProfile) {
-          console.error('❌ useStylistData: Stylist profile creation error:', stylistError);
+          logger.error('❌ useStylistData: Stylist profile creation error:', stylistError);
           
           // If it's a duplicate key error, try to update the existing profile
           if (stylistError && typeof stylistError === 'string' && (stylistError as string).includes('duplicate')) {
-            console.log('🔄 useStylistData: Duplicate profile detected, trying to update existing profile...');
+            logger.debug('🔄 useStylistData: Duplicate profile detected, trying to update existing profile...');
             
             // Try to fetch the existing profile and update it
             try {
               const { profile: existingProfile, error: fetchError } = await robustDirectusApi.getStylistProfile(user.id);
               
               if (existingProfile && !fetchError) {
-                console.log('✅ useStylistData: Found existing profile, updating with signup data...');
+                logger.debug('✅ useStylistData: Found existing profile, updating with signup data...');
                 
                 // Update the existing profile with signup data
                 const updateData = {
@@ -171,7 +173,7 @@ export const useStylistData = () => {
                 const { profile: updatedProfile, error: updateError } = await robustDirectusApi.updateStylistProfile(user.id, updateData);
                 
                 if (updatedProfile && !updateError) {
-                  console.log('✅ useStylistData: Profile updated successfully with signup data');
+                  logger.debug('✅ useStylistData: Profile updated successfully with signup data');
                   // Continue with the updated profile
                   const stylistData = {
                     stylist: updatedProfile,
@@ -189,24 +191,24 @@ export const useStylistData = () => {
                   
                   // Clear the signup data from localStorage since it's now in the database
                   localStorage.removeItem('stylistOnboardingData');
-                  console.log('🧹 useStylistData: Cleared signup data from localStorage');
+                  logger.debug('🧹 useStylistData: Cleared signup data from localStorage');
                   
                   return;
                 }
               }
             } catch (updateError) {
-              console.warn('⚠️ useStylistData: Failed to update existing profile:', updateError);
+              logger.warn('⚠️ useStylistData: Failed to update existing profile:', updateError);
             }
           }
           
           throw new Error(`Failed to create stylist profile: ${stylistError}`);
         }
 
-        console.log('✅ useStylistData: Stylist profile created:', newStylistProfile);
+        logger.debug('✅ useStylistData: Stylist profile created:', newStylistProfile);
 
         // Check if this is webhook mode
         if (newStylistProfile && 'created_via_webhook' in newStylistProfile) {
-          console.log('🔄 useStylistData: Webhook mode detected, using mock data structure');
+          logger.debug('🔄 useStylistData: Webhook mode detected, using mock data structure');
           
           // Create a proper mock stylist object for webhook mode
           const mockStylist = {
@@ -263,13 +265,13 @@ export const useStylistData = () => {
           setStylistData(stylistData);
         } else {
           // Normal mode - fetch portfolio images for the new stylist
-          console.log('🔍 useStylistData: Fetching portfolio images for new stylist...');
+          logger.debug('🔍 useStylistData: Fetching portfolio images for new stylist...');
           const { images: portfolioImages, error: portfolioError } = await robustDirectusApi.getStylistPortfolio(user.id);
           
           if (portfolioError) {
-            console.warn('⚠️ useStylistData: Portfolio fetch error for new stylist:', portfolioError);
+            logger.warn('⚠️ useStylistData: Portfolio fetch error for new stylist:', portfolioError);
           } else {
-            console.log('✅ useStylistData: Portfolio images loaded for new stylist:', portfolioImages.length);
+            logger.debug('✅ useStylistData: Portfolio images loaded for new stylist:', portfolioImages.length);
             if (newStylistProfile && 'portfolio' in newStylistProfile) {
               (newStylistProfile as any).portfolio = portfolioImages;
             }
@@ -293,7 +295,7 @@ export const useStylistData = () => {
       
       clearTimeout(timeoutId); // Clear timeout on success
     } catch (error) {
-      console.error('❌ useStylistData: Error fetching/creating stylist data:', error);
+      logger.error('❌ useStylistData: Error fetching/creating stylist data:', error);
       showError("Failed to load or create stylist profile");
       setStylistData(null);
     } finally {
@@ -307,14 +309,14 @@ export const useStylistData = () => {
 
   const updateStylistData = async (updates: Partial<any>) => {
     if (!user?.id) {
-      console.error('No user ID available for update');
+      logger.error('No user ID available for update');
       showError("Authentication Error", "Please log in again to update your profile.");
       return;
     }
 
     try {
-      console.log('🔄 Updating stylist data:', updates);
-      console.log('🔄 Phone number details:', {
+      logger.debug('🔄 Updating stylist data:', updates);
+      logger.debug('🔄 Phone number details:', {
         phone_number: updates.phone_number,
         phone_type: typeof updates.phone_number,
         phone_length: updates.phone_number?.length
@@ -327,13 +329,13 @@ export const useStylistData = () => {
         throw new Error(result.error);
       }
       
-      console.log('✅ Stylist data updated successfully');
+      logger.debug('✅ Stylist data updated successfully');
       showSuccess("Profile Updated", "Your stylist profile has been updated successfully.");
       
       // Refetch the data to get the latest from the server
       await fetchStylistData();
     } catch (error) {
-      console.error('❌ Error updating stylist data:', error);
+      logger.error('❌ Error updating stylist data:', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
       showError("Update Failed", `Failed to update stylist data: ${errorMessage}`);
       throw error;

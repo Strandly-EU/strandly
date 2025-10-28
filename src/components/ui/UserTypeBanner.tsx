@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { Badge } from "@/components/ui/badge";
 import { User, Scissors } from "lucide-react";
 
@@ -9,7 +11,7 @@ interface UserTypeBannerProps {
 export const UserTypeBanner = ({ userType, className = "" }: UserTypeBannerProps) => {
   const isStylist = userType === 'stylist';
   
-  console.log('🏷️ UserTypeBanner rendering with userType:', userType);
+  logger.debug('🏷️ UserTypeBanner rendering with userType:', userType);
   
   return (
     <div className={`absolute top-1 right-1 z-[1000] ${className}`}>

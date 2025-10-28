@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { Button } from "@/components/ui/button";
 import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
 
@@ -15,7 +17,7 @@ export const FeaturedStylists = () => {
   };
   const navigate = useNavigate();
   const handleToggleFavorite = (stylistId: string) => {
-    console.log("Toggling favorite for stylist:", stylistId);
+    logger.debug("Toggling favorite for stylist:", stylistId);
   };
 
   const { data: apiStylists = [], isLoading, isError, error } = usePwaFeaturedStylistsWithProfiles();
@@ -34,7 +36,7 @@ export const FeaturedStylists = () => {
     };
 
     const services = serviceGroups.flatMap(group => serviceGroupMap[group] || []);
-    console.log(`Featured - Service groups ${serviceGroups} mapped to services:`, services);
+    logger.debug(`Featured - Service groups ${serviceGroups} mapped to services:`, services);
     return services;
   };
 
@@ -45,7 +47,7 @@ export const FeaturedStylists = () => {
     const services = mapServiceGroupsToServices(s.service_group_order);
     
     // Debug logging
-    console.log(`Featured Stylist ${s.id} (${fullName}):`, {
+    logger.debug(`Featured Stylist ${s.id} (${fullName}):`, {
       service_group_order: s.service_group_order,
       mapped_services: services,
       is_featured: s.is_featured

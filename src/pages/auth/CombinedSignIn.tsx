@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useEffect, useState } from "react";
 import { SignIn, useAuth, useUser } from "@clerk/clerk-react";
 import { useNavigate } from "react-router-dom";
@@ -19,11 +21,11 @@ const CombinedSignIn: React.FC = () => {
     if (user && isSignedIn) {
       const existingUserType = user.unsafeMetadata?.userType || user.publicMetadata?.userType;
       if (existingUserType === 'stylist' || existingUserType === 'client') {
-        console.log(`🔍 CombinedSignIn: Detected existing user type: ${existingUserType}`);
+        logger.debug(`🔍 CombinedSignIn: Detected existing user type: ${existingUserType}`);
         setUserType(existingUserType);
       } else {
         // Only default to client if no existing user type is found
-        console.log('🔍 CombinedSignIn: No existing user type found, defaulting to client');
+        logger.debug('🔍 CombinedSignIn: No existing user type found, defaulting to client');
         setUserType("client");
       }
     }
@@ -42,12 +44,12 @@ const CombinedSignIn: React.FC = () => {
                 userType: userType
               }
             });
-            console.log(`✅ Updated user metadata to: ${userType}`);
+            logger.debug(`✅ Updated user metadata to: ${userType}`);
           } catch (error) {
-            console.error('❌ Failed to update user metadata:', error);
+            logger.error('❌ Failed to update user metadata:', error);
           }
         } else {
-          console.log(`✅ User metadata already set to: ${userType}`);
+          logger.debug(`✅ User metadata already set to: ${userType}`);
         }
       }
     };
@@ -62,11 +64,11 @@ const CombinedSignIn: React.FC = () => {
       
       // Check if navigation is allowed
       if (canNavigate(redirectUrl)) {
-        console.log('🧭 CombinedSignIn: Navigating to', redirectUrl);
+        logger.debug('🧭 CombinedSignIn: Navigating to', redirectUrl);
         recordNavigation(redirectUrl);
         navigate(redirectUrl);
       } else {
-        console.warn('🔒 CombinedSignIn: Navigation blocked by lock');
+        logger.warn('🔒 CombinedSignIn: Navigation blocked by lock');
       }
     }
   }, [isSignedIn, navigate, userType, canNavigate, recordNavigation]);

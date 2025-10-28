@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { Sparkles, Heart, Check } from 'lucide-react';
@@ -27,7 +29,7 @@ const OnboardingClientPage = () => {
     if (!user) return;
 
     try {
-      console.log('🔄 Creating client profile...', { userId: user.id });
+      logger.debug('🔄 Creating client profile...', { userId: user.id });
       
       // Create client profile using simple API
       const clientProfile = await simpleDirectusApi.createClientProfile({
@@ -50,18 +52,18 @@ const OnboardingClientPage = () => {
         throw new Error('Failed to create client profile');
       }
 
-      console.log('✅ Client profile created successfully:', clientProfile);
+      logger.debug('✅ Client profile created successfully:', clientProfile);
 
       // Update user metadata
       await user.update({ 
         unsafeMetadata: { userType: 'client' } 
       });
 
-      console.log('✅ User type set to client');
+      logger.debug('✅ User type set to client');
       window.location.href = '/search';
 
     } catch (err: any) {
-      console.error('❌ Client onboarding failed:', err);
+      logger.error('❌ Client onboarding failed:', err);
     }
   };
 

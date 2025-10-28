@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState, useEffect, useRef } from 'react';
 import { SignUp } from '@clerk/clerk-react';
 import { cleanupTurnstile } from '@/lib/turnstile-cleanup';
@@ -45,7 +47,7 @@ const SignupPage = () => {
     // Set up a listener for signup completion
     const handleSignupComplete = () => {
       setIsSignupComplete(true);
-      console.log('✅ Signup completed successfully');
+      logger.debug('✅ Signup completed successfully');
     };
 
     // Listen for Clerk signup completion events
@@ -56,7 +58,7 @@ const SignupPage = () => {
       const currentPath = window.location.pathname;
       if (currentPath.includes('/stylist/dashboard')) {
         setIsSignupComplete(true);
-        console.log('✅ Signup completed - redirected to dashboard');
+        logger.debug('✅ Signup completed - redirected to dashboard');
       }
     };
 

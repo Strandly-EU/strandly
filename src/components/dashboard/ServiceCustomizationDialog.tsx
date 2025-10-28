@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -121,7 +123,7 @@ export const ServiceCustomizationDialog: React.FC<ServiceCustomizationDialogProp
 
       await onSave(customizedService);
     } catch (error) {
-      console.error('Failed to save customized service:', error);
+      logger.error('Failed to save customized service:', error);
     } finally {
       setIsLoading(false);
     }

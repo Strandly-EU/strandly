@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState, useEffect } from "react";
 import { StylistCard } from "@/components/ui/stylist-card";
 import BookingButton from "@/components/booking/BookingButton";
@@ -14,7 +16,7 @@ const BookingDemo = () => {
         const stylistsData = await simpleDirectusApi.getStylists();
         setStylists(stylistsData);
       } catch (error) {
-        console.error('Failed to fetch stylists:', error);
+        logger.error('Failed to fetch stylists:', error);
       } finally {
         setIsLoading(false);
       }

@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useState, useEffect } from 'react';
 import { HeaderSimple } from '@/components/layout/HeaderSimple';
 import { Footer } from '@/components/layout/Footer';
@@ -72,7 +74,7 @@ const UnifiedSearch: React.FC = () => {
 
   const handleApplyFilters = () => {
     // Apply filters logic here
-    console.log('Applying filters...');
+    logger.debug('Applying filters...');
   };
 
   const handleClearFilters = () => {

@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -27,7 +29,7 @@ const PersonalPage = () => {
     // Load existing data if available
     const savedData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
     
-    console.log('🔍 PersonalPage: Checking localStorage data:', savedData);
+    logger.debug('🔍 PersonalPage: Checking localStorage data:', savedData);
     
     if (savedData.account_type) {
       setAccountType(savedData.account_type);

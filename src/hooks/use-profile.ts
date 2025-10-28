@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import directus, { readItems, createItem, updateItem, deleteItem } from "@/lib/directus-client";
 // import { getDirectusAssetUrl } from "@/lib/directus-blog"; // Unused import
@@ -91,7 +93,7 @@ export const useClientProfile = () => {
         
         return profiles[0] || null;
       } catch (error) {
-        console.error('Error fetching client profile:', error);
+        logger.error('Error fetching client profile:', error);
         return null;
       }
     },
@@ -153,7 +155,7 @@ export const useStylistProfile = () => {
         
         return stylists[0] || null;
       } catch (error) {
-        console.error('Error fetching stylist profile:', error);
+        logger.error('Error fetching stylist profile:', error);
         return null;
       }
     },

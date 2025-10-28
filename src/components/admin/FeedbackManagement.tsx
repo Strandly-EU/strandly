@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useState, useEffect } from 'react';
 import { feedbackService, FeedbackData } from '@/lib/feedback-service';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -66,7 +68,7 @@ export const FeedbackManagement: React.FC = () => {
       const data = await feedbackService.getAllFeedback();
       setFeedbacks(data);
     } catch (error) {
-      console.error('Failed to load feedbacks:', error);
+      logger.error('Failed to load feedbacks:', error);
     } finally {
       setLoading(false);
     }

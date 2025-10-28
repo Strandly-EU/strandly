@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -89,7 +91,7 @@ export const CustomServiceForm: React.FC<CustomServiceFormProps> = ({
 
       await onSave(customService);
     } catch (error) {
-      console.error('Failed to save custom service:', error);
+      logger.error('Failed to save custom service:', error);
     } finally {
       setIsLoading(false);
     }

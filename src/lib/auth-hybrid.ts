@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 // Hybrid authentication for initial Clerk user to Directus profile creation
 
 export interface HybridUser {
@@ -18,7 +20,7 @@ export interface HybridUser {
 
 export const hybridAuth = {
   signUp: async (email: string, _password: string, userType: 'client' | 'stylist') => {
-    console.log(`Mock hybridAuth: Signing up ${userType} with ${email}`);
+    logger.debug(`Mock hybridAuth: Signing up ${userType} with ${email}`);
     return { 
       success: true, 
       userId: 'mock-clerk-user-id', 
@@ -27,7 +29,7 @@ export const hybridAuth = {
     };
   },
   signIn: async (email: string, _password: string) => {
-    console.log(`Mock hybridAuth: Signing in with ${email}`);
+    logger.debug(`Mock hybridAuth: Signing in with ${email}`);
     return { 
       success: true, 
       userId: 'mock-clerk-user-id', 
@@ -36,37 +38,37 @@ export const hybridAuth = {
     };
   },
   signOut: async () => {
-    console.log('Mock hybridAuth: Signing out');
+    logger.debug('Mock hybridAuth: Signing out');
     return { success: true };
   },
   getCurrentUser: async (): Promise<{ user: HybridUser | null; error: any | null }> => {
-    console.log('Mock hybridAuth: Getting current user');
+    logger.debug('Mock hybridAuth: Getting current user');
     return { user: null, error: null };
   },
   onAuthStateChange: (_callback: (user: any) => void) => {
-    console.log('Mock hybridAuth: Setting up auth state change listener');
+    logger.debug('Mock hybridAuth: Setting up auth state change listener');
     // Mock implementation - in a real app, this would listen to auth state changes
     // For now, we'll just return a mock subscription object
     return {
       data: {
         subscription: {
           unsubscribe: () => {
-            console.log('Mock hybridAuth: Unsubscribing from auth state changes');
+            logger.debug('Mock hybridAuth: Unsubscribing from auth state changes');
           }
         }
       }
     };
   },
   signInWithGoogle: async () => {
-    console.log('Mock hybridAuth: Signing in with Google');
+    logger.debug('Mock hybridAuth: Signing in with Google');
     return { error: null };
   },
   signInWithGoogleIdToken: async (_token: string, _nonce?: string): Promise<{ user: HybridUser | null; error: any | null }> => {
-    console.log('Mock hybridAuth: Signing in with Google ID token');
+    logger.debug('Mock hybridAuth: Signing in with Google ID token');
     return { user: null, error: null };
   },
   createGoogleUser: async (_userData: any): Promise<{ user: HybridUser | null; error: any | null }> => {
-    console.log('Mock hybridAuth: Creating Google user');
+    logger.debug('Mock hybridAuth: Creating Google user');
     return { user: null, error: null };
   }
 };

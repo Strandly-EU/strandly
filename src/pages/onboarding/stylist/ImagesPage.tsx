@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -29,12 +31,12 @@ const ImagesPage = () => {
   const handleCoverImageClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    console.log('🖱️ Cover image input clicked');
-    console.log('🔍 Cover image ref:', coverImageRef.current);
-    console.log('🔍 Is uploading:', isUploading);
+    logger.debug('🖱️ Cover image input clicked');
+    logger.debug('🔍 Cover image ref:', coverImageRef.current);
+    logger.debug('🔍 Is uploading:', isUploading);
     
     if (isUploading) {
-      console.log('⚠️ Upload in progress, ignoring click');
+      logger.debug('⚠️ Upload in progress, ignoring click');
       return;
     }
     
@@ -42,7 +44,7 @@ const ImagesPage = () => {
     setTimeout(() => {
       const input = document.getElementById('cover_image') as HTMLInputElement;
       if (input) {
-        console.log('✅ Found input by ID, clicking...');
+        logger.debug('✅ Found input by ID, clicking...');
         // Create a new click event to ensure it's triggered properly
         const clickEvent = new MouseEvent('click', {
           view: window,
@@ -51,10 +53,10 @@ const ImagesPage = () => {
         });
         input.dispatchEvent(clickEvent);
       } else if (coverImageRef.current) {
-        console.log('✅ Found input by ref, clicking...');
+        logger.debug('✅ Found input by ref, clicking...');
         coverImageRef.current.click();
       } else {
-        console.error('❌ Could not find cover image input');
+        logger.error('❌ Could not find cover image input');
       }
     }, 0);
   };
@@ -62,12 +64,12 @@ const ImagesPage = () => {
   const handlePortfolioClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    console.log('🖱️ Portfolio input clicked');
-    console.log('🔍 Portfolio ref:', portfolioRef.current);
-    console.log('🔍 Is uploading:', isUploading);
+    logger.debug('🖱️ Portfolio input clicked');
+    logger.debug('🔍 Portfolio ref:', portfolioRef.current);
+    logger.debug('🔍 Is uploading:', isUploading);
     
     if (isUploading) {
-      console.log('⚠️ Upload in progress, ignoring click');
+      logger.debug('⚠️ Upload in progress, ignoring click');
       return;
     }
     
@@ -75,7 +77,7 @@ const ImagesPage = () => {
     setTimeout(() => {
       const input = document.getElementById('portfolio') as HTMLInputElement;
       if (input) {
-        console.log('✅ Found portfolio input by ID, clicking...');
+        logger.debug('✅ Found portfolio input by ID, clicking...');
         // Create a new click event to ensure it's triggered properly
         const clickEvent = new MouseEvent('click', {
           view: window,
@@ -84,35 +86,35 @@ const ImagesPage = () => {
         });
         input.dispatchEvent(clickEvent);
       } else if (portfolioRef.current) {
-        console.log('✅ Found portfolio input by ref, clicking...');
+        logger.debug('✅ Found portfolio input by ref, clicking...');
         portfolioRef.current.click();
       } else {
-        console.error('❌ Could not find portfolio input');
+        logger.error('❌ Could not find portfolio input');
       }
     }, 0);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    console.log('🔄 File input changed:', e.target.name, e.target.files);
+    logger.debug('🔄 File input changed:', e.target.name, e.target.files);
     
     if (e.target.files) {
       if (e.target.name === 'cover_image') {
         const file = e.target.files[0];
-        console.log('📁 Cover image selected:', file);
+        logger.debug('📁 Cover image selected:', file);
         setCoverImage(file);
         // Create preview URL
         const url = URL.createObjectURL(file);
         setPreviewUrls(prev => ({ ...prev, coverImage: url }));
       } else {
         const files = Array.from(e.target.files);
-        console.log('📁 Portfolio images selected:', files);
+        logger.debug('📁 Portfolio images selected:', files);
         setPortfolio(files);
         // Create preview URLs
         const urls = files.map(file => URL.createObjectURL(file));
         setPreviewUrls(prev => ({ ...prev, portfolio: urls }));
       }
     } else {
-      console.log('❌ No files selected');
+      logger.debug('❌ No files selected');
     }
   };
 
@@ -137,7 +139,7 @@ const ImagesPage = () => {
   };
 
   const uploadImageToDirectus = async (file: File, type: 'cover' | 'portfolio'): Promise<string> => {
-    console.log(`📤 Uploading ${type} image:`, file.name);
+    logger.debug(`📤 Uploading ${type} image:`, file.name);
     
     const { image, error } = await robustDirectusApi.uploadImage(file, type === 'cover' ? 'profile' : type);
     
@@ -145,43 +147,43 @@ const ImagesPage = () => {
       throw new Error(error || 'Failed to upload image');
     }
     
-    console.log(`✅ ${type} image uploaded successfully:`, image.id);
+    logger.debug(`✅ ${type} image uploaded successfully:`, image.id);
     return image.id;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    console.log('🔍 ImagesPage: Continue button clicked');
+    logger.debug('🔍 ImagesPage: Continue button clicked');
     setIsUploading(true);
     setSyncError(null);
 
     try {
       const stylistOnboardingData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
-      console.log('📦 Current onboarding data before saving images:', stylistOnboardingData);
+      logger.debug('📦 Current onboarding data before saving images:', stylistOnboardingData);
       
       let coverImageId: string | null = null;
       let portfolioIds: string[] = [];
 
       // Upload cover image if selected
       if (coverImage) {
-        console.log('🔄 Uploading cover image to Directus...');
+        logger.debug('🔄 Uploading cover image to Directus...');
         try {
           coverImageId = await uploadImageToDirectus(coverImage, 'cover');
-          console.log('✅ Cover image uploaded:', coverImageId);
+          logger.debug('✅ Cover image uploaded:', coverImageId);
         } catch (error) {
-          console.warn('⚠️ Failed to upload cover image, continuing without it:', error);
+          logger.warn('⚠️ Failed to upload cover image, continuing without it:', error);
         }
       }
 
       // Upload portfolio images if selected
       if (portfolio.length > 0) {
-        console.log('🔄 Uploading portfolio images to Directus...');
+        logger.debug('🔄 Uploading portfolio images to Directus...');
         try {
           portfolioIds = await Promise.all(portfolio.map(file => uploadImageToDirectus(file, 'portfolio')));
-          console.log('✅ Portfolio images uploaded:', portfolioIds);
+          logger.debug('✅ Portfolio images uploaded:', portfolioIds);
         } catch (error) {
-          console.warn('⚠️ Failed to upload portfolio images, continuing without them:', error);
+          logger.warn('⚠️ Failed to upload portfolio images, continuing without them:', error);
         }
       }
       
@@ -195,7 +197,7 @@ const ImagesPage = () => {
         imagesReady: true
       };
       
-      console.log('💾 Saving updated data to localStorage:', updatedData);
+      logger.debug('💾 Saving updated data to localStorage:', updatedData);
       localStorage.setItem('stylistOnboardingData', JSON.stringify(updatedData));
       
       // Set user type in localStorage as backup
@@ -211,17 +213,17 @@ const ImagesPage = () => {
               userType: 'stylist'
             }
           });
-          console.log('✅ User type set to stylist in Clerk metadata');
+          logger.debug('✅ User type set to stylist in Clerk metadata');
         } catch (error) {
-          console.warn('⚠️ Failed to set user type in Clerk metadata:', error);
+          logger.warn('⚠️ Failed to set user type in Clerk metadata:', error);
         }
-        console.log('✅ User already signed in, completing stylist profile creation...');
+        logger.debug('✅ User already signed in, completing stylist profile creation...');
         
         // Create stylist profile directly since user is already signed in
         try {
           const stylistOnboardingData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
           
-          console.log('📦 Complete onboarding data being passed to createStylistUser:', stylistOnboardingData);
+          logger.debug('📦 Complete onboarding data being passed to createStylistUser:', stylistOnboardingData);
           
           // Use SimpleSignupService to create the stylist profile with ALL data
           const result = await SimpleSignupService.createStylistUser(user, {
@@ -249,24 +251,24 @@ const ImagesPage = () => {
           });
           
           if (result.success) {
-            console.log('✅ Stylist profile created successfully, navigating to dashboard...');
+            logger.debug('✅ Stylist profile created successfully, navigating to dashboard...');
             navigate('/stylist/dashboard');
           } else {
-            console.error('❌ Failed to create stylist profile:', result.error);
+            logger.error('❌ Failed to create stylist profile:', result.error);
             setSyncError(result.error || 'Failed to create stylist profile');
           }
         } catch (error: any) {
-          console.error('❌ Error creating stylist profile:', error);
+          logger.error('❌ Error creating stylist profile:', error);
           setSyncError(error.message || 'Failed to create stylist profile');
         }
       } else {
-        console.log('🧭 User not signed in, navigating to Clerk signup...');
+        logger.debug('🧭 User not signed in, navigating to Clerk signup...');
         // Navigate to Clerk signup - onboarding data is ready
         navigate('/onboarding/stylist/signup');
       }
       
     } catch (error: any) {
-      console.error('❌ Failed to save images:', error);
+      logger.error('❌ Failed to save images:', error);
       setSyncError(error.message);
     } finally {
       setIsUploading(false);

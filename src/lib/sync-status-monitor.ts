@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { createDirectus, rest, createItem, readItems, updateItem, deleteItem, staticToken } from '@directus/sdk';
 
 // Get environment variables
@@ -5,7 +7,7 @@ const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL;
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN;
 
 if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
-  console.error('❌ Missing required environment variables:', {
+  logger.error('❌ Missing required environment variables:', {
     DIRECTUS_URL: !!DIRECTUS_URL,
     DIRECTUS_TOKEN: !!DIRECTUS_TOKEN
   });
@@ -35,9 +37,9 @@ export class SyncStatusMonitor {
   static async initializeSyncStatusTable(): Promise<void> {
     try {
       // This would typically be done via Directus admin panel or migration
-      console.log('📊 Sync status monitoring initialized');
+      logger.debug('📊 Sync status monitoring initialized');
     } catch (error) {
-      console.error('❌ Failed to initialize sync status table:', error);
+      logger.error('❌ Failed to initialize sync status table:', error);
     }
   }
 
@@ -75,9 +77,9 @@ export class SyncStatusMonitor {
         }));
       }
 
-      console.log(`📊 Sync status recorded: ${clerkUserId} - ${status}`);
+      logger.debug(`📊 Sync status recorded: ${clerkUserId} - ${status}`);
     } catch (error) {
-      console.error('❌ Failed to record sync status:', error);
+      logger.error('❌ Failed to record sync status:', error);
     }
   }
 
@@ -93,7 +95,7 @@ export class SyncStatusMonitor {
       const status = Array.isArray(response) ? response : [];
       return status.length > 0 ? (status[0] as SyncStatus) : null;
     } catch (error) {
-      console.error('❌ Failed to get sync status:', error);
+      logger.error('❌ Failed to get sync status:', error);
       return null;
     }
   }
@@ -113,7 +115,7 @@ export class SyncStatusMonitor {
       const failedSyncs = Array.isArray(response) ? response : [];
       return failedSyncs as SyncStatus[];
     } catch (error) {
-      console.error('❌ Failed to get failed syncs:', error);
+      logger.error('❌ Failed to get failed syncs:', error);
       return [];
     }
   }
@@ -143,7 +145,7 @@ export class SyncStatusMonitor {
 
       return stats;
     } catch (error) {
-      console.error('❌ Failed to get sync statistics:', error);
+      logger.error('❌ Failed to get sync statistics:', error);
       return {
         total: 0,
         successful: 0,
@@ -174,9 +176,9 @@ export class SyncStatusMonitor {
         await directus.request(deleteItem('sync_status', record.id));
       }
 
-      console.log(`🧹 Cleaned up ${oldRecords.length} old sync status records`);
+      logger.debug(`🧹 Cleaned up ${oldRecords.length} old sync status records`);
     } catch (error) {
-      console.error('❌ Failed to cleanup old records:', error);
+      logger.error('❌ Failed to cleanup old records:', error);
     }
   }
 }

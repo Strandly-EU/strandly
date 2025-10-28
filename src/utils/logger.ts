@@ -114,6 +114,42 @@ export const logger = {
       console.log(`[${emoji}]`, ...args.map(sanitizeData));
     }
   },
+  
+  /**
+   * Console table (only in development)
+   */
+  table: (data: any, properties?: string[]) => {
+    if (isDevelopment) {
+      console.table(data, properties);
+    }
+  },
+  
+  /**
+   * Console group (only in development)
+   */
+  group: (...args: any[]) => {
+    if (isDevelopment) {
+      console.group(...args.map(sanitizeData));
+    }
+  },
+  
+  /**
+   * Console groupCollapsed (only in development)
+   */
+  groupCollapsed: (...args: any[]) => {
+    if (isDevelopment) {
+      console.groupCollapsed(...args.map(sanitizeData));
+    }
+  },
+  
+  /**
+   * Console groupEnd (only in development)
+   */
+  groupEnd: () => {
+    if (isDevelopment) {
+      console.groupEnd();
+    }
+  },
 };
 
 /**

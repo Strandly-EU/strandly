@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 // Enhanced API retry mechanism with exponential backoff
 interface RetryOptions {
   maxRetries?: number;
@@ -30,18 +32,18 @@ export async function withRetry<T>(
 
   for (let attempt = 0; attempt <= config.maxRetries; attempt++) {
     try {
-      console.log(`🔄 API call attempt ${attempt + 1}/${config.maxRetries + 1}`);
+      logger.debug(`🔄 API call attempt ${attempt + 1}/${config.maxRetries + 1}`);
       const result = await apiCall();
       
       if (attempt > 0) {
-        console.log(`✅ API call succeeded on attempt ${attempt + 1}`);
+        logger.debug(`✅ API call succeeded on attempt ${attempt + 1}`);
       }
       
       return result;
     } catch (error: any) {
       lastError = error;
       
-      console.warn(`⚠️ API call attempt ${attempt + 1} failed:`, {
+      logger.warn(`⚠️ API call attempt ${attempt + 1} failed:`, {
         status: error?.status,
         message: error?.message,
         code: error?.code
@@ -58,12 +60,12 @@ export async function withRetry<T>(
         config.maxDelay
       );
 
-      console.log(`⏳ Waiting ${delay}ms before retry...`);
+      logger.debug(`⏳ Waiting ${delay}ms before retry...`);
       await new Promise(resolve => setTimeout(resolve, delay));
     }
   }
 
-  console.error(`❌ API call failed after ${config.maxRetries + 1} attempts:`, lastError);
+  logger.error(`❌ API call failed after ${config.maxRetries + 1} attempts:`, lastError);
   throw lastError;
 }
 

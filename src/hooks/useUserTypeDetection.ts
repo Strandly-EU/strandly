@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useCallback, useState, useEffect } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { useLocation } from 'react-router-dom';
@@ -13,7 +15,7 @@ export const useUserTypeDetection = () => {
   const detectUserType = useCallback(async (): Promise<'stylist' | 'client' | null> => {
     if (!user) return null;
 
-    console.log('🔍 Detecting user type for user:', user.id);
+    logger.debug('🔍 Detecting user type for user:', user.id);
 
     // 1. Check metadata first (most reliable)
     const metadataUserType = user.unsafeMetadata?.userType || 
@@ -22,7 +24,7 @@ export const useUserTypeDetection = () => {
                             user.publicMetadata?.user_type;
     
     if (metadataUserType === 'stylist' || metadataUserType === 'client') {
-      console.log('✅ User type detected from Clerk metadata:', metadataUserType);
+      logger.debug('✅ User type detected from Clerk metadata:', metadataUserType);
       return metadataUserType;
     }
 
@@ -31,10 +33,10 @@ export const useUserTypeDetection = () => {
       // Check if user has a stylist profile
       const stylistProfileResult = await robustDirectusApi.getStylistProfile(user.id);
       if (stylistProfileResult.profile) {
-        console.log('✅ User type detected from stylist profile: stylist');
+        logger.debug('✅ User type detected from stylist profile: stylist');
         // Update Clerk metadata to match Directus
         if (metadataUserType !== 'stylist') {
-          console.log('🔄 Updating Clerk metadata to match stylist profile');
+          logger.debug('🔄 Updating Clerk metadata to match stylist profile');
           await user.update({
             unsafeMetadata: {
               ...user.unsafeMetadata,
@@ -49,10 +51,10 @@ export const useUserTypeDetection = () => {
       // Check if user has a client profile
       const clientProfileResult = await ClerkDirectusSync.getClientProfile(user.id);
       if (clientProfileResult.profile) {
-        console.log('✅ User type detected from client profile: client');
+        logger.debug('✅ User type detected from client profile: client');
         // Update Clerk metadata to match Directus
         if (metadataUserType !== 'client') {
-          console.log('🔄 Updating Clerk metadata to match client profile');
+          logger.debug('🔄 Updating Clerk metadata to match client profile');
           await user.update({
             unsafeMetadata: {
               ...user.unsafeMetadata,
@@ -64,13 +66,13 @@ export const useUserTypeDetection = () => {
         return 'client';
       }
     } catch (error) {
-      console.warn('⚠️ Could not fetch user profiles from Directus:', error);
+      logger.warn('⚠️ Could not fetch user profiles from Directus:', error);
     }
 
     // 2. Check localStorage
     const localStorageUserType = localStorage.getItem('user_type');
     if (localStorageUserType === 'stylist' || localStorageUserType === 'client') {
-      console.log('✅ User type detected from localStorage:', localStorageUserType);
+      logger.debug('✅ User type detected from localStorage:', localStorageUserType);
       return localStorageUserType;
     }
 
@@ -82,16 +84,16 @@ export const useUserTypeDetection = () => {
       try {
         const data = JSON.parse(stylistOnboardingData);
         if (data.account_type === 'Individual Stylist' || data.account_type === 'Business/Salon' || data.user_type === 'stylist') {
-          console.log('✅ User type detected from stylist onboarding data:', 'stylist');
+          logger.debug('✅ User type detected from stylist onboarding data:', 'stylist');
           return 'stylist';
         }
       } catch (error) {
-        console.warn('⚠️ Error parsing stylist onboarding data:', error);
+        logger.warn('⚠️ Error parsing stylist onboarding data:', error);
       }
     }
     
     if (clientOnboardingData) {
-      console.log('✅ User type detected from client onboarding data:', 'client');
+      logger.debug('✅ User type detected from client onboarding data:', 'client');
       return 'client';
     }
 
@@ -101,7 +103,7 @@ export const useUserTypeDetection = () => {
         location.pathname.includes('/edit-stylist-profile') ||
         location.pathname.includes('/sign-up/stylist') ||
         location.pathname.includes('/signup/stylist')) {
-      console.log('✅ User type detected from route (stylist):', 'stylist');
+      logger.debug('✅ User type detected from route (stylist):', 'stylist');
       return 'stylist';
     }
     
@@ -110,7 +112,7 @@ export const useUserTypeDetection = () => {
         location.pathname.includes('/edit-client-profile') ||
         location.pathname.includes('/sign-up/client') ||
         location.pathname.includes('/signup/client')) {
-      console.log('✅ User type detected from route (client):', 'client');
+      logger.debug('✅ User type detected from route (client):', 'client');
       return 'client';
     }
 
@@ -121,11 +123,11 @@ export const useUserTypeDetection = () => {
                           user.unsafeMetadata?.isStylist === true;
     
     if (hasStylistData) {
-      console.log('✅ User type detected from profile data (stylist):', 'stylist');
+      logger.debug('✅ User type detected from profile data (stylist):', 'stylist');
       return 'stylist';
     }
 
-    console.log('❌ No user type detected');
+    logger.debug('❌ No user type detected');
     return null;
   }, [user, location.pathname]);
 
@@ -133,7 +135,7 @@ export const useUserTypeDetection = () => {
     if (!user) return false;
 
     try {
-      console.log(`🔄 Setting user type to: ${userType}`);
+      logger.debug(`🔄 Setting user type to: ${userType}`);
 
       // Update unsafe metadata for better reliability
       await user.update({
@@ -162,43 +164,43 @@ export const useUserTypeDetection = () => {
         }
       }
 
-      console.log(`✅ User type successfully set to: ${userType}`);
+      logger.debug(`✅ User type successfully set to: ${userType}`);
       return true;
     } catch (error) {
-      console.error('❌ Error setting user type:', error);
+      logger.error('❌ Error setting user type:', error);
       
       // Fallback: at least set in localStorage
       try {
         localStorage.setItem('user_type', userType);
-        console.log(`⚠️ Fallback: User type set in localStorage only: ${userType}`);
+        logger.debug(`⚠️ Fallback: User type set in localStorage only: ${userType}`);
         return true;
       } catch (localError) {
-        console.error('❌ Error setting user type in localStorage:', localError);
+        logger.error('❌ Error setting user type in localStorage:', localError);
         return false;
       }
     }
   }, [user]);
 
   const ensureUserType = useCallback(async (): Promise<'stylist' | 'client' | null> => {
-    console.log('🔄 Ensuring user type is set...');
+    logger.debug('🔄 Ensuring user type is set...');
     
     const detectedType = await detectUserType();
     
     if (detectedType) {
-      console.log('✅ User type already detected:', detectedType);
+      logger.debug('✅ User type already detected:', detectedType);
       return detectedType;
     }
 
     // If no type detected, try to set based on current route
     const routeBasedType = location.pathname.includes('/stylist') ? 'stylist' : 'client';
-    console.log(`🔄 No user type detected, setting based on route: ${routeBasedType}`);
+    logger.debug(`🔄 No user type detected, setting based on route: ${routeBasedType}`);
     
     const success = await setUserType(routeBasedType);
     if (success) {
-      console.log(`✅ User type successfully ensured: ${routeBasedType}`);
+      logger.debug(`✅ User type successfully ensured: ${routeBasedType}`);
       return routeBasedType;
     } else {
-      console.error('❌ Failed to ensure user type');
+      logger.error('❌ Failed to ensure user type');
       return null;
     }
   }, [detectUserType, setUserType, location.pathname]);
@@ -217,7 +219,7 @@ export const useUserTypeDetection = () => {
         const detectedType = await detectUserType();
         setUserTypeState(detectedType);
       } catch (error) {
-        console.error('Error detecting user type:', error);
+        logger.error('Error detecting user type:', error);
         setUserTypeState(null);
       } finally {
         setIsLoading(false);

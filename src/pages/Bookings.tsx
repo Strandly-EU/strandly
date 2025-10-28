@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useState } from 'react';
 import { Calendar, MapPin, Euro, AlertCircle, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -57,7 +59,7 @@ const BookingsPage: React.FC = () => {
       // Refresh bookings
       await fetchBookings();
     } catch (error) {
-      console.error('Error cancelling booking:', error);
+      logger.error('Error cancelling booking:', error);
       alert('Failed to cancel booking. Please try again.');
     } finally {
       setCancellingId(null);

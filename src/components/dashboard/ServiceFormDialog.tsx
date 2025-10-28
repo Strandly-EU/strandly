@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -128,10 +130,10 @@ export const ServiceFormDialog: React.FC<ServiceFormDialogProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    console.log('📝 Form submitted with data:', formData);
+    logger.debug('📝 Form submitted with data:', formData);
     
     if (!validateForm()) {
-      console.log('❌ Form validation failed');
+      logger.debug('❌ Form validation failed');
       return;
     }
 
@@ -149,7 +151,7 @@ export const ServiceFormDialog: React.FC<ServiceFormDialogProps> = ({
       cover: null // Will be handled separately for image upload
     };
 
-    console.log('📦 Processed service data:', serviceData);
+    logger.debug('📦 Processed service data:', serviceData);
     await onSave(serviceData);
   };
 

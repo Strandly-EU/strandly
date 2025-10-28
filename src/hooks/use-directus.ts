@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useQuery } from "@tanstack/react-query";
 import { directusApi } from "@/lib/directus";
 
@@ -6,9 +8,9 @@ export const usePwaStylists = () => {
   return useQuery({
     queryKey: ["pwa-stylists"],
     queryFn: async () => {
-      console.log("🚀 usePwaStylists queryFn executing...");
+      logger.debug("🚀 usePwaStylists queryFn executing...");
       const data = await directusApi.fetchStylists();
-      console.log("📊 usePwaStylists data received:", data);
+      logger.debug("📊 usePwaStylists data received:", data);
       return data;
     },
     staleTime: 5 * 60 * 1000,
@@ -16,13 +18,13 @@ export const usePwaStylists = () => {
 };
 
 export const usePwaFeaturedStylists = () => {
-  console.log("🎯 usePwaFeaturedStylists hook called");
+  logger.debug("🎯 usePwaFeaturedStylists hook called");
   return useQuery({
     queryKey: ["pwa-featured-stylists"],
     queryFn: async () => {
-      console.log("🚀 usePwaFeaturedStylists queryFn executing...");
+      logger.debug("🚀 usePwaFeaturedStylists queryFn executing...");
       const data = await directusApi.fetchFeaturedStylists();
-      console.log("📊 usePwaFeaturedStylists data received:", data);
+      logger.debug("📊 usePwaFeaturedStylists data received:", data);
       return data;
     },
     staleTime: 5 * 60 * 1000,

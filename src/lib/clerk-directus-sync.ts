@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 // Clerk-Directus synchronization service using fetch API
 
 // Directus configuration
@@ -19,7 +21,7 @@ const getDirectusUrl = () => {
 const DIRECTUS_URL = getDirectusUrl();
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN;
 
-console.log('🔧 Clerk-Directus Sync Config:', {
+logger.debug('🔧 Clerk-Directus Sync Config:', {
   url: DIRECTUS_URL,
   token: DIRECTUS_TOKEN ? `${DIRECTUS_TOKEN.substring(0, 10)}...` : 'MISSING'
 });
@@ -50,7 +52,7 @@ export class ClerkDirectusSync {
    */
   static async syncUserCreation(clerkUser: any): Promise<{ success: boolean; error?: string }> {
     try {
-      console.log('🔄 Syncing user creation from Clerk to Directus...');
+      logger.debug('🔄 Syncing user creation from Clerk to Directus...');
       
       // Get email first
       const email = clerkUser.primaryEmailAddress?.emailAddress || '';
@@ -68,7 +70,7 @@ export class ClerkDirectusSync {
             firstNameLower.includes('stylist') || 
             lastNameLower.includes('stylist')) {
           userType = 'stylist';
-          console.log(`🔍 Fallback detection: User ${email} detected as stylist based on email/name pattern`);
+          logger.debug(`🔍 Fallback detection: User ${email} detected as stylist based on email/name pattern`);
         } else {
           userType = 'client';
         }
@@ -93,7 +95,7 @@ export class ClerkDirectusSync {
         body: JSON.stringify(unifiedUser)
       });
 
-      console.log('✅ Unified user created:', clerkUser.id);
+      logger.debug('✅ Unified user created:', clerkUser.id);
 
       // Create role-specific profile
       if (userType === 'stylist') {
@@ -102,11 +104,11 @@ export class ClerkDirectusSync {
         await this.createClientProfile(clerkUser);
       }
 
-      console.log('✅ User sync completed successfully');
+      logger.debug('✅ User sync completed successfully');
       return { success: true };
       
     } catch (error: any) {
-      console.error('❌ User creation sync failed:', error);
+      logger.error('❌ User creation sync failed:', error);
       return { success: false, error: error.message };
     }
   }
@@ -116,7 +118,7 @@ export class ClerkDirectusSync {
    */
   static async syncUserUpdate(clerkUser: any): Promise<{ success: boolean; error?: string }> {
     try {
-      console.log('🔄 Syncing user update from Clerk to Directus...');
+      logger.debug('🔄 Syncing user update from Clerk to Directus...');
       
       // Update unified user
       await directusRequest(`/items/user_profiles/${clerkUser.id}`, {
@@ -138,11 +140,11 @@ export class ClerkDirectusSync {
         await this.updateClientProfile(clerkUser);
       }
 
-      console.log('✅ User update sync completed successfully');
+      logger.debug('✅ User update sync completed successfully');
       return { success: true };
       
     } catch (error: any) {
-      console.error('❌ User update sync failed:', error);
+      logger.error('❌ User update sync failed:', error);
       return { success: false, error: error.message };
     }
   }
@@ -152,18 +154,18 @@ export class ClerkDirectusSync {
    */
   static async syncUserDeletion(clerkUserId: string): Promise<{ success: boolean; error?: string }> {
     try {
-      console.log('🔄 Syncing user deletion from Clerk to Directus...');
+      logger.debug('🔄 Syncing user deletion from Clerk to Directus...');
       
       // Delete unified user (this will cascade to related profiles)
       await directusRequest(`/items/user_profiles/${clerkUserId}`, {
         method: 'DELETE'
       });
 
-      console.log('✅ User deletion sync completed successfully');
+      logger.debug('✅ User deletion sync completed successfully');
       return { success: true };
       
     } catch (error: any) {
-      console.error('❌ User deletion sync failed:', error);
+      logger.error('❌ User deletion sync failed:', error);
       return { success: false, error: error.message };
     }
   }
@@ -197,9 +199,9 @@ export class ClerkDirectusSync {
         body: JSON.stringify(stylistProfile)
       });
 
-      console.log('✅ Stylist profile created:', clerkUser.id);
+      logger.debug('✅ Stylist profile created:', clerkUser.id);
     } catch (error: any) {
-      console.error('❌ Stylist profile creation failed:', error);
+      logger.error('❌ Stylist profile creation failed:', error);
       throw error;
     }
   }
@@ -232,9 +234,9 @@ export class ClerkDirectusSync {
         body: JSON.stringify(clientProfile)
       });
 
-      console.log('✅ Client profile created:', clerkUser.id);
+      logger.debug('✅ Client profile created:', clerkUser.id);
     } catch (error: any) {
-      console.error('❌ Client profile creation failed:', error);
+      logger.error('❌ Client profile creation failed:', error);
       throw error;
     }
   }
@@ -260,10 +262,10 @@ export class ClerkDirectusSync {
             updated_at: new Date().toISOString()
           })
         });
-        console.log('✅ Stylist profile updated:', clerkUser.id);
+        logger.debug('✅ Stylist profile updated:', clerkUser.id);
       }
     } catch (error: any) {
-      console.error('❌ Stylist profile update failed:', error);
+      logger.error('❌ Stylist profile update failed:', error);
       throw error;
     }
   }
@@ -285,10 +287,10 @@ export class ClerkDirectusSync {
             updated_at: new Date().toISOString()
           })
         });
-        console.log('✅ Client profile updated:', clerkUser.id);
+        logger.debug('✅ Client profile updated:', clerkUser.id);
       }
     } catch (error: any) {
-      console.error('❌ Client profile update failed:', error);
+      logger.error('❌ Client profile update failed:', error);
       throw error;
     }
   }
@@ -301,7 +303,7 @@ export class ClerkDirectusSync {
       const response = await directusRequest(`/items/user_profiles/${clerkUserId}`);
       return response.data;
     } catch (error: any) {
-      console.error('❌ Failed to get user profile:', error);
+      logger.error('❌ Failed to get user profile:', error);
       return null;
     }
   }
@@ -315,7 +317,7 @@ export class ClerkDirectusSync {
       const profiles = response.data || [];
       return profiles.length > 0 ? profiles[0] : null;
     } catch (error: any) {
-      console.error('❌ Failed to get stylist profile:', error);
+      logger.error('❌ Failed to get stylist profile:', error);
       return null;
     }
   }
@@ -329,34 +331,34 @@ export class ClerkDirectusSync {
       const profiles = response.data || [];
       return profiles.length > 0 ? profiles[0] : null;
     } catch (error: any) {
-      console.error('❌ Failed to get client profile:', error);
+      logger.error('❌ Failed to get client profile:', error);
       return null;
     }
   }
 
   // Placeholder methods for missing sync functions
   static async syncProfileUpdate(userId: string, data: any): Promise<{ success: boolean; error?: string }> {
-    console.log('🔄 Syncing profile update:', userId, data);
+    logger.debug('🔄 Syncing profile update:', userId, data);
     return { success: true };
   }
 
   static async syncStylistOnboarding(userId: string, data: any): Promise<{ success: boolean; error?: string }> {
-    console.log('🔄 Syncing stylist onboarding:', userId, data);
+    logger.debug('🔄 Syncing stylist onboarding:', userId, data);
     return { success: true };
   }
 
   static async syncClientPreferences(userId: string, data: any): Promise<{ success: boolean; error?: string }> {
-    console.log('🔄 Syncing client preferences:', userId, data);
+    logger.debug('🔄 Syncing client preferences:', userId, data);
     return { success: true };
   }
 
   static async syncAppointment(data: any): Promise<{ success: boolean; error?: string }> {
-    console.log('🔄 Syncing appointment:', data);
+    logger.debug('🔄 Syncing appointment:', data);
     return { success: true };
   }
 
   static async syncFavoriteStylist(clientId: string, stylistId: string): Promise<{ success: boolean; error?: string }> {
-    console.log('🔄 Syncing favorite stylist:', clientId, stylistId);
+    logger.debug('🔄 Syncing favorite stylist:', clientId, stylistId);
     return { success: true };
   }
 }

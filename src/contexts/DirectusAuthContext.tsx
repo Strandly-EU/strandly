@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { useToastSimple } from "@/hooks/use-toast-simple";
 
@@ -111,7 +113,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       localStorage.setItem('strandly_user', JSON.stringify(userData));
       localStorage.setItem('strandly_auth_timestamp', Date.now().toString());
     } catch (error) {
-      console.error("Error persisting user data:", error);
+      logger.error("Error persisting user data:", error);
     }
   };
 
@@ -135,7 +137,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         }
       }
     } catch (error) {
-      console.error("Error loading persisted user:", error);
+      logger.error("Error loading persisted user:", error);
       // Clear corrupted data
       localStorage.removeItem('strandly_user');
       localStorage.removeItem('strandly_auth_timestamp');
@@ -375,7 +377,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setUser(null);
       }
     } catch (error) {
-      console.error("Error refreshing user:", error);
+      logger.error("Error refreshing user:", error);
       setUser(null);
     }
   };

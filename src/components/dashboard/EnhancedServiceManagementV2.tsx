@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -67,7 +69,7 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
       
       // Check if stylist has a fallback ID (incomplete profile)
       if (typeof stylistData.stylist.id === 'string' && String(stylistData.stylist.id).startsWith('fallback_stylist_')) {
-        console.warn('⚠️ Stylist profile is incomplete, cannot load services');
+        logger.warn('⚠️ Stylist profile is incomplete, cannot load services');
         setServices([]);
         setError('Please complete your stylist profile before managing services');
         return;
@@ -78,9 +80,9 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
       );
       
       setServices(servicesWithDetails);
-      console.log('📋 Loaded services:', servicesWithDetails);
+      logger.debug('📋 Loaded services:', servicesWithDetails);
     } catch (err: any) {
-      console.error('❌ Error loading services:', err);
+      logger.error('❌ Error loading services:', err);
       setError(err.message || 'Failed to load services');
     } finally {
       setLoading(false);
@@ -92,7 +94,7 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
       const available = await ServiceLinkingManager.getAvailableServicesForLinking();
       setAvailableServices(available);
     } catch (err: any) {
-      console.error('❌ Error loading available services:', err);
+      logger.error('❌ Error loading available services:', err);
     }
   };
 
@@ -111,7 +113,7 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
         showError(result.error || 'Failed to link service');
       }
     } catch (err: any) {
-      console.error('❌ Error linking service:', err);
+      logger.error('❌ Error linking service:', err);
       showError(err.message || 'Failed to link service');
     }
   };
@@ -133,7 +135,7 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
         showError(result.error || 'Failed to create service');
       }
     } catch (err: any) {
-      console.error('❌ Error creating service:', err);
+      logger.error('❌ Error creating service:', err);
       showError(err.message || 'Failed to create service');
     }
   };
@@ -151,7 +153,7 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
         showError(result.error || 'Failed to update service');
       }
     } catch (err: any) {
-      console.error('❌ Error updating service:', err);
+      logger.error('❌ Error updating service:', err);
       showError(err.message || 'Failed to update service');
     }
   };
@@ -172,7 +174,7 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
         showError(result.error || 'Failed to delete service');
       }
     } catch (err: any) {
-      console.error('❌ Error deleting service:', err);
+      logger.error('❌ Error deleting service:', err);
       showError(err.message || 'Failed to delete service');
     }
   };

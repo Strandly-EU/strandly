@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { simpleDirectusApi } from './simple-directus-api';
 
 export interface SimpleStylistOnboardingData {
@@ -43,10 +45,10 @@ export class SimpleSignupService {
     onboardingData: SimpleStylistOnboardingData
   ): Promise<{ success: boolean; error?: string; retryable?: boolean }> {
     try {
-      console.log(`🔄 Creating stylist user and profile...`);
+      logger.debug(`🔄 Creating stylist user and profile...`);
       
       // Step 1: Create user profile first (source of truth)
-      console.log('📝 Step 1: Creating user profile...');
+      logger.debug('📝 Step 1: Creating user profile...');
       const userProfile = await simpleDirectusApi.createUserProfile({
         clerk_user_id: clerkUser.id,
         email: clerkUser.emailAddresses[0]?.emailAddress || '',
@@ -62,10 +64,10 @@ export class SimpleSignupService {
         throw new Error('Failed to create user profile.');
       }
 
-      console.log('✅ User profile created:', userProfile);
+      logger.debug('✅ User profile created:', userProfile);
 
       // Step 2: Create stylist profile
-      console.log('📝 Step 2: Creating stylist profile...');
+      logger.debug('📝 Step 2: Creating stylist profile...');
       const stylistProfile = await simpleDirectusApi.createStylistProfile({
         clerk_user_id: clerkUser.id,
         business_name: onboardingData.business_name || `${onboardingData.first_name} ${onboardingData.last_name}`,
@@ -104,24 +106,24 @@ export class SimpleSignupService {
         throw new Error('Failed to create stylist profile.');
       }
 
-      console.log('✅ Stylist profile created:', stylistProfile);
+      logger.debug('✅ Stylist profile created:', stylistProfile);
 
       // Step 3: Upload images if they exist
       if (onboardingData.cover_image) {
-        console.log('📤 Step 3: Uploading cover image...');
+        logger.debug('📤 Step 3: Uploading cover image...');
         await simpleDirectusApi.uploadCoverImage(stylistProfile.id, onboardingData.cover_image);
       }
 
       if (onboardingData.portfolio && onboardingData.portfolio.length > 0) {
-        console.log('📤 Step 4: Uploading portfolio images...');
+        logger.debug('📤 Step 4: Uploading portfolio images...');
         await simpleDirectusApi.uploadMultiplePortfolioImages(stylistProfile.id, onboardingData.portfolio);
       }
 
-      console.log('✅ Stylist user and profile created successfully with images.');
+      logger.debug('✅ Stylist user and profile created successfully with images.');
       return { success: true };
       
     } catch (error: any) {
-      console.error(`❌ Stylist creation failed:`, error);
+      logger.error(`❌ Stylist creation failed:`, error);
       return { success: false, error: error.message };
     }
   }
@@ -138,10 +140,10 @@ export class SimpleSignupService {
     }
   ): Promise<{ success: boolean; error?: string }> {
     try {
-      console.log('🔄 Creating client user and profile...');
+      logger.debug('🔄 Creating client user and profile...');
       
       // Step 1: Create user profile first (source of truth)
-      console.log('📝 Step 1: Creating user profile...');
+      logger.debug('📝 Step 1: Creating user profile...');
       const userProfile = await simpleDirectusApi.createUserProfile({
         clerk_user_id: clerkUser.id,
         email: clerkUser.emailAddresses[0]?.emailAddress || '',
@@ -157,10 +159,10 @@ export class SimpleSignupService {
         throw new Error('Failed to create user profile.');
       }
 
-      console.log('✅ User profile created:', userProfile);
+      logger.debug('✅ User profile created:', userProfile);
 
       // Step 2: Create client profile
-      console.log('📝 Step 2: Creating client profile...');
+      logger.debug('📝 Step 2: Creating client profile...');
       const clientProfile = await simpleDirectusApi.createClientProfile({
         clerk_user_id: clerkUser.id,
         first_name: clientData.first_name,
@@ -183,12 +185,12 @@ export class SimpleSignupService {
         throw new Error('Failed to create client profile.');
       }
 
-      console.log('✅ Client profile created:', clientProfile);
-      console.log('✅ Client user and profile created successfully.');
+      logger.debug('✅ Client profile created:', clientProfile);
+      logger.debug('✅ Client user and profile created successfully.');
       return { success: true };
       
     } catch (error: any) {
-      console.error('❌ Client creation failed:', error);
+      logger.error('❌ Client creation failed:', error);
       return { success: false, error: error.message };
     }
   }

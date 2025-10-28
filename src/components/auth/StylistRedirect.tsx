@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '@clerk/clerk-react';
@@ -25,7 +27,7 @@ export const StylistRedirect: React.FC<StylistRedirectProps> = ({ children }) =>
           }
         }
       } catch (error) {
-        console.error('Error checking user type:', error);
+        logger.error('Error checking user type:', error);
       }
     };
 

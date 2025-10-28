@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
 
 // Example usage of StylistCard component
@@ -27,7 +29,7 @@ export const StylistCardExample = () => {
   };
 
   const handleToggleFavorite = (stylistId: string) => {
-    console.log("Toggling favorite for stylist:", stylistId);
+    logger.debug("Toggling favorite for stylist:", stylistId);
     // Implement your favorite toggle logic here
     alert(`Toggling favorite for stylist ${stylistId}`);
   };

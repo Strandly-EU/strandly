@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { createItem, readItems } from '@directus/sdk'
 import directus, { directusAdmin } from './directus-client'
 
@@ -70,7 +72,7 @@ export const customAuth = {
       
       // Clear the admin token after use
       // await directusAdmin.logout()
-      console.log('Logout not implemented for directusAdmin');
+      logger.debug('Logout not implemented for directusAdmin');
       
       // Generate a simple token (in production, use JWT)
       const token = btoa(`${userRecord.id}:${Date.now()}`)
@@ -126,7 +128,7 @@ export const customAuth = {
       
       // Clear the admin token after use
       // await directusAdmin.logout()
-      console.log('Logout not implemented for directusAdmin');
+      logger.debug('Logout not implemented for directusAdmin');
       
       // Generate a simple token
       const token = btoa(`${user.id}:${Date.now()}`)
@@ -221,7 +223,7 @@ export const customAuth = {
         }
       }
     } catch (error) {
-      console.error("Error loading persisted user:", error)
+      logger.error("Error loading persisted user:", error)
       // Clear corrupted data
       localStorage.removeItem('custom_user')
       localStorage.removeItem('custom_auth_timestamp')

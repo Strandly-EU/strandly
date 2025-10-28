@@ -1,3 +1,5 @@
+import { logger } from '@/utils/logger';
+
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
@@ -36,13 +38,13 @@ export const StylistGrid = ({
   const [stylistsWithDistance, setStylistsWithDistance] = useState<StylistWithDistance[]>([]);
   
   const handleBookNow = (stylist: Stylist) => {
-    console.log("Booking stylist:", stylist.name);
+    logger.debug("Booking stylist:", stylist.name);
     // Navigate to the stylist profile page
     navigate(`/stylists/${stylist.id}`);
   };
 
   const handleToggleFavorite = (stylistId: string) => {
-    console.log("Toggling favorite for stylist:", stylistId);
+    logger.debug("Toggling favorite for stylist:", stylistId);
     // TODO: Implement favorite toggle logic
   };
 
@@ -66,15 +68,15 @@ export const StylistGrid = ({
 
       const stylistsWithDistances = calculateDistances(stylistLocations, userLocation);
       setStylistsWithDistance(stylistsWithDistances);
-      console.log("📍 StylistGrid - Stylists with distances:", stylistsWithDistances);
+      logger.debug("📍 StylistGrid - Stylists with distances:", stylistsWithDistances);
     }
   }, [remoteStylists, userLocation]);
 
   // Debug logging
-  console.log("Remote stylists:", remoteStylists);
-  console.log("Is loading:", isLoading);
-  console.log("Is error:", isError);
-  console.log("Error details:", error);
+  logger.debug("Remote stylists:", remoteStylists);
+  logger.debug("Is loading:", isLoading);
+  logger.debug("Is error:", isError);
+  logger.debug("Error details:", error);
 
   // Map Directus data
   // Service group mapping - moved outside function for access by sorting
@@ -117,7 +119,7 @@ export const StylistGrid = ({
 
   const mapped: Stylist[] = remoteStylists.map((s: any) => {
     // Debug the raw data structure first
-    console.log(`Raw stylist data for ${s.id}:`, {
+    logger.debug(`Raw stylist data for ${s.id}:`, {
       has_profile: !!s.profile,
       profile_data: s.profile,
       profile_name: s.profile ? `${s.profile.first_name} ${s.profile.last_name}` : 'No profile',
@@ -171,7 +173,7 @@ export const StylistGrid = ({
       undefined;
     
     // Debug logging
-    console.log(`Stylist ${s.id} (${fullName}):`, {
+    logger.debug(`Stylist ${s.id} (${fullName}):`, {
       profile: s.profile,
       profile_relationship: {
         has_profile: !!s.profile,
@@ -195,7 +197,7 @@ export const StylistGrid = ({
     
     // Determine the best image to use
     const finalImage = profilePicture || coverImage || firstPortfolioImage;
-    console.log(`Image sources for ${s.id}:`, {
+    logger.debug(`Image sources for ${s.id}:`, {
       profilePicture,
       profileAvatar: s.profile?.avatar,
       coverImage,
@@ -336,7 +338,7 @@ export const StylistGrid = ({
 
   // Debug info (can be removed in production)
   if (selectedServices.length > 0 || (priceRange[0] !== 20 || priceRange[1] !== 300)) {
-    console.log("🔍 Applied filters:", {
+    logger.debug("🔍 Applied filters:", {
       selectedServices,
       priceRange,
       query: q,
@@ -377,8 +379,8 @@ export const StylistGrid = ({
     }
   });
 
-  console.log(`🔄 Sorted by: ${sortBy}`);
-  console.log("📊 Sorted data length:", sortedData.length);
+  logger.debug(`🔄 Sorted by: ${sortBy}`);
+  logger.debug("📊 Sorted data length:", sortedData.length);
   
   
 
