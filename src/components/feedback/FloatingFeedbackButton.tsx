@@ -11,14 +11,15 @@ export const FloatingFeedbackButton: React.FC = () => {
   return (
     <>
       {showButton && (
-        <div className="fixed bottom-8 right-8 z-50">
+        <div className="fixed bottom-8 right-8 z-[9999]">
           {/* Feedback Button */}
           <Button
             onClick={() => setIsOpen(true)}
-            className="h-14 w-14 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 bg-primary hover:bg-primary/90 border-2 border-primary-foreground/20"
+            className="h-16 w-16 rounded-full shadow-2xl hover:shadow-3xl transition-all duration-300 bg-gradient-to-br from-[#6B3F1D] to-[#8B4513] hover:from-[#8B4513] hover:to-[#6B3F1D] border-4 border-white"
             aria-label="Send Feedback"
+            style={{ boxShadow: '0 10px 25px rgba(107, 63, 29, 0.3)' }}
           >
-            <MessageCircle className="h-6 w-6 text-primary-foreground" />
+            <MessageCircle className="h-7 w-7 text-white p-0 m-0" strokeWidth={2.5} />
           </Button>
           
           {/* Tooltip */}
