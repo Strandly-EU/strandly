@@ -3,13 +3,11 @@ import { HeaderSimple } from "@/components/layout/HeaderSimple";
 import { Footer } from "@/components/layout/Footer";
 import { SearchFilters } from "@/components/search/SearchFilters";
 import { UnifiedStylistGrid } from "@/components/search/UnifiedStylistGrid";
-import { StylistMap } from "@/components/search/StylistMap";
 import { Button } from "@/components/ui/button";
-import { Grid, Map, Filter, Search as SearchIcon } from "lucide-react";
+import { Filter, Search as SearchIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
 export default function Search() {
-  const [viewMode, setViewMode] = useState<"grid" | "map">("grid");
   const [showFilters, setShowFilters] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchLocation, setSearchLocation] = useState("");
@@ -119,13 +117,7 @@ export default function Search() {
           <div className="flex-1 min-h-[600px]">
             <div className="relative w-full h-full">
               {/* Grid View */}
-              <div className={`
-                transition-all duration-300 ease-in-out
-                ${viewMode === "grid" 
-                  ? "opacity-100 transform translate-x-0" 
-                  : "opacity-0 transform translate-x-4 pointer-events-none absolute inset-0"
-                }
-              `}>
+              <div className="opacity-100 transform translate-x-0 transition-all duration-300 ease-in-out">
                 <UnifiedStylistGrid 
                   columns={showFilters ? 3 : 4} 
                   query={searchQuery} 
@@ -137,8 +129,8 @@ export default function Search() {
                 />
               </div>
 
-              {/* Map View */}
-              <div className={`
+              {/* Map View - Hidden since toggle is commented out */}
+              {/* <div className={`
                 transition-all duration-300 ease-in-out
                 ${viewMode === "map" 
                   ? "opacity-100 transform translate-x-0" 
@@ -146,7 +138,7 @@ export default function Search() {
                 }
               `}>
                 <StylistMap />
-              </div>
+              </div> */}
             </div>
           </div>
         </div>

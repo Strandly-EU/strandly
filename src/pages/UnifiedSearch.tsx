@@ -6,13 +6,12 @@ import { Footer } from '@/components/layout/Footer';
 import { SearchFilters } from '@/components/search/SearchFilters';
 import { UnifiedStylistGrid } from '@/components/search/UnifiedStylistGrid';
 import { Button } from '@/components/ui/button';
-import { Grid, Map, Filter, Search as SearchIcon } from 'lucide-react';
+import { Filter, Search as SearchIcon } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 
 type PriceRange = [number, number];
 
 const UnifiedSearch: React.FC = () => {
-  const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
   const [showFilters, setShowFilters] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchLocation, setSearchLocation] = useState('');
@@ -185,13 +184,7 @@ const UnifiedSearch: React.FC = () => {
         {/* Results */}
         <div className="relative">
           {/* Grid View */}
-          <div className={`
-            transition-all duration-300 ease-in-out
-            ${viewMode === "grid" 
-              ? "opacity-100 transform translate-x-0" 
-              : "opacity-0 transform translate-x-4 pointer-events-none absolute inset-0"
-            }
-          `}>
+          <div className="opacity-100 transform translate-x-0 transition-all duration-300 ease-in-out">
             <UnifiedStylistGrid 
               columns={showFilters ? 3 : 4} 
               query={searchQuery} 
@@ -203,8 +196,8 @@ const UnifiedSearch: React.FC = () => {
             />
           </div>
 
-          {/* Map View */}
-          <div className={`
+          {/* Map View - Hidden since toggle is commented out */}
+          {/* <div className={`
             transition-all duration-300 ease-in-out
             ${viewMode === "map" 
               ? "opacity-100 transform translate-x-0" 
@@ -220,7 +213,7 @@ const UnifiedSearch: React.FC = () => {
                 </p>
               </div>
             </div>
-          </div>
+          </div> */}
         </div>
       </main>
 
