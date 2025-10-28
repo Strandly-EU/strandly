@@ -2,7 +2,6 @@ import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useStylistAuth } from '@/contexts/StylistAuthContext';
 import { useUser } from '@clerk/clerk-react';
-import { UserTypeRestorer } from '@/components/debug/UserTypeRestorer';
 
 interface StylistRouteProps {
   children: React.ReactNode;
@@ -27,7 +26,11 @@ export const StylistRoute: React.FC<StylistRouteProps> = ({ children }) => {
   if (userType === 'client') {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <UserTypeRestorer />
+        <div className="text-center space-y-4">
+          <h2 className="text-2xl font-bold text-foreground">Access Denied</h2>
+          <p className="text-muted-foreground">This area is for stylists only.</p>
+          <Navigate to="/client-dashboard" replace />
+        </div>
       </div>
     );
   }

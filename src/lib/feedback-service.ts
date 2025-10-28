@@ -260,7 +260,7 @@ export const feedbackService = {
             },
             body: JSON.stringify(feedbackData),
           });
-          const data = await response.json();
+          await response.json(); // Parse response but don't store it
           logger.success('Feedback stored in database');
         } catch (dbError: any) {
           logger.error('Failed to save to database:', dbError);
