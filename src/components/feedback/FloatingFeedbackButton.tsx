@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FeedbackForm } from './FeedbackForm';
-import { MessageCircle, X } from 'lucide-react';
-import logoImage from '@/assets/strandly-logo.png';
+import { MessageCircle } from 'lucide-react';
 
 export const FloatingFeedbackButton: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);

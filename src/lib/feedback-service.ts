@@ -43,6 +43,7 @@ if (DIRECTUS_TOKEN) {
 }
 
 export interface FeedbackData {
+  id?: number;
   type: 'bug' | 'feature_request' | 'feedback' | 'general';
   subject: string;
   description: string;
@@ -52,6 +53,8 @@ export interface FeedbackData {
   screenshot?: string;
   priority?: 'low' | 'medium' | 'high';
   status?: 'open' | 'in_progress' | 'resolved' | 'closed';
+  created_at?: string;
+  updated_at?: string;
 }
 
 /**
@@ -204,6 +207,7 @@ async function sendFeedbackEmail(feedback: FeedbackData): Promise<void> {
   // Email will be sent automatically by Directus flow when feedback is created
   // No need to send email manually
   console.log('📧 Email will be sent by Directus flow when feedback is saved');
+  */
 }
 
 export const feedbackService = {
@@ -233,7 +237,8 @@ export const feedbackService = {
       if (directus) {
         try {
           console.log('🔍 Attempting to save feedback to database...');
-          const response = await directus.request(createItem('feedback', feedbackData));
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const response = await (directus as any).request(createItem('feedback', feedbackData as any));
           console.log('✅ Feedback stored in database:', response);
         } catch (dbError: any) {
           console.error('❌ Failed to save to database:', dbError);
