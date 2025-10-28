@@ -28,7 +28,6 @@ let directus: any = null;
 
 console.log('🔍 Feedback service - Directus URL:', DIRECTUS_URL);
 console.log('🔍 Feedback service - Directus Token:', DIRECTUS_TOKEN ? 'Present' : 'Missing');
-顿了顿
 
 if (DIRECTUS_TOKEN) {
   try {
