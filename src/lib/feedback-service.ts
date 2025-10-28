@@ -1,4 +1,4 @@
-import { createDirectus, rest, staticToken, createItem } from '@directus/sdk';
+import { createDirectus, rest, staticToken } from '@directus/sdk';
 
 // Get environment variables - need to construct proper URL
 const getDirectusUrl = () => {
@@ -59,9 +59,15 @@ export interface FeedbackData {
 
 /**
  * Send formatted email to Strandly support
+ * (Email is now sent automatically by Directus flow)
  */
-async function sendFeedbackEmail(feedback: FeedbackData): Promise<void> {
-  const emailBody = `
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// @ts-ignore
+async function sendFeedbackEmail(_feedback: FeedbackData): Promise<void> {
+  // Email sending is handled by Directus flow
+  // This function is kept for potential future use
+  return Promise.resolve();
+  /*const emailBody = `
 <!DOCTYPE html>
 <html>
 <head>
@@ -237,9 +243,17 @@ export const feedbackService = {
       if (directus) {
         try {
           console.log('🔍 Attempting to save feedback to database...');
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const response = await (directus as any).request(createItem('feedback', feedbackData as any));
-          console.log('✅ Feedback stored in database:', response);
+          // Create feedback item directly via fetch to avoid type issues
+          const response = await fetch(`${DIRECTUS_URL}/items/feedback`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(feedbackData),
+          });
+          const data = await response.json();
+          console.log('✅ Feedback stored in database:', data);
         } catch (dbError: any) {
           console.error('❌ Failed to save to database:', dbError);
           console.warn('⚠️ Feedback not saved to database');

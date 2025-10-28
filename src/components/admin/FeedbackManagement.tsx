@@ -162,8 +162,9 @@ export const FeedbackManagement: React.FC = () => {
                     const StatusIcon = statusIcons[feedback.status as keyof typeof statusIcons] || Circle;
                     
                     return (
-                      <React.Fragment key={feedback.id}>
-                        <TableRow className="cursor-pointer" onClick={() => toggleExpand(feedback.id || '')}>
+                      <React.Fragment key={feedback.id || 'no-id'}>
+                        <TableRow className="cursor-pointer" onClick={() => toggleExpand(String(feedback.id || ''))}>
+第一批
                           <TableCell>
                             <Icon className="h-5 w-5" />
                           </TableCell>
@@ -200,10 +201,10 @@ export const FeedbackManagement: React.FC = () => {
                             {feedback.created_at ? new Date(feedback.created_at).toLocaleDateString() : 'N/A'}
                           </TableCell>
                           <TableCell>
-                            {expandedRow === feedback.id ? '−' : '+'}
+                            {expandedRow === String(feedback.id) ? '−' : '+'}
                           </TableCell>
                         </TableRow>
-                        {expandedRow === feedback.id && (
+                        {expandedRow === String(feedback.id) && (
                           <TableRow>
                             <TableCell colSpan={8} className="bg-muted/50">
                               <div className="py-4 space-y-4">
