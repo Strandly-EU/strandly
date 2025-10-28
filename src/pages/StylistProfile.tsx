@@ -177,15 +177,38 @@ export default function StylistProfile() {
   });
   
   // Try manual URL construction first (same as StylistDashboard)
+  // Helper to get proper Directus URL for assets
+  const getAssetBaseUrl = () => {
+    const envUrl = import.meta.env.VITE_DIRECTUS_URL;
+    // In production on Strandly domain, use direct API
+    if (typeof window !== 'undefined' && window.location.hostname.includes('strandlyeu.com') && envUrl === '/api') {
+      return 'https://api.strandlyeu.com';
+    }
+    // Use getDirectusAssetUrl which handles this properly
+    return '';
+  };
+
   let stylistImage = '';
   if (stylistToRender.cover_image) {
-    stylistImage = typeof stylistToRender.cover_image === 'string' 
-      ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${stylistToRender.cover_image}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
-      : `${import.meta.env.VITE_DIRECTUS_URL}/assets/${(stylistToRender.cover_image as any)?.directus_files_id || (stylistToRender.cover_image as any)?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`;
+    const baseUrl = getAssetBaseUrl();
+    if (baseUrl) {
+      const assetId = typeof stylistToRender.cover_image === 'string' 
+        ? stylistToRender.cover_image
+        : (stylistToRender.cover_image as any)?.directus_files_id || (stylistToRender.cover_image as any)?.id;
+      stylistImage = `${baseUrl}/assets/${assetId}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`;
+    } else {
+      stylistImage = getDirectusAssetUrl(stylistToRender.cover_image) || '';
+    }
   } else if (stylistToRender.user?.avatar) {
-    stylistImage = typeof stylistToRender.user.avatar === 'string' 
-      ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${stylistToRender.user.avatar}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
-      : `${import.meta.env.VITE_DIRECTUS_URL}/assets/${(stylistToRender.user.avatar as any)?.directus_files_id || (stylistToRender.user.avatar as any)?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`;
+    const baseUrl = getAssetBaseUrl();
+    if (baseUrl) {
+      const assetId = typeof stylistToRender.user.avatar === 'string' 
+        ? stylistToRender.user.avatar
+        : (stylistToRender.user.avatar as any)?.directus_files_id || (stylistToRender.user.avatar as any)?.id;
+      stylistImage = `${baseUrl}/assets/${assetId}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`;
+    } else {
+      stylistImage = getDirectusAssetUrl(stylistToRender.user.avatar) || '';
+    }
   }
   
   // Fallback to getDirectusAssetUrl if manual construction fails
