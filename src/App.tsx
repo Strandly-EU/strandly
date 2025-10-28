@@ -41,6 +41,7 @@ import { ClientAuthProvider } from "./contexts/ClientAuthContext";
 import { StylistAuthProvider } from "./contexts/StylistAuthContext";
 import { ClientRoute } from "./components/auth/ClientRoute";
 import { StylistRoute } from "./components/auth/StylistRoute";
+import { FloatingFeedbackButton } from "./components/feedback/FloatingFeedbackButton";
 
 const queryClient = new QueryClient();
 
@@ -140,6 +141,7 @@ function App() {
               
               <Toaster />
               <Sonner />
+              <FloatingFeedbackButton />
             </ClerkProviderWithNavigate>
           </BrowserRouter>
         </TooltipProvider>

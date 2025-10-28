@@ -54,7 +54,6 @@ export const HeaderSimple = () => {
     { name: 'Home', href: '/' },
     { name: 'Search', href: '/search' },
     { name: 'Blog', href: '/blog' },
-    { name: 'Feedback', href: '/feedback' },
   ];
 
   const clientNavigationItems = [
