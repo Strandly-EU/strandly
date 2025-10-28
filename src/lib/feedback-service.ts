@@ -16,6 +16,9 @@ const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN;
 // Initialize Directus client with admin token only if we have the token
 let directus: any = null;
 
+console.log('🔍 Feedback service - Directus URL:', DIRECTUS_URL);
+console.log('🔍 Feedback service - Directus Token:', DIRECTUS_TOKEN ? 'Present' : 'Missing');
+
 if (DIRECTUS_TOKEN) {
   try {
     directus = createDirectus(DIRECTUS_URL)
@@ -219,13 +222,16 @@ export const feedbackService = {
       // Try to create the feedback item in database
       if (directus) {
         try {
+          console.log('🔍 Attempting to save feedback to database...');
           const response = await directus.request(createItem('feedback', feedbackData));
           console.log('✅ Feedback stored in database:', response);
         } catch (dbError: any) {
-          console.warn('⚠️ Database not configured, email was still sent');
+          console.error('❌ Failed to save to database:', dbError);
+          console.warn('⚠️ Feedback not saved to database');
         }
       } else {
-        console.log('ℹ️ Database not available, email only mode');
+        console.log('ℹ️ Database not available - Directus client not initialized');
+        console.log('ℹ️ This is expected if VITE_DIRECTUS_TOKEN is not set in .env');
       }
       
       return { success: true };
