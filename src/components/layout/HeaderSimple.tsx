@@ -1,10 +1,11 @@
 import React, { useState, useContext } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Scissors, Menu, X, LayoutDashboard } from "lucide-react";
+import { Menu, X, LayoutDashboard } from "lucide-react";
 import { UserButton, useAuth, useUser } from "@clerk/clerk-react";
 import { UnifiedAuthContext } from "@/contexts/UnifiedAuthContext";
 import { useUserTypeDetection } from "@/hooks/useUserTypeDetection";
+import logoImage from "@/assets/strandly-logo.png";
 
 export const HeaderSimple = () => {
   const navigate = useNavigate();
@@ -101,7 +102,7 @@ export const HeaderSimple = () => {
                 onClick={handleScissorsClick}
                 className="p-0 h-auto hover:bg-transparent"
               >
-                <Scissors className="h-8 w-8 text-strandly-brown" />
+                <img src={logoImage} alt="Strandly Logo" className="h-8 w-8 object-contain" />
               </Button>
               <span className="text-2xl font-display text-foreground">Strandly</span>
             </Link>

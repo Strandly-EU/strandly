@@ -7,6 +7,7 @@ import type { Service } from "@/components/booking/BookingModal";
 import { Badge } from "./badge";
 import BookingButton from "@/components/booking/BookingButton";
 import { useFavorites } from "@/hooks/useFavorites";
+import logoImage from "@/assets/strandly-logo.png";
 
 export interface Stylist {
   id: string;
@@ -140,7 +141,7 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
               <div className="w-full h-full bg-gradient-to-br from-warm-white to-warm-beige items-center justify-center hidden">
                 <div className="text-center text-muted-foreground">
                   <div className="w-16 h-16 bg-cocoa-brown/10 rounded-full flex items-center justify-center mx-auto mb-2">
-                    <span className="text-2xl font-display text-cocoa-brown">S</span>
+                    <img src={logoImage} alt="Stylist" className="w-12 h-12 object-contain" />
                   </div>
                   <p className="font-body text-sm">Stylist Photo</p>
                 </div>
@@ -150,7 +151,7 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
             <div className="w-full h-full bg-gradient-to-br from-warm-white to-warm-beige flex items-center justify-center">
               <div className="text-center text-muted-foreground">
                 <div className="w-16 h-16 bg-cocoa-brown/10 rounded-full flex items-center justify-center mx-auto mb-2">
-                  <span className="text-2xl font-display text-cocoa-brown">S</span>
+                  <img src={logoImage} alt="Stylist" className="w-12 h-12 object-contain" />
                 </div>
                 <p className="font-body text-sm">Stylist Photo</p>
               </div>

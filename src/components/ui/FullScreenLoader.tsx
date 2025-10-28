@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Scissors, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
+import logoImage from "@/assets/strandly-logo.png";
 
 interface FullScreenLoaderProps {
   message?: string;
@@ -28,13 +29,13 @@ export const FullScreenLoader = ({
       <div className="absolute inset-0 overflow-hidden">
         {/* Floating hair icons */}
         <div className="absolute top-20 left-10 opacity-10 animate-float">
-          <Scissors className="h-8 w-8 text-cocoa-brown rotate-12" />
+          <img src={logoImage} alt="" className="h-8 w-8 object-contain rotate-12" />
         </div>
         <div className="absolute top-32 right-16 opacity-10 animate-float-delayed">
           <Sparkles className="h-6 w-6 text-cocoa-brown -rotate-12" />
         </div>
         <div className="absolute bottom-32 left-20 opacity-10 animate-float-slow">
-          <Scissors className="h-6 w-6 text-cocoa-brown rotate-45" />
+          <img src={logoImage} alt="" className="h-6 w-6 object-contain rotate-45" />
         </div>
         <div className="absolute bottom-20 right-10 opacity-10 animate-float-delayed">
           <Sparkles className="h-8 w-8 text-cocoa-brown -rotate-45" />
@@ -50,7 +51,7 @@ export const FullScreenLoader = ({
         {/* Logo/Brand */}
         <div className="mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-cocoa-brown/10 rounded-full mb-4 animate-pulse">
-            <Scissors className="h-8 w-8 text-cocoa-brown" />
+            <img src={logoImage} alt="Strandly" className="h-8 w-8 object-contain" />
           </div>
           <h1 className="font-display text-2xl text-foreground font-bold">
             Strandly
