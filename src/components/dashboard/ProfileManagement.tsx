@@ -13,7 +13,6 @@ import {
   X, 
   Upload, 
   MapPin, 
-  Phone, 
   Instagram, 
   Facebook, 
   Globe,

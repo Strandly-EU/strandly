@@ -67,7 +67,7 @@ export default function Search() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Button
+            {/* <Button
               variant={viewMode === "grid" ? "default" : "outline"}
               size="sm"
               onClick={() => setViewMode("grid")}
@@ -84,7 +84,7 @@ export default function Search() {
             >
               <Map className="h-4 w-4 mr-2" />
               Map
-            </Button>
+            </Button> */}
           </div>
         </div>
 

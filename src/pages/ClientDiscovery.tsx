@@ -3,7 +3,6 @@ import { Footer } from "@/components/layout/Footer";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { UnifiedFeaturedStylists } from "@/components/sections/UnifiedFeaturedStylists";
 import { HowItWorks } from "@/components/sections/HowItWorks";
-import { Services } from "@/components/sections/Services";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { FAQ } from "@/components/sections/FAQ";
 import { CookieConsentBanner, CookieSettingsModal } from "@/components/CookieConsentBanner";
@@ -26,7 +25,7 @@ const ClientDiscovery = () => {
         <HeroSection />
         <UnifiedFeaturedStylists />
         <HowItWorks />
-        <Services />
+        {/* <Services /> */}
         <Testimonials />
         <FAQ />
       </main>

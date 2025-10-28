@@ -146,7 +146,7 @@ const UnifiedSearch: React.FC = () => {
             </div>
 
             <div className="flex gap-2">
-              <Button
+              {/* <Button
                 variant={viewMode === 'grid' ? "default" : "outline"}
                 onClick={() => setViewMode('grid')}
                 className="flex items-center gap-2"
@@ -161,7 +161,7 @@ const UnifiedSearch: React.FC = () => {
               >
                 <Map className="h-4 w-4" />
                 Map
-              </Button>
+              </Button> */}
             </div>
           </div>
         </div>

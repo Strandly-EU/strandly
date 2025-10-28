@@ -3,7 +3,7 @@ import { logger } from '@/utils/logger';
 import { useState, useEffect, useRef } from 'react';
 import { useStylistAuth } from '@/contexts/StylistAuthContext';
 
-import { ArrowLeft, Edit, Upload, Trash2, Briefcase, PlusCircle, Phone, Mail, Instagram, Save, X } from "lucide-react";
+import { ArrowLeft, Edit, Upload, Trash2, Briefcase, PlusCircle, Mail, Instagram, Save, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
