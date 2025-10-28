@@ -28,8 +28,8 @@ COPY --from=builder /app/nginx.conf /etc/nginx/nginx.conf
 # Custom headers and redirects are already in dist/ from the build process
 # They don't need to be copied separately as they're part of the public/ folder
 
-# Expose port 80
-EXPOSE 80
+# Expose port 10000 (Sliplane expects this port)
+EXPOSE 10000
 
 # Start nginx
 CMD ["nginx", "-g", "daemon off;"]
