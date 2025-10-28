@@ -1,7 +1,16 @@
 import { createDirectus, rest, staticToken, createItem } from '@directus/sdk';
 
-// Get environment variables
-const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || 'http://localhost:8083/api';
+// Get environment variables - need to construct proper URL
+const getDirectusUrl = () => {
+  // In development, use the full URL
+  if (import.meta.env.DEV) {
+    return import.meta.env.VITE_DIRECTUS_URL || 'http://localhost:8055';
+  }
+  // In production, use the Directus server URL directly
+  return import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com';
+};
+
+const DIRECTUS_URL = getDirectusUrl();
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN;
 
 // Initialize Directus client with admin token only if we have the token
@@ -12,11 +21,12 @@ if (DIRECTUS_TOKEN) {
     directus = createDirectus(DIRECTUS_URL)
       .with(rest())
       .with(staticToken(DIRECTUS_TOKEN));
+    console.log('✅ Directus client initialized for feedback service');
   } catch (error) {
     console.error('❌ Failed to initialize Directus client:', error);
   }
 } else {
-  console.warn('⚠️ Directus token not configured, email sending only');
+  console.warn('⚠️ Directus token not configured, feedback will not be saved');
 }
 
 export interface FeedbackData {
@@ -178,36 +188,9 @@ async function sendFeedbackEmail(feedback: FeedbackData): Promise<void> {
 </html>
   `;
 
-  // Send email using Directus email functionality
-  if (DIRECTUS_TOKEN) {
-    try {
-      const emailUrl = `${DIRECTUS_URL}/utils/send-mail`;
-      console.log('📧 Sending email to:', emailUrl);
-      
-      const response = await fetch(emailUrl, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          to: 'hello@strandlyeu.com',
-          subject: `[${feedback.type.toUpperCase()}] ${feedback.subject}`,
-          body: emailBody,
-        }),
-      });
-
-      if (response.ok) {
-        console.log('✅ Email sent successfully via Directus');
-      } else {
-        console.warn('⚠️ Failed to send email:', response.status, await response.text());
-      }
-    } catch (error) {
-      console.warn('⚠️ Failed to send email via Directus:', error);
-    }
-  } else {
-    console.warn('⚠️ Directus token not configured, email not sent');
-  }
+  // Email will be sent automatically by Directus flow when feedback is created
+  // No need to send email manually
+  console.log('📧 Email will be sent by Directus flow when feedback is saved');
 }
 
 export const feedbackService = {
@@ -218,15 +201,7 @@ export const feedbackService = {
     try {
       console.log('📝 Submitting feedback:', feedback);
 
-      // Send email first
-      try {
-        await sendFeedbackEmail(feedback);
-        console.log('✅ Feedback email sent');
-      } catch (emailError) {
-        console.warn('⚠️ Failed to send email:', emailError);
-      }
-
-      // Store in database
+      // Store in database (email will be sent by Directus flow automatically)
       const feedbackData = {
         type: feedback.type,
         subject: feedback.subject,
