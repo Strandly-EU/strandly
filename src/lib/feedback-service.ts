@@ -1,4 +1,5 @@
 import { createDirectus, rest, staticToken } from '@directus/sdk';
+import { logger } from '@/utils/logger';
 
 // Get environment variables - need to construct proper URL
 const getDirectusUrl = () => {
@@ -33,20 +34,20 @@ const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN;
 // Initialize Directus client with admin token only if we have the token
 let directus: any = null;
 
-console.log('🔍 Feedback service - Directus URL:', DIRECTUS_URL);
-console.log('🔍 Feedback service - Directus Token:', DIRECTUS_TOKEN ? 'Present' : 'Missing');
+logger.info('Feedback service - Directus URL:', DIRECTUS_URL);
+logger.debug('Feedback service - Directus Token:', DIRECTUS_TOKEN ? 'Present' : 'Missing');
 
 if (DIRECTUS_TOKEN) {
   try {
     directus = createDirectus(DIRECTUS_URL)
       .with(rest())
       .with(staticToken(DIRECTUS_TOKEN));
-    console.log('✅ Directus client initialized for feedback service');
+    logger.success('Directus client initialized for feedback service');
   } catch (error) {
-    console.error('❌ Failed to initialize Directus client:', error);
+    logger.error('Failed to initialize Directus client:', error);
   }
 } else {
-  console.warn('⚠️ Directus token not configured, feedback will not be saved');
+  logger.warn('Directus token not configured, feedback will not be saved');
 }
 
 export interface FeedbackData {
@@ -229,7 +230,7 @@ export const feedbackService = {
    */
   async submitFeedback(feedback: FeedbackData): Promise<{ success: boolean; error?: string }> {
     try {
-      console.log('📝 Submitting feedback:', feedback);
+      logger.info('Submitting feedback');
 
       // Store in database (email will be sent by Directus flow automatically)
       const feedbackData = {
@@ -249,7 +250,7 @@ export const feedbackService = {
       // Try to create the feedback item in database
       if (directus) {
         try {
-          console.log('🔍 Attempting to save feedback to database...');
+          logger.debug('Attempting to save feedback to database');
           // Create feedback item directly via fetch to avoid type issues
           const response = await fetch(`${DIRECTUS_URL}/items/feedback`, {
             method: 'POST',
@@ -260,19 +261,19 @@ export const feedbackService = {
             body: JSON.stringify(feedbackData),
           });
           const data = await response.json();
-          console.log('✅ Feedback stored in database:', data);
+          logger.success('Feedback stored in database');
         } catch (dbError: any) {
-          console.error('❌ Failed to save to database:', dbError);
-          console.warn('⚠️ Feedback not saved to database');
+          logger.error('Failed to save to database:', dbError);
+          logger.warn('Feedback not saved to database');
         }
       } else {
-        console.log('ℹ️ Database not available - Directus client not initialized');
-        console.log('ℹ️ This is expected if VITE_DIRECTUS_TOKEN is not set in .env');
+        logger.debug('Database not available - Directus client not initialized');
+        logger.debug('This is expected if VITE_DIRECTUS_TOKEN is not set in .env');
       }
       
       return { success: true };
     } catch (error: any) {
-      console.error('❌ Failed to submit feedback:', error);
+      logger.error('Failed to submit feedback:', error);
       
       let errorMessage = 'Failed to submit feedback. Please try again.';
       
