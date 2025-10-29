@@ -288,3 +288,4 @@ The flow uses Directus's built-in Mail operation which requires email service co
 - Email delivery time: Depends on email service (usually < 1 minute)
 - No impact on user registration speed (async processing)
 
+

@@ -59,3 +59,4 @@ echo "  - View logs: docker logs strandly-pwa"
 echo "  - Stop container: docker stop strandly-pwa"
 echo "  - Remove container: docker rm strandly-pwa"
 echo "  - Remove image: docker rmi strandly-pwa:latest"
+
