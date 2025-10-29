@@ -28,5 +28,6 @@
       "@/*": ["./src/*"]
     },
     "types": ["vite/client", "node"]
-  }
+  },
+  "exclude": ["node_modules", "dist", "api"]
 }

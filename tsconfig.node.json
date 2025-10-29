@@ -6,5 +6,6 @@
     "moduleResolution": "Bundler",
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "vitest.config.ts", "server.cjs", "server-dev.cjs"]
+  "include": ["vite.config.ts", "vitest.config.ts", "server.cjs", "server-dev.cjs"],
+  "exclude": ["node_modules", "dist", "api"]
 }
