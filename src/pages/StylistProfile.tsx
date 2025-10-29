@@ -1,6 +1,6 @@
 import { logger } from '@/utils/logger';
 
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { usePwaReviews } from "@/hooks/use-directus";
 import { useQuery } from "@tanstack/react-query";
 import { simpleDirectusApi, type SimpleService } from "@/lib/simple-directus-api";
@@ -141,7 +141,7 @@ export default function StylistProfile() {
                 The stylist you're looking for doesn't exist or has been removed.
               </p>
               <Button asChild>
-                <a href="/search">Browse Other Stylists</a>
+                <Link to="/search">Browse Other Stylists</Link>
               </Button>
             </div>
           </div>

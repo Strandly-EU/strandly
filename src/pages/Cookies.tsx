@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { HeaderSimple } from "@/components/layout/HeaderSimple";
 import { Footer } from "@/components/layout/Footer";
 import BackButton from "@/components/BackButton";
@@ -54,9 +55,9 @@ const Cookies = () => {
               <h3 className="text-xl font-display text-foreground mb-3">4. More Information</h3>
               <p className="text-foreground leading-relaxed">
                 For more details about how we process your personal data, please see our{" "}
-                <a href="/privacy-policy" className="text-accent underline hover:text-[#6B3F1D] transition-colors">
+                <Link to="/datenschutz" className="text-accent underline hover:text-[#6B3F1D] transition-colors">
                   Privacy Policy
-                </a>.
+                </Link>.
               </p>
             </section>
 
@@ -89,9 +90,9 @@ const Cookies = () => {
               <h3 className="text-xl font-display text-foreground mb-3">4. Weitere Informationen</h3>
               <p className="text-foreground leading-relaxed">
                 Details zur Verarbeitung personenbezogener Daten finden Sie in unserer{" "}
-                <a href="/privacy-policy" className="text-accent underline hover:text-[#6B3F1D] transition-colors">
+                <Link to="/datenschutz" className="text-accent underline hover:text-[#6B3F1D] transition-colors">
                   Datenschutzerklärung
-                </a>.
+                </Link>.
               </p>
             </section>
           </div>

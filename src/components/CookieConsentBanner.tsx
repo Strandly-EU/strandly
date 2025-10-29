@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { X, Cookie, Settings } from 'lucide-react';
 
@@ -73,13 +74,13 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
               </p>
               <p className="text-xs text-foreground/60">
                 Weitere Informationen finden Sie in unserer{' '}
-                <a href="/datenschutz" className="text-[#6B3F1D] hover:underline">
+                <Link to="/datenschutz" className="text-[#6B3F1D] hover:underline">
                   Datenschutzerklärung
-                </a>
+                </Link>
                 {' '}und{' '}
-                <a href="/cookies" className="text-[#6B3F1D] hover:underline">
+                <Link to="/cookies" className="text-[#6B3F1D] hover:underline">
                   Cookie-Richtlinie
-                </a>
+                </Link>
                 .
               </p>
             </div>
@@ -246,9 +247,9 @@ export const CookieSettingsModal: React.FC<CookieSettingsModalProps> = ({
             <p className="text-sm text-foreground/70 mb-2">
               <strong>Ihre Rechte:</strong> Sie können Ihre Einwilligung jederzeit widerrufen und Ihre Cookie-Einstellungen ändern. 
               Weitere Informationen finden Sie in unserer{' '}
-              <a href="/datenschutz" className="text-[#6B3F1D] hover:underline">
+              <Link to="/datenschutz" className="text-[#6B3F1D] hover:underline">
                 Datenschutzerklärung
-              </a>
+              </Link>
               .
             </p>
             <p className="text-xs text-foreground/60">

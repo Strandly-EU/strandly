@@ -85,7 +85,7 @@ export const Footer = () => {
                   <Link to="/search" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">Find Stylists</Link>
                 </li>
                 <li>
-                  <a href="#" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">About Us</a>
+                  <Link to="/" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">About Us</Link>
                 </li>
                 <li>
                   <Link to="/blog" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">Blog</Link>
@@ -98,29 +98,29 @@ export const Footer = () => {
               <h4 className="font-semibold mb-4 font-body">Legal</h4>
               <ul className="space-y-2">
                 <li>
-                  <a href="/impressum" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
+                  <Link to="/impressum" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">
                     Impressum
-                  </a>
+                  </Link>
                 </li>
                 <li>
-                  <a href="/datenschutz" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
+                  <Link to="/datenschutz" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">
                     Datenschutz
-                  </a>
+                  </Link>
                 </li>
                 <li>
-                  <a href="/terms" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
+                  <Link to="/terms" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">
                     Terms of Service
-                  </a>
+                  </Link>
                 </li>
                 <li>
-                  <a href="/cookies" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
+                  <Link to="/cookies" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">
                     Cookie Policy
-                  </a>
+                  </Link>
                 </li>
                 <li>
-                  <a href="/contact" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors">
+                  <Link to="/contact" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">
                     Contact Us
-                  </a>
+                  </Link>
                 </li>
               </ul>
             </div>
