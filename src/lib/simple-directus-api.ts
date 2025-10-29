@@ -408,11 +408,48 @@ export const simpleDirectusApi = {
   }): Promise<any> {
     try {
       logger.debug('🔄 Creating stylist profile:', stylistData);
+      logger.debug('   Status being set to:', stylistData.status);
+      logger.debug('   Clerk User ID:', stylistData.clerk_user_id);
+      logger.debug('   Business Name:', stylistData.business_name);
       
       // Try SDK call first
       try {
         const response = await directus.request(createItem('stylist_profiles', stylistData));
         logger.debug('✅ Stylist profile created via SDK:', response);
+        logger.debug('   Created Stylist ID:', response?.id);
+        logger.debug('   Created Stylist Status:', response?.status);
+        logger.debug('   Created Stylist Name:', response?.business_name || response?.stylist_name);
+        
+        // Verify it was created correctly
+        if (response) {
+          setTimeout(async () => {
+            try {
+              const verifyResponse = await directus.request(readItems('stylist_profiles', {
+                filter: { id: { _eq: response.id } },
+                fields: ['id', 'business_name', 'stylist_name', 'status', 'clerk_user_id']
+              }));
+              if (verifyResponse && verifyResponse.length > 0) {
+                const verified = verifyResponse[0];
+                logger.info('🔍 Verified created stylist:', {
+                  id: verified.id,
+                  name: verified.business_name || verified.stylist_name,
+                  status: verified.status,
+                  clerk_user_id: verified.clerk_user_id
+                });
+                if (verified.status !== 'published') {
+                  logger.error('❌ ERROR: Stylist created with wrong status!', {
+                    expected: 'published',
+                    actual: verified.status,
+                    id: verified.id
+                  });
+                }
+              }
+            } catch (verifyError) {
+              logger.error('❌ Failed to verify created stylist:', verifyError);
+            }
+          }, 1000);
+        }
+        
         return response;
       } catch (sdkError: any) {
         logger.warn('⚠️ SDK call failed, trying direct API call:', sdkError?.message);
@@ -811,13 +848,34 @@ export const simpleDirectusApi = {
       
       // Debug: Log the filter being used
       logger.debug('🔍 Stylist search filter:', JSON.stringify(filter, null, 2));
+      logger.debug('🔍 Directus URL:', getDirectusUrl());
+      logger.debug('🔍 Directus Token present:', !!DIRECTUS_TOKEN);
+      logger.debug('🔍 Query limit:', limit);
       
-      const response = await directus.request(readItems('stylist_profiles', {
+      const queryParams = {
         filter,
         limit,
         fields: ['*', 'services.services_id.*']
-      }));
+      };
+      
+      logger.debug('🔍 Full Directus query:', JSON.stringify(queryParams, null, 2));
+      
+      let response;
+      try {
+        response = await directus.request(readItems('stylist_profiles', queryParams));
+        logger.debug('✅ Directus query successful, response type:', typeof response);
+        logger.debug('✅ Directus response is array:', Array.isArray(response));
+      } catch (queryError: any) {
+        logger.error('❌ Directus query failed:', {
+          error: queryError.message,
+          stack: queryError.stack,
+          response: queryError.response?.data || queryError.data
+        });
+        throw queryError;
+      }
+      
       const stylists = response || [];
+      logger.debug('📦 Stylists array length:', stylists.length);
 
       // Debug: Check all stylists and their statuses
       logger.debug(`📊 Found ${stylists.length} stylists in database`);

@@ -209,7 +209,7 @@ async function createStylistProfile(clerkUser: any, directusUserId?: string) {
       phone_number: clerkUser.phone_numbers?.[0]?.phone_number || '',
       bio: '',
       headline: '',
-      status: 'published', // Published by default - matches search filter requirements
+      status: 'published', // ⚠️ CRITICAL: Published by default - matches search filter requirements
       ratings: 5,
       total_reviews: 0,
       total_bookings: 0,
@@ -218,15 +218,38 @@ async function createStylistProfile(clerkUser: any, directusUserId?: string) {
       is_online: true,
     };
 
-    console.log('🔄 Creating stylist profile:', clerkUser.id);
+    console.log('🔄 Creating stylist profile via webhook:', {
+      clerk_user_id: clerkUser.id,
+      business_name: stylistData.business_name,
+      status: stylistData.status, // Should be 'published'
+      user_id: directusUserId
+    });
 
     const response = await directusRequest('/items/stylist_profiles', {
       method: 'POST',
       body: JSON.stringify(stylistData),
     });
 
-    console.log('✅ Stylist profile created:', response.data?.id);
-    return response.data;
+    const createdStylist = response.data;
+    console.log('✅ Stylist profile created via webhook:', {
+      id: createdStylist?.id,
+      business_name: createdStylist?.business_name || createdStylist?.stylist_name,
+      status: createdStylist?.status, // Verify it's 'published'
+      clerk_user_id: createdStylist?.clerk_user_id
+    });
+    
+    // Verify status
+    if (createdStylist?.status !== 'published') {
+      console.error('❌ ERROR: Webhook created stylist with wrong status!', {
+        expected: 'published',
+        actual: createdStylist?.status,
+        id: createdStylist?.id
+      });
+    } else {
+      console.log('✅ Webhook created stylist with correct status: published');
+    }
+    
+    return createdStylist;
   } catch (error: any) {
     console.error('❌ Failed to create stylist profile:', error);
     // Don't throw - user profile was created successfully

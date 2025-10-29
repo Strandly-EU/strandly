@@ -68,7 +68,11 @@ export class SimpleSignupService {
 
       // Step 2: Create stylist profile
       logger.debug('📝 Step 2: Creating stylist profile...');
-      const stylistProfile = await simpleDirectusApi.createStylistProfile({
+      logger.debug('   Onboarding data business_name:', onboardingData.business_name);
+      logger.debug('   Onboarding data first_name:', onboardingData.first_name);
+      logger.debug('   Onboarding data last_name:', onboardingData.last_name);
+      
+      const stylistProfileData = {
         clerk_user_id: clerkUser.id,
         business_name: onboardingData.business_name || `${onboardingData.first_name} ${onboardingData.last_name}`,
         first_name: onboardingData.first_name,
@@ -103,10 +107,28 @@ export class SimpleSignupService {
       });
 
       if (!stylistProfile) {
+        logger.error('❌ Stylist profile creation returned null/undefined');
         throw new Error('Failed to create stylist profile.');
       }
 
-      logger.debug('✅ Stylist profile created:', stylistProfile);
+      logger.info('✅ Stylist profile created successfully:', {
+        id: stylistProfile.id,
+        business_name: stylistProfile.business_name || stylistProfile.stylist_name,
+        status: stylistProfile.status,
+        clerk_user_id: stylistProfile.clerk_user_id
+      });
+      logger.debug('✅ Full stylist profile response:', stylistProfile);
+      
+      // Verify the status is correct
+      if (stylistProfile.status !== 'published') {
+        logger.error('❌ CRITICAL ERROR: Stylist created with wrong status!', {
+          expected: 'published',
+          actual: stylistProfile.status,
+          id: stylistProfile.id
+        });
+      } else {
+        logger.success('✅ Stylist created with correct status: published');
+      }
 
       // Step 3: Upload images if they exist
       if (onboardingData.cover_image) {

@@ -55,23 +55,38 @@ export const UnifiedStylistGrid = ({
         setIsError(false);
         setError(null);
         
-        logger.debug("🔄 Fetching stylists from simple API...");
+        logger.info("🔄 Starting stylist search...");
         logger.debug("   Search query:", query || '(empty)');
         logger.debug("   Location filter:", location || '(none)');
         logger.debug("   Services filter:", selectedServices.length > 0 ? selectedServices : '(none)');
+        logger.debug("   Price range:", priceRange || '(none)');
+        logger.debug("   Timestamp:", new Date().toISOString());
         
-        const stylistsData = await simpleDirectusApi.searchStylists({ 
+        const searchParams = { 
           query: query || undefined,
           location: location || undefined,
           services: selectedServices.length > 0 ? selectedServices : undefined,
           priceRange,
           limit: 50
-        });
+        };
         
-        logger.debug(`✅ Fetched ${stylistsData.length} stylists from simple API`);
+        logger.debug("   Calling simpleDirectusApi.searchStylists with:", searchParams);
+        
+        const startTime = Date.now();
+        const stylistsData = await simpleDirectusApi.searchStylists(searchParams);
+        const endTime = Date.now();
+        
+        logger.info(`✅ Search completed in ${endTime - startTime}ms`);
+        logger.info(`✅ Found ${stylistsData.length} stylist(s) in results`);
         
         if (stylistsData.length === 0) {
-          logger.warn('⚠️ No stylists found! Check browser console for status details.');
+          logger.warn('⚠️ No stylists found! Check browser console for detailed status information.');
+          logger.warn('💡 Next steps:');
+          logger.warn('   1. Check Directus Admin → stylist_profiles collection');
+          logger.warn('   2. Verify stylist exists and has status="published"');
+          logger.warn('   3. Look for debug logs above showing all stylists and their statuses');
+        } else {
+          logger.success(`✅ Successfully loaded ${stylistsData.length} stylist(s) to display`);
         }
         
         // Debug logging for services
