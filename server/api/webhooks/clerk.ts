@@ -128,9 +128,20 @@ async function createUserProfile(clerkUser: any): Promise<any> {
     (e: any) => e.id === clerkUser.primary_email_address_id
   )?.email_address || clerkUser.email_addresses?.[0]?.email_address || '';
 
+  // Determine user type from metadata or default to client
   const userType = clerkUser.public_metadata?.userType || 
                    clerkUser.unsafe_metadata?.userType || 
+                   clerkUser.private_metadata?.userType ||
                    'client';
+  
+  console.log('🔍 User type detection:', {
+    clerkUserId: clerkUser.id,
+    public_metadata: clerkUser.public_metadata || {},
+    unsafe_metadata: clerkUser.unsafe_metadata || {},
+    private_metadata: clerkUser.private_metadata || {},
+    detected_userType: userType,
+    note: userType === 'client' ? '⚠️ Will create client profile only. Stylist profile will be created during onboarding.' : '✅ Will create stylist profile'
+  });
 
   // Check if user already exists (idempotency at data level)
   try {
@@ -161,9 +172,17 @@ async function createUserProfile(clerkUser: any): Promise<any> {
 
   console.log('🔄 Creating user profile in Directus:', { 
     clerkUserId: clerkUser.id, 
-    email, 
-    userType 
+    email: email || '(no email found)',
+    email_addresses_count: clerkUser.email_addresses?.length || 0,
+    primary_email_address_id: clerkUser.primary_email_address_id,
+    userType,
+    first_name: clerkUser.first_name,
+    last_name: clerkUser.last_name
   });
+  
+  if (!email) {
+    console.warn('⚠️ WARNING: No email found for user! Email addresses array was empty or primary_email_address_id not found.');
+  }
 
   const response = await directusRequest('/items/user_profiles', {
     method: 'POST',
@@ -175,15 +194,21 @@ async function createUserProfile(clerkUser: any): Promise<any> {
   // Create role-specific profile (non-blocking)
   try {
     if (userType === 'stylist') {
-      console.log('🎨 Creating stylist profile...');
+      console.log('🎨 Creating stylist profile (userType=stylist detected in metadata)...');
       await createStylistProfile(clerkUser, response.data?.id);
     } else {
-      console.log('👤 Creating client profile...');
+      console.log('👤 Creating client profile (default userType=client)...');
+      console.log('💡 Note: If this user signed up as a stylist, the stylist profile will be created during onboarding.');
+      console.log('💡 To create stylist profile now, set public_metadata.userType="stylist" in Clerk Dashboard.');
       await createClientProfile(clerkUser, response.data?.id);
     }
   } catch (profileError: any) {
     // Log but don't fail - user profile was created successfully
-    console.error('⚠️ Failed to create role-specific profile (non-critical):', profileError.message);
+    console.error('⚠️ Failed to create role-specific profile (non-critical):', {
+      error: profileError.message,
+      userType,
+      stack: profileError.stack
+    });
   }
 
   console.log('✅ User profile creation completed');
