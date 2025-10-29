@@ -66,9 +66,29 @@ export const directusApi = {
       const response = await unifiedDirectusApi.search.searchStylists({
         limit: 50
       });
-      const stylists = response.data || [];
+      // Explicitly type to avoid TypeScript inference issues
+      const stylists: any[] = response.data || [];
       logger.debug(`✅ Fetched ${stylists.length} stylists from unified API`);
-      return stylists;
+      
+      // Transform SimpleStylist[] to StylistWithUser[] by adding user property
+      const stylistsWithUser: StylistWithUser[] = stylists.map((stylist: any): StylistWithUser => ({
+        ...stylist,
+        user: {
+          id: stylist.clerk_user_id || stylist.user_id?.toString() || stylist.id?.toString() || '',
+          first_name: stylist.first_name || '',
+          last_name: stylist.last_name || '',
+          email: stylist.business_email || stylist.clerk_user_id || '',
+          avatar: stylist.stylist_profile_picture_url || stylist.cover_image || null,
+          location_city: stylist.location_city || '',
+          location_address: stylist.business_address || stylist.location_address || '',
+          location_country: stylist.location_country || '',
+          location_latitude: stylist.location_latitude || null,
+          location_longitude: stylist.location_longitude || null,
+          bio: stylist.bio || ''
+        }
+      }));
+      
+      return stylistsWithUser;
     } catch (error) {
       logger.error('❌ Failed to fetch stylists from unified API:', error);
       // Fallback to empty array
@@ -86,7 +106,27 @@ export const directusApi = {
       const response = await unifiedDirectusApi.stylists.getPublicStylistProfile(String(id));
       if (response && response.data) {
         logger.debug(`✅ Fetched stylist ${id} from unified API`);
-        return response.data;
+        const stylist: any = response.data;
+        
+        // Transform SimpleStylist to StylistWithUser by adding user property
+        const stylistWithUser: StylistWithUser = {
+          ...stylist,
+          user: {
+            id: stylist.clerk_user_id || stylist.user_id?.toString() || stylist.id?.toString() || '',
+            first_name: stylist.first_name || '',
+            last_name: stylist.last_name || '',
+            email: stylist.business_email || stylist.clerk_user_id || '',
+            avatar: stylist.stylist_profile_picture_url || stylist.cover_image || null,
+            location_city: stylist.location_city || '',
+            location_address: stylist.business_address || stylist.location_address || '',
+            location_country: stylist.location_country || '',
+            location_latitude: stylist.location_latitude || null,
+            location_longitude: stylist.location_longitude || null,
+            bio: stylist.bio || ''
+          }
+        };
+        
+        return stylistWithUser;
       }
       return null;
     } catch (error) {
@@ -102,9 +142,29 @@ export const directusApi = {
     logger.debug('🔄 Migrating fetchFeaturedStylists to unified API...');
     try {
       const response = await unifiedDirectusApi.search.getFeaturedStylists(10);
-      const featuredStylists = response.data || [];
+      // Explicitly type to avoid TypeScript inference issues
+      const featuredStylists: any[] = response.data || [];
       logger.debug(`✅ Fetched ${featuredStylists.length} featured stylists from unified API`);
-      return featuredStylists;
+      
+      // Transform SimpleStylist[] to StylistWithUser[] by adding user property
+      const featuredStylistsWithUser: StylistWithUser[] = featuredStylists.map((stylist: any): StylistWithUser => ({
+        ...stylist,
+        user: {
+          id: stylist.clerk_user_id || stylist.user_id?.toString() || stylist.id?.toString() || '',
+          first_name: stylist.first_name || '',
+          last_name: stylist.last_name || '',
+          email: stylist.business_email || stylist.clerk_user_id || '',
+          avatar: stylist.stylist_profile_picture_url || stylist.cover_image || null,
+          location_city: stylist.location_city || '',
+          location_address: stylist.business_address || stylist.location_address || '',
+          location_country: stylist.location_country || '',
+          location_latitude: stylist.location_latitude || null,
+          location_longitude: stylist.location_longitude || null,
+          bio: stylist.bio || ''
+        }
+      }));
+      
+      return featuredStylistsWithUser;
     } catch (error) {
       logger.error('❌ Failed to fetch featured stylists from unified API:', error);
       return [];

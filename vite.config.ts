@@ -3,15 +3,54 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ mode }) => {
+  // Determine which Clerk key to use
+  // Production keys (pk_live_...) only work on production domains (strandlyeu.com)
+  // For localhost/development, we need a test key (pk_test_...)
+  const isDevelopment = mode === 'development' || process.env.NODE_ENV === 'development';
+  const explicitKey = process.env.VITE_CLERK_PUBLISHABLE_KEY;
+  
+  // Validate key format and environment compatibility
+  const validateKey = (key: string, isDev: boolean) => {
+    if (key.startsWith('pk_live_') && isDev) {
+      console.error('');
+      console.error('❌ ERROR: Production Clerk key detected in development mode!');
+      console.error('⚠️  Production keys (pk_live_...) only work on strandlyeu.com domains.');
+      console.error('⚠️  They cannot be used on localhost or 127.0.0.1.');
+      console.error('');
+      console.error('💡 SOLUTION:');
+      console.error('   1. Go to https://dashboard.clerk.com');
+      console.error('   2. Select your DEVELOPMENT application (not Production)');
+      console.error('   3. Navigate to API Keys');
+      console.error('   4. Copy the Publishable Key (starts with pk_test_...)');
+      console.error('   5. Create or update .env.local:');
+      console.error('      VITE_CLERK_PUBLISHABLE_KEY=pk_test_YOUR_KEY_HERE');
+      console.error('   6. Restart your dev server');
+      console.error('');
+    } else if (key.startsWith('pk_test_') && !isDev) {
+      console.warn('⚠️ WARNING: Using test Clerk key in production mode.');
+      console.warn('⚠️ Use production key (pk_live_...) for production builds.');
+    }
+  };
+  
+  let clerkKey: string;
+  if (explicitKey) {
+    // Use explicitly provided key (from .env.local or environment)
+    clerkKey = explicitKey;
+    validateKey(explicitKey, isDevelopment);
+  } else if (isDevelopment) {
+    // Default to production key, but warn about localhost restrictions
+    clerkKey = 'pk_live_Y2xlcmsuc3RyYW5kbHlldS5jb20k';
+    validateKey(clerkKey, isDevelopment);
+  } else {
+    // Production mode - use production key
+    clerkKey = 'pk_live_Y2xlcmsuc3RyYW5kbHlldS5jb20k';
+  }
+
+  return {
   define: {
-    // Clerk key: ALWAYS use production key unless explicitly overridden via environment variable
-    // Production key: pk_live_Y2xlcmsuc3RyYW5kbHlldS5jb20k
-    // To use test key for local dev, create .env.local with: VITE_CLERK_PUBLISHABLE_KEY=pk_test_...
-    'import.meta.env.VITE_CLERK_PUBLISHABLE_KEY': JSON.stringify(
-      process.env.VITE_CLERK_PUBLISHABLE_KEY || 
-      'pk_live_Y2xlcmsuc3RyYW5kbHlldS5jb20k' // Production key by default
-    ),
+    // Clerk key: Use test key for localhost, production key for production
+    'import.meta.env.VITE_CLERK_PUBLISHABLE_KEY': JSON.stringify(clerkKey),
     'import.meta.env.VITE_DIRECTUS_URL': JSON.stringify('/api'),
     'import.meta.env.VITE_DIRECTUS_TOKEN': JSON.stringify('hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN'),
     'import.meta.env.VITE_DIRECTUS_STATIC_TOKEN': JSON.stringify('hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN'),
@@ -92,4 +131,5 @@ export default defineConfig(({ mode }) => ({
       }
     }
   },
-}));
+  };
+});

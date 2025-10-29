@@ -33,6 +33,7 @@
     "webhook:status": "node webhook-status.cjs",
     "webhook:monitor": "node webhook-monitor.cjs",
     "webhook:setup": "node test-webhook-setup.cjs",
+    "validate:clerk": "node scripts/validate-clerk-key.js",
     "deploy:sliplane": "./deploy-sliplane.sh",
     "sliplane:prepare": "npm run build && tar -czf strandly-pwa-deployment.tar.gz dist/ sliplane.json .sliplane.env",
     "sliplane:build": "npm ci && npm run build"

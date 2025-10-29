@@ -68,13 +68,28 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
   res.status(500).json({ error: 'Internal server error' });
 });
 
-// Start server
-app.listen(PORT, () => {
+// Start server with error handling for port conflicts
+const server = app.listen(PORT, () => {
   console.log(`🚀 Clerk webhook server running on port ${PORT}`);
   console.log(`📡 Webhook endpoints:`);
   console.log(`   - http://localhost:${PORT}/webhooks/clerk`);
   console.log(`   - http://localhost:${PORT}/api/webhooks/clerk`);
   console.log(`💚 Health check: http://localhost:${PORT}/health`);
   console.log(`\n🌐 For ngrok: Use https://paginal-semipsychologically-ciara.ngrok-free.dev/api/webhooks/clerk`);
+});
+
+// Handle port already in use error
+server.on('error', (err: any) => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(`❌ Port ${PORT} is already in use!`);
+    console.error(`💡 Solutions:`);
+    console.error(`   1. Kill the process using port ${PORT}: lsof -ti:${PORT} | xargs kill -9`);
+    console.error(`   2. Use a different port: PORT=3002 npm run dev`);
+    console.error(`   3. The existing server may already be running - check http://localhost:${PORT}/health`);
+    process.exit(1);
+  } else {
+    console.error('❌ Server error:', err);
+    process.exit(1);
+  }
 });
 

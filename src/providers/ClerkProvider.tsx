@@ -1,7 +1,8 @@
 import { ClerkProvider } from '@clerk/clerk-react';
 import { useNavigate } from 'react-router-dom';
 import { Appearance } from '@clerk/types';
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
+import { validateClerkKey, getClerkKeyErrorMessage } from '@/utils/clerk-key-validator';
 
 // Get publishable key from environment variable
 // In production, this must be set to a production key (pk_live_...)
@@ -257,16 +258,23 @@ interface ClerkProviderWithNavigateProps {
 
 export const ClerkProviderWithNavigate = ({ children }: ClerkProviderWithNavigateProps) => {
   const navigate = useNavigate();
+  const [keyValidation, setKeyValidation] = useState(() => validateClerkKey(PUBLISHABLE_KEY));
 
-  // Detect if using production key
-  const isProduction = PUBLISHABLE_KEY.startsWith('pk_live_');
-  
-  // Log environment for debugging (only in console)
-  if (isProduction) {
-    console.log('✅ Clerk Production Mode: Using production key');
-  } else {
-    console.warn('⚠️ Clerk Development Mode: Using test key - "Development mode" badge will appear');
-  }
+  // Validate key on mount and when key changes
+  useEffect(() => {
+    const validation = validateClerkKey(PUBLISHABLE_KEY);
+    setKeyValidation(validation);
+
+    // Log validation results
+    if (!validation.isCompatible) {
+      const errorMessage = getClerkKeyErrorMessage(validation);
+      console.error(errorMessage);
+    } else if (validation.keyType === 'production') {
+      console.log('✅ Clerk Production Mode: Using production key');
+    } else if (validation.keyType === 'test') {
+      console.warn('⚠️ Clerk Development Mode: Using test key - "Development mode" badge will appear');
+    }
+  }, [PUBLISHABLE_KEY]);
 
   const handleNavigation = (to: string, replace = false) => {
     // Handle Clerk's internal routes
@@ -282,18 +290,52 @@ export const ClerkProviderWithNavigate = ({ children }: ClerkProviderWithNavigat
     navigate(to, { replace });
    };
 
+  // Show error banner if key is incompatible with environment
+  const showErrorBanner = !keyValidation.isCompatible && keyValidation.environment === 'localhost';
+
   return (
-    <ClerkProvider
-      publishableKey={PUBLISHABLE_KEY}
-      routerPush={(to) => handleNavigation(to)}
-      routerReplace={(to) => handleNavigation(to, true)}
-      appearance={strandlyTheme}
-      signInUrl="/sign-in"
-      signUpUrl="/signup"
-      signUpFallbackRedirectUrl="/discovery"
-      signInFallbackRedirectUrl="/discovery"
-    >
-      {children}
-    </ClerkProvider>
+    <>
+      {showErrorBanner && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            backgroundColor: '#dc2626',
+            color: 'white',
+            padding: '12px 16px',
+            zIndex: 10000,
+            fontSize: '14px',
+            lineHeight: '1.5',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
+          }}
+        >
+          <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+            <strong>⚠️ Clerk Configuration Error</strong>
+            <div style={{ marginTop: '8px', fontSize: '13px' }}>
+              {keyValidation.error}
+            </div>
+            <div style={{ marginTop: '8px', fontSize: '12px', opacity: 0.9 }}>
+              {keyValidation.suggestion?.split('\n').map((line, i) => (
+                <div key={i}>{line}</div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+      <ClerkProvider
+        publishableKey={PUBLISHABLE_KEY}
+        routerPush={(to) => handleNavigation(to)}
+        routerReplace={(to) => handleNavigation(to, true)}
+        appearance={strandlyTheme}
+        signInUrl="/sign-in"
+        signUpUrl="/signup"
+        signUpFallbackRedirectUrl="/discovery"
+        signInFallbackRedirectUrl="/discovery"
+      >
+        {children}
+      </ClerkProvider>
+    </>
   );
 };
