@@ -5,13 +5,12 @@ import path from "path";
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   define: {
-    // Clerk key: Use environment variable, or test key for dev mode, or production key for production builds
+    // Clerk key: ALWAYS use production key unless explicitly overridden via environment variable
+    // Production key: pk_live_Y2xlcmsuc3RyYW5kbHlldS5jb20k
+    // To use test key for local dev, create .env.local with: VITE_CLERK_PUBLISHABLE_KEY=pk_test_...
     'import.meta.env.VITE_CLERK_PUBLISHABLE_KEY': JSON.stringify(
       process.env.VITE_CLERK_PUBLISHABLE_KEY || 
-      (mode === 'development' 
-        ? 'pk_test_bmF0aW9uYWwtc2VydmFsLTU4LmNsZXJrLmFjY291bnRzLmRldiQ' // Test key for local dev from .env.local
-        : 'pk_live_Y2xlcmsuc3RyYW5kbHlldS5jb20k' // Production key for builds
-      )
+      'pk_live_Y2xlcmsuc3RyYW5kbHlldS5jb20k' // Production key by default
     ),
     'import.meta.env.VITE_DIRECTUS_URL': JSON.stringify('/api'),
     'import.meta.env.VITE_DIRECTUS_TOKEN': JSON.stringify('hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN'),
