@@ -808,6 +808,10 @@ export const simpleDirectusApi = {
         : conditions[0];
 
       const limit = filters.limit || 20;
+      
+      // Debug: Log the filter being used
+      logger.debug('🔍 Stylist search filter:', JSON.stringify(filter, null, 2));
+      
       const response = await directus.request(readItems('stylist_profiles', {
         filter,
         limit,
@@ -815,8 +819,32 @@ export const simpleDirectusApi = {
       }));
       const stylists = response || [];
 
+      // Debug: Check all stylists and their statuses
+      logger.debug(`📊 Found ${stylists.length} stylists in database`);
+      stylists.forEach((stylist: any, index: number) => {
+        logger.debug(`   Stylist ${index + 1}: ${stylist.business_name || stylist.stylist_name || 'Unnamed'} (ID: ${stylist.id}, Status: ${stylist.status})`);
+      });
+
       if (stylists.length === 0) {
         logger.debug('📭 No search results found in database');
+        
+        // Debug: Check if there are any stylists at all (regardless of status)
+        try {
+          const allStylists = await directus.request(readItems('stylist_profiles', {
+            limit: 5,
+            fields: ['id', 'business_name', 'stylist_name', 'status']
+          }));
+          logger.debug(`📊 Total stylists in database (any status): ${allStylists?.length || 0}`);
+          if (allStylists && allStylists.length > 0) {
+            logger.warn('⚠️ Stylists exist but have non-published status:');
+            allStylists.forEach((s: any) => {
+              logger.warn(`   - ${s.business_name || s.stylist_name || 'Unnamed'} (ID: ${s.id}, Status: ${s.status})`);
+            });
+          }
+        } catch (debugError) {
+          logger.debug('Could not check all stylists:', debugError);
+        }
+        
         return [];
       }
 

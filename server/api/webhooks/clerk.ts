@@ -209,7 +209,7 @@ async function createStylistProfile(clerkUser: any, directusUserId?: string) {
       phone_number: clerkUser.phone_numbers?.[0]?.phone_number || '',
       bio: '',
       headline: '',
-      status: 'draft', // Start as draft - stylist needs to complete onboarding
+      status: 'published', // Published by default - matches search filter requirements
       ratings: 5,
       total_reviews: 0,
       total_bookings: 0,
