@@ -138,6 +138,15 @@ const getDirectusUrl = () => {
   if (baseUrl.startsWith('/')) {
     // Check if we're in production and the relative URL would create an invalid endpoint
     if (typeof window !== 'undefined' && window.location) {
+      const hostname = window.location.hostname;
+      
+      // If we're in development/localhost, always use the full Directus URL
+      // The /api proxy doesn't work in localhost or doesn't have proper permissions
+      if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname.includes('local')) {
+        logger.debug('🔍 getDirectusUrl - Localhost detected, using direct API URL (proxy has 403 errors)');
+        return 'https://api.strandlyeu.com';
+      }
+      
       const fullUrl = `${window.location.origin}${baseUrl}`;
       logger.debug('🔍 getDirectusUrl - constructed URL:', fullUrl);
       
@@ -156,10 +165,9 @@ const getDirectusUrl = () => {
       
       return fullUrl;
     }
-    // Fallback for server-side rendering
-    const fallbackUrl = `http://localhost:8083${baseUrl}`;
-    logger.debug('🔍 getDirectusUrl - fallback URL:', fallbackUrl);
-    return fallbackUrl;
+    // Fallback for server-side rendering - use direct API instead of localhost proxy
+    logger.debug('🔍 getDirectusUrl - Server-side, using direct API URL (not localhost proxy)');
+    return 'https://api.strandlyeu.com';
   }
   
   // Validate the URL for absolute URLs
@@ -866,12 +874,54 @@ export const simpleDirectusApi = {
         logger.debug('✅ Directus query successful, response type:', typeof response);
         logger.debug('✅ Directus response is array:', Array.isArray(response));
       } catch (queryError: any) {
+        const errorStatus = queryError.response?.status || queryError.status || 'unknown';
+        const errorMessage = queryError.message || 'Unknown error';
+        const errorData = queryError.response?.data || queryError.data || {};
+        
         logger.error('❌ Directus query failed:', {
-          error: queryError.message,
-          stack: queryError.stack,
-          response: queryError.response?.data || queryError.data
+          status: errorStatus,
+          error: errorMessage,
+          url: getDirectusUrl(),
+          tokenPresent: !!DIRECTUS_TOKEN,
+          tokenPreview: DIRECTUS_TOKEN ? `${DIRECTUS_TOKEN.substring(0, 10)}...` : 'MISSING',
+          response: errorData,
+          stack: queryError.stack
         });
-        throw queryError;
+        
+        // Special handling for 403 Forbidden
+        if (errorStatus === 403 || errorStatus === '403') {
+          logger.error('🚨 403 FORBIDDEN ERROR - This is why no stylists are showing!');
+          logger.error('💡 Possible causes:');
+          logger.error('   1. Directus token lacks READ permissions for stylist_profiles collection');
+          logger.error('   2. URL is incorrect (should be https://api.strandlyeu.com, not localhost:8083/api)');
+          logger.error('   3. Token is invalid or expired');
+          logger.error(`   Current URL: ${getDirectusUrl()}`);
+          logger.error(`   Current Token: ${DIRECTUS_TOKEN ? 'Present' : 'MISSING'}`);
+          logger.error('💡 Solution: Using direct API URL instead of proxy for localhost');
+          
+          // Try again with direct API URL if we were using proxy
+          if (getDirectusUrl().includes('localhost')) {
+            logger.warn('⚠️ Retrying with direct API URL...');
+            // Re-initialize directus client with direct URL
+            const directUrl = 'https://api.strandlyeu.com';
+            const directClient = createDirectus(directUrl)
+              .with(rest())
+              .with(staticToken(DIRECTUS_TOKEN));
+            
+            try {
+              const retryResponse = await directClient.request(readItems('stylist_profiles', queryParams));
+              logger.success('✅ Direct API request successful! Proxy was the issue.');
+              response = retryResponse;
+            } catch (retryError: any) {
+              logger.error('❌ Direct API request also failed:', retryError.message);
+              throw queryError; // Throw original error
+            }
+          } else {
+            throw queryError;
+          }
+        } else {
+          throw queryError;
+        }
       }
       
       const stylists = response || [];
@@ -904,7 +954,19 @@ export const simpleDirectusApi = {
             logger.warn('⚠️ No stylists found in database at all. Check if stylist creation succeeded.');
           }
         } catch (debugError: any) {
-          logger.error('❌ Could not check all stylists:', debugError.message || debugError);
+          const debugErrorStatus = debugError.response?.status || debugError.status || 'unknown';
+          logger.error('❌ Could not check all stylists:', {
+            status: debugErrorStatus,
+            error: debugError.message || 'Unknown error',
+            url: getDirectusUrl(),
+            tokenPresent: !!DIRECTUS_TOKEN,
+            response: debugError.response?.data || debugError.data
+          });
+          
+          if (debugErrorStatus === 403) {
+            logger.error('🚨 403 FORBIDDEN - This is why no stylists are showing!');
+            logger.error('💡 The Directus token lacks READ permissions or the URL is incorrect.');
+          }
         }
         
         return [];
