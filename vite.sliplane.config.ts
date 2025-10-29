@@ -6,11 +6,19 @@ import path from "path";
 // Optimized for static hosting with Sliplane
 export default defineConfig(() => ({
   define: {
-    'import.meta.env.VITE_DIRECTUS_URL': JSON.stringify(process.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com'),
-    'import.meta.env.VITE_DIRECTUS_TOKEN': JSON.stringify(process.env.VITE_DIRECTUS_TOKEN || 'hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN'),
-    'import.meta.env.VITE_DIRECTUS_STATIC_TOKEN': JSON.stringify(process.env.VITE_DIRECTUS_STATIC_TOKEN || 'hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN'),
-    'import.meta.env.VITE_GOOGLE_MAPS_API_KEY': JSON.stringify(process.env.VITE_GOOGLE_MAPS_API_KEY || 'AIzaSyAKma4mB16ubJ0xlmcqfVLr_JLZE44PIu4'),
-    'import.meta.env.VITE_GOOGLE_CLIENT_ID': JSON.stringify(process.env.VITE_GOOGLE_CLIENT_ID || 'your_google_client_id_here'),
+    // Production Clerk key (production publishable key)
+    'import.meta.env.VITE_CLERK_PUBLISHABLE_KEY': JSON.stringify(process.env.VITE_CLERK_PUBLISHABLE_KEY || 'pk_live_Y2xlcmsuc3RyYW5kbHlldS5jb20k'),
+    
+    // Directus configuration
+    'import.meta.env.VITE_DIRECTUS_URL': JSON.stringify(process.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com'),
+    'import.meta.env.VITE_DIRECTUS_TOKEN': JSON.stringify(process.env.VITE_DIRECTUS_TOKEN || ''),
+    'import.meta.env.VITE_DIRECTUS_STATIC_TOKEN': JSON.stringify(process.env.VITE_DIRECTUS_STATIC_TOKEN || process.env.VITE_DIRECTUS_TOKEN || ''),
+    
+    // Google Maps API - MUST be set in Sliplane environment variables
+    'import.meta.env.VITE_GOOGLE_MAPS_API_KEY': JSON.stringify(process.env.VITE_GOOGLE_MAPS_API_KEY || ''),
+    
+    // Google Calendar (optional)
+    'import.meta.env.VITE_GOOGLE_CLIENT_ID': JSON.stringify(process.env.VITE_GOOGLE_CLIENT_ID || ''),
   },
   plugins: [react()],
   optimizeDeps: {

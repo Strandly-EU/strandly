@@ -11,10 +11,22 @@ import { useNavigationLock } from "@/hooks/useNavigationLock";
 
 const CombinedSignIn: React.FC = () => {
   const navigate = useNavigate();
-  const { isSignedIn } = useAuth();
-  const { user } = useUser();
+  const { isSignedIn, isLoaded: authLoaded } = useAuth();
+  const { user, isLoaded: userLoaded } = useUser();
   const [userType, setUserType] = useState<"client" | "stylist" | null>(null);
   const { canNavigate, recordNavigation } = useNavigationLock();
+
+  // Debug: Log Clerk status
+  useEffect(() => {
+    const clerkKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+    console.log('🔍 CombinedSignIn Debug:', {
+      clerkKey: clerkKey ? `${clerkKey.substring(0, 20)}...` : 'NOT FOUND',
+      authLoaded,
+      userLoaded,
+      isSignedIn,
+      path: window.location.pathname
+    });
+  }, [authLoaded, userLoaded, isSignedIn]);
 
   // Detect existing user type from metadata
   useEffect(() => {

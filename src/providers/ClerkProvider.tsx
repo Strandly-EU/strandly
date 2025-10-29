@@ -3,7 +3,27 @@ import { useNavigate } from 'react-router-dom';
 import { Appearance } from '@clerk/types';
 import { ReactNode } from 'react';
 
-const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY || 'pk_test_bmF0aW9uYWwtc2VydmFsLTU4LmNsZXJrLmFjY291bnRzLmRldiQ';
+// Get publishable key from environment variable
+// In production, this must be set to a production key (pk_live_...)
+// In development, use a test key (pk_test_...)
+const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+
+if (!PUBLISHABLE_KEY) {
+  throw new Error(
+    'VITE_CLERK_PUBLISHABLE_KEY is required. ' +
+    'Please set it in your environment variables. ' +
+    'Get your key from https://dashboard.clerk.com'
+  );
+}
+
+// Validate key format
+const isValidKey = PUBLISHABLE_KEY.startsWith('pk_test_') || PUBLISHABLE_KEY.startsWith('pk_live_');
+if (!isValidKey) {
+  console.warn(
+    '⚠️ Clerk publishable key format may be incorrect. ' +
+    'Expected key to start with "pk_test_" (development) or "pk_live_" (production).'
+  );
+}
 
 
 const WARM_BEIGE = '#e7cfb1';
@@ -238,6 +258,15 @@ interface ClerkProviderWithNavigateProps {
 export const ClerkProviderWithNavigate = ({ children }: ClerkProviderWithNavigateProps) => {
   const navigate = useNavigate();
 
+  // Detect if using production key
+  const isProduction = PUBLISHABLE_KEY.startsWith('pk_live_');
+  
+  // Log environment for debugging (only in console)
+  if (isProduction) {
+    console.log('✅ Clerk Production Mode: Using production key');
+  } else {
+    console.warn('⚠️ Clerk Development Mode: Using test key - "Development mode" badge will appear');
+  }
 
   const handleNavigation = (to: string, replace = false) => {
     // Handle Clerk's internal routes

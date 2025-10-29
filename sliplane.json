@@ -1,0 +1,49 @@
+{
+  "name": "strandly-pwa",
+  "platform": "static",
+  "build": {
+    "command": "npm ci && npm run build",
+    "output": "dist"
+  },
+  "env": {
+    "VITE_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsuc3RyYW5kbHlldS5jb20k",
+    "VITE_DIRECTUS_URL": "https://api.strandlyeu.com",
+    "VITE_DIRECTUS_TOKEN": "TGiIyGaYHwbxKeM1WfskDfk8TbYnCd8b",
+    "VITE_GOOGLE_MAPS_API_KEY": "",
+    "NODE_VERSION": "18"
+  },
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/$1"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    }
+  ]
+}
+

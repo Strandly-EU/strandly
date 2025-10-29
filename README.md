@@ -184,11 +184,24 @@ vercel --prod
 
 ### Environment Variables
 Ensure all required environment variables are set in production:
-- `VITE_DIRECTUS_TOKEN`
-- `VITE_CLERK_PUBLISHABLE_KEY`
-- `VITE_DIRECTUS_URL`
-- `VITE_GOOGLE_MAPS_API_KEY`
-- `CLERK_WEBHOOK_SECRET`
+- `VITE_DIRECTUS_TOKEN` - Directus API token
+- `VITE_CLERK_PUBLISHABLE_KEY` - Clerk publishable key (production: `pk_live_...`)
+- `VITE_DIRECTUS_URL` - Directus API URL
+- `VITE_GOOGLE_MAPS_API_KEY` - Google Maps API key
+- `CLERK_WEBHOOK_SECRET` - Clerk webhook signing secret (if using webhooks)
+- `CLERK_SECRET_KEY` - Clerk secret key (for server-side calls, if needed)
+
+### Clerk Production Migration
+**🔄 Migrating to Production Clerk?** See the comprehensive guide:
+- [CLERK_PRODUCTION_MIGRATION.md](./CLERK_PRODUCTION_MIGRATION.md) - Complete migration guide
+- [CLERK_MIGRATION_CHECKLIST.md](./CLERK_MIGRATION_CHECKLIST.md) - Quick checklist
+
+### Clerk Webhooks Setup
+**🔔 Setting up webhooks for authentication sync?** See the webhook guides:
+- [WEBHOOK_SETUP_SUMMARY.md](./WEBHOOK_SETUP_SUMMARY.md) - Quick start guide ⭐
+- [CLERK_WEBHOOK_SETUP.md](./CLERK_WEBHOOK_SETUP.md) - Complete setup guide
+- [WEBHOOK_DEPLOYMENT_OPTIONS.md](./WEBHOOK_DEPLOYMENT_OPTIONS.md) - Platform comparison
+- [WEBHOOK_IMPLEMENTATION_CHECKLIST.md](./WEBHOOK_IMPLEMENTATION_CHECKLIST.md) - Step-by-step checklist
 
 ### Deployment Guide
 For detailed deployment instructions, see [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md)

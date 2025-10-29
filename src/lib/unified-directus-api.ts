@@ -162,13 +162,25 @@ export const unifiedDirectusApi = {
   
   // Search methods
   search: {
-    async searchStylists(_params: any) {
-      // Placeholder implementation
-      return { data: [], error: null };
+    async searchStylists(params: any = {}) {
+      // Use simpleDirectusApi.searchStylists which has proper status filtering
+      try {
+        const stylists = await simpleDirectusApi.searchStylists(params);
+        return { data: stylists.map(s => s.stylist), error: null };
+      } catch (error: any) {
+        logger.error('Error in unified searchStylists:', error);
+        return { data: [], error: error.message };
+      }
     },
-    async getFeaturedStylists(_limit: number) {
-      // Placeholder implementation
-      return { data: [], error: null };
+    async getFeaturedStylists(limit: number = 6) {
+      // Use simpleDirectusApi.getFeaturedStylists which has proper status filtering
+      try {
+        const stylists = await simpleDirectusApi.getFeaturedStylists(limit);
+        return { data: stylists.map(s => s.stylist), error: null };
+      } catch (error: any) {
+        logger.error('Error in unified getFeaturedStylists:', error);
+        return { data: [], error: error.message };
+      }
     }
   },
   

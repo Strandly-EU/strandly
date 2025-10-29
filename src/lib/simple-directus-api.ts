@@ -593,6 +593,7 @@ export const simpleDirectusApi = {
     try {
       logger.debug('🔍 Fetching stylists...');
       const response = await directus.request(readItems('stylist_profiles', {
+        filter: { status: { _eq: 'published' } }, // Only fetch published stylists
         fields: ['*', 'portfolio.*', 'portfolio.directus_files_id.*', 'services.services_id.*']
       }));
       const stylists = response || [];
@@ -699,17 +700,23 @@ export const simpleDirectusApi = {
     try {
       logger.debug('⭐ Fetching featured stylists...');
 
-      // First try to get stylists with high ratings or is_featured
+      // First try to get stylists with high ratings or is_featured (only published)
       let response = await directus.request(readItems('stylist_profiles', {
-        filter: { ratings: { _gte: 4 } },
+        filter: {
+          _and: [
+            { status: { _eq: 'published' } },
+            { ratings: { _gte: 4 } }
+          ]
+        },
         limit
       }));
       let stylists = response || [];
 
-      // If no high-rated stylists, get any stylists as fallback
+      // If no high-rated stylists, get any published stylists as fallback
       if (stylists.length === 0) {
-        logger.debug('📭 No high-rated stylists found, fetching any stylists...');
+        logger.debug('📭 No high-rated stylists found, fetching any published stylists...');
         response = await directus.request(readItems('stylist_profiles', {
+          filter: { status: { _eq: 'published' } },
           limit,
           sort: ['-date_created']
         }));
@@ -764,26 +771,41 @@ export const simpleDirectusApi = {
     try {
       logger.debug('🔍 Searching stylists with filters:', filters);
 
-      const filter: any = {};
+      // Build filter conditions
+      const conditions: any[] = [
+        // Only show published stylists in search results
+        { status: { _eq: 'published' } }
+      ];
       
       if (filters.query) {
-        filter._or = [
-          { business_name: { _icontains: filters.query } },
-          { stylist_name: { _icontains: filters.query } },
-          { bio: { _icontains: filters.query } }
-        ];
+        conditions.push({
+          _or: [
+            { business_name: { _icontains: filters.query } },
+            { stylist_name: { _icontains: filters.query } },
+            { bio: { _icontains: filters.query } }
+          ]
+        });
       }
 
       if (filters.location) {
-        filter.business_address = { _icontains: filters.location };
+        conditions.push({
+          business_address: { _icontains: filters.location }
+        });
       }
 
       if (filters.priceRange) {
-        filter.ratings = {
-          _gte: filters.priceRange[0],
-          _lte: filters.priceRange[1]
-        };
+        conditions.push({
+          ratings: {
+            _gte: filters.priceRange[0],
+            _lte: filters.priceRange[1]
+          }
+        });
       }
+
+      // Combine all conditions with _and
+      const filter: any = conditions.length > 1 
+        ? { _and: conditions }
+        : conditions[0];
 
       const limit = filters.limit || 20;
       const response = await directus.request(readItems('stylist_profiles', {

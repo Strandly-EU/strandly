@@ -1,0 +1,77 @@
+/**
+ * Express.js Webhook Server for Clerk Webhooks
+ * 
+ * Deploy this as a separate backend service to handle Clerk webhooks.
+ * Recommended platforms: Render.com, Railway, Fly.io, or your own server.
+ * 
+ * Usage:
+ * 1. Install dependencies: npm install express @clerk/backend svix
+ * 2. Set environment variables (see below)
+ * 3. Start server: node server/express-webhook-server.ts
+ * 
+ * Environment Variables:
+ * - PORT: Server port (default: 3001)
+ * - CLERK_WEBHOOK_SECRET: Webhook signing secret from Clerk
+ * - VITE_DIRECTUS_URL: Directus API URL
+ * - VITE_DIRECTUS_TOKEN: Directus static token
+ */
+
+import express from 'express';
+import { createExpressWebhookHandler } from './api/webhooks/clerk';
+
+const app = express();
+const PORT = process.env.PORT || 3001;
+
+// CRITICAL: For webhook routes, we must parse raw body to preserve signature
+// This must be before any JSON parsing middleware
+// Support both /webhooks/clerk and /api/webhooks/clerk routes
+app.use(
+  '/webhooks/clerk',
+  express.raw({ type: 'application/json', limit: '1mb' }),
+  createExpressWebhookHandler()
+);
+
+// Also support /api/webhooks/clerk for ngrok and proxy setups
+app.use(
+  '/api/webhooks/clerk',
+  express.raw({ type: 'application/json', limit: '1mb' }),
+  createExpressWebhookHandler()
+);
+
+// Middleware: Parse JSON for all other routes (health check, etc.)
+app.use(express.json());
+
+// Health check endpoints
+app.get('/health', (req, res) => {
+  res.json({ 
+    status: 'ok', 
+    service: 'clerk-webhook-handler',
+    timestamp: new Date().toISOString()
+  });
+});
+
+app.get('/', (req, res) => {
+  res.json({ 
+    status: 'ok', 
+    service: 'clerk-webhook-handler',
+    timestamp: new Date().toISOString(),
+    endpoint: '/webhooks/clerk'
+  });
+});
+
+// Error handling middleware
+app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  console.error('Server error:', err);
+  res.status(500).json({ error: 'Internal server error' });
+});
+
+// Start server
+app.listen(PORT, () => {
+  console.log(`🚀 Clerk webhook server running on port ${PORT}`);
+  console.log(`📡 Webhook endpoints:`);
+  console.log(`   - http://localhost:${PORT}/webhooks/clerk`);
+  console.log(`   - http://localhost:${PORT}/api/webhooks/clerk`);
+  console.log(`💚 Health check: http://localhost:${PORT}/health`);
+  console.log(`\n🌐 For ngrok: Use https://paginal-semipsychologically-ciara.ngrok-free.dev/api/webhooks/clerk`);
+});
+

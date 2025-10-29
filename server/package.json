@@ -1,0 +1,24 @@
+{
+  "name": "strandly-webhook-server",
+  "version": "1.0.0",
+  "description": "Clerk webhook handler server for Strandly",
+  "type": "module",
+  "main": "express-webhook-server.ts",
+  "scripts": {
+    "dev": "tsx watch express-webhook-server.ts",
+    "start": "node express-webhook-server.js",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "svix": "^1.76.1"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.0.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.0.0"
+  }
+}
+
