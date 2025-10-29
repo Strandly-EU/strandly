@@ -5,9 +5,9 @@
  * Recommended platforms: Render.com, Railway, Fly.io, or your own server.
  * 
  * Usage:
- * 1. Install dependencies: npm install express @clerk/backend svix
- * 2. Set environment variables (see below)
- * 3. Start server: node server/express-webhook-server.ts
+ * 1. Install dependencies: npm install
+ * 2. Create .env file with environment variables (see .env.example)
+ * 3. Start server: npm run dev (development) or npm start (production)
  * 
  * Environment Variables:
  * - PORT: Server port (default: 3001)
@@ -15,6 +15,9 @@
  * - VITE_DIRECTUS_URL: Directus API URL
  * - VITE_DIRECTUS_TOKEN: Directus static token
  */
+
+// Load environment variables from .env file (if exists)
+import 'dotenv/config';
 
 import express from 'express';
 import { createExpressWebhookHandler } from './api/webhooks/clerk';
