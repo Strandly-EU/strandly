@@ -104,7 +104,12 @@ export class SimpleSignupService {
         last_active: new Date().toISOString(),
         account_type: onboardingData.account_type || 'individual',
         business_license: onboardingData.business_license || '',
-      });
+      };
+      
+      logger.info('📝 Creating stylist profile with status:', stylistProfileData.status);
+      logger.debug('📝 Full stylist profile data:', JSON.stringify(stylistProfileData, null, 2));
+      
+      const stylistProfile = await simpleDirectusApi.createStylistProfile(stylistProfileData);
 
       if (!stylistProfile) {
         logger.error('❌ Stylist profile creation returned null/undefined');
