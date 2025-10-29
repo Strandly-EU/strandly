@@ -360,7 +360,7 @@ export const FeedbackForm: React.FC<FeedbackFormProps> = ({
             }
             return false;
           },
-          onclone: (clonedDoc: Document, element: HTMLElement) => {
+          onclone: (clonedDoc: Document, _element: HTMLElement) => {
             try {
               // Remove problematic elements
               const scripts = clonedDoc.querySelectorAll('script');
@@ -449,7 +449,7 @@ export const FeedbackForm: React.FC<FeedbackFormProps> = ({
 
               // Remove or replace stylesheets with unsupported color functions
               const styleSheets = Array.from(clonedDoc.styleSheets);
-              styleSheets.forEach((sheet) => {
+              styleSheets.forEach((_sheet) => {
                 try {
                   // We can't directly modify stylesheets, but we've fixed individual elements above
                 } catch (e) {
