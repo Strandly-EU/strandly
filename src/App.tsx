@@ -21,6 +21,7 @@ import Datenschutz from "./pages/Datenschutz";
 import Terms from "./pages/Terms";
 import Cookies from "./pages/Cookies";
 import Contact from "./pages/Contact";
+import AboutUs from "./pages/AboutUs";
 
 // New simplified auth pages
 import CombinedSignIn from "./pages/auth/CombinedSignIn";
@@ -75,6 +76,7 @@ function App() {
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/cookies" element={<Cookies />} />
                 <Route path="/contact" element={<Contact />} />
+                <Route path="/about-us" element={<AboutUs />} />
                 
                 {/* Debug Routes */}
                 {/* Debug routes removed for production */}

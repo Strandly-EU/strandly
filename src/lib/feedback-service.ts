@@ -66,16 +66,11 @@ export interface FeedbackData {
 }
 
 /**
- * Send formatted email to Strandly support
- * (Email is now sent automatically by Directus flow)
+ * Send formatted email to Strandly support (hello@strandlyeu.com)
+ * This sends an email directly in addition to the Directus flow
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-// @ts-ignore
-async function sendFeedbackEmail(_feedback: FeedbackData): Promise<void> {
-  // Email sending is handled by Directus flow
-  // This function is kept for potential future use
-  return Promise.resolve();
-  /*const emailBody = `
+async function sendFeedbackEmail(feedback: FeedbackData): Promise<void> {
+  const emailBody = `
 <!DOCTYPE html>
 <html>
 <head>
@@ -218,10 +213,72 @@ async function sendFeedbackEmail(_feedback: FeedbackData): Promise<void> {
 </html>
   `;
 
-  // Email will be sent automatically by Directus flow when feedback is created
-  // No need to send email manually
-  logger.debug('📧 Email will be sent by Directus flow when feedback is saved');
-  */
+  // Send email directly via Directus mail API to hello@strandlyeu.com
+  try {
+    if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
+      logger.warn('Directus URL or token not configured, skipping email send');
+      return;
+    }
+
+    const emailSubject = `[${feedback.type === 'bug' ? 'BUG' : feedback.type === 'feature_request' ? 'FEATURE REQUEST' : 'FEEDBACK'}] ${feedback.subject}`;
+    
+    logger.debug('Sending feedback email to hello@strandlyeu.com');
+    
+    // Try Directus utilities endpoint for mail sending
+    try {
+      const mailResponse = await fetch(`${DIRECTUS_URL}/utils/send-mail`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          to: 'hello@strandlyeu.com',
+          subject: emailSubject,
+          body: emailBody,
+          type: 'html',
+        }),
+      });
+
+      if (!mailResponse.ok) {
+        // If utilities endpoint doesn't work, try alternative approach
+        const errorText = await mailResponse.text();
+        logger.warn('Utilities mail endpoint not available, trying alternative:', errorText);
+        
+        // Fallback: Use the standard mail endpoint (may require Directus mail configuration)
+        const altResponse = await fetch(`${DIRECTUS_URL}/mail`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            to: 'hello@strandlyeu.com',
+            subject: emailSubject,
+            body: emailBody,
+            type: 'html',
+          }),
+        });
+
+        if (!altResponse.ok) {
+          const altErrorText = await altResponse.text();
+          logger.warn('Standard mail endpoint also not available:', altErrorText);
+          logger.info('Email will be sent via Directus flow as fallback');
+          return; // Don't throw - flow will handle it
+        }
+      }
+
+      logger.success('Feedback email sent to hello@strandlyeu.com');
+    } catch (mailError: any) {
+      // If mail sending fails, it's not critical - flow will handle it
+      logger.warn('Direct email send failed, relying on Directus flow:', mailError.message);
+      logger.info('Email will still be sent via Directus flow');
+    }
+  } catch (emailError: any) {
+    logger.error('Error sending feedback email:', emailError);
+    // Don't throw - allow database save to continue
+    // Email will still be sent by Directus flow as fallback
+  }
 }
 
 export const feedbackService = {
@@ -247,7 +304,10 @@ export const feedbackService = {
         updated_at: new Date().toISOString()
       };
 
-      // Try to create the feedback item in database
+      // Send email directly to hello@strandlyeu.com (in addition to flow)
+      await sendFeedbackEmail(feedback);
+
+      // Try to create the feedback item in database (this will also trigger Directus flow)
       if (directus) {
         try {
           logger.debug('Attempting to save feedback to database');
@@ -262,6 +322,7 @@ export const feedbackService = {
           });
           await response.json(); // Parse response but don't store it
           logger.success('Feedback stored in database');
+          logger.debug('📧 Directus flow will also send email automatically');
         } catch (dbError: any) {
           logger.error('Failed to save to database:', dbError);
           logger.warn('Feedback not saved to database');

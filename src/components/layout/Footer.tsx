@@ -85,7 +85,7 @@ export const Footer = () => {
                   <Link to="/search" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">Find Stylists</Link>
                 </li>
                 <li>
-                  <Link to="/" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">About Us</Link>
+                  <Link to="/about-us" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">About Us</Link>
                 </li>
                 <li>
                   <Link to="/blog" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">Blog</Link>
