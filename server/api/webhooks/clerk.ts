@@ -219,6 +219,15 @@ async function createUserProfile(clerkUser: any): Promise<any> {
  * Create stylist profile in Directus
  */
 async function createStylistProfile(clerkUser: any, directusUserId?: string) {
+  console.log('📋 createStylistProfile called with:', {
+    clerkUserId: clerkUser.id,
+    clerkUserFirst: clerkUser.first_name,
+    clerkUserLast: clerkUser.last_name,
+    directusUserId,
+    emailAddressesCount: clerkUser.email_addresses?.length || 0,
+    hasPrimaryEmailId: !!clerkUser.primary_email_address_id
+  });
+  
   try {
     const stylistData = {
       clerk_user_id: clerkUser.id,
