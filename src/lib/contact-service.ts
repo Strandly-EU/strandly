@@ -5,22 +5,20 @@ import { logger } from '@/utils/logger';
 const getDirectusUrl = () => {
   const envUrl = import.meta.env.VITE_DIRECTUS_URL;
   
-  // In development, use the full URL
-  if (import.meta.env.DEV) {
-    return envUrl || 'http://localhost:8055';
+  // If it's already a full URL, use it
+  if (envUrl && (envUrl.startsWith('http://') || envUrl.startsWith('https://'))) {
+    return envUrl;
   }
   
-  // In production, handle proxy vs direct URLs
   // If env URL is a relative path (/api), use the production API directly
   if (envUrl && envUrl.startsWith('/')) {
-    // For strandly.eu domains, use api.strandlyeu.com
-    if (window.location.hostname.includes('strandlyeu.com')) {
-      return 'https://api.strandlyeu.com';
-    }
-    // Construct absolute URL for other hosts
-    const protocol = window.location.protocol;
-    const host = window.location.host;
-    return `${protocol}//${host}${envUrl}`;
+    // Always use the production API URL for Directus
+    return 'https://api.strandlyeu.com';
+  }
+  
+  // In development, use the full URL
+  if (import.meta.env.DEV) {
+    return envUrl || 'https://api.strandlyeu.com';
   }
   
   // Use the provided URL or default production API

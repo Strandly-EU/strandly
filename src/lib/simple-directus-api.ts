@@ -826,23 +826,27 @@ export const simpleDirectusApi = {
       });
 
       if (stylists.length === 0) {
-        logger.debug('📭 No search results found in database');
+        logger.debug('📭 No published stylists found in database');
         
         // Debug: Check if there are any stylists at all (regardless of status)
         try {
           const allStylists = await directus.request(readItems('stylist_profiles', {
-            limit: 5,
-            fields: ['id', 'business_name', 'stylist_name', 'status']
+            limit: 20,
+            sort: ['-date_created'],
+            fields: ['id', 'business_name', 'stylist_name', 'status', 'date_created', 'clerk_user_id']
           }));
           logger.debug(`📊 Total stylists in database (any status): ${allStylists?.length || 0}`);
           if (allStylists && allStylists.length > 0) {
             logger.warn('⚠️ Stylists exist but have non-published status:');
             allStylists.forEach((s: any) => {
-              logger.warn(`   - ${s.business_name || s.stylist_name || 'Unnamed'} (ID: ${s.id}, Status: ${s.status})`);
+              logger.warn(`   - ${s.business_name || s.stylist_name || 'Unnamed'} (ID: ${s.id}, Status: ${s.status}, Created: ${s.date_created || 'unknown'})`);
             });
+            logger.warn('💡 To fix: Go to Directus Admin → stylist_profiles → Edit stylist → Change status to "published"');
+          } else {
+            logger.warn('⚠️ No stylists found in database at all. Check if stylist creation succeeded.');
           }
-        } catch (debugError) {
-          logger.debug('Could not check all stylists:', debugError);
+        } catch (debugError: any) {
+          logger.error('❌ Could not check all stylists:', debugError.message || debugError);
         }
         
         return [];

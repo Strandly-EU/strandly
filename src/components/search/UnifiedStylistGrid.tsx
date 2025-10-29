@@ -56,9 +56,23 @@ export const UnifiedStylistGrid = ({
         setError(null);
         
         logger.debug("🔄 Fetching stylists from simple API...");
-        const stylistsData = await simpleDirectusApi.searchStylists({ query });
+        logger.debug("   Search query:", query || '(empty)');
+        logger.debug("   Location filter:", location || '(none)');
+        logger.debug("   Services filter:", selectedServices.length > 0 ? selectedServices : '(none)');
+        
+        const stylistsData = await simpleDirectusApi.searchStylists({ 
+          query: query || undefined,
+          location: location || undefined,
+          services: selectedServices.length > 0 ? selectedServices : undefined,
+          priceRange,
+          limit: 50
+        });
         
         logger.debug(`✅ Fetched ${stylistsData.length} stylists from simple API`);
+        
+        if (stylistsData.length === 0) {
+          logger.warn('⚠️ No stylists found! Check browser console for status details.');
+        }
         
         // Debug logging for services
         stylistsData.forEach((stylistData, index) => {
