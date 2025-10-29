@@ -201,14 +201,15 @@ if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
 }
 
 // Warn if using proxy URL on localhost (known to cause 403 errors)
-if (DIRECTUS_URL.includes('localhost:8083') && typeof window !== 'undefined') {
-  logger.warn('⚠️ WARNING: Using proxy URL on localhost may cause 403 errors!');
-  logger.warn('💡 Switching to direct API URL...');
-  const directUrl = 'https://api.strandlyeu.com';
-  logger.info('✅ Using direct API URL:', directUrl);
-  var DIRECTUS_URL_FINAL = directUrl;
-} else {
-  var DIRECTUS_URL_FINAL = DIRECTUS_URL;
+// Force direct API URL on localhost to avoid 403 errors
+let DIRECTUS_URL_FINAL = DIRECTUS_URL;
+if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+  if (DIRECTUS_URL.includes('localhost') || DIRECTUS_URL.startsWith('/api')) {
+    logger.warn('⚠️ WARNING: Using proxy URL on localhost may cause 403 errors!');
+    logger.warn('💡 Switching to direct API URL...');
+    DIRECTUS_URL_FINAL = 'https://api.strandlyeu.com';
+    logger.info('✅ Using direct API URL:', DIRECTUS_URL_FINAL);
+  }
 }
 
 // Initialize Directus client with auth token
