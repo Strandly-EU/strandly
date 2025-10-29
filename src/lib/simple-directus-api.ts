@@ -189,8 +189,8 @@ const getDirectusUrl = () => {
 const DIRECTUS_URL = getDirectusUrl();
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN;
 
-logger.debug('🔍 Final DIRECTUS_URL:', DIRECTUS_URL);
-logger.debug('🔍 Final DIRECTUS_TOKEN:', DIRECTUS_TOKEN ? 'Present' : 'Missing');
+logger.info('🔍 Final DIRECTUS_URL:', DIRECTUS_URL);
+logger.info('🔍 Final DIRECTUS_TOKEN:', DIRECTUS_TOKEN ? 'Present' : 'Missing');
 
 if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
   logger.error('❌ Missing required environment variables:', {
@@ -200,10 +200,23 @@ if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
   throw new Error('Missing required environment variables');
 }
 
+// Warn if using proxy URL on localhost (known to cause 403 errors)
+if (DIRECTUS_URL.includes('localhost:8083') && typeof window !== 'undefined') {
+  logger.warn('⚠️ WARNING: Using proxy URL on localhost may cause 403 errors!');
+  logger.warn('💡 Switching to direct API URL...');
+  const directUrl = 'https://api.strandlyeu.com';
+  logger.info('✅ Using direct API URL:', directUrl);
+  var DIRECTUS_URL_FINAL = directUrl;
+} else {
+  var DIRECTUS_URL_FINAL = DIRECTUS_URL;
+}
+
 // Initialize Directus client with auth token
-const directus = createDirectus(DIRECTUS_URL)
+const directus = createDirectus(DIRECTUS_URL_FINAL)
   .with(rest())
   .with(staticToken(DIRECTUS_TOKEN));
+  
+logger.info('✅ Directus client initialized with URL:', DIRECTUS_URL_FINAL);
 
 export const simpleDirectusApi = {
   async readItems(collection: string, query: { filter: object }): Promise<any[]> {
