@@ -172,7 +172,7 @@ async function createUserProfile(clerkUser: any): Promise<any> {
     user_type: userType,
     status: 'published', // Active by default for production
     bio: '',
-    avatar: clerkUser.image_url || null,
+    avatar: null, // FIXED: Directus expects UUID, so we set to null (do not send Clerk image_url)
   };
 
   console.log('🔄 Creating user profile in Directus:', { 
