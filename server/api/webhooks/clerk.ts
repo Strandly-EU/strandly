@@ -23,7 +23,6 @@
  */
 
 import { Webhook } from 'svix';
-import { fetch, FormData } from 'node-fetch-native';
 
 // In-memory event tracking for idempotency (use Redis in production for distributed systems)
 const processedEvents = new Map<string, { processed: boolean; timestamp: number }>();
@@ -126,37 +125,6 @@ async function directusRequest(endpoint: string, options: RequestInit = {}) {
   return json;
 }
 
-async function uploadClerkImageToDirectus(clerkImageUrl: string, directusToken: string): Promise<string | null> {
-  if (!clerkImageUrl) return null;
-  try {
-    // Step 1: Download the Clerk image as a Buffer
-    const imageRes = await fetch(clerkImageUrl);
-    if (!imageRes.ok) return null;
-    const imageBuffer = Buffer.from(await imageRes.arrayBuffer());
-    // Step 2: Prepare a FormData object and append the buffer as 'file'
-    const form = new FormData();
-    form.append('file', imageBuffer, 'profile.jpg');
-    // Step 3: Upload to Directus files API
-    const uploadRes = await fetch('https://api.strandlyeu.com/files', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${directusToken}`,
-        // DO NOT set Content-Type, FormData sets it
-      },
-      body: form
-    });
-    if (!uploadRes.ok) {
-      console.warn('⚠️ Failed to upload profile image to Directus:', { status: uploadRes.status });
-      return null;
-    }
-    const uploadJson = await uploadRes.json();
-    return uploadJson.data?.id ?? null;
-  } catch (error) {
-    console.warn('⚠️ Exception during Clerk image upload to Directus:', { error: error?.message });
-    return null;
-  }
-}
-
 /**
  * Create user profile in Directus from Clerk user
  */
@@ -179,12 +147,6 @@ async function createUserProfile(clerkUser: any): Promise<any> {
     detected_userType: userType,
     note: userType === 'client' ? '⚠️ Will create client profile only. Stylist profile will be created during onboarding.' : '✅ Will create stylist profile'
   });
-
-  // Upload avatar if there is one
-  let avatarId: string | null = null;
-  if (clerkUser.image_url) {
-    avatarId = await uploadClerkImageToDirectus(clerkUser.image_url, process.env.VITE_DIRECTUS_TOKEN || '');
-  }
 
   // Check if user already exists (idempotency at data level)
   try {
@@ -210,7 +172,7 @@ async function createUserProfile(clerkUser: any): Promise<any> {
     user_type: userType,
     status: 'published', // Active by default for production
     bio: '',
-    avatar: avatarId, // Use file UUID if uploaded, otherwise null
+    avatar: null, // FIXED: Directus expects UUID, so we set to null (do not send Clerk image_url)
   };
 
   console.log('🔄 Creating user profile in Directus:', { 

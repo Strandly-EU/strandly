@@ -52,7 +52,7 @@ export const ServiceTemplateSelector: React.FC<ServiceTemplateSelectorProps> = (
       // Fetch all services that contain "Template" in the name
       const response = await fetch('https://strandly.onrender.com/items/services?filter%5Bname%5D%5B_contains%5D=Template&sort=name', {
         headers: {
-          'Authorization': 'Bearer SaZtatGbxnRsbcY5iSoXc9m8OEttQZjE',
+          'Authorization': 'Bearer hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN',
           'Content-Type': 'application/json'
         }
       });

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 const DIRECTUS_URL = 'https://strandly.onrender.com';
-const DIRECTUS_TOKEN = 'SaZtatGbxnRsbcY5iSoXc9m8OEttQZjE';
+const DIRECTUS_TOKEN = 'hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN';
 
 async function analyzeCurrentServices() {
   try {
