@@ -111,8 +111,8 @@ const SignupPage = () => {
                 redirectUrl="/stylist/dashboard"
                 // Prefill names from onboarding
                 initialValues={{
-                  first_name: onboardingName.first_name || undefined,
-                  last_name: onboardingName.last_name || undefined,
+                  firstName: onboardingName.first_name || undefined,
+                  lastName: onboardingName.last_name || undefined,
                 }}
               />
             )}
