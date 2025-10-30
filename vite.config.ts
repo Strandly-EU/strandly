@@ -51,9 +51,7 @@ export default defineConfig(({ mode }) => {
   define: {
     // Clerk key: Use test key for localhost, production key for production
     'import.meta.env.VITE_CLERK_PUBLISHABLE_KEY': JSON.stringify(clerkKey),
-    'import.meta.env.VITE_DIRECTUS_URL': JSON.stringify('/api'),
-    'import.meta.env.VITE_DIRECTUS_TOKEN': JSON.stringify('hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN'),
-    'import.meta.env.VITE_DIRECTUS_STATIC_TOKEN': JSON.stringify('hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN'),
+    // Let environment variables take precedence - don't hardcode these
     'import.meta.env.VITE_GOOGLE_MAPS_API_KEY': JSON.stringify('AIzaSyAKma4mB16ubJ0xlmcqfVLr_JLZE44PIu4'),
     'import.meta.env.VITE_GOOGLE_CLIENT_ID': JSON.stringify('94959153788-cgdv5nn37rvaa3qickfn6uq1ts9is4ht.apps.googleusercontent.com'),
   },
