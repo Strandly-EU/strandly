@@ -30,10 +30,76 @@ export interface RobustStylistProfile {
 
 // Directus configuration
 const getDirectusUrl = () => {
-  if (import.meta.env.DEV) {
-    return import.meta.env.VITE_DIRECTUS_URL || 'http://localhost:8055';
+  const baseUrl = import.meta.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com';
+  
+  logger.debug('🔍 robust-directus-api getDirectusUrl - baseUrl:', baseUrl);
+  logger.debug('🔍 robust-directus-api getDirectusUrl - baseUrl type:', typeof baseUrl);
+  
+  // Early detection: if we're on a Strandly domain and baseUrl is /api, use direct API
+  if (typeof window !== 'undefined' && window.location && 
+      window.location.hostname.includes('strandlyeu.com') && 
+      baseUrl === '/api') {
+    logger.debug('🔍 robust-directus-api getDirectusUrl - Early detection: Strandly domain with /api, using direct API');
+    return 'https://api.strandlyeu.com';
   }
-  return import.meta.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com';
+  
+  // Check if baseUrl is valid and not empty
+  if (!baseUrl || typeof baseUrl !== 'string' || baseUrl.trim() === '') {
+    logger.error('❌ Invalid or empty DIRECTUS_URL:', baseUrl);
+    logger.debug('🔍 robust-directus-api getDirectusUrl - using fallback URL: https://api.strandlyeu.com');
+    return 'https://api.strandlyeu.com';
+  }
+  
+  // Handle relative URLs in development (proxy setup)
+  if (baseUrl.startsWith('/')) {
+    // Check if we're in production and the relative URL would create an invalid endpoint
+    if (typeof window !== 'undefined' && window.location) {
+      const hostname = window.location.hostname;
+      
+      // If we're in development/localhost, always use the full Directus URL
+      // The /api proxy doesn't work in localhost or doesn't have proper permissions
+      if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname.includes('local')) {
+        logger.debug('🔍 robust-directus-api getDirectusUrl - Localhost detected, using direct API URL (proxy has 403 errors)');
+        return 'https://api.strandlyeu.com';
+      }
+      
+      const fullUrl = `${window.location.origin}${baseUrl}`;
+      logger.debug('🔍 robust-directus-api getDirectusUrl - constructed URL:', fullUrl);
+      
+      // If we're in production and the constructed URL would be invalid (like app.strandlyeu.com/api),
+      // use the direct API URL instead
+      if (window.location.hostname === 'app.strandlyeu.com' && baseUrl === '/api') {
+        logger.debug('🔍 robust-directus-api getDirectusUrl - Production detected, using direct API URL instead of proxy');
+        return 'https://api.strandlyeu.com';
+      }
+      
+      // Additional check: if the constructed URL would result in a 502 error, use direct API
+      if (window.location.hostname.includes('strandlyeu.com') && baseUrl === '/api') {
+        logger.debug('🔍 robust-directus-api getDirectusUrl - Strandly domain detected, using direct API URL');
+        return 'https://api.strandlyeu.com';
+      }
+      
+      return fullUrl;
+    }
+    // Fallback for server-side rendering - use direct API instead of localhost proxy
+    logger.debug('🔍 robust-directus-api getDirectusUrl - Server-side, using direct API URL (not localhost proxy)');
+    return 'https://api.strandlyeu.com';
+  }
+  
+  // Validate the URL for absolute URLs
+  try {
+    const url = new URL(baseUrl);
+    logger.debug('🔍 robust-directus-api getDirectusUrl - valid absolute URL:', baseUrl);
+    logger.debug('🔍 robust-directus-api getDirectusUrl - URL protocol:', url.protocol);
+    logger.debug('🔍 robust-directus-api getDirectusUrl - URL hostname:', url.hostname);
+    return baseUrl;
+  } catch (error) {
+    logger.error('❌ Invalid DIRECTUS_URL in robust-directus-api:', baseUrl, error);
+    logger.error('❌ Error details:', error instanceof Error ? error.message : String(error));
+    // Fallback to default production URL
+    logger.debug('🔍 robust-directus-api getDirectusUrl - using fallback URL: https://api.strandlyeu.com');
+    return 'https://api.strandlyeu.com';
+  }
 };
 
 const DIRECTUS_URL = getDirectusUrl();
@@ -49,7 +115,9 @@ if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
 
 // Helper function to make API calls with robust error handling
 async function robustDirectusRequest(endpoint: string, options: RequestInit = {}) {
-  const url = `${DIRECTUS_URL}${endpoint}`;
+  // Get URL dynamically to handle production detection correctly
+  const directusUrl = getDirectusUrl();
+  const url = `${directusUrl}${endpoint}`;
   
   try {
     const response = await fetch(url, {
@@ -65,6 +133,46 @@ async function robustDirectusRequest(endpoint: string, options: RequestInit = {}
       const text = await response.text().catch(() => '');
       let parsed: any = {};
       try { parsed = text ? JSON.parse(text) : {}; } catch {}
+      
+      // Handle 502 Bad Gateway - proxy may not be available in production
+      if (response.status === 502) {
+        logger.warn('⚠️ Got 502 Bad Gateway - proxy not available, retrying with direct API URL...');
+        
+        // Force use direct API URL and retry
+        const directApiUrl = 'https://api.strandlyeu.com';
+        const directUrl = `${directApiUrl}${endpoint}`;
+        logger.debug('🔍 robustDirectusRequest - Retrying with direct URL:', directUrl);
+        
+        const retryResponse = await fetch(directUrl, {
+          ...options,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
+            ...options.headers,
+          },
+        });
+        
+        if (!retryResponse.ok) {
+          const retryText = await retryResponse.text().catch(() => '');
+          let retryParsed: any = {};
+          try { retryParsed = retryText ? JSON.parse(retryText) : {}; } catch {}
+          
+          if (retryResponse.status === 403) {
+            logger.warn('⚠️ Permission denied: API token lacks permissions');
+            throw new Error('PERMISSION_DENIED');
+          }
+          
+          if (retryResponse.status === 400) {
+            logger.warn('⚠️ Bad request:', retryParsed);
+            throw new Error('BAD_REQUEST');
+          }
+          
+          throw new Error(`Directus API error: ${retryResponse.status} - ${retryParsed.errors?.[0]?.message || retryResponse.statusText}`);
+        }
+        
+        logger.debug('✅ Direct API URL worked! Proxy was the issue.');
+        return retryResponse.json();
+      }
       
       // Handle specific error cases
       if (response.status === 403) {
@@ -85,6 +193,51 @@ async function robustDirectusRequest(endpoint: string, options: RequestInit = {}
 
     return response.json();
   } catch (error) {
+    // If it's a network error and we haven't tried direct URL yet, retry
+    if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
+      const currentUrl = getDirectusUrl();
+      if (currentUrl.startsWith('/') || currentUrl.includes('app.strandlyeu.com')) {
+        logger.warn('⚠️ Network error with proxy/relative URL, retrying with direct API URL...');
+        const directApiUrl = 'https://api.strandlyeu.com';
+        const directUrl = `${directApiUrl}${endpoint}`;
+        
+        try {
+          const retryResponse = await fetch(directUrl, {
+            ...options,
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
+              ...options.headers,
+            },
+          });
+          
+          if (!retryResponse.ok) {
+            const retryText = await retryResponse.text().catch(() => '');
+            let retryParsed: any = {};
+            try { retryParsed = retryText ? JSON.parse(retryText) : {}; } catch {}
+            
+            if (retryResponse.status === 403) {
+              logger.warn('⚠️ Permission denied: API token lacks permissions');
+              throw new Error('PERMISSION_DENIED');
+            }
+            
+            if (retryResponse.status === 400) {
+              logger.warn('⚠️ Bad request:', retryParsed);
+              throw new Error('BAD_REQUEST');
+            }
+            
+            throw new Error(`Directus API error: ${retryResponse.status} - ${retryParsed.errors?.[0]?.message || retryResponse.statusText}`);
+          }
+          
+          logger.debug('✅ Direct API URL worked after network error!');
+          return retryResponse.json();
+        } catch (retryError) {
+          logger.error('❌ Direct API URL also failed:', retryError);
+          throw retryError;
+        }
+      }
+    }
+    
     if (error instanceof Error && error.message === 'PERMISSION_DENIED') {
       throw error;
     }
@@ -594,7 +747,8 @@ export const robustDirectusApi = {
         const formData = new FormData();
         formData.append('file', file);
         
-        const response = await fetch(`${DIRECTUS_URL}/files`, {
+        const directusUrl = getDirectusUrl();
+        const response = await fetch(`${directusUrl}/files`, {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
@@ -784,12 +938,13 @@ export const robustDirectusApi = {
         
         logger.debug('🔍 Portfolio response:', portfolioResponse);
         
+        const directusUrl = getDirectusUrl();
         const portfolioImages = portfolioResponse.data.portfolio?.map((img: any) => ({
           id: img.id,
           directus_files_id: img.directus_files_id?.id || img.directus_files_id,
           url: img.directus_files_id?.id 
-            ? `${DIRECTUS_URL}/assets/${img.directus_files_id.id}?access_token=${DIRECTUS_TOKEN}`
-            : `${DIRECTUS_URL}/assets/${img.directus_files_id}?access_token=${DIRECTUS_TOKEN}`
+            ? `${directusUrl}/assets/${img.directus_files_id.id}?access_token=${DIRECTUS_TOKEN}`
+            : `${directusUrl}/assets/${img.directus_files_id}?access_token=${DIRECTUS_TOKEN}`
         })) || [];
         
         logger.debug('✅ Portfolio images fetched successfully from Directus:', portfolioImages.length);

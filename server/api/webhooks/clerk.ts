@@ -96,6 +96,8 @@ if (!DIRECTUS_TOKEN) {
 async function directusRequest(endpoint: string, options: RequestInit = {}) {
   const url = `${DIRECTUS_URL}${endpoint}`;
   
+  console.log('[Directus] →', { url, method: options.method || 'GET' });
+
   const response = await fetch(url, {
     ...options,
     headers: {
@@ -112,12 +114,15 @@ async function directusRequest(endpoint: string, options: RequestInit = {}) {
       errorData = errorText ? JSON.parse(errorText) : {};
     } catch {}
     
+    console.error('[Directus] ❌', { status: response.status, url, errorData });
     throw new Error(
       `Directus API error: ${response.status} - ${errorData.errors?.[0]?.message || response.statusText}`
     );
   }
 
-  return response.json();
+  const json = await response.json();
+  console.log('[Directus] ✅', { url, status: response.status });
+  return json;
 }
 
 /**
@@ -179,6 +184,10 @@ async function createUserProfile(clerkUser: any): Promise<any> {
     first_name: clerkUser.first_name,
     last_name: clerkUser.last_name
   });
+
+  if (!email) {
+    console.warn('⚠️ Webhook email missing in payload – Directus may reject if email is required');
+  }
   
   if (!email) {
     console.warn('⚠️ WARNING: No email found for user! Email addresses array was empty or primary_email_address_id not found.');
@@ -402,6 +411,7 @@ async function deleteUserProfile(clerkUserId: string) {
  * For Express: Use createExpressWebhookHandler() instead
  */
 export async function POST(req: Request) {
+  console.log('📨 Incoming webhook request');
   // Get the Svix headers for verification
   // Works for Vercel, Netlify, and other serverless platforms
   const svix_id = req.headers.get('svix-id');
@@ -458,6 +468,7 @@ export async function POST(req: Request) {
   }
 
   try {
+    console.log('🧭 Routing event type:', eventType);
     switch (eventType) {
       case 'user.created':
         console.log('👤 Processing user.created event:', { 

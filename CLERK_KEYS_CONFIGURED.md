@@ -102,3 +102,4 @@ VITE_DIRECTUS_TOKEN=your_directus_token
 2. Set `CLERK_SECRET_KEY` in webhook handler backend
 3. Rebuild and deploy
 
+

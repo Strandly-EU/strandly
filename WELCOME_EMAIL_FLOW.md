@@ -289,3 +289,4 @@ The flow uses Directus's built-in Mail operation which requires email service co
 - No impact on user registration speed (async processing)
 
 
+

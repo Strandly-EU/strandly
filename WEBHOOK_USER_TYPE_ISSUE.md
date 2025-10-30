@@ -105,3 +105,4 @@ I've added comprehensive logging that will show:
 
 **The enhanced logging is committed. The webhook will now show exactly why it's creating a client vs stylist profile!**
 
+

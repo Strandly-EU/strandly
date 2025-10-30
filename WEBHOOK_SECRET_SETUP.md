@@ -62,3 +62,4 @@ After setting the secret, verify it works:
 **Secret Status**: ✅ Received  
 **Next Action**: Set in deployment platform environment variables
 
+

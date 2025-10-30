@@ -75,7 +75,7 @@ const server = app.listen(PORT, () => {
   console.log(`   - http://localhost:${PORT}/webhooks/clerk`);
   console.log(`   - http://localhost:${PORT}/api/webhooks/clerk`);
   console.log(`💚 Health check: http://localhost:${PORT}/health`);
-  console.log(`\n🌐 For ngrok: Use https://paginal-semipsychologically-ciara.ngrok-free.dev/api/webhooks/clerk`);
+  console.log(`\n🌐 Production webhook: https://webhooks.strandlyeu.com/api/webhooks/clerk`);
 });
 
 // Handle port already in use error
