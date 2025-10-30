@@ -187,7 +187,14 @@ const getDirectusUrl = () => {
 };
 
 const DIRECTUS_URL = getDirectusUrl();
-const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN;
+const DIRECTUS_TOKEN = (
+  import.meta.env.VITE_DIRECTUS_TOKEN ||
+  import.meta.env.VITE_DIRECTUS_STATIC_TOKEN ||
+  (typeof window !== 'undefined'
+    ? (new URLSearchParams(window.location.search).get('access_token') ||
+       window.localStorage?.getItem('VITE_DIRECTUS_TOKEN') || '')
+    : '')
+);
 
 logger.info('🔍 Final DIRECTUS_URL:', DIRECTUS_URL);
 logger.info('🔍 Final DIRECTUS_TOKEN:', DIRECTUS_TOKEN ? 'Present' : 'Missing');
@@ -197,7 +204,7 @@ if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
     DIRECTUS_URL: !!DIRECTUS_URL,
     DIRECTUS_TOKEN: !!DIRECTUS_TOKEN
   });
-  throw new Error('Missing required environment variables');
+  // Don't hard-crash the app; continue without token (reads may fail with 401)
 }
 
 // Warn if using proxy URL on localhost (known to cause 403 errors)
@@ -213,9 +220,10 @@ if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' |
 }
 
 // Initialize Directus client with auth token
-const directus = createDirectus(DIRECTUS_URL_FINAL)
-  .with(rest())
-  .with(staticToken(DIRECTUS_TOKEN));
+const directus = (DIRECTUS_TOKEN
+  ? createDirectus(DIRECTUS_URL_FINAL).with(rest()).with(staticToken(DIRECTUS_TOKEN))
+  : createDirectus(DIRECTUS_URL_FINAL).with(rest())
+);
   
 logger.info('✅ Directus client initialized with URL:', DIRECTUS_URL_FINAL);
 
