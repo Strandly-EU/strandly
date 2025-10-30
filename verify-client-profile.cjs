@@ -9,7 +9,7 @@ const { createDirectus, rest, readItems, staticToken } = require('@directus/sdk'
 
 const directus = createDirectus('https://strandly.onrender.com')
   .with(rest())
-  .with(staticToken('hUbP4FDxmKGefw8cp_chFsu_nhBgFKwN'));
+  .with(staticToken('SaZtatGbxnRsbcY5iSoXc9m8OEttQZjE'));
 
 async function verifyClientProfile() {
   try {
