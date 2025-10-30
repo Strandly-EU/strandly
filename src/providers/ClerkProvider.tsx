@@ -326,8 +326,8 @@ export const ClerkProviderWithNavigate = ({ children }: ClerkProviderWithNavigat
       )}
       <ClerkProvider
         publishableKey={PUBLISHABLE_KEY}
-        // Load ClerkJS from js.clerk.dev (allowed by CSP)
-        clerkJSUrl="https://js.clerk.dev/npm/@clerk/clerk-js@latest/dist/clerk.browser.js"
+        // Load ClerkJS from Cloudflare CDN (robust global DNS)
+        clerkJSUrl="https://clerkjs.cloudflare.com/npm/@clerk/clerk-js@latest/dist/clerk.browser.js"
         routerPush={(to) => handleNavigation(to)}
         routerReplace={(to) => handleNavigation(to, true)}
         appearance={strandlyTheme}
