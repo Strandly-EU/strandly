@@ -120,7 +120,7 @@ export const directusFetch = async (endpoint: string, options?: RequestInit) => 
       } catch (_e) {
         // ignore JSON parse error
       }
-      throw new DirectusFetchError(message, { status: response.status, endpoint, url: proxyUrl, details });
+      throw new DirectusFetchError(message, { status: response.status, endpoint, url: urlToFetch, details });
     }
 
     return response.json();
