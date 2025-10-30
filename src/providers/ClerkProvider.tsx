@@ -326,6 +326,8 @@ export const ClerkProviderWithNavigate = ({ children }: ClerkProviderWithNavigat
       )}
       <ClerkProvider
         publishableKey={PUBLISHABLE_KEY}
+        // Force ClerkJS to load from official CDN to avoid custom domain DNS issues
+        clerkJSUrl="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@latest/dist/clerk.browser.js"
         routerPush={(to) => handleNavigation(to)}
         routerReplace={(to) => handleNavigation(to, true)}
         appearance={strandlyTheme}

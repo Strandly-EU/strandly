@@ -62,7 +62,9 @@ const getDirectusUrl = () => {
 };
 
 const DIRECTUS_URL = getDirectusUrl();
-const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || '';
+// Avoid exposing tokens in the browser bundle. Only use token on the server.
+const IS_BROWSER = typeof window !== 'undefined';
+const DIRECTUS_TOKEN = IS_BROWSER ? '' : (import.meta.env.VITE_DIRECTUS_TOKEN || '');
 
 logger.debug('🔍 directus-blog Final DIRECTUS_URL:', DIRECTUS_URL);
 logger.debug('🔍 directus-blog Final DIRECTUS_TOKEN:', DIRECTUS_TOKEN ? 'Present' : 'Missing');
@@ -85,15 +87,14 @@ class DirectusFetchError extends Error {
 export const directusFetch = async (endpoint: string, options?: RequestInit) => {
   // Use server-side proxy to avoid CORS issues
   let proxyUrl = `/api${endpoint}`;
+  // Only inject token server-side; never add it client-side where it would leak
   if (DIRECTUS_TOKEN) {
     try {
       const baseOrigin = typeof window !== 'undefined' && window.location?.origin 
         ? window.location.origin 
         : 'http://localhost:8083';
       const url = new URL(proxyUrl, baseOrigin);
-      if (!url.searchParams.has('access_token')) {
-        url.searchParams.set('access_token', DIRECTUS_TOKEN);
-      }
+      // Intentionally do not append access_token to avoid public exposure
       proxyUrl = url.pathname + url.search;
     } catch (error) {
       logger.error('❌ Error constructing URL in directus-blog:', error);
@@ -138,9 +139,7 @@ export const directusFetch = async (endpoint: string, options?: RequestInit) => 
       if (DIRECTUS_TOKEN) {
         try {
           const url = new URL(directUrl);
-          if (!url.searchParams.has('access_token')) {
-            url.searchParams.set('access_token', DIRECTUS_TOKEN);
-          }
+          // Server-only token; do not append in client-rendered URLs
           directUrl = url.toString();
         } catch (error) {
           logger.error('❌ Error constructing direct URL in directus-blog:', error);
@@ -216,12 +215,12 @@ export const getDirectusAssetUrl = (assetId: string | null | undefined, params?:
     }
   }
   
-  // Append access token only for Directus-hosted assets (not for external URLs)
+  // Append access token only for Directus-hosted assets server-side (not for external URLs)
   try {
     const directusOrigin = new URL(DIRECTUS_URL).origin;
     const baseOrigin = isAbsolute && base ? new URL(base).origin : directusOrigin;
     const isDirectusHost = baseOrigin === directusOrigin;
-    if (isDirectusHost && DIRECTUS_TOKEN && !usp.has('access_token')) {
+    if (!IS_BROWSER && isDirectusHost && DIRECTUS_TOKEN && !usp.has('access_token')) {
       usp.set('access_token', DIRECTUS_TOKEN);
     }
   } catch {
