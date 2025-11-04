@@ -40,7 +40,12 @@ export default defineConfig(({ mode }) => {
   if (explicitKey) {
     clerkKey = explicitKey;
     validateKey(explicitKey, isDevelopment);
+  } else if (!isDevelopment) {
+    // Production mode - prioritize environment variable, then fallback to hardcoded
+    clerkKey = env.VITE_CLERK_PUBLISHABLE_KEY || 'pk_live_Y2xlcmsuc3RyYW5kbHlldS5jb20k';
+    validateKey(clerkKey, isDevelopment);
   } else {
+    // Development mode without explicit key - this case should ideally be caught by the error message above
     clerkKey = ''; 
     if (isDevelopment) {
       console.error('');
