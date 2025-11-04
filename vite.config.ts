@@ -6,6 +6,7 @@ import path from "path";
 export default defineConfig(({ mode }) => {
   // Load environment variables based on the current mode
   const env = loadEnv(mode, process.cwd(), '');
+  console.log('VITE_DIRECTUS_TOKEN during build:', env.VITE_DIRECTUS_TOKEN);
 
   // Determine which Clerk key to use
   // Production keys (pk_live_...) only work on production domains (strandlyeu.com)
