@@ -69,7 +69,7 @@ export default defineConfig(({ mode }) => {
   define: {
     // Clerk key: Use test key for localhost, production key for production
     'import.meta.env.VITE_CLERK_PUBLISHABLE_KEY': JSON.stringify(clerkKey),
-    'import.meta.env.VITE_DIRECTUS_URL': JSON.stringify(isDevelopment ? '/api' : env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com'),
+    'import.meta.env.VITE_DIRECTUS_URL': JSON.stringify(isDevelopment ? '/api' : 'https://api.strandlyeu.com'),
     'import.meta.env.VITE_DIRECTUS_TOKEN': JSON.stringify('SaZtatGbxnRsbcY5iSoXc9m8OEttQZjE'),
     'import.meta.env.VITE_DIRECTUS_STATIC_TOKEN': JSON.stringify('SaZtatGbxnRsbcY5iSoXc9m8OEttQZjE'),
     'import.meta.env.VITE_GOOGLE_MAPS_API_KEY': JSON.stringify('AIzaSyAKma4mB16ubJ0xlmcqfVLr_JLZE44PIu4'),
