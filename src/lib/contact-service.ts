@@ -1,7 +1,15 @@
 import { createDirectus, rest, staticToken } from '@directus/sdk';
 import { logger } from '@/utils/logger';
 
-const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL;
+const getDirectusUrl = () => {
+  const baseUrl = import.meta.env.VITE_DIRECTUS_URL || '/api';
+  if (import.meta.env.DEV && baseUrl.startsWith('/')) {
+    return `${window.location.origin}${baseUrl}`;
+  }
+  return baseUrl;
+};
+
+const DIRECTUS_URL = getDirectusUrl();
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN;
 
 // Initialize Directus client with admin token only if we have the token

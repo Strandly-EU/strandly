@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, Dispatch, SetStateAction } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,29 +6,13 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { MapPin, Search } from "lucide-react";
 
-// All services from the backend (filtered to exclude badges and include only actual hair services)
-const allServices = [
-  "Afro Hair Wash & Style",
-  "Braiding (Small)",
-  "Braiding (Medium)", 
-  "Braiding (Large)",
-  "Twists & Coils",
-  "Extensions Installation",
-  "Hair Treatment & Deep Conditioning",
-  "Haircut & Shape",
-  "Olaplex Treatment",
-  "Relaxer Treatment",
-  "Silk Press",
-  "Silk Press & Trim",
-  "Full Head Highlights",
-  "Braids & Extensions Consultation"
-];
-
 interface SearchFiltersProps {
   location: string;
   setLocation: (location: string) => void;
   priceRange: [number, number];
   setPriceRange: (range: [number, number]) => void;
+  selectedServices: string[];
+  setSelectedServices: Dispatch<SetStateAction<string[]>>;
   onApplyFilters: () => void;
   onClearFilters: () => void;
 }

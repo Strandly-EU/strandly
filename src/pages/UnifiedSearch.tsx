@@ -17,6 +17,7 @@ const UnifiedSearch: React.FC = () => {
   const [searchLocation, setSearchLocation] = useState('');
   const [location, setLocation] = useState('');
   const [priceRange, setPriceRange] = useState<PriceRange | undefined>(undefined);
+  const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState('rating');
 
   // Load search parameters from URL
@@ -63,6 +64,7 @@ const UnifiedSearch: React.FC = () => {
     setSearchLocation('');
     setLocation('');
     setPriceRange(undefined);
+    setSelectedServices([]);
     setSortBy('rating');
   };
 
@@ -168,6 +170,8 @@ const UnifiedSearch: React.FC = () => {
               setLocation={setLocation}
               priceRange={priceRange || [0, 1000]}
               setPriceRange={setPriceRange}
+              selectedServices={selectedServices}
+              setSelectedServices={setSelectedServices}
               onApplyFilters={handleApplyFilters}
               onClearFilters={handleClearFilters}
             />
@@ -182,6 +186,7 @@ const UnifiedSearch: React.FC = () => {
               columns={showFilters ? 3 : 4} 
               query={searchQuery} 
               location={searchLocation}
+              selectedServices={selectedServices}
               priceRange={priceRange || [0, 1000]}
               sortBy={sortBy}
               // onSortChange={handleSortChange}
