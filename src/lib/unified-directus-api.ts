@@ -121,12 +121,9 @@ const getDirectusUrl = () => {
 const DIRECTUS_URL = getDirectusUrl();
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN;
 
-if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
-  logger.error('❌ Missing required environment variables:', {
-    DIRECTUS_URL: !!DIRECTUS_URL,
-    DIRECTUS_TOKEN: !!DIRECTUS_TOKEN
-  });
-  throw new Error('Missing required environment variables');
+if (!DIRECTUS_URL) {
+  logger.error('❌ Missing required environment variable: VITE_DIRECTUS_URL');
+  throw new Error('Missing required environment variable: VITE_DIRECTUS_URL');
 }
 
 // Initialize Directus client with auth token
@@ -138,13 +135,18 @@ if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
 async function directusRequest(endpoint: string, options: RequestInit = {}) {
   const url = `${DIRECTUS_URL}${endpoint}`;
   
+  console.log('[Directus] →', { url, method: options.method || 'GET' });
+
+  const headers = new Headers(options.headers);
+  headers.set('Content-Type', 'application/json');
+
+  if (DIRECTUS_TOKEN) {
+    headers.set('Authorization', `Bearer ${DIRECTUS_TOKEN}`);
+  }
+
   const response = await fetch(url, {
     ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
-      ...options.headers,
-    },
+    headers,
   });
 
   if (!response.ok) {

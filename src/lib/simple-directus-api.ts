@@ -136,21 +136,24 @@ const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VI
 logger.info('🔍 Final DIRECTUS_URL:', DIRECTUS_URL);
 logger.info('🔍 Final DIRECTUS_TOKEN:', DIRECTUS_TOKEN ? 'Present' : 'Missing');
 
-if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
-  logger.error('❌ Missing required environment variables:', {
-    DIRECTUS_URL: !!DIRECTUS_URL,
-    DIRECTUS_TOKEN: !!DIRECTUS_TOKEN
-  });
-  throw new Error('Missing required environment variables');
+// No longer throwing an error if token is missing.
+// The app will now attempt to make public, unauthenticated requests.
+// This requires the 'Public' role in Directus to have the correct read permissions.
+if (!DIRECTUS_URL) {
+  logger.error('❌ Missing required environment variable: VITE_DIRECTUS_URL');
+  throw new Error('Missing required environment variable: VITE_DIRECTUS_URL');
 }
 
 // Remove the localhost proxy forcing logic, as the Vite proxy should handle it
 const DIRECTUS_URL_FINAL = DIRECTUS_URL;
 
-// Initialize Directus client with auth token
-const directus = createDirectus(DIRECTUS_URL_FINAL)
-  .with(rest())
-  .with(staticToken(DIRECTUS_TOKEN));
+// Initialize Directus client
+let directus = createDirectus(DIRECTUS_URL_FINAL).with(rest());
+
+// Conditionally add static token if it exists
+if (DIRECTUS_TOKEN) {
+  directus = directus.with(staticToken(DIRECTUS_TOKEN));
+}
   
 logger.info('✅ Directus client initialized with URL:', DIRECTUS_URL_FINAL);
 
