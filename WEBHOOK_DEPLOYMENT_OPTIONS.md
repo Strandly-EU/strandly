@@ -126,3 +126,4 @@ primary_region = "iad"
 **Recommendation**: Start with **Vercel** - easiest setup, free tier, handles everything automatically.
 
 
+

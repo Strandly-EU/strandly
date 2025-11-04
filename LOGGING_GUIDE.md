@@ -159,3 +159,4 @@ When a stylist isn't showing:
 The logs will tell us exactly what's happening at each step!
 
 
+

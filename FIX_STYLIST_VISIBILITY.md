@@ -89,3 +89,4 @@ If your stylist has `status: 'draft'`:
 **Status**: ✅ Fixed - New stylists will now be created with `published` status and appear in search immediately.
 
 
+
