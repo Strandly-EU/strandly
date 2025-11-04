@@ -1,16 +1,6 @@
 import { createDirectus, rest, readItems, createItem, updateItem, deleteItem, uploadFiles, staticToken } from '@directus/sdk';
 
-// Create proper URL for Directus SDK
-const getDirectusUrl = () => {
-  // In development, use the full URL
-  if (import.meta.env.DEV) {
-    return import.meta.env.VITE_DIRECTUS_URL || 'http://localhost:8055';
-  }
-  // In production, use the Directus server URL directly
-  return import.meta.env.VITE_DIRECTUS_URL || 'https://strandly.onrender.com';
-};
-
-const DIRECTUS_URL = getDirectusUrl();
+const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL;
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || '';
 
 const directus = createDirectus(DIRECTUS_URL).with(rest());
