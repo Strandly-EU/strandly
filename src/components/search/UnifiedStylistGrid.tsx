@@ -222,15 +222,7 @@ export const UnifiedStylistGrid = ({
       if (!locationMatch) return false;
     }
 
-    // Filter by services
-    if (selectedServices.length > 0) {
-      const hasMatchingService = selectedServices.some(serviceName =>
-        originalStylist.stylist.services?.some((s: any) => 
-          s.name?.toLowerCase().includes(serviceName.toLowerCase())
-        )
-      );
-      if (!hasMatchingService) return false;
-    }
+
 
     return true;
   });

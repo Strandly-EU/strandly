@@ -787,15 +787,7 @@ export const simpleDirectusApi = {
         });
       }
 
-      if (filters.services && filters.services.length > 0) {
-        conditions.push({
-          services: {
-            services_id: {
-              name: { _in: filters.services }
-            }
-          }
-        });
-      }
+
 
       if (filters.priceRange) {
         conditions.push({

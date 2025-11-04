@@ -306,6 +306,6 @@ import { unifiedDirectusApi } from './unified-directus-api';
 };
 
 // Initialize migration status check
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && import.meta.env.DEV) {
   checkMigrationStatus();
 }

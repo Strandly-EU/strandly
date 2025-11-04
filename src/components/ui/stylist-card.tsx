@@ -300,10 +300,15 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
             
             return (stylist.services && stylist.services.length > 0) || (stylist.specialties && stylist.specialties.length > 0);
           })() ? (
-            <div className="space-y-2">
-              {(stylist.bio || stylist.headline) && (
-                <p className="text-sm font-body text-muted-foreground line-clamp-2">
-                  {stylist.bio || stylist.headline}
+            <div >
+              {stylist.headline && (
+                <p className="text-sm font-body font-semibold text-strandly-brown line-clamp-1">
+                  {stylist.headline}
+                </p>
+              )}
+              {stylist.bio && (
+                <p className="text-sm font-body text-muted-foreground line-clamp-2 mt-0.5">
+                  {stylist.bio}
                 </p>
               )}
               <div className="flex flex-wrap gap-2">

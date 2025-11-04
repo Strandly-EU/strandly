@@ -16,7 +16,6 @@ const UnifiedSearch: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchLocation, setSearchLocation] = useState('');
   const [location, setLocation] = useState('');
-  const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [priceRange, setPriceRange] = useState<PriceRange | undefined>(undefined);
   const [sortBy, setSortBy] = useState('rating');
 
@@ -25,13 +24,11 @@ const UnifiedSearch: React.FC = () => {
     const urlParams = new URLSearchParams(window.location.search);
     const query = urlParams.get('q') || '';
     const location = urlParams.get('location') || '';
-    const services = urlParams.get('services')?.split(',').filter(Boolean) || [];
     const minPrice = urlParams.get('minPrice');
     const maxPrice = urlParams.get('maxPrice');
     
     setSearchQuery(query);
     setSearchLocation(location);
-    setSelectedServices(services);
     
     if (minPrice && maxPrice) {
       setPriceRange([parseInt(minPrice), parseInt(maxPrice)]);
@@ -43,7 +40,6 @@ const UnifiedSearch: React.FC = () => {
     const url = new URL(window.location.href);
     url.searchParams.set('q', searchQuery);
     url.searchParams.set('location', searchLocation);
-    url.searchParams.set('services', selectedServices.join(','));
     
     if (priceRange) {
       url.searchParams.set('minPrice', priceRange[0].toString());
@@ -54,7 +50,7 @@ const UnifiedSearch: React.FC = () => {
     }
     
     window.history.replaceState({}, '', url.toString());
-  }, [searchQuery, searchLocation, selectedServices, priceRange]);
+  }, [searchQuery, searchLocation, priceRange]);
 
   // Removed unused functions
 
@@ -66,7 +62,6 @@ const UnifiedSearch: React.FC = () => {
     setSearchQuery('');
     setSearchLocation('');
     setLocation('');
-    setSelectedServices([]);
     setPriceRange(undefined);
     setSortBy('rating');
   };
@@ -133,7 +128,7 @@ const UnifiedSearch: React.FC = () => {
                 Filters
               </Button>
               
-              {(selectedServices.length > 0 || priceRange) && (
+              {priceRange && (
                 <Button
                   variant="outline"
                   onClick={clearFilters}
@@ -171,9 +166,7 @@ const UnifiedSearch: React.FC = () => {
             <SearchFilters
               location={location}
               setLocation={setLocation}
-              selectedServices={selectedServices}
               priceRange={priceRange || [0, 1000]}
-              setSelectedServices={setSelectedServices}
               setPriceRange={setPriceRange}
               onApplyFilters={handleApplyFilters}
               onClearFilters={handleClearFilters}
@@ -189,7 +182,6 @@ const UnifiedSearch: React.FC = () => {
               columns={showFilters ? 3 : 4} 
               query={searchQuery} 
               location={searchLocation}
-              selectedServices={selectedServices}
               priceRange={priceRange || [0, 1000]}
               sortBy={sortBy}
               // onSortChange={handleSortChange}

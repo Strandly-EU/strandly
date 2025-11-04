@@ -39,11 +39,11 @@ export default defineConfig(({ mode }) => {
   let clerkKey: string;
   if (explicitKey) {
     clerkKey = explicitKey;
-    validateKey(explicitKey, isDevelopment);
+    if (isDevelopment) validateKey(explicitKey, isDevelopment);
   } else if (!isDevelopment) {
     // Production mode - prioritize environment variable, then fallback to hardcoded
     clerkKey = env.VITE_CLERK_PUBLISHABLE_KEY || 'pk_live_Y2xlcmsuc3RyYW5kbHlldS5jb20k';
-    validateKey(clerkKey, isDevelopment);
+    // No validation warning in production for test keys
   } else {
     // Development mode without explicit key - this case should ideally be caught by the error message above
     clerkKey = ''; 
@@ -70,10 +70,10 @@ export default defineConfig(({ mode }) => {
     // Clerk key: Use test key for localhost, production key for production
     'import.meta.env.VITE_CLERK_PUBLISHABLE_KEY': JSON.stringify(clerkKey),
     'import.meta.env.VITE_DIRECTUS_URL': JSON.stringify(isDevelopment ? '/api' : 'https://api.strandlyeu.com'),
-    'import.meta.env.VITE_DIRECTUS_TOKEN': JSON.stringify('SaZtatGbxnRsbcY5iSoXc9m8OEttQZjE'),
-    'import.meta.env.VITE_DIRECTUS_STATIC_TOKEN': JSON.stringify('SaZtatGbxnRsbcY5iSoXc9m8OEttQZjE'),
-    'import.meta.env.VITE_GOOGLE_MAPS_API_KEY': JSON.stringify('AIzaSyAKma4mB16ubJ0xlmcqfVLr_JLZE44PIu4'),
-    'import.meta.env.VITE_GOOGLE_CLIENT_ID': JSON.stringify('94959153788-cgdv5nn37rvaa3qickfn6uq1ts9is4ht.apps.googleusercontent.com'),
+    'import.meta.env.VITE_DIRECTUS_TOKEN': JSON.stringify(env.VITE_DIRECTUS_TOKEN),
+    'import.meta.env.VITE_DIRECTUS_STATIC_TOKEN': JSON.stringify(env.VITE_DIRECTUS_STATIC_TOKEN),
+    'import.meta.env.VITE_GOOGLE_MAPS_API_KEY': JSON.stringify(env.VITE_GOOGLE_MAPS_API_KEY),
+    'import.meta.env.VITE_GOOGLE_CLIENT_ID': JSON.stringify(env.VITE_GOOGLE_CLIENT_ID),
   },
   server: {
     host: "::",
@@ -100,8 +100,8 @@ export default defineConfig(({ mode }) => {
             proxyRes.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS';
             proxyRes.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization';
           });
-          proxy.on('error', (err, _req, _res) => {
-            console.log('Proxy error:', err);
+          proxy.on('error', (_err, _req, _res) => {
+            // console.log('Proxy error:', err);
           });
         },
       },
@@ -118,8 +118,8 @@ export default defineConfig(({ mode }) => {
             proxyRes.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS';
             proxyRes.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization';
           });
-          proxy.on('error', (err, _req, _res) => {
-            console.log('Directus proxy error:', err);
+          proxy.on('error', (_err, _req, _res) => {
+            // console.log('Directus proxy error:', err);
           });
         },
       }
@@ -137,7 +137,7 @@ export default defineConfig(({ mode }) => {
   build: {
     outDir: 'dist',
     assetsDir: 'assets',
-    sourcemap: true,
+    sourcemap: isDevelopment,
     minify: 'terser',
     rollupOptions: {
       output: {
