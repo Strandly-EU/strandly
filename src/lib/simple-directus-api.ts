@@ -119,71 +119,15 @@ const getDirectusUrl = () => {
   logger.debug('🔍 getDirectusUrl - baseUrl length:', baseUrl?.length);
   logger.debug('🔍 getDirectusUrl - window.location:', typeof window !== 'undefined' ? window.location?.origin : 'undefined');
   
-  // Early detection: if we're on a Strandly domain and baseUrl is /api, use direct API
-  if (typeof window !== 'undefined' && window.location && 
-      window.location.hostname.includes('strandlyeu.com') && 
-      baseUrl === '/api') {
-    logger.debug('🔍 getDirectusUrl - Early detection: Strandly domain with /api, using direct API');
-    return 'https://api.strandlyeu.com';
+  // If in development and baseUrl is a relative path (e.g., /api), prepend the origin
+  if (import.meta.env.DEV && baseUrl.startsWith('/')) {
+    const fullUrl = `${window.location.origin}${baseUrl}`;
+    logger.debug('🔍 getDirectusUrl - Development mode, constructing full proxy URL:', fullUrl);
+    return fullUrl;
   }
   
-  // Check if baseUrl is valid and not empty
-  if (!baseUrl || typeof baseUrl !== 'string' || baseUrl.trim() === '') {
-    logger.error('❌ Invalid or empty DIRECTUS_URL:', baseUrl);
-    logger.debug('🔍 getDirectusUrl - using fallback URL: https://api.strandlyeu.com');
-    return 'https://api.strandlyeu.com';
-  }
-  
-  // Handle relative URLs in development (proxy setup)
-  if (baseUrl.startsWith('/')) {
-    // Check if we're in production and the relative URL would create an invalid endpoint
-    if (typeof window !== 'undefined' && window.location) {
-      const hostname = window.location.hostname;
-      
-      // If we're in development/localhost, always use the full Directus URL
-      // The /api proxy doesn't work in localhost or doesn't have proper permissions
-      if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname.includes('local')) {
-        logger.debug('🔍 getDirectusUrl - Localhost detected, using direct API URL (proxy has 403 errors)');
-        return 'https://api.strandlyeu.com';
-      }
-      
-      const fullUrl = `${window.location.origin}${baseUrl}`;
-      logger.debug('🔍 getDirectusUrl - constructed URL:', fullUrl);
-      
-      // If we're in production and the constructed URL would be invalid (like app.strandlyeu.com/api),
-      // use the direct API URL instead
-      if (window.location.hostname === 'app.strandlyeu.com' && baseUrl === '/api') {
-        logger.debug('🔍 getDirectusUrl - Production detected, using direct API URL instead of proxy');
-        return 'https://api.strandlyeu.com';
-      }
-      
-      // Additional check: if the constructed URL would result in a 502 error, use direct API
-      if (window.location.hostname.includes('strandlyeu.com') && baseUrl === '/api') {
-        logger.debug('🔍 getDirectusUrl - Strandly domain detected, using direct API URL');
-        return 'https://api.strandlyeu.com';
-      }
-      
-      return fullUrl;
-    }
-    // Fallback for server-side rendering - use direct API instead of localhost proxy
-    logger.debug('🔍 getDirectusUrl - Server-side, using direct API URL (not localhost proxy)');
-    return 'https://api.strandlyeu.com';
-  }
-  
-  // Validate the URL for absolute URLs
-  try {
-    const url = new URL(baseUrl);
-    logger.debug('🔍 getDirectusUrl - valid absolute URL:', baseUrl);
-    logger.debug('🔍 getDirectusUrl - URL protocol:', url.protocol);
-    logger.debug('🔍 getDirectusUrl - URL hostname:', url.hostname);
-    return baseUrl;
-  } catch (error) {
-    logger.error('❌ Invalid DIRECTUS_URL:', baseUrl, error);
-    logger.error('❌ Error details:', error instanceof Error ? error.message : String(error));
-    // Fallback to default production URL
-    logger.debug('🔍 getDirectusUrl - using fallback URL: https://api.strandlyeu.com');
-    return 'https://api.strandlyeu.com';
-  }
+  // Otherwise, use the provided baseUrl (which should be absolute for production or direct API calls)
+  return baseUrl;
 };
 
 const DIRECTUS_URL = getDirectusUrl();
@@ -200,17 +144,8 @@ if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
   throw new Error('Missing required environment variables');
 }
 
-// Warn if using proxy URL on localhost (known to cause 403 errors)
-// Force direct API URL on localhost to avoid 403 errors
-let DIRECTUS_URL_FINAL = DIRECTUS_URL;
-if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
-  if (DIRECTUS_URL.includes('localhost') || DIRECTUS_URL.startsWith('/api')) {
-    logger.warn('⚠️ WARNING: Using proxy URL on localhost may cause 403 errors!');
-    logger.warn('💡 Switching to direct API URL...');
-    DIRECTUS_URL_FINAL = 'https://api.strandlyeu.com';
-    logger.info('✅ Using direct API URL:', DIRECTUS_URL_FINAL);
-  }
-}
+// Remove the localhost proxy forcing logic, as the Vite proxy should handle it
+const DIRECTUS_URL_FINAL = DIRECTUS_URL;
 
 // Initialize Directus client with auth token
 const directus = createDirectus(DIRECTUS_URL_FINAL)
@@ -852,11 +787,25 @@ export const simpleDirectusApi = {
         });
       }
 
+      if (filters.services && filters.services.length > 0) {
+        conditions.push({
+          services: {
+            services_id: {
+              name: { _in: filters.services }
+            }
+          }
+        });
+      }
+
       if (filters.priceRange) {
         conditions.push({
-          ratings: {
-            _gte: filters.priceRange[0],
-            _lte: filters.priceRange[1]
+          services: {
+            services_id: {
+              price: {
+                _gte: filters.priceRange[0],
+                _lte: filters.priceRange[1]
+              }
+            }
           }
         });
       }
@@ -877,7 +826,7 @@ export const simpleDirectusApi = {
       const queryParams = {
         filter,
         limit,
-        fields: ['*', 'services.services_id.*']
+        fields: ['*', 'services.services_id.name', 'services.services_id.price']
       };
       
       logger.debug('🔍 Full Directus query:', JSON.stringify(queryParams, null, 2));

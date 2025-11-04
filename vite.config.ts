@@ -1,14 +1,17 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
+  // Load environment variables based on the current mode
+  const env = loadEnv(mode, process.cwd(), '');
+
   // Determine which Clerk key to use
   // Production keys (pk_live_...) only work on production domains (strandlyeu.com)
   // For localhost/development, we need a test key (pk_test_...)
   const isDevelopment = mode === 'development' || process.env.NODE_ENV === 'development';
-  const explicitKey = process.env.VITE_CLERK_PUBLISHABLE_KEY;
+  const explicitKey = env.VITE_CLERK_PUBLISHABLE_KEY;
   
   // Validate key format and environment compatibility
   const validateKey = (key: string, isDev: boolean) => {
@@ -35,17 +38,27 @@ export default defineConfig(({ mode }) => {
   
   let clerkKey: string;
   if (explicitKey) {
-    // Use explicitly provided key (from .env.local or environment)
     clerkKey = explicitKey;
     validateKey(explicitKey, isDevelopment);
-  } else if (isDevelopment) {
-    // Default to production key, but warn about localhost restrictions
-    clerkKey = 'pk_live_Y2xlcmsuc3RyYW5kbHlldS5jb20k';
-    validateKey(clerkKey, isDevelopment);
   } else {
-    // Production mode - use production key
-    clerkKey = 'pk_live_Y2xlcmsuc3RyYW5kbHlldS5jb20k';
+    clerkKey = ''; 
+    if (isDevelopment) {
+      console.error('');
+      console.error('❌ ERROR: VITE_CLERK_PUBLISHABLE_KEY is not set!');
+      console.error('⚠️  Please set VITE_CLERK_PUBLISHABLE_KEY in your .env.local file.');
+      console.error('');
+      console.error('💡 SOLUTION:');
+      console.error('   1. Go to https://dashboard.clerk.com');
+      console.error('   2. Select your DEVELOPMENT application (not Production)');
+      console.error('   3. Navigate to API Keys');
+      console.error('   4. Copy the Publishable Key (starts with pk_test_...)');
+      console.error('   5. Create or update .env.local:');
+      console.error('      VITE_CLERK_PUBLISHABLE_KEY=pk_test_YOUR_KEY_HERE');
+      console.error('   6. Restart your dev server');
+      console.error('');
+    }
   }
+
 
   return {
   define: {
