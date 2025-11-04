@@ -1,3 +1,4 @@
+console.log('VITE_DIRECTUS_TOKEN during build:', process.env.VITE_DIRECTUS_TOKEN);
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
