@@ -1,63 +1,77 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 
-// Sliplane-specific Vite configuration
-// Optimized for static hosting with Sliplane
-export default defineConfig(() => ({
-  define: {
-    // Production Clerk key (production publishable key)
-    'import.meta.env.VITE_CLERK_PUBLISHABLE_KEY': JSON.stringify(process.env.VITE_CLERK_PUBLISHABLE_KEY || 'pk_live_Y2xlcmsuc3RyYW5kbHlldS5jb20k'),
-    
-    // Directus configuration
-    'import.meta.env.VITE_DIRECTUS_URL': JSON.stringify(process.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com'),
-    'import.meta.env.VITE_DIRECTUS_TOKEN': JSON.stringify(process.env.VITE_DIRECTUS_TOKEN || ''),
-    'import.meta.env.VITE_DIRECTUS_STATIC_TOKEN': JSON.stringify(process.env.VITE_DIRECTUS_STATIC_TOKEN || process.env.VITE_DIRECTUS_TOKEN || ''),
-    
-    // Google Maps API - MUST be set in Sliplane environment variables
-    'import.meta.env.VITE_GOOGLE_MAPS_API_KEY': JSON.stringify(process.env.VITE_GOOGLE_MAPS_API_KEY || ''),
-    
-    // Google Calendar (optional)
-    'import.meta.env.VITE_GOOGLE_CLIENT_ID': JSON.stringify(process.env.VITE_GOOGLE_CLIENT_ID || ''),
-  },
-  plugins: [react()],
-  optimizeDeps: {
-    include: ['@clerk/clerk-react'],
-  },
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
+// ✅ Sliplane-specific config with full env support
+export default defineConfig(({ mode }) => {
+  // Load envs for this mode (production in Sliplane)
+  const env = loadEnv(mode, process.cwd(), "");
+
+  // Helper to safely access vars
+  const getEnv = (key: string, fallback = "") =>
+    env[key] || process.env[key] || fallback;
+
+  return {
+    define: {
+      // Clerk key (MUST exist)
+      "import.meta.env.VITE_CLERK_PUBLISHABLE_KEY": JSON.stringify(
+        getEnv("VITE_CLERK_PUBLISHABLE_KEY", "")
+      ),
+
+      // Directus
+      "import.meta.env.VITE_DIRECTUS_URL": JSON.stringify(
+        getEnv("VITE_DIRECTUS_URL", "https://api.strandlyeu.com")
+      ),
+      "import.meta.env.VITE_DIRECTUS_TOKEN": JSON.stringify(
+        getEnv("VITE_DIRECTUS_TOKEN", "")
+      ),
+      "import.meta.env.VITE_DIRECTUS_STATIC_TOKEN": JSON.stringify(
+        getEnv("VITE_DIRECTUS_STATIC_TOKEN", getEnv("VITE_DIRECTUS_TOKEN", ""))
+      ),
+
+      // Google APIs
+      "import.meta.env.VITE_GOOGLE_MAPS_API_KEY": JSON.stringify(
+        getEnv("VITE_GOOGLE_MAPS_API_KEY", "")
+      ),
+      "import.meta.env.VITE_GOOGLE_CLIENT_ID": JSON.stringify(
+        getEnv("VITE_GOOGLE_CLIENT_ID", "")
+      ),
     },
-  },
-  build: {
-    outDir: 'dist',
-    assetsDir: 'assets',
-    sourcemap: false, // Disable sourcemaps for production
-    minify: 'terser',
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom'],
-          router: ['react-router-dom'],
-          ui: ['@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu'],
-          clerk: ['@clerk/clerk-react'],
-          directus: ['@directus/sdk'],
-        }
-      }
+    plugins: [react()],
+    optimizeDeps: {
+      include: ["@clerk/clerk-react"],
     },
-    // Optimize for Sliplane static hosting
-    target: 'es2015',
-    cssCodeSplit: true,
-    chunkSizeWarningLimit: 1000,
-  },
-  // Sliplane-specific server configuration
-  server: {
-    host: "::",
-    port: 3000,
-    hmr: {
+    resolve: {
+      alias: {
+        "@": path.resolve(__dirname, "./src"),
+      },
+    },
+    build: {
+      outDir: "dist",
+      assetsDir: "assets",
+      sourcemap: false,
+      minify: "terser",
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            vendor: ["react", "react-dom"],
+            router: ["react-router-dom"],
+            ui: ["@radix-ui/react-dialog", "@radix-ui/react-dropdown-menu"],
+            clerk: ["@clerk/clerk-react"],
+            directus: ["@directus/sdk"],
+          },
+        },
+      },
+      target: "es2015",
+      cssCodeSplit: true,
+      chunkSizeWarningLimit: 1000,
+    },
+    server: {
+      host: "::",
       port: 3000,
+      hmr: {
+        port: 3000,
+      },
     },
-  },
-}));
-
-
+  };
+});

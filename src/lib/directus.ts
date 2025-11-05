@@ -172,12 +172,19 @@ export const directusApi = {
   },
 
   /**
-   * Fetch services - TODO: Implement in unified API
+   * Fetch services - now uses unified API
    */
   async fetchServices(stylistId: string): Promise<any[]> {
-    logger.debug(`🔄 fetchServices(${stylistId}) - TODO: Implement in unified API`);
-    // TODO: Implement services in unified API
-    return [];
+    logger.debug(`🔄 Migrating fetchServices(${stylistId}) to unified API...`);
+    try {
+      // unifiedDirectusApi inherits getServices from simpleDirectusApi
+      const services = await unifiedDirectusApi.getServices(parseInt(stylistId, 10));
+      logger.debug(`✅ Fetched ${services.length} services for stylist ${stylistId} from unified API`);
+      return services;
+    } catch (error) {
+      logger.error(`❌ Failed to fetch services for stylist ${stylistId} from unified API:`, error);
+      return [];
+    }
   },
 
   /**
@@ -306,6 +313,6 @@ import { unifiedDirectusApi } from './unified-directus-api';
 };
 
 // Initialize migration status check
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && import.meta.env.DEV) {
   checkMigrationStatus();
 }

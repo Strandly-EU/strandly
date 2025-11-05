@@ -7,29 +7,44 @@ WORKDIR /app
 # Copy package files
 COPY package*.json ./
 
-# Install all dependencies (including dev dependencies for build)
+# Install dependencies (including dev dependencies)
 RUN npm ci
 
-# Copy source code
+# Copy all project files
 COPY . .
 
-# Build the application
-RUN npm run build
+# ✅ Pass environment variables explicitly to the build
+# This ensures Sliplane environment variables (e.g. VITE_CLERK_PUBLISHABLE_KEY)
+# are available during the build process.
+ARG VITE_CLERK_PUBLISHABLE_KEY
+ARG VITE_DIRECTUS_URL
+ARG VITE_DIRECTUS_TOKEN
+ARG VITE_DIRECTUS_STATIC_TOKEN
+ARG VITE_GOOGLE_MAPS_API_KEY
+ARG VITE_GOOGLE_CLIENT_ID
 
-# Production stage with nginx
+# Make them accessible to Vite during build
+ENV VITE_CLERK_PUBLISHABLE_KEY=$VITE_CLERK_PUBLISHABLE_KEY \
+    VITE_DIRECTUS_URL=$VITE_DIRECTUS_URL \
+    VITE_DIRECTUS_TOKEN=$VITE_DIRECTUS_TOKEN \
+    VITE_DIRECTUS_STATIC_TOKEN=$VITE_DIRECTUS_STATIC_TOKEN \
+    VITE_GOOGLE_MAPS_API_KEY=$VITE_GOOGLE_MAPS_API_KEY \
+    VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
+
+# ✅ Build the app using the Sliplane-specific Vite config
+RUN npm run build:sliplane
+
+# Production stage using Nginx
 FROM nginx:alpine
 
-# Copy built app from builder stage
+# Copy build output
 COPY --from=builder /app/dist /usr/share/nginx/html
 
-# Copy nginx configuration
+# Copy nginx config
 COPY --from=builder /app/nginx.conf /etc/nginx/nginx.conf
 
-# Custom headers and redirects are already in dist/ from the build process
-# They don't need to be copied separately as they're part of the public/ folder
-
-# Expose port 10000 (Sliplane expects this port)
+# Expose the port expected by Sliplane
 EXPOSE 10000
 
-# Start nginx
+# Start Nginx
 CMD ["nginx", "-g", "daemon off;"]

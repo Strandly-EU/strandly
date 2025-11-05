@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, Dispatch, SetStateAction } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,31 +6,13 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { MapPin, Search } from "lucide-react";
 
-// All services from the backend (filtered to exclude badges and include only actual hair services)
-const allServices = [
-  "Afro Hair Wash & Style",
-  "Braiding (Small)",
-  "Braiding (Medium)", 
-  "Braiding (Large)",
-  "Twists & Coils",
-  "Extensions Installation",
-  "Hair Treatment & Deep Conditioning",
-  "Haircut & Shape",
-  "Olaplex Treatment",
-  "Relaxer Treatment",
-  "Silk Press",
-  "Silk Press & Trim",
-  "Full Head Highlights",
-  "Braids & Extensions Consultation"
-];
-
 interface SearchFiltersProps {
   location: string;
   setLocation: (location: string) => void;
   priceRange: [number, number];
   setPriceRange: (range: [number, number]) => void;
   selectedServices: string[];
-  setSelectedServices: (services: string[]) => void;
+  setSelectedServices: Dispatch<SetStateAction<string[]>>;
   onApplyFilters: () => void;
   onClearFilters: () => void;
 }
@@ -40,20 +22,10 @@ export const SearchFilters = ({
   setLocation,
   priceRange,
   setPriceRange,
-  selectedServices,
-  setSelectedServices,
   onApplyFilters,
   onClearFilters
 }: SearchFiltersProps) => {
   const [open, setOpen] = useState(true);
-
-  const handleServiceChange = (service: string, checked: boolean) => {
-    if (checked) {
-      setSelectedServices([...selectedServices, service]);
-    } else {
-      setSelectedServices(selectedServices.filter(s => s !== service));
-    }
-  };
 
   return (
     <Card className="sticky top-8">
@@ -73,29 +45,6 @@ export const SearchFilters = ({
               onChange={(e) => setLocation(e.target.value)}
               className="pl-10"
             />
-          </div>
-        </div>
-
-        {/* Services */}
-        <div className="space-y-3">
-          <Label>Services</Label>
-          <div className="max-h-64 overflow-y-auto space-y-2 pr-2">
-            <div className="grid grid-cols-1 gap-2">
-              {allServices.map((service) => (
-                <button
-                  key={service}
-                  type="button"
-                  onClick={() => handleServiceChange(service, !selectedServices.includes(service))}
-                  className={`px-3 py-2 text-sm rounded-lg border transition-colors font-body text-left ${
-                    selectedServices.includes(service)
-                      ? "bg-cocoa-brown text-white border-cocoa-brown"
-                      : "bg-background text-foreground border-border/30 hover:border-cocoa-brown/50"
-                  }`}
-                >
-                  {service}
-                </button>
-              ))}
-            </div>
           </div>
         </div>
 

@@ -1,31 +1,14 @@
 import { createDirectus, rest, staticToken } from '@directus/sdk';
 import { logger } from '@/utils/logger';
 
-// Get environment variables - need to construct proper URL
 const getDirectusUrl = () => {
-  const envUrl = import.meta.env.VITE_DIRECTUS_URL;
-  
-  // If it's already a full URL, use it
-  if (envUrl && (envUrl.startsWith('http://') || envUrl.startsWith('https://'))) {
-    return envUrl;
+  const baseUrl = import.meta.env.VITE_DIRECTUS_URL || '/api';
+  if (import.meta.env.DEV && baseUrl.startsWith('/')) {
+    return `${window.location.origin}${baseUrl}`;
   }
-  
-  // If env URL is a relative path (/api), use the production API directly
-  if (envUrl && envUrl.startsWith('/')) {
-    // Always use the production API URL for Directus
-    return 'https://api.strandlyeu.com';
-  }
-  
-  // In development, use the full URL
-  if (import.meta.env.DEV) {
-    return envUrl || 'https://api.strandlyeu.com';
-  }
-  
-  // Use the provided URL or default production API
-  return envUrl || 'https://api.strandlyeu.com';
+  return baseUrl;
 };
 
-// Get the proper Directus URL
 const DIRECTUS_URL = getDirectusUrl();
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN;
 

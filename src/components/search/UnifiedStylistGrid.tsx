@@ -139,7 +139,19 @@ export const UnifiedStylistGrid = ({
           : undefined,
       bio: profile.bio,
       specialties: stylist.badges || [],
-      services: stylist.services?.map((s: any) => s.services_id).filter((s: any) => s !== null && s !== undefined) || [],
+      services: stylist.services?.map((s: any) => ({
+        id: String(s.id),
+        name: s.name,
+        description: '',
+        price: parseFloat(s.price),
+        duration: s.duration_minutes || 60,
+        currency: s.currency || 'EUR',
+        is_active: true,
+        requires_confirmation: false,
+        cover_image: '',
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      })) || [],
       social_whatsapp: '',
       social_instagram: stylist.social_instagram,
       social_facebook: stylist.social_links?.facebook || '',
@@ -210,15 +222,7 @@ export const UnifiedStylistGrid = ({
       if (!locationMatch) return false;
     }
 
-    // Filter by services
-    if (selectedServices.length > 0) {
-      const hasMatchingService = selectedServices.some(service =>
-        originalStylist.stylist.badges?.some((badge: string) => 
-          badge.toLowerCase().includes(service.toLowerCase())
-        )
-      );
-      if (!hasMatchingService) return false;
-    }
+
 
     return true;
   });
