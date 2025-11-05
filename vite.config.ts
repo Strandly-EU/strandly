@@ -2,62 +2,115 @@ import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 
-// ✅ Unified config for both local and Sliplane builds
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '');
+  // Load all env vars (.env, .env.local, etc.)
+  const env = loadEnv(mode, process.cwd(), "");
+  const isDevelopment = mode === "development" || process.env.NODE_ENV === "development";
 
-  // Helper to safely read env vars
-  const getEnv = (key: string, fallback = '') => env[key] || process.env[key] || fallback;
+  // Helper for fallback-safe env access
+  const getEnv = (key: string, fallback = "") => env[key] || process.env[key] || fallback;
+
+  // Clerk key management
+  let clerkKey = getEnv("VITE_CLERK_PUBLISHABLE_KEY", "");
+
+  if (!clerkKey) {
+    console.error("\n❌ ERROR: VITE_CLERK_PUBLISHABLE_KEY is not set!");
+    console.error("Add it to your .env or Sliplane build environment.\n");
+  } else if (isDevelopment && clerkKey.startsWith("pk_live_")) {
+    console.warn(
+      "\n⚠️  WARNING: You’re using a production Clerk key (pk_live_...) in development!\n" +
+      "Use a pk_test_... key locally.\n"
+    );
+  }
 
   return {
     define: {
-      // Clerk Key
-      'import.meta.env.VITE_CLERK_PUBLISHABLE_KEY': JSON.stringify(getEnv('VITE_CLERK_PUBLISHABLE_KEY', '')),
-      
+      // Clerk
+      "import.meta.env.VITE_CLERK_PUBLISHABLE_KEY": JSON.stringify(clerkKey),
+
       // Directus
-      'import.meta.env.VITE_DIRECTUS_URL': JSON.stringify(getEnv('VITE_DIRECTUS_URL', 'https://api.strandlyeu.com')),
-      'import.meta.env.VITE_DIRECTUS_TOKEN': JSON.stringify(getEnv('VITE_DIRECTUS_TOKEN', '')),
-      'import.meta.env.VITE_DIRECTUS_STATIC_TOKEN': JSON.stringify(getEnv('VITE_DIRECTUS_STATIC_TOKEN', '')),
-      
+      "import.meta.env.VITE_DIRECTUS_URL": JSON.stringify(
+        isDevelopment ? "/api" : getEnv("VITE_DIRECTUS_URL", "https://api.strandlyeu.com")
+      ),
+      "import.meta.env.VITE_DIRECTUS_TOKEN": JSON.stringify(getEnv("VITE_DIRECTUS_TOKEN", "")),
+      "import.meta.env.VITE_DIRECTUS_STATIC_TOKEN": JSON.stringify(
+        getEnv("VITE_DIRECTUS_STATIC_TOKEN", getEnv("VITE_DIRECTUS_TOKEN", ""))
+      ),
+
       // Google
-      'import.meta.env.VITE_GOOGLE_MAPS_API_KEY': JSON.stringify(getEnv('VITE_GOOGLE_MAPS_API_KEY', '')),
-      'import.meta.env.VITE_GOOGLE_CLIENT_ID': JSON.stringify(getEnv('VITE_GOOGLE_CLIENT_ID', '')),
+      "import.meta.env.VITE_GOOGLE_MAPS_API_KEY": JSON.stringify(getEnv("VITE_GOOGLE_MAPS_API_KEY", "")),
+      "import.meta.env.VITE_GOOGLE_CLIENT_ID": JSON.stringify(getEnv("VITE_GOOGLE_CLIENT_ID", "")),
     },
-    plugins: [react()],
-    optimizeDeps: {
-      include: ['@clerk/clerk-react'],
-    },
-    resolve: {
-      alias: {
-        "@": path.resolve(__dirname, "./src"),
+
+    server: {
+      host: "::",
+      port: 8083,
+      hmr: { port: 8083 },
+      allowedHosts: [
+        "strandly-app.onrender.com",
+        "app.strandlyeu.com",
+        "strandly.sliplane.app",
+        "paginal-semipsychologically-ciara.ngrok-free.dev",
+      ],
+      proxy: {
+        "/api": {
+          target: "https://api.strandlyeu.com",
+          changeOrigin: true,
+          secure: true,
+          rewrite: (path) => path.replace(/^\/api/, ""),
+          configure: (proxy) => {
+            proxy.on("proxyRes", (proxyRes) => {
+              proxyRes.headers["Access-Control-Allow-Origin"] = "*";
+              proxyRes.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS";
+              proxyRes.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization";
+            });
+          },
+        },
+        "/directus": {
+          target: "https://api.strandlyeu.com",
+          changeOrigin: true,
+          secure: true,
+          rewrite: (path) => path.replace(/^\/directus/, ""),
+          configure: (proxy) => {
+            proxy.on("proxyRes", (proxyRes) => {
+              proxyRes.headers["Access-Control-Allow-Origin"] = "*";
+              proxyRes.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS";
+              proxyRes.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization";
+            });
+          },
+        },
       },
     },
+
+    plugins: [react()],
+
+    optimizeDeps: {
+      include: ["@clerk/clerk-react"],
+    },
+
+    resolve: {
+      alias: { "@": path.resolve(__dirname, "./src") },
+    },
+
     build: {
-      outDir: 'dist',
-      assetsDir: 'assets',
-      sourcemap: false,
-      minify: 'terser',
+      outDir: "dist",
+      assetsDir: "assets",
+      sourcemap: isDevelopment,
+      minify: "terser",
       rollupOptions: {
         output: {
           manualChunks: {
-            vendor: ['react', 'react-dom'],
-            router: ['react-router-dom'],
-            ui: ['@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu'],
-            clerk: ['@clerk/clerk-react'],
-            directus: ['@directus/sdk'],
-          }
-        }
+            vendor: ["react", "react-dom"],
+            router: ["react-router-dom"],
+            ui: ["@radix-ui/react-dialog", "@radix-ui/react-dropdown-menu"],
+            clerk: ["@clerk/clerk-react"],
+            directus: ["@directus/sdk"],
+          },
+        },
       },
-      target: 'es2015',
+      target: "es2015",
       cssCodeSplit: true,
       chunkSizeWarningLimit: 1000,
-    },
-    server: {
-      host: "::",
-      port: 3000,
-      hmr: {
-        port: 3000,
-      },
     },
   };
 });
