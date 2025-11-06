@@ -21,7 +21,7 @@ import 'dotenv/config';
 
 import express from 'express';
 import cors from 'cors';
-import { createExpressWebhookHandler, getWebhookDebugRecent, getWebhookDebugLast } from './api/webhooks/clerk';
+import { createExpressWebhookHandler, getWebhookDebugRecent, getWebhookDebugLast, debugInspectByClerkId } from './api/webhooks/clerk';
 import fs from 'fs';
 import path from 'path';
 
@@ -96,6 +96,19 @@ app.get('/debug/webhooks/logs', (req, res) => {
     const tail = lines.slice(-n).filter(Boolean);
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.json({ lines: tail });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// Inspect whether a user exists in Directus by clerk_user_id
+app.get('/debug/webhooks/inspect', async (req, res) => {
+  try {
+    const clerkId = String(req.query.clerk_user_id || '');
+    if (!clerkId) return res.status(400).json({ error: 'clerk_user_id is required' });
+    const result = await debugInspectByClerkId(clerkId);
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.json(result);
   } catch (e: any) {
     res.status(500).json({ error: e.message });
   }

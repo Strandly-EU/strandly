@@ -70,6 +70,18 @@ export function getWebhookDebugLast() {
   return debugEvents.length ? debugEvents[debugEvents.length - 1] : null;
 }
 
+// Debug helper to inspect whether a Directus user exists for a given clerk_user_id
+export async function debugInspectByClerkId(clerkId: string) {
+  try {
+    const users = await directusRequest(
+      `/items/user_profiles?filter[clerk_user_id][_eq]=${encodeURIComponent(clerkId)}&limit=1`
+    );
+    return { ok: true, users: users?.data || [] };
+  } catch (e: any) {
+    return { ok: false, error: e.message };
+  }
+}
+
 // In-memory event tracking for idempotency (use Redis in production for distributed systems)
 const processedEvents = new Map<string, { processed: boolean; timestamp: number }>();
 const EVENT_EXPIRY_MS = 24 * 60 * 60 * 1000; // 24 hours
@@ -122,7 +134,7 @@ function isRetryableError(error: any): boolean {
   return false;
 }
 
-const WEBHOOK_SECRET = process.env.CLERK_WEBHOOK_SECRET || process.env.VITE_CLERK_WEBHOOK_SECRET;
+const WEBHOOK_SECRET = (process.env.CLERK_WEBHOOK_SECRET || process.env.VITE_CLERK_WEBHOOK_SECRET) as string;
 
 if (!WEBHOOK_SECRET) {
   throw new Error('Please add CLERK_WEBHOOK_SECRET to your environment variables');
@@ -130,7 +142,7 @@ if (!WEBHOOK_SECRET) {
 
 // Directus configuration
 const DIRECTUS_URL = process.env.VITE_DIRECTUS_URL || process.env.DIRECTUS_URL || 'https://api.strandlyeu.com';
-const DIRECTUS_TOKEN = process.env.VITE_DIRECTUS_TOKEN || process.env.DIRECTUS_TOKEN;
+const DIRECTUS_TOKEN = (process.env.VITE_DIRECTUS_TOKEN || process.env.DIRECTUS_TOKEN) as string;
 
 if (!DIRECTUS_TOKEN) {
   throw new Error('Please add VITE_DIRECTUS_TOKEN to your environment variables');
@@ -142,7 +154,16 @@ if (!DIRECTUS_TOKEN) {
 async function directusRequest(endpoint: string, options: RequestInit = {}) {
   const url = `${DIRECTUS_URL}${endpoint}`;
   
-  console.log('[Directus] →', { url, method: options.method || 'GET' });
+  // Debug: log outbound request (redacted)
+  const method = (options.method || 'GET') as string;
+  let bodyPreview: any = undefined;
+  try {
+    if (options.body && (method === 'POST' || method === 'PATCH')) {
+      const raw = typeof options.body === 'string' ? options.body : JSON.stringify(options.body);
+      bodyPreview = JSON.parse(raw as string);
+    }
+  } catch {}
+  console.log('[Directus] →', { url, method, body: bodyPreview });
 
   const response = await fetch(url, {
     ...options,
@@ -160,14 +181,14 @@ async function directusRequest(endpoint: string, options: RequestInit = {}) {
       errorData = errorText ? JSON.parse(errorText) : {};
     } catch {}
     
-    console.error('[Directus] ❌', { status: response.status, url, errorData });
+    console.error('[Directus] ❌', { status: response.status, url, errorData, raw: errorText?.slice(0, 2000) });
     throw new Error(
       `Directus API error: ${response.status} - ${errorData.errors?.[0]?.message || response.statusText}`
     );
   }
 
-  const json = await response.json();
-  console.log('[Directus] ✅', { url, status: response.status });
+  const json: any = await response.json().catch(() => ({} as any));
+  console.log('[Directus] ✅', { url, status: response.status, dataKeys: Object.keys(json || {}) });
   return json;
 }
 
@@ -194,9 +215,9 @@ async function uploadClerkImageToDirectus(clerkImageUrl: string, directusToken: 
       console.warn('⚠️ Failed to upload profile image to Directus:', { status: uploadRes.status });
       return null;
     }
-    const uploadJson = await uploadRes.json();
+    const uploadJson: any = await uploadRes.json().catch(() => ({} as any));
     return uploadJson.data?.id ?? null;
-  } catch (error) {
+  } catch (error: any) {
     console.warn('⚠️ Exception during Clerk image upload to Directus:', { error: error?.message });
     return null;
   }
@@ -445,7 +466,7 @@ async function updateUserProfile(clerkUser: any) {
       });
       console.log('✅ User profile updated:', userId);
     } else {
-      console.warn('⚠️ User not found in Directus, creating new profile');
+      console.warn('⚠️ User not found in Directus, creating new profile', { lookupClerkId: clerkUser.id, updateData });
       await createUserProfile(clerkUser);
     }
   } catch (error: any) {
@@ -559,7 +580,7 @@ export async function POST(req: Request) {
   // Handle the webhook event
   const eventType = evt.type;
   const eventData = evt.data;
-  const eventId = evt.data?.id || 'unknown'; // Clerk event ID (different from user ID)
+  const _eventId = evt.data?.id || 'unknown'; // Clerk event ID (different from user ID)
 
   // Log event with structured data (Clerk best practice)
   console.log(`📨 Webhook received: ${eventType}`, { 
