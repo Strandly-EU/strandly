@@ -34,7 +34,7 @@ export interface WebhookDebugEntry {
   stage: string;
   receivedAt: string;
   verificationOk?: boolean;
-  status?: 'success' | 'error';
+  status?: 'success' | 'error' | 'partial_failure';
   error?: string;
   // Raw payload as string to preserve signature; safe to expose only in non-prod
   rawBody?: string;
@@ -326,7 +326,10 @@ async function createUserProfile(clerkUser: any): Promise<any> {
       responseData: response.data,
       fullResponse: JSON.stringify(response, null, 2)
     });
-    throw new Error('User profile created but no ID returned from Directus');
+    // Don't throw - log error but return success to Clerk to prevent retries
+    // The user was created in Clerk, we just failed to sync to Directus
+    console.warn('⚠️ Returning success to Clerk despite Directus sync failure - user exists in Clerk but not Directus');
+    return null; // Return null to indicate partial failure
   }
   
   console.log('✅ User profile created:', createdUserId);
@@ -639,7 +642,6 @@ export async function POST(req: Request) {
   // Handle the webhook event
   const eventType = evt.type;
   const eventData = evt.data;
-  const _eventId = evt.data?.id || 'unknown'; // Clerk event ID (different from user ID)
 
   // Log event with structured data (Clerk best practice)
   console.log(`📨 Webhook received: ${eventType}`, { 
@@ -662,17 +664,44 @@ export async function POST(req: Request) {
           eventId: evt.id, 
           userId: eventData.id 
         });
-        const created = await createUserProfile(eventData);
-        addWebhookDebug({
-          id: evt.id || 'unknown',
-          type: eventType,
-          stage: 'processed',
-          receivedAt: new Date().toISOString(),
-          verificationOk: true,
-          status: 'success',
-          userId: eventData.id,
-          directus: { createdUserId: created?.id },
-        });
+        try {
+          const created = await createUserProfile(eventData);
+          addWebhookDebug({
+            id: evt.id || 'unknown',
+            type: eventType,
+            stage: 'processed',
+            receivedAt: new Date().toISOString(),
+            verificationOk: true,
+            status: created ? 'success' : 'partial_failure',
+            userId: eventData.id,
+            directus: { createdUserId: created?.id },
+          });
+          if (!created) {
+            console.warn('⚠️ User created in Clerk but NOT in Directus - manual sync may be needed', {
+              clerkUserId: eventData.id,
+              email: eventData.email_addresses?.[0]?.email_address
+            });
+          }
+        } catch (createError: any) {
+          // Log error but don't fail the webhook - user was already created in Clerk
+          console.error('❌ Failed to create user in Directus (user exists in Clerk):', {
+            error: createError.message,
+            clerkUserId: eventData.id,
+            email: eventData.email_addresses?.[0]?.email_address,
+            stack: createError.stack
+          });
+          addWebhookDebug({
+            id: evt.id || 'unknown',
+            type: eventType,
+            stage: 'processed',
+            receivedAt: new Date().toISOString(),
+            verificationOk: true,
+            status: 'error',
+            userId: eventData.id,
+            error: createError.message,
+          });
+          // Continue - return success to Clerk since user was created there
+        }
         break;
 
       case 'user.updated':
@@ -787,6 +816,16 @@ export function createExpressWebhookHandler() {
         ? req.body.toString('utf8')
         : JSON.stringify(req.body);
 
+    // Debug: capture raw body
+    addWebhookDebug({
+      id: `pending-${Date.now()}`,
+      type: 'unknown',
+      stage: 'received',
+      receivedAt: new Date().toISOString(),
+      verificationOk: false,
+      rawBody: body,
+    });
+
     const wh = new Webhook(WEBHOOK_SECRET);
     let evt: any;
 
@@ -797,8 +836,24 @@ export function createExpressWebhookHandler() {
         'svix-signature': svix_signature,
       }) as any;
       console.log('✅ Webhook verified successfully (Express)');
+      addWebhookDebug({
+        id: evt.id || 'unknown',
+        type: evt.type || 'unknown',
+        stage: 'verified',
+        receivedAt: new Date().toISOString(),
+        verificationOk: true,
+        userId: evt?.data?.id,
+      });
     } catch (err: any) {
       console.error('❌ Error verifying webhook:', err.message);
+      addWebhookDebug({
+        id: 'verification-failed',
+        type: 'unknown',
+        stage: 'verify_error',
+        receivedAt: new Date().toISOString(),
+        verificationOk: false,
+        error: err.message,
+      });
       return res.status(400).json({ error: `Webhook verification failed: ${err.message}` });
     }
 
@@ -828,7 +883,44 @@ export function createExpressWebhookHandler() {
             eventId: evt.id, 
             userId: eventData.id 
           });
-          await createUserProfile(eventData);
+          try {
+            const created = await createUserProfile(eventData);
+            addWebhookDebug({
+              id: evt.id || 'unknown',
+              type: eventType,
+              stage: 'processed',
+              receivedAt: new Date().toISOString(),
+              verificationOk: true,
+              status: created ? 'success' : 'partial_failure',
+              userId: eventData.id,
+              directus: { createdUserId: created?.id },
+            });
+            if (!created) {
+              console.warn('⚠️ User created in Clerk but NOT in Directus - manual sync may be needed', {
+                clerkUserId: eventData.id,
+                email: eventData.email_addresses?.[0]?.email_address
+              });
+            }
+          } catch (createError: any) {
+            // Log error but don't fail the webhook - user was already created in Clerk
+            console.error('❌ Failed to create user in Directus (user exists in Clerk):', {
+              error: createError.message,
+              clerkUserId: eventData.id,
+              email: eventData.email_addresses?.[0]?.email_address,
+              stack: createError.stack
+            });
+            addWebhookDebug({
+              id: evt.id || 'unknown',
+              type: eventType,
+              stage: 'processed',
+              receivedAt: new Date().toISOString(),
+              verificationOk: true,
+              status: 'error',
+              userId: eventData.id,
+              error: createError.message,
+            });
+            // Continue - return success to Clerk since user was created there
+          }
           break;
         case 'user.updated':
           console.log('🔄 Processing user.updated event:', { 
