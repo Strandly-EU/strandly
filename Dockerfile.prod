@@ -6,6 +6,8 @@ WORKDIR /app
 # Copy package files
 COPY package*.json ./
 
+# Ensure all optional dependencies (including Rollup binaries) are installed
+ENV npm_config_optional=false
 # Install all dependencies
 RUN npm install
 
@@ -14,6 +16,8 @@ COPY . .
 
 # Rebuild Rollup binaries to fix missing native module issue
 RUN npm rebuild rollup --force
+# Explicitly rebuild or reinstall the missing Rollup binary for Linux (x64 GNU)
+RUN npm rebuild @rollup/rollup-linux-x64-gnu --force || true
 
 # Pass env vars
 ARG VITE_CLERK_PUBLISHABLE_KEY
