@@ -1,13 +1,9 @@
-# ✅ Multi-stage build for production React app
 FROM node:20 AS builder
 
 WORKDIR /app
 
 # Copy package files
-COPY package*.json ./
-
-# Ensure all optional dependencies (including Rollup binaries) are installed
-ENV npm_config_optional=false
+COPY package.json package-lock.json ./
 
 # Install dependencies
 RUN npm install
@@ -15,14 +11,10 @@ RUN npm install
 # Copy app source
 COPY . .
 
-# Rebuild Rollup binaries to fix missing native module issue
-RUN npm rebuild rollup --force
-RUN npm rebuild @rollup/rollup-linux-x64-gnu --force || true
+# Rebuild SWC binding for Linux
+RUN npm rebuild @swc/core --force
 
-# ✅ Manual fallback: install missing Rollup binary explicitly
-RUN npm install @rollup/rollup-linux-x64-gnu --save-dev --force
-
-# Pass build-time environment variables
+# Build your app
 ARG VITE_CLERK_PUBLISHABLE_KEY
 ARG VITE_DIRECTUS_URL
 ARG VITE_DIRECTUS_TOKEN
@@ -37,10 +29,9 @@ ENV VITE_CLERK_PUBLISHABLE_KEY=$VITE_CLERK_PUBLISHABLE_KEY \
     VITE_GOOGLE_MAPS_API_KEY=$VITE_GOOGLE_MAPS_API_KEY \
     VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
 
-# Build the app
 RUN npm run build:sliplane
 
-# ✅ Serve using Nginx
+# Serve using Nginx
 FROM nginx:alpine
 
 COPY --from=builder /app/dist /usr/share/nginx/html
