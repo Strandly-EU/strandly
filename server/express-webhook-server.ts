@@ -28,8 +28,9 @@ import path from 'path';
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-// CORS for debug endpoints (safe: GET only)
-app.use('/debug/webhooks', cors());
+// Global CORS for browser-accessible endpoints (safe defaults)
+app.use(cors({ origin: '*', methods: ['GET', 'POST', 'OPTIONS'], allowedHeaders: ['Content-Type', 'svix-id', 'svix-timestamp', 'svix-signature'] }));
+app.options('*', cors());
 
 // CRITICAL: For webhook routes, we must parse raw body to preserve signature
 // This must be before any JSON parsing middleware
@@ -52,6 +53,7 @@ app.use(express.json());
 
 // Health check endpoints
 app.get('/health', (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
   res.json({ 
     status: 'ok', 
     service: 'clerk-webhook-handler',
@@ -72,10 +74,12 @@ app.get('/', (req, res) => {
 // CAUTION: Do not expose in public environments unless needed.
 // They are GET-only and contain minimal/redacted info by design.
 app.get('/debug/webhooks/last', (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
   res.json({ last: getWebhookDebugLast() });
 });
 
 app.get('/debug/webhooks/recent', (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
   res.json({ recent: getWebhookDebugRecent() });
 });
 
@@ -90,6 +94,7 @@ app.get('/debug/webhooks/logs', (req, res) => {
     const data = fs.readFileSync(logPath, 'utf8');
     const lines = data.split('\n');
     const tail = lines.slice(-n).filter(Boolean);
+    res.setHeader('Access-Control-Allow-Origin', '*');
     res.json({ lines: tail });
   } catch (e: any) {
     res.status(500).json({ error: e.message });
