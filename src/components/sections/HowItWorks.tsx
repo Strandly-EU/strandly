@@ -1,5 +1,5 @@
 import { Search, Smartphone, Scissors } from "lucide-react";
-import processImage from "/Dark.png";
+// Use public asset via absolute path to avoid Rollup resolution issues
 
 const steps = [
   {
@@ -25,7 +25,7 @@ export const HowItWorks = () => {
       {/* Image */}
       <div className="relative h-96 lg:h-full lg:order-last">
         <img
-          src={processImage}
+          src="/Dark.png"
           alt="Woman with beautiful afro hair styling"
           className="w-3/4 object-cover object-[center_top] mx-auto my-auto"
           style={{ maxWidth: "50%", maxHeight: "100%" }}

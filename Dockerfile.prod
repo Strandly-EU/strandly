@@ -14,6 +14,9 @@ COPY . .
 # Rebuild SWC binding for Linux
 RUN npm rebuild @swc/core --force
 
+# Ensure SWC native binary for linux-x64-gnu is present
+RUN npm install @swc/core-linux-x64-gnu --save-dev --force
+
 # Rebuild Rollup binaries to fix missing native module issue
 RUN npm rebuild rollup --force
 RUN npm install @rollup/rollup-linux-x64-gnu --save-dev --force
