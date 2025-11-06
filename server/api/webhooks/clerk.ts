@@ -24,6 +24,8 @@
 
 import { Webhook } from 'svix';
 import { fetch, FormData } from 'node-fetch-native';
+import fs from 'fs';
+import path from 'path';
 
 // ===== Debug Capture (in-memory) =====
 export interface WebhookDebugEntry {
@@ -50,6 +52,14 @@ const debugEvents: WebhookDebugEntry[] = [];
 export function addWebhookDebug(entry: WebhookDebugEntry) {
   debugEvents.push(entry);
   if (debugEvents.length > DEBUG_BUFFER_MAX) debugEvents.shift();
+  // Also append to local log file for out-of-band access
+  try {
+    const cwd = process.cwd();
+    const logPath = path.resolve(cwd, 'webhook-server.log');
+    fs.appendFileSync(logPath, `${new Date().toISOString()} ${JSON.stringify(entry)}\n`, { encoding: 'utf8' });
+  } catch {
+    // ignore file errors in serverless environments
+  }
 }
 
 export function getWebhookDebugRecent() {
