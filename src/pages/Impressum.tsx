@@ -17,7 +17,7 @@ const Impressum = () => {
             <br />
             {t("impressum.represented_by_name")}
             <br />
-            {t("impressum.address").split('\n').map((line, index) => (
+            {t("impressum.address").split('\n').map((line: string, index: number) => (
               <span key={index}>{line}<br /></span>
             ))}
           </p>
