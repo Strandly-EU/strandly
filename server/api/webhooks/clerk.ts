@@ -181,10 +181,26 @@ async function directusRequest(endpoint: string, options: RequestInit = {}) {
       errorData = errorText ? JSON.parse(errorText) : {};
     } catch {}
     
-    console.error('[Directus] ❌', { status: response.status, url, errorData, raw: errorText?.slice(0, 2000) });
-    throw new Error(
-      `Directus API error: ${response.status} - ${errorData.errors?.[0]?.message || response.statusText}`
-    );
+    const errorMessage = errorData.errors?.[0]?.message || errorData.message || response.statusText || 'Unknown error';
+    const fullErrorDetails = {
+      status: response.status,
+      url,
+      endpoint,
+      method,
+      bodyPreview,
+      errorData,
+      rawErrorText: errorText?.slice(0, 5000), // Increased to 5KB for full context
+      errorsArray: errorData.errors || []
+    };
+    
+    console.error('[Directus] ❌ FAILED REQUEST:', fullErrorDetails);
+    
+    const error = new Error(
+      `Directus API error: ${response.status} - ${errorMessage}`
+    ) as any;
+    error.response = { status: response.status, data: errorData, text: errorText };
+    error.errors = errorData.errors || [];
+    throw error;
   }
 
   const json: any = await response.json().catch(() => ({} as any));
@@ -302,36 +318,60 @@ async function createUserProfile(clerkUser: any): Promise<any> {
     body: JSON.stringify(userData),
   });
 
-  console.log('✅ User profile created:', response.data?.id);
+  const createdUserId = response.data?.id;
+  if (!createdUserId) {
+    console.error('❌ CRITICAL: User profile creation succeeded but no ID returned!', {
+      response: response,
+      responseKeys: Object.keys(response || {}),
+      responseData: response.data,
+      fullResponse: JSON.stringify(response, null, 2)
+    });
+    throw new Error('User profile created but no ID returned from Directus');
+  }
+  
+  console.log('✅ User profile created:', createdUserId);
 
   // Create role-specific profile (non-blocking)
   try {
     if (userType === 'stylist') {
       console.log('🎨 Creating stylist profile (userType=stylist detected in metadata)...');
-      await createStylistProfile(clerkUser, response.data?.id);
+      const stylistResult = await createStylistProfile(clerkUser, createdUserId);
+      if (!stylistResult) {
+        console.error('❌ CRITICAL: Stylist profile creation returned null/failed silently! Check logs above for Directus error.');
+      }
     } else {
       console.log('👤 Creating client profile (default userType=client)...');
       console.log('💡 Note: If this user signed up as a stylist, the stylist profile will be created during onboarding.');
       console.log('💡 To create stylist profile now, set public_metadata.userType="stylist" in Clerk Dashboard.');
-      await createClientProfile(clerkUser, response.data?.id);
+      await createClientProfile(clerkUser, createdUserId);
     }
   } catch (profileError: any) {
     // Log but don't fail - user profile was created successfully
     console.error('⚠️ Failed to create role-specific profile (non-critical):', {
       error: profileError.message,
       userType,
+      createdUserId,
+      directusError: profileError.response?.data || profileError.message,
       stack: profileError.stack
     });
   }
 
   console.log('✅ User profile creation completed');
-  return response.data;
+  return response.data || { id: createdUserId };
 }
 
 /**
  * Create stylist profile in Directus
  */
-async function createStylistProfile(clerkUser: any, directusUserId?: string) {
+async function createStylistProfile(clerkUser: any, directusUserId?: string | number) {
+  if (!directusUserId) {
+    console.error('❌ CRITICAL: createStylistProfile called without directusUserId!', {
+      clerkUserId: clerkUser.id,
+      directusUserId
+    });
+    throw new Error('Cannot create stylist profile without user_id from user_profiles');
+  }
+  
   console.log('📋 createStylistProfile called with:', {
     clerkUserId: clerkUser.id,
     clerkUserFirst: clerkUser.first_name,
@@ -365,11 +405,12 @@ async function createStylistProfile(clerkUser: any, directusUserId?: string) {
       is_online: true,
     };
 
-    console.log('🔄 Creating stylist profile via webhook:', {
+    console.log('🔄 Creating stylist profile via webhook - PAYLOAD:', {
       clerk_user_id: clerkUser.id,
+      user_id: directusUserId,
       business_name: stylistData.business_name,
-      status: stylistData.status, // Should be 'published'
-      user_id: directusUserId
+      status: stylistData.status,
+      fullPayload: JSON.stringify(stylistData, null, 2)
     });
 
     const response = await directusRequest('/items/stylist_profiles', {
@@ -378,11 +419,21 @@ async function createStylistProfile(clerkUser: any, directusUserId?: string) {
     });
 
     const createdStylist = response.data;
+    if (!createdStylist) {
+      console.error('❌ CRITICAL: Directus returned success but no data!', {
+        response: response,
+        responseKeys: Object.keys(response || {}),
+        fullResponse: JSON.stringify(response, null, 2)
+      });
+      throw new Error('Stylist profile creation succeeded but no data returned');
+    }
+    
     console.log('✅ Stylist profile created via webhook:', {
       id: createdStylist?.id,
       business_name: createdStylist?.business_name || createdStylist?.stylist_name,
       status: createdStylist?.status, // Verify it's 'published'
-      clerk_user_id: createdStylist?.clerk_user_id
+      clerk_user_id: createdStylist?.clerk_user_id,
+      user_id: createdStylist?.user_id
     });
     
     // Verify status
@@ -398,8 +449,16 @@ async function createStylistProfile(clerkUser: any, directusUserId?: string) {
     
     return createdStylist;
   } catch (error: any) {
-    console.error('❌ Failed to create stylist profile:', error);
-    // Don't throw - user profile was created successfully
+    console.error('❌ Failed to create stylist profile:', {
+      error: error.message,
+      errorStack: error.stack,
+      clerkUserId: clerkUser.id,
+      directusUserId,
+      directusResponse: error.response?.data || error.message,
+      directusStatus: error.response?.status,
+      directusErrorDetails: error.response?.errors || error.errors || 'No error details'
+    });
+    // Don't throw - user profile was created successfully, but log extensively
     return null;
   }
 }
