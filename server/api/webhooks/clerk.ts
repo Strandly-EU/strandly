@@ -25,6 +25,41 @@
 import { Webhook } from 'svix';
 import { fetch, FormData } from 'node-fetch-native';
 
+// ===== Debug Capture (in-memory) =====
+export interface WebhookDebugEntry {
+  id: string;
+  type: string;
+  stage: string;
+  receivedAt: string;
+  verificationOk?: boolean;
+  status?: 'success' | 'error';
+  error?: string;
+  // Raw payload as string to preserve signature; safe to expose only in non-prod
+  rawBody?: string;
+  // Parsed fragments (redacted)
+  userId?: string;
+  directus?: {
+    createdUserId?: string;
+    createdStylistId?: string | number | null;
+  };
+}
+
+const DEBUG_BUFFER_MAX = 50;
+const debugEvents: WebhookDebugEntry[] = [];
+
+export function addWebhookDebug(entry: WebhookDebugEntry) {
+  debugEvents.push(entry);
+  if (debugEvents.length > DEBUG_BUFFER_MAX) debugEvents.shift();
+}
+
+export function getWebhookDebugRecent() {
+  return [...debugEvents].reverse();
+}
+
+export function getWebhookDebugLast() {
+  return debugEvents.length ? debugEvents[debugEvents.length - 1] : null;
+}
+
 // In-memory event tracking for idempotency (use Redis in production for distributed systems)
 const processedEvents = new Map<string, { processed: boolean; timestamp: number }>();
 const EVENT_EXPIRY_MS = 24 * 60 * 60 * 1000; // 24 hours
@@ -466,6 +501,14 @@ export async function POST(req: Request) {
 
   // Get the body as text (important for signature verification)
   const body = await req.text();
+  addWebhookDebug({
+    id: `pending-${Date.now()}`,
+    type: 'unknown',
+    stage: 'received',
+    receivedAt: new Date().toISOString(),
+    verificationOk: false,
+    rawBody: body,
+  });
 
   // Create a new Svix instance with your webhook secret
   const wh = new Webhook(WEBHOOK_SECRET);
@@ -480,8 +523,24 @@ export async function POST(req: Request) {
       'svix-signature': svix_signature,
     }) as any;
     console.log('✅ Webhook verified successfully');
+    addWebhookDebug({
+      id: evt.id || 'unknown',
+      type: evt.type || 'unknown',
+      stage: 'verified',
+      receivedAt: new Date().toISOString(),
+      verificationOk: true,
+      userId: evt?.data?.id,
+    });
   } catch (err: any) {
     console.error('❌ Error verifying webhook:', err.message);
+    addWebhookDebug({
+      id: 'verification-failed',
+      type: 'unknown',
+      stage: 'verify_error',
+      receivedAt: new Date().toISOString(),
+      verificationOk: false,
+      error: err.message,
+    });
     return new Response(`Error occurred -- webhook verification failed: ${err.message}`, {
       status: 400,
     });
@@ -513,7 +572,17 @@ export async function POST(req: Request) {
           eventId: evt.id, 
           userId: eventData.id 
         });
-        await createUserProfile(eventData);
+        const created = await createUserProfile(eventData);
+        addWebhookDebug({
+          id: evt.id || 'unknown',
+          type: eventType,
+          stage: 'processed',
+          receivedAt: new Date().toISOString(),
+          verificationOk: true,
+          status: 'success',
+          userId: eventData.id,
+          directus: { createdUserId: created?.id },
+        });
         break;
 
       case 'user.updated':
@@ -522,6 +591,15 @@ export async function POST(req: Request) {
           userId: eventData.id 
         });
         await updateUserProfile(eventData);
+        addWebhookDebug({
+          id: evt.id || 'unknown',
+          type: eventType,
+          stage: 'processed',
+          receivedAt: new Date().toISOString(),
+          verificationOk: true,
+          status: 'success',
+          userId: eventData.id,
+        });
         break;
 
       case 'user.deleted':
@@ -530,6 +608,15 @@ export async function POST(req: Request) {
           userId: eventData.id 
         });
         await deleteUserProfile(eventData.id);
+        addWebhookDebug({
+          id: evt.id || 'unknown',
+          type: eventType,
+          stage: 'processed',
+          receivedAt: new Date().toISOString(),
+          verificationOk: true,
+          status: 'success',
+          userId: eventData.id,
+        });
         break;
 
       default:
@@ -559,6 +646,16 @@ export async function POST(req: Request) {
     });
 
     const retryable = isRetryableError(error);
+    addWebhookDebug({
+      id: evt.id || 'unknown',
+      type: eventType || 'unknown',
+      stage: 'process_error',
+      receivedAt: new Date().toISOString(),
+      verificationOk: true,
+      status: 'error',
+      userId: eventData?.id,
+      error: error.message,
+    });
     
     // Return 500 for retryable errors (triggers Clerk retry)
     // Return 400 for non-retryable errors (won't retry)

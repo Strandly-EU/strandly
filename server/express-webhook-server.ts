@@ -20,10 +20,14 @@
 import 'dotenv/config';
 
 import express from 'express';
-import { createExpressWebhookHandler } from './api/webhooks/clerk';
+import cors from 'cors';
+import { createExpressWebhookHandler, getWebhookDebugRecent, getWebhookDebugLast } from './api/webhooks/clerk';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+
+// CORS for debug endpoints (safe: GET only)
+app.use('/debug/webhooks', cors());
 
 // CRITICAL: For webhook routes, we must parse raw body to preserve signature
 // This must be before any JSON parsing middleware
@@ -60,6 +64,17 @@ app.get('/', (req, res) => {
     timestamp: new Date().toISOString(),
     endpoint: '/webhooks/clerk'
   });
+});
+
+// ===== Debug endpoints =====
+// CAUTION: Do not expose in public environments unless needed.
+// They are GET-only and contain minimal/redacted info by design.
+app.get('/debug/webhooks/last', (req, res) => {
+  res.json({ last: getWebhookDebugLast() });
+});
+
+app.get('/debug/webhooks/recent', (req, res) => {
+  res.json({ recent: getWebhookDebugRecent() });
 });
 
 // Error handling middleware
