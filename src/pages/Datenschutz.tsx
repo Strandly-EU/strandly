@@ -1,5 +1,5 @@
 import { HeaderSimple } from "@/components/layout/HeaderSimple";
-import { Footer } from "@/components/layout/Footer";
+import Footer from "@/components/layout/Footer";
 
 const Datenschutz = () => {
   return (

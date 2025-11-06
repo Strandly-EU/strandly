@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { HeaderSimple } from "@/components/layout/HeaderSimple";
-import { Footer } from "@/components/layout/Footer";
+import Footer from "@/components/layout/Footer";
 
 const AboutUs = () => {
   const navigate = useNavigate();

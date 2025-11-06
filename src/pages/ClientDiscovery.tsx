@@ -1,5 +1,5 @@
 import { HeaderSimple } from "@/components/layout/HeaderSimple";
-import { Footer } from "@/components/layout/Footer";
+import Footer from "@/components/layout/Footer";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { UnifiedFeaturedStylists } from "@/components/sections/UnifiedFeaturedStylists";
 import { HowItWorks } from "@/components/sections/HowItWorks";

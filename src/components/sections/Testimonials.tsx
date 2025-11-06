@@ -1,5 +1,12 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Star, Quote } from "lucide-react";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 
 const testimonials = [
   {
@@ -17,6 +24,14 @@ const testimonials = [
     text: "The wig installation was flawless! My stylist took time to understand exactly what I wanted and delivered beyond my expectations. I've never felt more confident with my hair.",
     image: "/placeholder.svg",
     service: "Wig Installation"
+  },
+  {
+    name: "Chiamaka Nwosu",
+    location: "Hamburg",
+    rating: 5,
+    text: "My natural hair has never felt so healthy and looked so good. The deep conditioning treatment and styling were top-notch. Highly recommend for anyone looking for quality natural hair care.",
+    image: "/placeholder.svg",
+    service: "Natural Hair Treatment"
   }
 ];
 
@@ -33,47 +48,63 @@ export const Testimonials = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-          {testimonials.map((testimonial, index) => (
-            <Card key={index} className="border-0 bg-strandly-brown text-warm-white shadow-soft hover:shadow-warm transition-all duration-300">
-              <CardContent className="p-8 relative">
-                {/* Quote Icon */}
-                <div className="absolute top-6 right-6">
-                  <Quote className="h-8 w-8 text-warm-white/30" />
+        <Carousel
+          opts={{
+            align: "start",
+            loop: true,
+          }}
+          className="w-full max-w-4xl mx-auto"
+        >
+          <CarouselContent>
+            {testimonials.map((testimonial, index) => (
+              <CarouselItem key={index} className="md:basis-1/2">
+                <div className="p-1 h-full">
+                  <Card className="border-0 bg-cocoa-brown text-warm-white shadow-soft hover:shadow-warm transition-all duration-300 h-full">
+                    <CardContent className="p-8 relative flex flex-col justify-between h-full">
+                      <div>
+                        {/* Quote Icon */}
+                        <div className="absolute top-6 right-6">
+                          <Quote className="h-8 w-8 text-warm-white/30" />
+                        </div>
+                        
+                        {/* Rating */}
+                        <div className="flex items-center mb-4">
+                          {[...Array(testimonial.rating)].map((_, i) => (
+                            <Star key={i} className="h-5 w-5 text-yellow-400 fill-current" />
+                          ))}
+                        </div>
+                        
+                        {/* Testimonial Text */}
+                        <blockquote className="text-warm-white/90 leading-relaxed mb-6 text-lg">
+                          "{testimonial.text}"
+                        </blockquote>
+                      </div>
+                      
+                      {/* Author Info */}
+                      <div className="flex items-center mt-auto">
+                        <img
+                          src={testimonial.image}
+                          alt={testimonial.name}
+                          className="w-12 h-12 rounded-full object-cover mr-4"
+                        />
+                        <div>
+                          <div className="font-semibold text-warm-white">
+                            {testimonial.name}
+                          </div>
+                          <div className="text-sm text-warm-white/80">
+                            {testimonial.location} • {testimonial.service}
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
                 </div>
-                
-                {/* Rating */}
-                <div className="flex items-center mb-4">
-                  {[...Array(testimonial.rating)].map((_, i) => (
-                    <Star key={i} className="h-5 w-5 text-yellow-400 fill-current" />
-                  ))}
-                </div>
-                
-                {/* Testimonial Text */}
-                <blockquote className="text-warm-white/90 leading-relaxed mb-6 text-lg">
-                  "{testimonial.text}"
-                </blockquote>
-                
-                {/* Author Info */}
-                <div className="flex items-center">
-                  <img
-                    src={testimonial.image}
-                    alt={testimonial.name}
-                    className="w-12 h-12 rounded-full object-cover mr-4"
-                  />
-                  <div>
-                    <div className="font-semibold text-warm-white">
-                      {testimonial.name}
-                    </div>
-                    <div className="text-sm text-warm-white/80">
-                      {testimonial.location} • {testimonial.service}
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious className="hidden sm:flex" />
+          <CarouselNext className="hidden sm:flex" />
+        </Carousel>
       </div>
     </section>
   );
