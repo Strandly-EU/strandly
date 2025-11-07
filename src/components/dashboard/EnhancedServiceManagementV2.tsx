@@ -132,10 +132,18 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
         setShowLinkDialog(false);
         
         // Wait a bit for the database to sync, then reload services
+        // Use a longer delay to ensure database replication
         setTimeout(async () => {
           await loadServices();
           onUpdate?.();
-        }, 500);
+          
+          // Retry once more after 1.5 seconds if needed (database might need more time)
+          setTimeout(async () => {
+            logger.debug('🔄 Final service reload check...');
+            await loadServices();
+            onUpdate?.();
+          }, 1500);
+        }, 1000);
       } else {
         showError(result.error || 'Failed to link service');
         logger.error('❌ Failed to link service:', result.error);
@@ -171,10 +179,18 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
         setShowCreateDialog(false);
         
         // Wait a bit for the database to sync, then reload services
+        // Use a longer delay to ensure database replication
         setTimeout(async () => {
           await loadServices();
           onUpdate?.();
-        }, 500);
+          
+          // Retry once more after 1.5 seconds if needed (database might need more time)
+          setTimeout(async () => {
+            logger.debug('🔄 Final service reload check...');
+            await loadServices();
+            onUpdate?.();
+          }, 1500);
+        }, 1000);
       } else {
         showError(result.error || 'Failed to create service');
         logger.error('❌ Failed to create service:', result.error);
