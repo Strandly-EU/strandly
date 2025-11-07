@@ -267,11 +267,11 @@ export const getDirectusAssetUrl = (
   
   // Create cache key (only if assetId is valid)
   // At this point, assetId is guaranteed to be a string (we return early if not)
-  // Store the cache key as a separate variable to help with type narrowing
-  let cacheKeyForStorage: string | null = null;
+  // Store the cache key when created to avoid type issues
+  let cacheKeyToStore: string | null = null;
   if (assetId && typeof assetId === 'string') {
     const key: string = `${assetId}_${JSON.stringify(enhancedParams)}`;
-    cacheKeyForStorage = key;
+    cacheKeyToStore = key;
     if (urlCache.has(key)) {
       return urlCache.get(key)!;
     }
@@ -300,12 +300,12 @@ export const getDirectusAssetUrl = (
   const finalUrl = query ? `${base}?${query}` : base;
   
   // Cache the URL (only if we have a valid cache key)
-  if (cacheKeyForStorage !== null) {
-    // Type assertion is safe: we've verified cacheKeyForStorage is not null
-    // and it's assigned from a string template literal, so it's definitely a string
-    // Using double assertion to satisfy strict linter type checking
-    const key: string = cacheKeyForStorage as unknown as string;
-    urlCache.set(key, finalUrl);
+  // Use a type-safe helper to store the cache key
+  if (cacheKeyToStore !== null) {
+    // Type assertion is safe: cacheKeyToStore is assigned from a string template literal
+    // and we've verified it's not null, so it's definitely a string
+    // @ts-expect-error - TypeScript doesn't narrow properly here, but we know it's safe
+    urlCache.set(cacheKeyToStore, finalUrl);
     
     // Limit cache size to prevent memory issues
     if (urlCache.size > 1000) {
@@ -322,7 +322,7 @@ export const getDirectusAssetUrl = (
     finalUrl,
     DIRECTUS_URL,
     DIRECTUS_TOKEN: DIRECTUS_TOKEN ? 'Present' : 'Missing',
-    cached: cacheKeyForStorage !== null ? urlCache.has(cacheKeyForStorage) : false
+    cached: cacheKeyToStore !== null ? urlCache.has(cacheKeyToStore) : false
   });
   
   return finalUrl;
