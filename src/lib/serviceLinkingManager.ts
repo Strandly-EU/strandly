@@ -209,7 +209,7 @@ export class ServiceLinkingManager {
             business_name: stylistProfile.business_name,
             headline: stylistProfile.headline || '',
             bio: stylistProfile.bio || '',
-            location_address: stylistProfile.location_address || '',
+            location_address: stylistProfile.business_address || stylistProfile.location_city || '',
             phone_number: stylistProfile.phone_number,
             social_instagram: stylistProfile.social_instagram,
             social_website: stylistProfile.social_website,
