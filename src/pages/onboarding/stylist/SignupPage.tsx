@@ -10,6 +10,20 @@ const SignupPage = () => {
   const signupContainerRef = useRef<HTMLDivElement>(null);
   const turnstileCleanupInterval = useRef<NodeJS.Timeout | null>(null);
 
+  // NEW: Onboarding name to prefill Clerk
+  const [onboardingName, setOnboardingName] = useState<{first_name?: string; last_name?: string}>({});
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
+      setOnboardingName({
+        first_name: saved.first_name || '',
+        last_name: saved.last_name || '',
+      });
+    } catch {
+      setOnboardingName({});
+    }
+  }, []);
+
   // Prevent multiple Turnstile rendering
   useEffect(() => {
     setIsMounted(true);
@@ -92,11 +106,14 @@ const SignupPage = () => {
                     colorText: '#1a0f0a',
                   }
                 }}
-                unsafeMetadata={{
-                  userType: 'stylist'
-                }}
+                unsafeMetadata={{ userType: 'stylist' }}
                 afterSignUpUrl="/stylist/dashboard"
                 redirectUrl="/stylist/dashboard"
+                // Prefill names from onboarding
+                initialValues={{
+                  firstName: onboardingName.first_name || undefined,
+                  lastName: onboardingName.last_name || undefined,
+                }}
               />
             )}
             {isSignupComplete && (

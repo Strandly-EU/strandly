@@ -62,7 +62,14 @@ const getDirectusUrl = () => {
 };
 
 const DIRECTUS_URL = getDirectusUrl();
-const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || '';
+const DIRECTUS_TOKEN = (
+  import.meta.env.VITE_DIRECTUS_TOKEN ||
+  (import.meta.env as any).VITE_DIRECTUS_STATIC_TOKEN ||
+  (typeof window !== 'undefined'
+    ? (new URLSearchParams(window.location.search).get('access_token') ||
+       window.localStorage?.getItem('VITE_DIRECTUS_TOKEN') || '')
+    : '')
+);
 
 logger.debug('🔍 directus-blog Final DIRECTUS_URL:', DIRECTUS_URL);
 logger.debug('🔍 directus-blog Final DIRECTUS_TOKEN:', DIRECTUS_TOKEN ? 'Present' : 'Missing');
@@ -83,33 +90,22 @@ class DirectusFetchError extends Error {
 }
 
 export const directusFetch = async (endpoint: string, options?: RequestInit) => {
-  // Use server-side proxy to avoid CORS issues
-  let proxyUrl = `/api${endpoint}`;
-  if (DIRECTUS_TOKEN) {
-    try {
-      const baseOrigin = typeof window !== 'undefined' && window.location?.origin 
-        ? window.location.origin 
-        : 'http://localhost:8083';
-      const url = new URL(proxyUrl, baseOrigin);
-      if (!url.searchParams.has('access_token')) {
-        url.searchParams.set('access_token', DIRECTUS_TOKEN);
-      }
-      proxyUrl = url.pathname + url.search;
-    } catch (error) {
-      logger.error('❌ Error constructing URL in directus-blog:', error);
-      // noop
-    }
-  }
+  // Prefer proxy only in local dev; use direct API in production
+  const isLocal = typeof window !== 'undefined' && (/localhost|127.0.0.1/.test(window.location.hostname));
+  const useProxy = !!import.meta.env.DEV && isLocal;
+  const urlToFetch = useProxy ? `/api${endpoint}` : `${DIRECTUS_URL}${endpoint}`;
+
   if (import.meta.env.DEV) {
-    logger.debug('[Directus] Proxy request →', proxyUrl);
+    logger.debug('[Directus] request →', urlToFetch, { useProxy, DIRECTUS_URL });
   }
-  
+
   try {
-    const response = await fetch(proxyUrl, {
+    const response = await fetch(urlToFetch, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
+        ...(DIRECTUS_TOKEN ? { Authorization: `Bearer ${DIRECTUS_TOKEN}` } : {}),
       },
       ...options,
     });
@@ -124,7 +120,7 @@ export const directusFetch = async (endpoint: string, options?: RequestInit) => 
       } catch (_e) {
         // ignore JSON parse error
       }
-      throw new DirectusFetchError(message, { status: response.status, endpoint, url: proxyUrl, details });
+      throw new DirectusFetchError(message, { status: response.status, endpoint, url: urlToFetch, details });
     }
 
     return response.json();
@@ -134,27 +130,14 @@ export const directusFetch = async (endpoint: string, options?: RequestInit) => 
     // Fallback to direct API call
     try {
       logger.debug('[Directus] Falling back to direct API call...');
-      let directUrl = `${DIRECTUS_URL}${endpoint}`;
-      if (DIRECTUS_TOKEN) {
-        try {
-          const url = new URL(directUrl);
-          if (!url.searchParams.has('access_token')) {
-            url.searchParams.set('access_token', DIRECTUS_TOKEN);
-          }
-          directUrl = url.toString();
-        } catch (error) {
-          logger.error('❌ Error constructing direct URL in directus-blog:', error);
-          logger.error('❌ DIRECTUS_URL:', DIRECTUS_URL);
-          logger.error('❌ endpoint:', endpoint);
-          // noop
-        }
-      }
+      const directUrl = `${DIRECTUS_URL}${endpoint}`;
       
       const response = await fetch(directUrl, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
+          ...(DIRECTUS_TOKEN ? { Authorization: `Bearer ${DIRECTUS_TOKEN}` } : {}),
         },
         ...options,
       });

@@ -1,0 +1,68 @@
+{
+  "data": {
+    "backup_code_enabled": false,
+    "banned": false,
+    "create_organization_enabled": true,
+    "created_at": 1762328605948,
+    "delete_self_enabled": true,
+    "email_addresses": [
+      {
+        "created_at": 1762328605701,
+        "email_address": "collinsvictor1010+loco_styx@gmail.com",
+        "id": "idn_353AueeuSh3O9exxqwJNi5wJwxa",
+        "linked_to": [],
+        "matches_sso_connection": false,
+        "object": "email_address",
+        "reserved": true,
+        "updated_at": 1762328605957,
+        "verification": null
+      }
+    ],
+    "enterprise_accounts": [],
+    "external_accounts": [],
+    "external_id": null,
+    "first_name": "Collins",
+    "has_image": false,
+    "id": "user_353AulJpbE2MANOvZzY6CesGhXx",
+    "image_url": "https://img.clerk.com/eyJ0eXBlIjoiZGVmYXVsdCIsImlpZCI6Imluc18zNGlveWtGUFA2WFN0Q2x6Mkx1WW44eld3ZVYiLCJyaWQiOiJ1c2VyXzM1M0F1bEpwYkUyTUFOT3Zaelk2Q2VzR2hYeCIsImluaXRpYWxzIjoiQ0sifQ",
+    "last_active_at": 1762328605948,
+    "last_name": "Koech",
+    "last_sign_in_at": null,
+    "legal_accepted_at": 1762328605816,
+    "locale": null,
+    "locked": false,
+    "lockout_expires_in_seconds": null,
+    "mfa_disabled_at": null,
+    "mfa_enabled_at": null,
+    "object": "user",
+    "passkeys": [],
+    "password_enabled": true,
+    "phone_numbers": [],
+    "primary_email_address_id": "idn_353AueeuSh3O9exxqwJNi5wJwxa",
+    "primary_phone_number_id": null,
+    "primary_web3_wallet_id": null,
+    "private_metadata": {},
+    "profile_image_url": "https://www.gravatar.com/avatar?d=mp",
+    "public_metadata": {},
+    "saml_accounts": [],
+    "totp_enabled": false,
+    "two_factor_enabled": false,
+    "unsafe_metadata": {
+      "userType": "stylist"
+    },
+    "updated_at": 1762328605977,
+    "username": "loco_styx",
+    "verification_attempts_remaining": 100,
+    "web3_wallets": []
+  },
+  "event_attributes": {
+    "http_request": {
+      "client_ip": "197.248.198.59",
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
+    }
+  },
+  "instance_id": "ins_34ioykFPP6XStClz2LuYn8zWweV",
+  "object": "event",
+  "timestamp": 1762328606003,
+  "type": "user.created"
+}

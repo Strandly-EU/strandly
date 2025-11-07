@@ -103,14 +103,21 @@ const getDirectusUrl = () => {
 };
 
 const DIRECTUS_URL = getDirectusUrl();
-const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN;
+const DIRECTUS_TOKEN = (
+  import.meta.env.VITE_DIRECTUS_TOKEN ||
+  import.meta.env.VITE_DIRECTUS_STATIC_TOKEN ||
+  (typeof window !== 'undefined'
+    ? (new URLSearchParams(window.location.search).get('access_token') ||
+       window.localStorage?.getItem('VITE_DIRECTUS_TOKEN') || '')
+    : '')
+);
 
 if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
   logger.error('❌ Missing required environment variables:', {
     DIRECTUS_URL: !!DIRECTUS_URL,
     DIRECTUS_TOKEN: !!DIRECTUS_TOKEN
   });
-  throw new Error('Missing required environment variables');
+  // Do not throw: allow app to continue; requests will fail gracefully
 }
 
 // Helper function to make API calls with robust error handling

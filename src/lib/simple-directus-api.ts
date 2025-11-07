@@ -131,7 +131,14 @@ const getDirectusUrl = () => {
 };
 
 const DIRECTUS_URL = getDirectusUrl();
-const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN;
+const DIRECTUS_TOKEN = (
+  import.meta.env.VITE_DIRECTUS_TOKEN ||
+  import.meta.env.VITE_DIRECTUS_STATIC_TOKEN ||
+  (typeof window !== 'undefined'
+    ? (new URLSearchParams(window.location.search).get('access_token') ||
+       window.localStorage?.getItem('VITE_DIRECTUS_TOKEN') || '')
+    : '')
+);
 
 logger.info('🔍 Final DIRECTUS_URL:', DIRECTUS_URL);
 logger.info('🔍 Final DIRECTUS_TOKEN:', DIRECTUS_TOKEN ? 'Present' : 'Missing');
