@@ -31,6 +31,9 @@ export interface SimpleStylistOnboardingData {
   avatar?: File | null;
   cover_image?: File | null;
   portfolio?: File[];
+  // Image IDs (pre-uploaded images)
+  cover_image_id?: string | null;
+  portfolio_ids?: string[];
   account_type?: 'individual' | 'business';
   business_name?: string;
   business_license?: string;
@@ -135,14 +138,20 @@ export class SimpleSignupService {
         logger.success('✅ Stylist created with correct status: published');
       }
 
-      // Step 3: Upload images if they exist
-      if (onboardingData.cover_image) {
-        logger.debug('📤 Step 3: Uploading cover image...');
+      // Step 3: Handle images - use pre-uploaded IDs if available, otherwise upload files
+      if (onboardingData.cover_image_id) {
+        logger.debug('📤 Step 3: Updating stylist profile with pre-uploaded cover image ID...');
+        await simpleDirectusApi.updateStylistCoverImageById(stylistProfile.id, onboardingData.cover_image_id);
+      } else if (onboardingData.cover_image) {
+        logger.debug('📤 Step 3: Uploading cover image file...');
         await simpleDirectusApi.uploadCoverImage(stylistProfile.id, onboardingData.cover_image);
       }
 
-      if (onboardingData.portfolio && onboardingData.portfolio.length > 0) {
-        logger.debug('📤 Step 4: Uploading portfolio images...');
+      if (onboardingData.portfolio_ids && onboardingData.portfolio_ids.length > 0) {
+        logger.debug('📤 Step 4: Linking pre-uploaded portfolio images...');
+        await simpleDirectusApi.linkPortfolioImagesByIds(stylistProfile.id, onboardingData.portfolio_ids);
+      } else if (onboardingData.portfolio && onboardingData.portfolio.length > 0) {
+        logger.debug('📤 Step 4: Uploading portfolio image files...');
         await simpleDirectusApi.uploadMultiplePortfolioImages(stylistProfile.id, onboardingData.portfolio);
       }
 

@@ -393,9 +393,17 @@ export const robustDirectusApi = {
       
       // First try Directus API
       try {
-        const response = await robustDirectusRequest(`/items/stylist_profiles?filter[clerk_user_id][_eq]=${clerkUserId}`);
+        // Explicitly request cover_image and portfolio fields
+        const response = await robustDirectusRequest(
+          `/items/stylist_profiles?filter[clerk_user_id][_eq]=${clerkUserId}&fields=*,cover_image.*,portfolio.*,portfolio.directus_files_id.*`
+        );
         const profiles = response.data || [];
         if (profiles.length > 0) {
+          logger.debug('✅ Stylist profile fetched:', {
+            id: profiles[0].id,
+            hasCoverImage: !!profiles[0].cover_image,
+            portfolioCount: profiles[0].portfolio?.length || 0
+          });
           return { profile: profiles[0], error: null };
         }
       } catch (error) {

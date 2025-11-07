@@ -323,6 +323,7 @@ const ImagesPage = () => {
           logger.debug('📦 Complete onboarding data being passed to createStylistUser:', stylistOnboardingData);
           
           // Use SimpleSignupService to create the stylist profile with ALL data
+          // Pass image IDs instead of File objects to avoid duplicate uploads
           const result = await SimpleSignupService.createStylistUser(user, {
             first_name: stylistOnboardingData.first_name || user.firstName || '',
             last_name: stylistOnboardingData.last_name || user.lastName || '',
@@ -332,8 +333,9 @@ const ImagesPage = () => {
             location: stylistOnboardingData.location || '',
             location_details: stylistOnboardingData.location_details || null,
             specialties: stylistOnboardingData.specialties || [],
-            cover_image: coverImage,
-            portfolio: portfolio,
+            // Pass pre-uploaded image IDs instead of File objects
+            cover_image_id: coverImageId,
+            portfolio_ids: portfolioIds,
             user_type: 'stylist' as const,
             experience: stylistOnboardingData.experience || '',
             // Add all the missing fields
