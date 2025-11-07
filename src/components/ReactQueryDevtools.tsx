@@ -24,7 +24,7 @@ export const DevTools = () => {
 
   return (
     <Suspense fallback={null}>
-      <ReactQueryDevtools initialIsOpen={false} />
+      <ReactQueryDevtools />
     </Suspense>
   );
 };

@@ -142,13 +142,13 @@ export function useFormWithPersistence<T extends Record<string, any>>(
     }
 
     setIsSubmitting(true);
-    const sanitized = sanitizeFormData(formData);
+    const sanitized = sanitizeFormData(formData) as T;
     
     // Create backup before submission
     const backupId = createFormBackup(storageKey, sanitized);
 
     try {
-      const result = await submitFn(sanitized);
+      await submitFn(sanitized);
 
       // Clear saved data on success
       clearFormData(storageKey);

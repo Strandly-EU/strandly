@@ -210,7 +210,6 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
                     objectFit="cover"
                     quality={90}
                     loading="eager"
-                    fallbackSrc={null}
                   />
                 ) : (
                   <div className="w-full h-full bg-strandly-brown/20 rounded-full flex items-center justify-center">

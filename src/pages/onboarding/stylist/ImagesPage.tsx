@@ -1,7 +1,7 @@
 import { logger } from '@/utils/logger';
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, Upload, CheckCircle, AlertCircle, X, ImageIcon } from 'lucide-react';
+import { Loader2, Upload, CheckCircle, AlertCircle, X } from 'lucide-react';
 import { useUser } from '@clerk/clerk-react';
 import { SimpleSignupService } from '@/lib/simple-signup-service';
 import { ImageUploadService } from '@/lib/image-upload-service';

@@ -39,11 +39,6 @@ export const createQueryClient = () => {
         refetchOnWindowFocus: false, // Don't refetch when window regains focus (better UX)
         refetchOnReconnect: true, // Refetch when network reconnects
         refetchOnMount: true, // Refetch when component mounts (if data is stale)
-        
-        // Error handling
-        onError: (error: any) => {
-          logger.error('Query error:', error);
-        },
       },
       mutations: {
         // Retry logic for mutations
@@ -67,11 +62,6 @@ export const createQueryClient = () => {
         
         // Exponential backoff for mutation retries
         retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
-        
-        // Error handling
-        onError: (error: any) => {
-          logger.error('Mutation error:', error);
-        },
       },
     },
   });

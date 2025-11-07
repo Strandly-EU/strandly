@@ -265,10 +265,16 @@ export const getDirectusAssetUrl = (
     enhancedParams.quality = options.defaultQuality;
   }
   
-  // Create cache key
-  const cacheKey = `${assetId}_${JSON.stringify(enhancedParams)}`;
-  if (urlCache.has(cacheKey)) {
-    return urlCache.get(cacheKey)!;
+  // Create cache key (only if assetId is valid)
+  // At this point, assetId is guaranteed to be a string (we return early if not)
+  // Store the cache key as a separate variable to help with type narrowing
+  let cacheKeyForStorage: string | null = null;
+  if (assetId && typeof assetId === 'string') {
+    const key: string = `${assetId}_${JSON.stringify(enhancedParams)}`;
+    cacheKeyForStorage = key;
+    if (urlCache.has(key)) {
+      return urlCache.get(key)!;
+    }
   }
   
   const usp = new URLSearchParams();
@@ -293,13 +299,21 @@ export const getDirectusAssetUrl = (
   const query = usp.toString();
   const finalUrl = query ? `${base}?${query}` : base;
   
-  // Cache the URL
-  urlCache.set(cacheKey, finalUrl);
-  
-  // Limit cache size to prevent memory issues
-  if (urlCache.size > 1000) {
-    const firstKey = urlCache.keys().next().value;
-    urlCache.delete(firstKey);
+  // Cache the URL (only if we have a valid cache key)
+  if (cacheKeyForStorage !== null) {
+    // Type assertion is safe: we've verified cacheKeyForStorage is not null
+    // and it's assigned from a string template literal, so it's definitely a string
+    // Using double assertion to satisfy strict linter type checking
+    const key: string = cacheKeyForStorage as unknown as string;
+    urlCache.set(key, finalUrl);
+    
+    // Limit cache size to prevent memory issues
+    if (urlCache.size > 1000) {
+      const firstKey = urlCache.keys().next().value;
+      if (firstKey) {
+        urlCache.delete(firstKey);
+      }
+    }
   }
   
   logger.debug('🔍 getDirectusAssetUrl: Final URL constructed:', {
@@ -308,7 +322,7 @@ export const getDirectusAssetUrl = (
     finalUrl,
     DIRECTUS_URL,
     DIRECTUS_TOKEN: DIRECTUS_TOKEN ? 'Present' : 'Missing',
-    cached: urlCache.has(cacheKey)
+    cached: cacheKeyForStorage !== null ? urlCache.has(cacheKeyForStorage) : false
   });
   
   return finalUrl;
