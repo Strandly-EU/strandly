@@ -148,20 +148,60 @@ export class ServiceLinkingManager {
       // Get the stylist profile
       const stylistProfileData = await simpleDirectusApi.getStylistById(String(stylistId));
       if (!stylistProfileData) {
+        logger.error('❌ Stylist profile not found:', stylistId);
         throw new Error('Stylist profile not found');
       }
 
       const stylistProfile = stylistProfileData.stylist;
+      logger.debug('📋 Stylist profile found:', { id: stylistProfile.id, name: stylistProfile.first_name });
 
-      // Get all services linked to this stylist
-      const servicesResult = await robustDirectusApi.getServices(Number(stylistId));
-      const services = servicesResult.services || [];
+      // Try multiple methods to get services
+      let services: any[] = [];
+      
+      // Method 1: Use robustDirectusApi.getServices
+      try {
+        const servicesResult = await robustDirectusApi.getServices(Number(stylistId));
+        services = servicesResult?.services || [];
+        logger.debug('📋 Services from robustDirectusApi:', services.length);
+      } catch (error) {
+        logger.warn('⚠️ robustDirectusApi.getServices failed, trying simpleDirectusApi:', error);
+      }
+      
+      // Method 2: Fallback to simpleDirectusApi.getServices if robust failed
+      if (services.length === 0) {
+        try {
+          services = await simpleDirectusApi.getServices(Number(stylistId));
+          logger.debug('📋 Services from simpleDirectusApi:', services.length);
+        } catch (error) {
+          logger.error('❌ simpleDirectusApi.getServices also failed:', error);
+        }
+      }
+      
+      // Filter out null/undefined services and ensure we have valid data
+      services = services.filter((service: any) => service && service.id);
+      logger.debug('📋 Filtered services:', services.length);
+      logger.debug('📋 Services data:', services);
       
       // Combine service data with stylist information
       const servicesWithStylist: ServiceWithStylist[] = services.map((service: any) => {
-        
-        return {
-          ...service,
+        // Ensure required fields have defaults
+        const serviceData = {
+          id: service.id,
+          name: service.name || 'Unnamed Service',
+          description: service.description || '',
+          price: service.price || service.price_amount || 0,
+          duration_minutes: service.duration_minutes || service.duration || 60,
+          currency: service.currency || 'EUR',
+          is_active: service.is_active !== false,
+          buffer_time_after: service.buffer_time_after || 15,
+          requires_confirmation: service.requires_confirmation || false,
+          price_is_from: service.price_is_from || false,
+          display_order: service.display_order,
+          cover: service.cover,
+          service_category: service.service_category || service.category,
+          difficulty_level: service.difficulty_level,
+          tags: Array.isArray(service.tags) ? service.tags : (service.tags ? [service.tags] : []),
+          notes: service.notes,
           stylist: {
             id: stylistProfile.id,
             first_name: stylistProfile.first_name || '',
@@ -169,7 +209,7 @@ export class ServiceLinkingManager {
             business_name: stylistProfile.business_name,
             headline: stylistProfile.headline || '',
             bio: stylistProfile.bio || '',
-            location_address: '', // SimpleStylist doesn't have location_address
+            location_address: stylistProfile.location_address || '',
             phone_number: stylistProfile.phone_number,
             social_instagram: stylistProfile.social_instagram,
             social_website: stylistProfile.social_website,
@@ -178,15 +218,19 @@ export class ServiceLinkingManager {
             is_verified: stylistProfile.is_verified || false,
             years_experience: stylistProfile.years_experience
           },
-          linked_at: new Date().toISOString(),
+          linked_at: service.date_created || new Date().toISOString(),
           is_linked: true
         };
+        
+        return serviceData;
       });
       
-      logger.debug(`✅ Found ${servicesWithStylist.length} services for stylist`);
+      logger.debug(`✅ Found ${servicesWithStylist.length} services for stylist ${stylistId}`);
       return servicesWithStylist;
     } catch (error: any) {
       logger.error('❌ Error fetching stylist services with details:', error);
+      logger.error('❌ Error stack:', error.stack);
+      logger.error('❌ Stylist ID:', stylistId);
       return [];
     }
   }
