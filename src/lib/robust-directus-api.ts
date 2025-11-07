@@ -753,52 +753,99 @@ export const robustDirectusApi = {
   },
 
   // Image handling with robust error handling
+  /**
+   * Upload image to Directus following Context7 best practices
+   * - Uses multipart/form-data with 'file' property (required)
+   * - Includes file metadata (title, description)
+   * - Proper error handling and response parsing
+   */
   async uploadImage(file: File, type: 'profile' | 'portfolio' = 'profile') {
     try {
-      logger.debug('📤 Uploading image...', { fileName: file.name, type });
+      logger.debug('📤 Uploading image to Directus...', { 
+        fileName: file.name, 
+        fileSize: file.size,
+        fileType: file.type,
+        uploadType: type 
+      });
       
       // First try Directus API
       try {
+        // Create FormData with file and metadata (following Context7 Directus pattern)
         const formData = new FormData();
+        
+        // Required: 'file' property must contain the file content
         formData.append('file', file);
         
+        // Optional: Add file metadata (title, description, etc.)
+        // Note: filename_disk and filename_download are not allowed per Directus API
+        const title = file.name.replace(/\.[^/.]+$/, ''); // Remove extension for title
+        formData.append('title', title);
+        
+        // Add description based on upload type
+        if (type === 'profile') {
+          formData.append('description', 'Profile image uploaded during stylist onboarding');
+        } else {
+          formData.append('description', 'Portfolio image uploaded during stylist onboarding');
+        }
+        
         const directusUrl = getDirectusUrl();
-        const response = await fetch(`${directusUrl}/files`, {
+        const uploadUrl = `${directusUrl}/files`;
+        
+        logger.debug('📤 Uploading to Directus:', {
+          url: uploadUrl,
+          fileName: file.name,
+          fileSize: `${(file.size / 1024).toFixed(2)} KB`,
+          contentType: file.type
+        });
+        
+        const response = await fetch(uploadUrl, {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
+            // Don't set Content-Type header - browser will set it with boundary for multipart/form-data
           },
           body: formData,
         });
 
         if (!response.ok) {
-          throw new Error(`Failed to upload image: ${response.statusText}`);
+          let errorMessage = `Failed to upload image: ${response.status} ${response.statusText}`;
+          try {
+            const errorData = await response.json();
+            errorMessage = errorData?.errors?.[0]?.message || errorMessage;
+            logger.error('❌ Directus upload error response:', errorData);
+          } catch {
+            // If JSON parse fails, use status text
+          }
+          throw new Error(errorMessage);
         }
 
         const fileData = await response.json();
-        logger.debug('✅ Image uploaded successfully to Directus:', fileData.data.id);
+        
+        // Validate response structure (following Context7 Directus pattern)
+        if (!fileData?.data?.id) {
+          logger.error('❌ Invalid Directus response structure:', fileData);
+          throw new Error('Invalid response from Directus: missing file ID');
+        }
+        
+        logger.debug('✅ Image uploaded successfully to Directus:', {
+          fileId: fileData.data.id,
+          fileName: fileData.data.filename_download || fileData.data.title,
+          fileSize: fileData.data.filesize,
+          fileType: fileData.data.type
+        });
+        
         return { image: fileData.data, error: null };
       } catch (error) {
-        logger.warn('⚠️ Directus API failed, creating fallback image');
-        
-        // Create fallback image data
-        const fallbackImage = {
-          id: Date.now().toString(),
-          filename_disk: file.name,
-          filename_download: file.name,
-          title: file.name,
-          type: file.type,
-          filesize: file.size,
-          uploaded_on: new Date().toISOString(),
-          created_via_fallback: true
-        };
-        
-        logger.debug('✅ Image created successfully in fallback storage');
-        return { image: fallbackImage, error: null };
+        logger.error('❌ Directus API upload failed:', error);
+        // Don't create fallback - let the error propagate so the user knows upload failed
+        throw error;
       }
     } catch (error) {
       logger.error('❌ Failed to upload image:', error);
-      return { image: null, error: error instanceof Error ? error.message : 'Unknown error' };
+      return { 
+        image: null, 
+        error: error instanceof Error ? error.message : 'Unknown error during image upload' 
+      };
     }
   },
 

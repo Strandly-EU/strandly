@@ -1,14 +1,10 @@
 import { logger } from '@/utils/logger';
 
 import { useState, useEffect, useRef } from 'react';
-import { SignUp, useAuth, useUser } from '@clerk/clerk-react';
-import { useNavigate } from 'react-router-dom';
+import { SignUp } from '@clerk/clerk-react';
 import { cleanupTurnstile } from '@/lib/turnstile-cleanup';
 
 const SignupPage = () => {
-  const navigate = useNavigate();
-  const { isSignedIn, isLoaded: authLoaded } = useAuth();
-  const { user, isLoaded: userLoaded } = useUser();
   const [isMounted, setIsMounted] = useState(false);
   const [isSignupComplete, setIsSignupComplete] = useState(false);
   const signupContainerRef = useRef<HTMLDivElement>(null);
@@ -57,27 +53,6 @@ const SignupPage = () => {
     }
   }, [isSignupComplete]);
 
-  // Check if user is already signed in and redirect them
-  useEffect(() => {
-    if (authLoaded && userLoaded) {
-      if (isSignedIn && user) {
-        logger.debug('✅ User is already signed in, redirecting...', {
-          userId: user.id,
-          userType: user.unsafeMetadata?.userType || user.publicMetadata?.userType
-        });
-        
-        // Determine redirect based on user type
-        const userType = user.unsafeMetadata?.userType || user.publicMetadata?.userType;
-        const redirectUrl = userType === 'stylist' 
-          ? '/stylist/dashboard' 
-          : '/discovery';
-        
-        logger.debug('🧭 Redirecting signed-in user to:', redirectUrl);
-        navigate(redirectUrl, { replace: true });
-      }
-    }
-  }, [authLoaded, userLoaded, isSignedIn, user, navigate]);
-
   // Handle signup success - will be handled by Clerk's forceRedirectUrl
   useEffect(() => {
     // Set user type in localStorage when component mounts (as backup)
@@ -109,28 +84,6 @@ const SignupPage = () => {
       window.removeEventListener('popstate', handleNavigation);
     };
   }, []);
-
-  // Show loading state while checking auth status
-  if (!authLoaded || !userLoaded) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-2 sm:p-4 font-body text-foreground">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-        <p className="mt-4 text-foreground">Loading...</p>
-      </div>
-    );
-  }
-
-  // If user is already signed in, show redirecting message (they'll be redirected)
-  if (isSignedIn && user) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-2 sm:p-4 font-body text-foreground">
-        <div className="text-center p-6">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-foreground">You're already signed in. Redirecting...</p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-2 sm:p-4 font-body text-foreground">
