@@ -1,14 +1,18 @@
 import { HeaderSimple } from "@/components/layout/HeaderSimple";
-import { Footer } from "@/components/layout/Footer";
+import Footer from "@/components/layout/Footer";
+import BackButton from "@/components/BackButton";
 
 const Datenschutz = () => {
   return (
     <div className="min-h-screen bg-background">
       <HeaderSimple />
       <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div className="mb-8">
+          <BackButton />
+        </div>
         <div className="max-w-4xl mx-auto">
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-display text-foreground mb-8">
-            Datenschutzerklärung
+            Datenschdocker build -f Dockerfile.prod -t your-app .utzerklärung
           </h1>
           
           <div className="prose prose-lg max-w-none text-foreground/80 font-body">

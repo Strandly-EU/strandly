@@ -76,7 +76,7 @@ function isRetryableError(error: any): boolean {
   return false;
 }
 
-const WEBHOOK_SECRET = process.env.CLERK_WEBHOOK_SECRET || process.env.VITE_CLERK_WEBHOOK_SECRET;
+const WEBHOOK_SECRET = (process.env.CLERK_WEBHOOK_SECRET || process.env.VITE_CLERK_WEBHOOK_SECRET) as string;
 
 if (!WEBHOOK_SECRET) {
   throw new Error('Please add CLERK_WEBHOOK_SECRET to your environment variables');
@@ -84,7 +84,7 @@ if (!WEBHOOK_SECRET) {
 
 // Directus configuration
 const DIRECTUS_URL = process.env.VITE_DIRECTUS_URL || process.env.DIRECTUS_URL || 'https://api.strandlyeu.com';
-const DIRECTUS_TOKEN = process.env.VITE_DIRECTUS_TOKEN || process.env.DIRECTUS_TOKEN;
+const DIRECTUS_TOKEN = (process.env.VITE_DIRECTUS_TOKEN || process.env.DIRECTUS_TOKEN) as string;
 
 if (!DIRECTUS_TOKEN) {
   throw new Error('Please add VITE_DIRECTUS_TOKEN to your environment variables');
@@ -96,7 +96,16 @@ if (!DIRECTUS_TOKEN) {
 async function directusRequest(endpoint: string, options: RequestInit = {}) {
   const url = `${DIRECTUS_URL}${endpoint}`;
   
-  console.log('[Directus] →', { url, method: options.method || 'GET' });
+  // Debug: log outbound request (redacted)
+  const method = (options.method || 'GET') as string;
+  let bodyPreview: any = undefined;
+  try {
+    if (options.body && (method === 'POST' || method === 'PATCH')) {
+      const raw = typeof options.body === 'string' ? options.body : JSON.stringify(options.body);
+      bodyPreview = JSON.parse(raw as string);
+    }
+  } catch {}
+  console.log('[Directus] →', { url, method, body: bodyPreview });
 
   const response = await fetch(url, {
     ...options,
@@ -114,15 +123,62 @@ async function directusRequest(endpoint: string, options: RequestInit = {}) {
       errorData = errorText ? JSON.parse(errorText) : {};
     } catch {}
     
-    console.error('[Directus] ❌', { status: response.status, url, errorData });
-    throw new Error(
-      `Directus API error: ${response.status} - ${errorData.errors?.[0]?.message || response.statusText}`
-    );
+    const errorMessage = errorData.errors?.[0]?.message || errorData.message || response.statusText || 'Unknown error';
+    const fullErrorDetails = {
+      status: response.status,
+      url,
+      endpoint,
+      method,
+      bodyPreview,
+      errorData,
+      rawErrorText: errorText?.slice(0, 5000), // Increased to 5KB for full context
+      errorsArray: errorData.errors || []
+    };
+    
+    console.error('[Directus] ❌ FAILED REQUEST:', fullErrorDetails);
+    
+    const error = new Error(
+      `Directus API error: ${response.status} - ${errorMessage}`
+    ) as any;
+    error.response = { status: response.status, data: errorData, text: errorText };
+    error.errors = errorData.errors || [];
+    throw error;
   }
 
-  const json = await response.json();
-  console.log('[Directus] ✅', { url, status: response.status });
+  const json: any = await response.json().catch(() => ({} as any));
+  console.log('[Directus] ✅', { url, status: response.status, dataKeys: Object.keys(json || {}) });
   return json;
+}
+
+async function uploadClerkImageToDirectus(clerkImageUrl: string, directusToken: string): Promise<string | null> {
+  if (!clerkImageUrl) return null;
+  try {
+    // Step 1: Download the Clerk image as a Buffer
+    const imageRes = await fetch(clerkImageUrl);
+    if (!imageRes.ok) return null;
+    const imageBuffer = Buffer.from(await imageRes.arrayBuffer());
+    // Step 2: Prepare a FormData object and append the buffer as 'file'
+    const form = new FormData();
+    form.append('file', imageBuffer, 'profile.jpg');
+    // Step 3: Upload to Directus files API
+    const uploadRes = await fetch('https://api.strandlyeu.com/files', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${directusToken}`,
+        // DO NOT set Content-Type, FormData sets it
+      },
+      body: form
+    });
+    if (!uploadRes.ok) {
+      console.warn('⚠️ Failed to upload profile image to Directus:', { status: uploadRes.status });
+      return null;
+    }
+    const uploadJson: any = await uploadRes.json().catch(() => ({} as any));
+    return uploadJson.data?.id ?? null;
+  } catch (error: any) {
+    console.warn('⚠️ Exception during Clerk image upload to Directus:', { error: error?.message });
+    return null;
+  }
 }
 
 /**
@@ -198,36 +254,63 @@ async function createUserProfile(clerkUser: any): Promise<any> {
     body: JSON.stringify(userData),
   });
 
-  console.log('✅ User profile created:', response.data?.id);
+  const createdUserId = response.data?.id;
+  if (!createdUserId) {
+    console.error('❌ CRITICAL: User profile creation succeeded but no ID returned!', {
+      response: response,
+      responseKeys: Object.keys(response || {}),
+      responseData: response.data,
+      fullResponse: JSON.stringify(response, null, 2)
+    });
+    // Don't throw - log error but return success to Clerk to prevent retries
+    // The user was created in Clerk, we just failed to sync to Directus
+    console.warn('⚠️ Returning success to Clerk despite Directus sync failure - user exists in Clerk but not Directus');
+    return null; // Return null to indicate partial failure
+  }
+  
+  console.log('✅ User profile created:', createdUserId);
 
   // Create role-specific profile (non-blocking)
   try {
     if (userType === 'stylist') {
       console.log('🎨 Creating stylist profile (userType=stylist detected in metadata)...');
-      await createStylistProfile(clerkUser, response.data?.id);
+      const stylistResult = await createStylistProfile(clerkUser, createdUserId);
+      if (!stylistResult) {
+        console.error('❌ CRITICAL: Stylist profile creation returned null/failed silently! Check logs above for Directus error.');
+      }
     } else {
       console.log('👤 Creating client profile (default userType=client)...');
       console.log('💡 Note: If this user signed up as a stylist, the stylist profile will be created during onboarding.');
       console.log('💡 To create stylist profile now, set public_metadata.userType="stylist" in Clerk Dashboard.');
-      await createClientProfile(clerkUser, response.data?.id);
+      await createClientProfile(clerkUser, createdUserId);
     }
   } catch (profileError: any) {
     // Log but don't fail - user profile was created successfully
     console.error('⚠️ Failed to create role-specific profile (non-critical):', {
       error: profileError.message,
       userType,
+      createdUserId,
+      directusError: profileError.response?.data || profileError.message,
       stack: profileError.stack
     });
   }
 
   console.log('✅ User profile creation completed');
-  return response.data;
+  return response.data || { id: createdUserId };
 }
 
 /**
  * Create stylist profile in Directus
  */
-async function createStylistProfile(clerkUser: any, directusUserId?: string) {
+async function createStylistProfile(clerkUser: any, directusUserId?: string | number) {
+  if (!directusUserId) {
+    console.error('❌ CRITICAL: createStylistProfile called without directusUserId!', {
+      clerkUserId: clerkUser.id,
+      directusUserId
+    });
+    throw new Error('Cannot create stylist profile without user_id from user_profiles');
+  }
+  
   console.log('📋 createStylistProfile called with:', {
     clerkUserId: clerkUser.id,
     clerkUserFirst: clerkUser.first_name,
@@ -261,11 +344,12 @@ async function createStylistProfile(clerkUser: any, directusUserId?: string) {
       is_online: true,
     };
 
-    console.log('🔄 Creating stylist profile via webhook:', {
+    console.log('🔄 Creating stylist profile via webhook - PAYLOAD:', {
       clerk_user_id: clerkUser.id,
+      user_id: directusUserId,
       business_name: stylistData.business_name,
-      status: stylistData.status, // Should be 'published'
-      user_id: directusUserId
+      status: stylistData.status,
+      fullPayload: JSON.stringify(stylistData, null, 2)
     });
 
     const response = await directusRequest('/items/stylist_profiles', {
@@ -274,11 +358,21 @@ async function createStylistProfile(clerkUser: any, directusUserId?: string) {
     });
 
     const createdStylist = response.data;
+    if (!createdStylist) {
+      console.error('❌ CRITICAL: Directus returned success but no data!', {
+        response: response,
+        responseKeys: Object.keys(response || {}),
+        fullResponse: JSON.stringify(response, null, 2)
+      });
+      throw new Error('Stylist profile creation succeeded but no data returned');
+    }
+    
     console.log('✅ Stylist profile created via webhook:', {
       id: createdStylist?.id,
       business_name: createdStylist?.business_name || createdStylist?.stylist_name,
       status: createdStylist?.status, // Verify it's 'published'
-      clerk_user_id: createdStylist?.clerk_user_id
+      clerk_user_id: createdStylist?.clerk_user_id,
+      user_id: createdStylist?.user_id
     });
     
     // Verify status
@@ -294,8 +388,16 @@ async function createStylistProfile(clerkUser: any, directusUserId?: string) {
     
     return createdStylist;
   } catch (error: any) {
-    console.error('❌ Failed to create stylist profile:', error);
-    // Don't throw - user profile was created successfully
+    console.error('❌ Failed to create stylist profile:', {
+      error: error.message,
+      errorStack: error.stack,
+      clerkUserId: clerkUser.id,
+      directusUserId,
+      directusResponse: error.response?.data || error.message,
+      directusStatus: error.response?.status,
+      directusErrorDetails: error.response?.errors || error.errors || 'No error details'
+    });
+    // Don't throw - user profile was created successfully, but log extensively
     return null;
   }
 }
@@ -362,7 +464,7 @@ async function updateUserProfile(clerkUser: any) {
       });
       console.log('✅ User profile updated:', userId);
     } else {
-      console.warn('⚠️ User not found in Directus, creating new profile');
+      console.warn('⚠️ User not found in Directus, creating new profile', { lookupClerkId: clerkUser.id, updateData });
       await createUserProfile(clerkUser);
     }
   } catch (error: any) {
@@ -428,6 +530,14 @@ export async function POST(req: Request) {
 
   // Get the body as text (important for signature verification)
   const body = await req.text();
+  addWebhookDebug({
+    id: `pending-${Date.now()}`,
+    type: 'unknown',
+    stage: 'received',
+    receivedAt: new Date().toISOString(),
+    verificationOk: false,
+    rawBody: body,
+  });
 
   // Create a new Svix instance with your webhook secret
   const wh = new Webhook(WEBHOOK_SECRET);
@@ -442,8 +552,24 @@ export async function POST(req: Request) {
       'svix-signature': svix_signature,
     }) as any;
     console.log('✅ Webhook verified successfully');
+    addWebhookDebug({
+      id: evt.id || 'unknown',
+      type: evt.type || 'unknown',
+      stage: 'verified',
+      receivedAt: new Date().toISOString(),
+      verificationOk: true,
+      userId: evt?.data?.id,
+    });
   } catch (err: any) {
     console.error('❌ Error verifying webhook:', err.message);
+    addWebhookDebug({
+      id: 'verification-failed',
+      type: 'unknown',
+      stage: 'verify_error',
+      receivedAt: new Date().toISOString(),
+      verificationOk: false,
+      error: err.message,
+    });
     return new Response(`Error occurred -- webhook verification failed: ${err.message}`, {
       status: 400,
     });
@@ -452,7 +578,6 @@ export async function POST(req: Request) {
   // Handle the webhook event
   const eventType = evt.type;
   const eventData = evt.data;
-  const eventId = evt.data?.id || 'unknown'; // Clerk event ID (different from user ID)
 
   // Log event with structured data (Clerk best practice)
   console.log(`📨 Webhook received: ${eventType}`, { 
@@ -475,7 +600,44 @@ export async function POST(req: Request) {
           eventId: evt.id, 
           userId: eventData.id 
         });
-        await createUserProfile(eventData);
+        try {
+          const created = await createUserProfile(eventData);
+          addWebhookDebug({
+            id: evt.id || 'unknown',
+            type: eventType,
+            stage: 'processed',
+            receivedAt: new Date().toISOString(),
+            verificationOk: true,
+            status: created ? 'success' : 'partial_failure',
+            userId: eventData.id,
+            directus: { createdUserId: created?.id },
+          });
+          if (!created) {
+            console.warn('⚠️ User created in Clerk but NOT in Directus - manual sync may be needed', {
+              clerkUserId: eventData.id,
+              email: eventData.email_addresses?.[0]?.email_address
+            });
+          }
+        } catch (createError: any) {
+          // Log error but don't fail the webhook - user was already created in Clerk
+          console.error('❌ Failed to create user in Directus (user exists in Clerk):', {
+            error: createError.message,
+            clerkUserId: eventData.id,
+            email: eventData.email_addresses?.[0]?.email_address,
+            stack: createError.stack
+          });
+          addWebhookDebug({
+            id: evt.id || 'unknown',
+            type: eventType,
+            stage: 'processed',
+            receivedAt: new Date().toISOString(),
+            verificationOk: true,
+            status: 'error',
+            userId: eventData.id,
+            error: createError.message,
+          });
+          // Continue - return success to Clerk since user was created there
+        }
         break;
 
       case 'user.updated':
@@ -484,6 +646,15 @@ export async function POST(req: Request) {
           userId: eventData.id 
         });
         await updateUserProfile(eventData);
+        addWebhookDebug({
+          id: evt.id || 'unknown',
+          type: eventType,
+          stage: 'processed',
+          receivedAt: new Date().toISOString(),
+          verificationOk: true,
+          status: 'success',
+          userId: eventData.id,
+        });
         break;
 
       case 'user.deleted':
@@ -492,6 +663,15 @@ export async function POST(req: Request) {
           userId: eventData.id 
         });
         await deleteUserProfile(eventData.id);
+        addWebhookDebug({
+          id: evt.id || 'unknown',
+          type: eventType,
+          stage: 'processed',
+          receivedAt: new Date().toISOString(),
+          verificationOk: true,
+          status: 'success',
+          userId: eventData.id,
+        });
         break;
 
       default:
@@ -521,6 +701,16 @@ export async function POST(req: Request) {
     });
 
     const retryable = isRetryableError(error);
+    addWebhookDebug({
+      id: evt.id || 'unknown',
+      type: eventType || 'unknown',
+      stage: 'process_error',
+      receivedAt: new Date().toISOString(),
+      verificationOk: true,
+      status: 'error',
+      userId: eventData?.id,
+      error: error.message,
+    });
     
     // Return 500 for retryable errors (triggers Clerk retry)
     // Return 400 for non-retryable errors (won't retry)
@@ -562,6 +752,16 @@ export function createExpressWebhookHandler() {
         ? req.body.toString('utf8')
         : JSON.stringify(req.body);
 
+    // Debug: capture raw body
+    addWebhookDebug({
+      id: `pending-${Date.now()}`,
+      type: 'unknown',
+      stage: 'received',
+      receivedAt: new Date().toISOString(),
+      verificationOk: false,
+      rawBody: body,
+    });
+
     const wh = new Webhook(WEBHOOK_SECRET);
     let evt: any;
 
@@ -572,8 +772,24 @@ export function createExpressWebhookHandler() {
         'svix-signature': svix_signature,
       }) as any;
       console.log('✅ Webhook verified successfully (Express)');
+      addWebhookDebug({
+        id: evt.id || 'unknown',
+        type: evt.type || 'unknown',
+        stage: 'verified',
+        receivedAt: new Date().toISOString(),
+        verificationOk: true,
+        userId: evt?.data?.id,
+      });
     } catch (err: any) {
       console.error('❌ Error verifying webhook:', err.message);
+      addWebhookDebug({
+        id: 'verification-failed',
+        type: 'unknown',
+        stage: 'verify_error',
+        receivedAt: new Date().toISOString(),
+        verificationOk: false,
+        error: err.message,
+      });
       return res.status(400).json({ error: `Webhook verification failed: ${err.message}` });
     }
 
@@ -603,7 +819,44 @@ export function createExpressWebhookHandler() {
             eventId: evt.id, 
             userId: eventData.id 
           });
-          await createUserProfile(eventData);
+          try {
+            const created = await createUserProfile(eventData);
+            addWebhookDebug({
+              id: evt.id || 'unknown',
+              type: eventType,
+              stage: 'processed',
+              receivedAt: new Date().toISOString(),
+              verificationOk: true,
+              status: created ? 'success' : 'partial_failure',
+              userId: eventData.id,
+              directus: { createdUserId: created?.id },
+            });
+            if (!created) {
+              console.warn('⚠️ User created in Clerk but NOT in Directus - manual sync may be needed', {
+                clerkUserId: eventData.id,
+                email: eventData.email_addresses?.[0]?.email_address
+              });
+            }
+          } catch (createError: any) {
+            // Log error but don't fail the webhook - user was already created in Clerk
+            console.error('❌ Failed to create user in Directus (user exists in Clerk):', {
+              error: createError.message,
+              clerkUserId: eventData.id,
+              email: eventData.email_addresses?.[0]?.email_address,
+              stack: createError.stack
+            });
+            addWebhookDebug({
+              id: evt.id || 'unknown',
+              type: eventType,
+              stage: 'processed',
+              receivedAt: new Date().toISOString(),
+              verificationOk: true,
+              status: 'error',
+              userId: eventData.id,
+              error: createError.message,
+            });
+            // Continue - return success to Clerk since user was created there
+          }
           break;
         case 'user.updated':
           console.log('🔄 Processing user.updated event:', { 

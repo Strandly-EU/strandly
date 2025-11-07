@@ -165,11 +165,9 @@ export const UnifiedFeaturedStylists = () => {
   }
 
   const transformedStylists = stylists.map(transformStylistData);
-  const totalGroups = Math.ceil(transformedStylists.length / 3);
 
   logger.debug('🎠 Carousel debug:', {
     totalStylists: transformedStylists.length,
-    totalGroups,
     transformedStylists: transformedStylists.map(s => ({ id: s.id, name: s.name }))
   });
 
@@ -185,34 +183,25 @@ export const UnifiedFeaturedStylists = () => {
       </div>
 
       <div className="w-full max-w-6xl mx-auto px-4">
-        <Carousel className="w-full" opts={{ align: "center", loop: true }}>
-          <CarouselContent className="-ml-1 md:-ml-2">
-            {Array.from({ length: totalGroups }).map((_, groupIndex) => {
-              const groupStylists = transformedStylists.slice(groupIndex * 3, (groupIndex + 1) * 3);
-              logger.debug(`🎠 Group ${groupIndex}:`, groupStylists.map(s => s.name));
-              
-              return (
-                <CarouselItem key={groupIndex} className="pl-1 md:pl-2">
-                  <div className="flex justify-center items-center gap-3 md:gap-4">
-                    {groupStylists.map((stylist) => (
-                      <div key={stylist.id} className="flex-shrink-0 w-80 max-w-sm">
-                        <StylistCard
-                          stylist={stylist}
-                          onBookNow={handleBookNow}
-                          onToggleFavorite={handleToggleFavorite}
-                          showFavoriteButton={true}
-                          showTopRatedBadge={stylist.isTopRated || false}
-                          className="h-full w-full"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </CarouselItem>
-              );
-            })}
+        <Carousel className="w-full" opts={{ align: "start", loop: true }}>
+          <CarouselContent className="-ml-4">
+            {transformedStylists.map((stylist) => (
+              <CarouselItem key={stylist.id} className="pl-4 sm:basis-1/2 lg:basis-1/3">
+                <div className="p-1">
+                  <StylistCard
+                    stylist={stylist}
+                    onBookNow={handleBookNow}
+                    onToggleFavorite={handleToggleFavorite}
+                    showFavoriteButton={true}
+                    showTopRatedBadge={stylist.isTopRated || false}
+                    className="h-full w-full"
+                  />
+                </div>
+              </CarouselItem>
+            ))}
           </CarouselContent>
-          <CarouselPrevious />
-          <CarouselNext />
+          <CarouselPrevious className="hidden sm:flex" />
+          <CarouselNext className="hidden sm:flex" />
         </Carousel>
       </div>
 

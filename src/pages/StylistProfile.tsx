@@ -5,7 +5,7 @@ import { usePwaReviews } from "@/hooks/use-directus";
 import { useQuery } from "@tanstack/react-query";
 import { simpleDirectusApi, type SimpleService } from "@/lib/simple-directus-api";
 import { HeaderSimple } from "@/components/layout/HeaderSimple";
-import { Footer } from "@/components/layout/Footer";
+import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";

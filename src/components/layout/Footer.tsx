@@ -1,144 +1,96 @@
-import { Button } from "@/components/ui/button";
-import { Instagram, Facebook, Twitter, Youtube } from "lucide-react";
-
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
-export const Footer = () => {
+const Footer = ({ id }: { id?: string }) => {
+  const { t } = useTranslation();
   return (
-    <footer className="bg-primary text-primary-foreground">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Newsletter Section */}
-        {/* <div className="py-12 border-b border-primary-foreground/20">
-          <div className="max-w-2xl mx-auto text-center">
-            <h3 className="text-2xl font-prata mb-4">
-              Take Your Stylist Search Anywhere
+    <footer id={id} className="bg-cocoa-brown border-t border-border py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-16 md:gap-24">
+          {/* Brand */}
+          <div className="space-y-4">
+            <h3 className="font-display text-2xl text-white">
+              {t("footer.brand")}
             </h3>
-            <p className="text-primary-foreground/80 mb-6">
-              Get the Strandly app and discover amazing Afro hair stylists on-the-go.
-              Book appointments, view portfolios, and connect with specialists near you.
+            <p className="font-body text-warm-white leading-relaxed">
+              {t("footer.brand_description")}
             </p>
-            <Button 
-              variant="outline" 
-              size="lg" 
-              className="bg-primary-foreground text-primary hover:bg-primary-foreground/90"
-              onClick={() => window.open('https://apps.apple.com/app/strandly', '_blank')}
-            >
-              Download the App
-            </Button>
           </div>
-        </div> */}
 
-        {/* Footer Links */}
-        <div className="py-12">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            {/* Logo and Description */}
-            <div className="col-span-1 md:col-span-2">
-              <h2 className="text-2xl font-display font-bold mb-4">Strandly</h2>
-              <p className="text-primary-foreground/80 mb-6 max-w-md">
-                Connecting you with Europe's best Afro hair specialists. 
-                Book appointments, discover new styles, and celebrate your natural beauty.
+          {/* Company */}
+          <div className="space-y-4">
+            <h4 className="font-body font-semibold text-white">
+              {t("footer.company_title")}
+            </h4>
+            <div className="space-y-3 font-body text-warm-white">
+              <Link to="/about-us" className="block hover:text-caramel transition-colors">{t("footer.about_us")}</Link>
+              {/* <Link to="/learn-more" className="block hover:text-caramel transition-colors">{t("footer.learn_more")}</Link> */}
+              {/* <Link to="#" className="block hover:text-caramel transition-colors">{t("footer.contact")}</Link> */}
+            </div>
+          </div>
+
+          {/* Legal */}
+          <div className="space-y-4">
+            <h4 className="font-body font-semibold text-white">
+              {t("footer.legal_title")}
+            </h4>
+            <div className="space-y-3 font-body text-warm-white">
+              <Link to="/datenschutz" className="block hover:text-caramel transition-colors">{t("footer.privacy_policy")}</Link>
+              <Link to="/terms" className="block hover:text-caramel transition-colors">{t("footer.terms_of_service")}</Link>
+              <Link to="/cookies" className="block hover:text-caramel transition-colors">{t("footer.cookie_policy")}</Link>
+              <Link to="/impressum" className="block hover:text-caramel transition-colors">{t("footer.impressum")}</Link>
+            </div>
+          </div>
+
+          {/* GDPR Rights */}
+          <div className="space-y-4">
+            <h4 className="font-body font-semibold text-white">
+              Your Privacy Rights
+            </h4>
+            <div className="space-y-3 font-body text-warm-white">
+              <a 
+                href="mailto:privacy@strandly.co" 
+                className="block hover:text-caramel transition-colors"
+              >
+                Exercise GDPR Rights
+              </a>
+              <a 
+                href="mailto:dpo@strandly.co" 
+                className="block hover:text-caramel transition-colors"
+              >
+                Contact DPO
+              </a>
+              <p className="text-sm text-warm-white/80">
+                Under GDPR, you have rights to access, correct, and delete your data.
               </p>
-              <div className="flex space-x-4">
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="text-primary-foreground hover:bg-primary-foreground/10"
-                  onClick={() => window.open('https://instagram.com/strandly', '_blank')}
-                >
-                  <Instagram className="h-5 w-5" />
-                </Button>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="text-primary-foreground hover:bg-primary-foreground/10"
-                  onClick={() => window.open('https://facebook.com/strandly', '_blank')}
-                >
-                  <Facebook className="h-5 w-5" />
-                </Button>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="text-primary-foreground hover:bg-primary-foreground/10"
-                  onClick={() => window.open('https://twitter.com/strandly', '_blank')}
-                >
-                  <Twitter className="h-5 w-5" />
-                </Button>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="text-primary-foreground hover:bg-primary-foreground/10"
-                  onClick={() => window.open('https://youtube.com/strandly', '_blank')}
-                >
-                  <Youtube className="h-5 w-5" />
-                </Button>
-              </div>
-            </div>
-
-            {/* Quick Links */}
-            <div>
-              <h4 className="font-semibold mb-4 font-body">Quick Links</h4>
-              <ul className="space-y-2">
-                <li>
-                  <Link to="/" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">Home</Link>
-                </li>
-                <li>
-                  <Link to="/search" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">Find Stylists</Link>
-                </li>
-                <li>
-                  <Link to="/about-us" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">About Us</Link>
-                </li>
-                <li>
-                  <Link to="/blog" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">Blog</Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Legal */}
-            <div>
-              <h4 className="font-semibold mb-4 font-body">Legal</h4>
-              <ul className="space-y-2">
-                <li>
-                  <Link to="/impressum" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">
-                    Impressum
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/datenschutz" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">
-                    Datenschutz
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/terms" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">
-                    Terms of Service
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/cookies" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">
-                    Cookie Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/contact" className="text-primary-foreground/80 hover:text-primary-foreground transition-colors font-body">
-                    Contact Us
-                  </Link>
-                </li>
-              </ul>
             </div>
           </div>
         </div>
 
-        {/* Copyright */}
-        <div className="py-6 border-t border-primary-foreground/20">
-          <div className="flex flex-col md:flex-row justify-between items-center">
-            <p className="text-primary-foreground/60 text-sm">
-              © 2024 Strandly. All rights reserved.
+        <div className="mt-12 pt-8 border-t border-border">
+          <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+            <p className="font-body text-warm-white">
+              {t("footer.copyright")}
             </p>
-            <p className="text-primary-foreground/60 text-sm mt-2 md:mt-0">
-              Celebrating Afro hair beauty across Europe
-            </p>
+            <div className="flex space-x-6">
+              <a href="https://www.instagram.com/strandly_eu/" className="text-warm-white hover:text-caramel transition-colors" target="_blank" rel="noopener noreferrer">
+                {t("footer.instagram")}
+              </a>
+              {/* <a href="#" className="text-warm-white hover:text-caramel transition-colors">
+                {t("footer.twitter")}
+              </a>
+              <a href="#" className="text-warm-white hover:text-caramel transition-colors">
+                {t("footer.linkedin")}
+              </a> */}
+              <a href="mailto:hello@strandlyeu.com" className="text-warm-white hover:text-caramel transition-colors">
+                hello@strandlyeu.com
+              </a>
+            </div>
           </div>
         </div>
       </div>
     </footer>
   );
 };
+
+export default Footer;

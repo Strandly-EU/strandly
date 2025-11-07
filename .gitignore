@@ -102,3 +102,4 @@ orchestration-screenshots/
 .playwright-mcp/
 
 
+.DS_Store

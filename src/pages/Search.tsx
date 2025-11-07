@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { HeaderSimple } from "@/components/layout/HeaderSimple";
-import { Footer } from "@/components/layout/Footer";
+import Footer from "@/components/layout/Footer";
 import { SearchFilters } from "@/components/search/SearchFilters";
 import { UnifiedStylistGrid } from "@/components/search/UnifiedStylistGrid";
 import { Button } from "@/components/ui/button";

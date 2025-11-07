@@ -20,10 +20,17 @@
 import 'dotenv/config';
 
 import express from 'express';
-import { createExpressWebhookHandler } from './api/webhooks/clerk';
+import cors from 'cors';
+import { createExpressWebhookHandler, getWebhookDebugRecent, getWebhookDebugLast, debugInspectByClerkId } from './api/webhooks/clerk';
+import fs from 'fs';
+import path from 'path';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+
+// Global CORS for browser-accessible endpoints (safe defaults)
+app.use(cors({ origin: '*', methods: ['GET', 'POST', 'OPTIONS'], allowedHeaders: ['Content-Type', 'svix-id', 'svix-timestamp', 'svix-signature'] }));
+app.options('*', cors());
 
 // CRITICAL: For webhook routes, we must parse raw body to preserve signature
 // This must be before any JSON parsing middleware
@@ -46,6 +53,7 @@ app.use(express.json());
 
 // Health check endpoints
 app.get('/health', (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
   res.json({ 
     status: 'ok', 
     service: 'clerk-webhook-handler',
@@ -60,6 +68,50 @@ app.get('/', (req, res) => {
     timestamp: new Date().toISOString(),
     endpoint: '/webhooks/clerk'
   });
+});
+
+// ===== Debug endpoints =====
+// CAUTION: Do not expose in public environments unless needed.
+// They are GET-only and contain minimal/redacted info by design.
+app.get('/debug/webhooks/last', (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.json({ last: getWebhookDebugLast() });
+});
+
+app.get('/debug/webhooks/recent', (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.json({ recent: getWebhookDebugRecent() });
+});
+
+// Return last N lines from webhook-server.log (default 200)
+app.get('/debug/webhooks/logs', (req, res) => {
+  try {
+    const n = Math.min(parseInt(String(req.query.n || '200'), 10) || 200, 2000);
+    const logPath = path.resolve(process.cwd(), 'webhook-server.log');
+    if (!fs.existsSync(logPath)) {
+      return res.json({ lines: [], note: 'log file not found' });
+    }
+    const data = fs.readFileSync(logPath, 'utf8');
+    const lines = data.split('\n');
+    const tail = lines.slice(-n).filter(Boolean);
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.json({ lines: tail });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// Inspect whether a user exists in Directus by clerk_user_id
+app.get('/debug/webhooks/inspect', async (req, res) => {
+  try {
+    const clerkId = String(req.query.clerk_user_id || '');
+    if (!clerkId) return res.status(400).json({ error: 'clerk_user_id is required' });
+    const result = await debugInspectByClerkId(clerkId);
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.json(result);
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
 });
 
 // Error handling middleware

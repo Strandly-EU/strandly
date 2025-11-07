@@ -78,6 +78,21 @@ export const UnifiedStylistGrid = ({
         
         logger.info(`✅ Search completed in ${endTime - startTime}ms`);
         logger.info(`✅ Found ${stylistsData.length} stylist(s) in results`);
+
+        // If no user-entered filters, also include featured stylists to match homepage section
+        const noUserFilters = !(query && query.trim()) && !(location && location.trim()) && selectedServices.length === 0;
+        let combinedStylists: StylistWithProfileData[] = stylistsData;
+
+        if (noUserFilters) {
+          logger.debug("✨ No filters provided – merging featured stylists into search results");
+          const featured = await simpleDirectusApi.getFeaturedStylists(12);
+          // De-duplicate by stylist.id, prefer entries that have richer data from search
+          const byId = new Map<string | number, StylistWithProfileData>();
+          featured.forEach((s) => byId.set(s.stylist.id, s));
+          stylistsData.forEach((s) => byId.set(s.stylist.id, s));
+          combinedStylists = Array.from(byId.values());
+          logger.info(`✅ Combined stylists (search + featured): ${combinedStylists.length}`);
+        }
         
         if (stylistsData.length === 0) {
           logger.warn('⚠️ No stylists found! Check browser console for detailed status information.');
@@ -101,7 +116,7 @@ export const UnifiedStylistGrid = ({
           }
         });
         
-        setStylists(stylistsData);
+        setStylists(combinedStylists);
       } catch (err) {
         logger.error("❌ Failed to fetch stylists:", err);
         setIsError(true);
