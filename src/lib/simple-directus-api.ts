@@ -1217,10 +1217,11 @@ export const simpleDirectusApi = {
         filter: { id: { _eq: stylistId } },
         fields: ['portfolio.*', 'portfolio.directus_files_id.id']
       }));
+      const { getDirectusAssetUrl } = await import('@/lib/directus-blog');
       const images = response[0].portfolio.map((img: any) => ({
         id: img.id, // This is the junction record ID
         directus_files_id: img.directus_files_id.id,
-        url: `${getDirectusUrl()}/assets/${img.directus_files_id.id}`
+        url: getDirectusAssetUrl(img.directus_files_id.id, { width: 800, quality: 80 }, { autoFormat: true, responsive: true })
       }));
       logger.debug('✅ Fetched portfolio images:', images.length);
       return images || [];

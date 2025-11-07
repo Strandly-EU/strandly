@@ -945,14 +945,15 @@ export const robustDirectusApi = {
         
         logger.debug('🔍 Portfolio response:', portfolioResponse);
         
-        const directusUrl = getDirectusUrl();
-        const portfolioImages = portfolioResponse.data.portfolio?.map((img: any) => ({
-          id: img.id,
-          directus_files_id: img.directus_files_id?.id || img.directus_files_id,
-          url: img.directus_files_id?.id 
-            ? `${directusUrl}/assets/${img.directus_files_id.id}?access_token=${DIRECTUS_TOKEN}`
-            : `${directusUrl}/assets/${img.directus_files_id}?access_token=${DIRECTUS_TOKEN}`
-        })) || [];
+        const { getDirectusAssetUrl } = await import('@/lib/directus-blog');
+        const portfolioImages = portfolioResponse.data.portfolio?.map((img: any) => {
+          const fileId = img.directus_files_id?.id || img.directus_files_id;
+          return {
+            id: img.id,
+            directus_files_id: fileId,
+            url: getDirectusAssetUrl(fileId, { width: 800, quality: 80 }, { autoFormat: true, responsive: true })
+          };
+        }) || [];
         
         logger.debug('✅ Portfolio images fetched successfully from Directus:', portfolioImages.length);
         logger.debug('✅ Portfolio images data:', portfolioImages);

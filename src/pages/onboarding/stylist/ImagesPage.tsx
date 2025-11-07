@@ -1,31 +1,66 @@
 import { logger } from '@/utils/logger';
-
-
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, Upload, CheckCircle, AlertCircle, X } from 'lucide-react';
+import { Loader2, Upload, CheckCircle, AlertCircle, X, ImageIcon } from 'lucide-react';
 import { useUser } from '@clerk/clerk-react';
-import { robustDirectusApi } from '@/lib/robust-directus-api';
 import { SimpleSignupService } from '@/lib/simple-signup-service';
+import { ImageUploadService } from '@/lib/image-upload-service';
+import { useImageValidation } from '@/hooks/useImageValidation';
+import { OptimizedImage } from '@/components/ui/OptimizedImage';
+import { useToastSimple } from '@/hooks/use-toast-simple';
+
+interface ImagePreview {
+  file: File;
+  previewUrl: string;
+  optimizedSize?: number;
+  originalSize: number;
+  dimensions?: { width: number; height: number };
+  isOptimizing?: boolean;
+}
 
 const ImagesPage = () => {
   const navigate = useNavigate();
   const { user } = useUser();
+  const { showError, showSuccess } = useToastSimple();
   const [coverImage, setCoverImage] = useState<File | null>(null);
   const [portfolio, setPortfolio] = useState<File[]>([]);
+  const [coverImagePreview, setCoverImagePreview] = useState<ImagePreview | null>(null);
+  const [portfolioPreviews, setPortfolioPreviews] = useState<ImagePreview[]>([]);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
-  const [previewUrls, setPreviewUrls] = useState<{
-    coverImage: string | null;
-    portfolio: string[];
-  }>({
-    coverImage: null,
-    portfolio: []
+  const [isOptimizing, setIsOptimizing] = useState(false);
+  const [optimizationProgress, setOptimizationProgress] = useState<string>('');
+
+  // Image validation hooks
+  const profileValidation = useImageValidation({
+    maxSize: 5 * 1024 * 1024, // 5MB
+    maxWidth: 2000,
+    maxHeight: 2000
+  });
+
+  const portfolioValidation = useImageValidation({
+    maxSize: 5 * 1024 * 1024, // 5MB
+    maxWidth: 3000,
+    maxHeight: 3000
   });
 
   // Refs for file inputs
   const coverImageRef = useRef<HTMLInputElement>(null);
   const portfolioRef = useRef<HTMLInputElement>(null);
+
+  // Cleanup object URLs on unmount
+  useEffect(() => {
+    return () => {
+      if (coverImagePreview?.previewUrl) {
+        URL.revokeObjectURL(coverImagePreview.previewUrl);
+      }
+      portfolioPreviews.forEach(preview => {
+        if (preview.previewUrl) {
+          URL.revokeObjectURL(preview.previewUrl);
+        }
+      });
+    };
+  }, [coverImagePreview, portfolioPreviews]);
 
   // Click handlers for file inputs
   const handleCoverImageClick = (e: React.MouseEvent) => {
@@ -94,61 +129,113 @@ const ImagesPage = () => {
     }, 0);
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     logger.debug('🔄 File input changed:', e.target.name, e.target.files);
     
-    if (e.target.files) {
-      if (e.target.name === 'cover_image') {
-        const file = e.target.files[0];
-        logger.debug('📁 Cover image selected:', file);
+    if (!e.target.files || e.target.files.length === 0) {
+      logger.debug('❌ No files selected');
+      return;
+    }
+
+    if (e.target.name === 'cover_image') {
+      const file = e.target.files[0];
+      logger.debug('📁 Cover image selected:', file);
+
+      // Validate file
+      const isValid = await profileValidation.validateFile(file);
+      if (!isValid) {
+        profileValidation.errors.forEach(err => showError(err.message));
+        e.target.value = ''; // Reset input
+        return;
+      }
+
+      setIsOptimizing(true);
+      setOptimizationProgress('Optimizing image...');
+
+      try {
+        // Optimize and create preview
+        const previewUrl = URL.createObjectURL(file);
         setCoverImage(file);
-        // Create preview URL
-        const url = URL.createObjectURL(file);
-        setPreviewUrls(prev => ({ ...prev, coverImage: url }));
-      } else {
-        const files = Array.from(e.target.files);
-        logger.debug('📁 Portfolio images selected:', files);
-        setPortfolio(files);
-        // Create preview URLs
-        const urls = files.map(file => URL.createObjectURL(file));
-        setPreviewUrls(prev => ({ ...prev, portfolio: urls }));
+        setCoverImagePreview({
+          file,
+          previewUrl,
+          originalSize: file.size,
+          isOptimizing: true
+        });
+
+        // Note: Actual optimization happens during upload
+        // We show the original file for preview, optimization happens on submit
+        setOptimizationProgress('');
+        setIsOptimizing(false);
+      } catch (error) {
+        logger.error('❌ Failed to process cover image:', error);
+        showError('Failed to process image. Please try another file.');
+        setIsOptimizing(false);
+        setOptimizationProgress('');
+        e.target.value = '';
       }
     } else {
-      logger.debug('❌ No files selected');
+      const files = Array.from(e.target.files);
+      logger.debug('📁 Portfolio images selected:', files);
+
+      setIsOptimizing(true);
+      setOptimizationProgress(`Validating ${files.length} image(s)...`);
+
+      try {
+        // Validate all files
+        const isValid = await portfolioValidation.validateFiles(files);
+        if (!isValid) {
+          portfolioValidation.errors.forEach(err => showError(err.message));
+          e.target.value = '';
+          setIsOptimizing(false);
+          setOptimizationProgress('');
+          return;
+        }
+
+        // Create previews
+        const previews: ImagePreview[] = files.map(file => ({
+          file,
+          previewUrl: URL.createObjectURL(file),
+          originalSize: file.size,
+          isOptimizing: false
+        }));
+
+        setPortfolio(files);
+        setPortfolioPreviews(previews);
+        setOptimizationProgress('');
+        setIsOptimizing(false);
+      } catch (error) {
+        logger.error('❌ Failed to process portfolio images:', error);
+        showError('Failed to process images. Please try again.');
+        setIsOptimizing(false);
+        setOptimizationProgress('');
+        e.target.value = '';
+      }
     }
   };
 
   const removeCoverImage = () => {
-    setCoverImage(null);
-    if (previewUrls.coverImage) {
-      URL.revokeObjectURL(previewUrls.coverImage);
+    if (coverImagePreview?.previewUrl) {
+      URL.revokeObjectURL(coverImagePreview.previewUrl);
     }
-    setPreviewUrls(prev => ({ ...prev, coverImage: null }));
+    setCoverImage(null);
+    setCoverImagePreview(null);
+    if (coverImageRef.current) {
+      coverImageRef.current.value = '';
+    }
   };
 
   const removePortfolioImage = (index: number) => {
-    const newPortfolio = portfolio.filter((_, i) => i !== index);
-    setPortfolio(newPortfolio);
-    
-    // Revoke URL and update preview
-    if (previewUrls.portfolio[index]) {
-      URL.revokeObjectURL(previewUrls.portfolio[index]);
+    const preview = portfolioPreviews[index];
+    if (preview?.previewUrl) {
+      URL.revokeObjectURL(preview.previewUrl);
     }
-    const newUrls = previewUrls.portfolio.filter((_, i) => i !== index);
-    setPreviewUrls(prev => ({ ...prev, portfolio: newUrls }));
-  };
 
-  const uploadImageToDirectus = async (file: File, type: 'cover' | 'portfolio'): Promise<string> => {
-    logger.debug(`📤 Uploading ${type} image:`, file.name);
+    const newPortfolio = portfolio.filter((_, i) => i !== index);
+    const newPreviews = portfolioPreviews.filter((_, i) => i !== index);
     
-    const { image, error } = await robustDirectusApi.uploadImage(file, type === 'cover' ? 'profile' : type);
-    
-    if (error || !image) {
-      throw new Error(error || 'Failed to upload image');
-    }
-    
-    logger.debug(`✅ ${type} image uploaded successfully:`, image.id);
-    return image.id;
+    setPortfolio(newPortfolio);
+    setPortfolioPreviews(newPreviews);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -165,27 +252,37 @@ const ImagesPage = () => {
       let coverImageId: string | null = null;
       let portfolioIds: string[] = [];
 
-      // Upload cover image if selected
+      // Upload cover image if selected (with optimization)
       if (coverImage) {
-        logger.debug('🔄 Uploading cover image to Directus...');
+        logger.debug('🔄 Uploading cover image with optimization...');
+        setOptimizationProgress('Optimizing and uploading profile image...');
         try {
-          coverImageId = await uploadImageToDirectus(coverImage, 'cover');
+          const result = await ImageUploadService.uploadImage(coverImage, { type: 'profile' });
+          coverImageId = result.id;
           logger.debug('✅ Cover image uploaded:', coverImageId);
-        } catch (error) {
+          showSuccess('Profile image uploaded successfully!');
+        } catch (error: any) {
           logger.warn('⚠️ Failed to upload cover image, continuing without it:', error);
+          showError('Failed to upload profile image. You can add it later.');
         }
       }
 
-      // Upload portfolio images if selected
+      // Upload portfolio images if selected (with optimization)
       if (portfolio.length > 0) {
-        logger.debug('🔄 Uploading portfolio images to Directus...');
+        logger.debug('🔄 Uploading portfolio images with optimization...');
+        setOptimizationProgress(`Optimizing and uploading ${portfolio.length} portfolio image(s)...`);
         try {
-          portfolioIds = await Promise.all(portfolio.map(file => uploadImageToDirectus(file, 'portfolio')));
+          const results = await ImageUploadService.uploadImages(portfolio, { type: 'portfolio' });
+          portfolioIds = results.map(r => r.id);
           logger.debug('✅ Portfolio images uploaded:', portfolioIds);
-        } catch (error) {
+          showSuccess(`${results.length} portfolio image(s) uploaded successfully!`);
+        } catch (error: any) {
           logger.warn('⚠️ Failed to upload portfolio images, continuing without them:', error);
+          showError('Some portfolio images failed to upload. You can add them later.');
         }
       }
+      
+      setOptimizationProgress('');
       
       // Store image IDs in localStorage
       const updatedData = {
@@ -270,8 +367,10 @@ const ImagesPage = () => {
     } catch (error: any) {
       logger.error('❌ Failed to save images:', error);
       setSyncError(error.message);
+      showError('Failed to upload images. Please try again.');
     } finally {
       setIsUploading(false);
+      setOptimizationProgress('');
     }
   };
 
@@ -326,21 +425,47 @@ const ImagesPage = () => {
               
               <p className="text-xs sm:text-sm text-foreground/70">This will be your main profile image</p>
               
+              {/* Optimization Progress */}
+              {isOptimizing && optimizationProgress && (
+                <div className="text-xs text-strandly-brown/70 flex items-center gap-2">
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                  <span>{optimizationProgress}</span>
+                </div>
+              )}
+              
               {/* Cover Image Preview */}
-              {previewUrls.coverImage && (
+              {coverImagePreview && (
                 <div className="relative inline-block">
-                  <img 
-                    src={previewUrls.coverImage} 
-                    alt="Cover preview" 
-                    className="w-32 h-32 sm:w-40 sm:h-40 object-cover rounded-lg border border-strandly-brown/30"
-                  />
+                  <div className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-lg overflow-hidden border border-strandly-brown/30">
+                    <OptimizedImage
+                      src={coverImagePreview.previewUrl}
+                      alt="Profile preview"
+                      width={160}
+                      height={160}
+                      className="w-full h-full"
+                      aspectRatio="square"
+                      objectFit="cover"
+                      loading="eager"
+                    />
+                    {coverImagePreview.isOptimizing && (
+                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                        <Loader2 className="h-6 w-6 animate-spin text-white" />
+                      </div>
+                    )}
+                  </div>
                   <button
                     type="button"
                     onClick={removeCoverImage}
-                    className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
+                    className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors z-10"
+                    disabled={isUploading}
                   >
                     <X className="w-4 h-4" />
                   </button>
+                  {coverImagePreview.originalSize && (
+                    <div className="mt-2 text-xs text-foreground/60">
+                      Size: {(coverImagePreview.originalSize / 1024).toFixed(1)} KB
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -380,22 +505,39 @@ const ImagesPage = () => {
               <p className="text-xs sm:text-sm text-foreground/70">Upload multiple images to showcase your work</p>
               
               {/* Portfolio Images Preview */}
-              {previewUrls.portfolio.length > 0 && (
+              {portfolioPreviews.length > 0 && (
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                  {previewUrls.portfolio.map((url, index) => (
-                    <div key={index} className="relative">
-                      <img 
-                        src={url} 
-                        alt={`Portfolio preview ${index + 1}`} 
-                        className="w-full h-24 sm:h-32 object-cover rounded-lg border border-strandly-brown/30"
-                      />
+                  {portfolioPreviews.map((preview, index) => (
+                    <div key={index} className="relative group">
+                      <div className="relative aspect-square rounded-lg overflow-hidden border border-strandly-brown/30 bg-muted">
+                        <OptimizedImage
+                          src={preview.previewUrl}
+                          alt={`Portfolio preview ${index + 1}`}
+                          className="w-full h-full"
+                          aspectRatio="square"
+                          objectFit="cover"
+                          loading="lazy"
+                          fallbackSrc="/placeholder-image.svg"
+                        />
+                        {preview.isOptimizing && (
+                          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                            <Loader2 className="h-4 w-4 animate-spin text-white" />
+                          </div>
+                        )}
+                      </div>
                       <button
                         type="button"
                         onClick={() => removePortfolioImage(index)}
-                        className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
+                        className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors opacity-0 group-hover:opacity-100 z-10"
+                        disabled={isUploading}
                       >
                         <X className="w-3 h-3" />
                       </button>
+                      {preview.originalSize && (
+                        <div className="mt-1 text-xs text-foreground/60 text-center">
+                          {(preview.originalSize / 1024).toFixed(1)} KB
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>

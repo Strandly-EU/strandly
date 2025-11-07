@@ -163,7 +163,51 @@ export const directusFetch = async (endpoint: string, options?: RequestInit) => 
   }
 };
 
-export const getDirectusAssetUrl = (assetId: string | null | undefined, params?: Record<string, string | number | boolean>) => {
+/**
+ * Check if WebP format is supported (cached result)
+ */
+let webPSupportedCache: boolean | null = null;
+const checkWebPSupport = (): boolean => {
+  if (webPSupportedCache !== null) return webPSupportedCache;
+  
+  if (typeof window === 'undefined') {
+    webPSupportedCache = false;
+    return false;
+  }
+
+  // Quick check using canvas
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = 1;
+    webPSupportedCache = canvas.toDataURL('image/webp').indexOf('data:image/webp') === 0;
+  } catch {
+    webPSupportedCache = false;
+  }
+  
+  return webPSupportedCache || false;
+};
+
+/**
+ * Get optimized image URL with automatic format detection and responsive parameters
+ * 
+ * Enhancements:
+ * - Automatic WebP format detection when supported
+ * - Responsive width parameters based on device pixel ratio
+ * - Quality optimization defaults
+ * - Caching for constructed URLs
+ */
+const urlCache = new Map<string, string>();
+
+export const getDirectusAssetUrl = (
+  assetId: string | null | undefined, 
+  params?: Record<string, string | number | boolean>,
+  options?: {
+    autoFormat?: boolean; // Auto-detect WebP support
+    responsive?: boolean; // Add responsive width based on device pixel ratio
+    defaultQuality?: number; // Default quality if not specified
+  }
+) => {
   // Handle null/undefined/empty values
   if (!assetId) {
     logger.debug('🔍 getDirectusAssetUrl: No assetId provided');
@@ -191,12 +235,47 @@ export const getDirectusAssetUrl = (assetId: string | null | undefined, params?:
   
   const isAbsolute = assetId ? /^https?:\/\//i.test(assetId) : false;
   const base = isAbsolute ? assetId : `${DIRECTUS_URL}/assets/${assetId}`;
+  
+  // Create enhanced params with optimizations
+  const enhancedParams: Record<string, string | number | boolean> = { ...params };
+  
+  // Auto-format detection (WebP when supported)
+  if (options?.autoFormat !== false && !enhancedParams.format) {
+    const webPSupported = checkWebPSupport();
+    if (webPSupported) {
+      enhancedParams.format = 'webp';
+      logger.debug('✅ WebP supported, using WebP format');
+    }
+  }
+  
+  // Responsive width based on device pixel ratio
+  if (options?.responsive && typeof window !== 'undefined' && enhancedParams.width) {
+    const devicePixelRatio = window.devicePixelRatio || 1;
+    const baseWidth = Number(enhancedParams.width);
+    if (!isNaN(baseWidth) && devicePixelRatio > 1) {
+      // Only adjust if we have a width parameter and device pixel ratio > 1
+      const responsiveWidth = Math.round(baseWidth * Math.min(devicePixelRatio, 2)); // Cap at 2x
+      enhancedParams.width = responsiveWidth;
+      logger.debug('📱 Responsive width adjusted:', { baseWidth, devicePixelRatio, responsiveWidth });
+    }
+  }
+  
+  // Default quality if not specified
+  if (options?.defaultQuality && !enhancedParams.quality) {
+    enhancedParams.quality = options.defaultQuality;
+  }
+  
+  // Create cache key
+  const cacheKey = `${assetId}_${JSON.stringify(enhancedParams)}`;
+  if (urlCache.has(cacheKey)) {
+    return urlCache.get(cacheKey)!;
+  }
+  
   const usp = new URLSearchParams();
   
-  if (params) {
-    for (const [k, v] of Object.entries(params)) {
-      usp.set(k, String(v));
-    }
+  // Add all parameters
+  for (const [k, v] of Object.entries(enhancedParams)) {
+    usp.set(k, String(v));
   }
   
   // Append access token only for Directus-hosted assets (not for external URLs)
@@ -214,12 +293,22 @@ export const getDirectusAssetUrl = (assetId: string | null | undefined, params?:
   const query = usp.toString();
   const finalUrl = query ? `${base}?${query}` : base;
   
+  // Cache the URL
+  urlCache.set(cacheKey, finalUrl);
+  
+  // Limit cache size to prevent memory issues
+  if (urlCache.size > 1000) {
+    const firstKey = urlCache.keys().next().value;
+    urlCache.delete(firstKey);
+  }
+  
   logger.debug('🔍 getDirectusAssetUrl: Final URL constructed:', {
     base,
     query,
     finalUrl,
     DIRECTUS_URL,
-    DIRECTUS_TOKEN: DIRECTUS_TOKEN ? 'Present' : 'Missing'
+    DIRECTUS_TOKEN: DIRECTUS_TOKEN ? 'Present' : 'Missing',
+    cached: urlCache.has(cacheKey)
   });
   
   return finalUrl;
