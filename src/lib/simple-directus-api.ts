@@ -643,34 +643,86 @@ export const simpleDirectusApi = {
       logger.debug('🔍 Fetching stylists...');
       const response = await directus.request(readItems('stylist_profiles', {
         filter: { status: { _eq: 'published' } }, // Only fetch published stylists
-        fields: ['*', 'portfolio.*', 'portfolio.directus_files_id.*', 'services.services_id.*']
+        fields: ['*', 'cover_image.id', 'cover_image.filename_download', 'cover_image.type', 'portfolio.id', 'portfolio.directus_files_id.id', 'portfolio.directus_files_id.filename_download', 'portfolio.directus_files_id.type', 'services.services_id.*']
       }));
       const stylists = response || [];
       if (stylists.length === 0) return [];
 
-      const result = stylists.map((stylist: any) => ({
-        stylist: {
-          ...stylist,
-          portfolio: stylist.portfolio?.map((img: any) => ({
-            id: img.id,
-            directus_files_id: img.directus_files_id?.id || img.directus_files_id,
-            url: img.directus_files_id?.id 
-              ? `${getDirectusUrl()}/assets/${img.directus_files_id.id}?access_token=${DIRECTUS_TOKEN}`
-              : `${getDirectusUrl()}/assets/${img.directus_files_id}?access_token=${DIRECTUS_TOKEN}`
-          })) || [],
-          services: stylist.services?.map((s: any) => s.services_id).filter((s: any) => s !== null && s !== undefined) || []
-        },
-        profile: {
-          id: stylist.clerk_user_id,
-          first_name: stylist.first_name || '',
-          last_name: stylist.last_name || '',
-          phone_number: stylist.phone_number || '',
-          bio: stylist.bio || '',
-          email: stylist.clerk_user_id, // We'll use clerk_user_id as email fallback
-          date_created: stylist.date_created || new Date().toISOString(),
-          date_updated: stylist.date_updated || new Date().toISOString()
+      // Helper function to fetch portfolio from junction table when portfolio is just IDs
+      const fetchPortfolioFromJunction = async (stylistId: number): Promise<any[]> => {
+        try {
+          const junctionResponse = await directus.request(readItems('stylist_profiles_files', {
+            filter: { stylist_profiles_id: { _eq: stylistId } },
+            fields: ['id', 'directus_files_id.id', 'directus_files_id.filename_download', 'directus_files_id.type']
+          }));
+          
+          if (!junctionResponse || !Array.isArray(junctionResponse)) {
+            return [];
+          }
+          
+          return junctionResponse.map((item: any) => {
+            const fileId = item.directus_files_id?.id || item.directus_files_id;
+            if (!fileId) return null;
+            return {
+              id: item.id,
+              directus_files_id: fileId,
+              url: `${getDirectusUrl()}/assets/${fileId}?access_token=${DIRECTUS_TOKEN}`
+            };
+          }).filter(Boolean);
+        } catch (error) {
+          logger.error('❌ Failed to fetch portfolio from junction table:', error);
+          return [];
         }
-      }));
+      };
+      
+      const result = await Promise.all(stylists.map(async (stylist: any) => {
+        // Handle portfolio - it might be IDs, objects, or expanded relationships
+        let portfolio: any[] = [];
+        if (stylist.portfolio && Array.isArray(stylist.portfolio)) {
+          const firstItem = stylist.portfolio[0];
+          // Check if portfolio is just IDs (numbers) - need to query junction table
+          if (stylist.portfolio.length > 0 && typeof firstItem === 'number') {
+            logger.debug('🔍 Portfolio is junction record IDs, fetching from junction table...', {
+              stylistId: stylist.id,
+              portfolioIds: stylist.portfolio
+            });
+            portfolio = await fetchPortfolioFromJunction(stylist.id);
+          } else {
+            // Portfolio items are objects - extract file IDs
+            portfolio = stylist.portfolio.map((img: any) => {
+              // Extract the file ID
+              const fileId = img.directus_files_id?.id || img.directus_files_id;
+              if (!fileId) {
+                logger.warn('⚠️ Portfolio item has no file ID:', img);
+                return null;
+              }
+              return {
+                id: img.id,
+                directus_files_id: fileId,
+                url: `${getDirectusUrl()}/assets/${fileId}?access_token=${DIRECTUS_TOKEN}`
+              };
+            }).filter(Boolean);
+          }
+        }
+        
+        return {
+          stylist: {
+            ...stylist,
+            portfolio,
+            services: stylist.services?.map((s: any) => s.services_id).filter((s: any) => s !== null && s !== undefined) || []
+          },
+          profile: {
+            id: stylist.clerk_user_id,
+            first_name: stylist.first_name || '',
+            last_name: stylist.last_name || '',
+            phone_number: stylist.phone_number || '',
+            bio: stylist.bio || '',
+            email: stylist.clerk_user_id, // We'll use clerk_user_id as email fallback
+            date_created: stylist.date_created || new Date().toISOString(),
+            date_updated: stylist.date_updated || new Date().toISOString()
+          }
+        };
+      });
 
       logger.debug('✅ Fetched stylists with profiles, portfolio, and services:', result.length);
       return result;
@@ -686,7 +738,7 @@ export const simpleDirectusApi = {
 
       const response = await directus.request(readItems('stylist_profiles', {
         filter: { id: { _eq: stylistId } },
-        fields: ['*', 'cover_image.*', 'portfolio.*', 'services.services_id.*']
+        fields: ['*', 'cover_image.id', 'cover_image.filename_download', 'cover_image.type', 'portfolio.id', 'portfolio.directus_files_id.id', 'portfolio.directus_files_id.filename_download', 'portfolio.directus_files_id.type', 'services.services_id.*']
       }));
 
       const stylistProfile = response[0];
@@ -699,7 +751,37 @@ export const simpleDirectusApi = {
       logger.debug('🔍 getStylistById: Cover image data:', {
         cover_image: stylistProfile.cover_image,
         cover_image_type: typeof stylistProfile.cover_image,
-        cover_image_keys: stylistProfile.cover_image ? Object.keys(stylistProfile.cover_image) : 'N/A'
+        cover_image_keys: stylistProfile.cover_image ? Object.keys(stylistProfile.cover_image) : 'N/A',
+        cover_image_id: stylistProfile.cover_image?.id || stylistProfile.cover_image
+      });
+      
+      // Handle portfolio - it might be IDs, objects, or expanded relationships
+      let portfolio: any[] = [];
+      if (stylistProfile.portfolio && Array.isArray(stylistProfile.portfolio)) {
+        portfolio = stylistProfile.portfolio.map((img: any) => {
+          // Check if it's just an ID (number) or an object
+          if (typeof img === 'number') {
+            // It's a junction record ID - return null for now
+            logger.warn('⚠️ Portfolio item is just an ID (number), not expanded:', img);
+            return null;
+          }
+          // It's an object - extract the file ID
+          const fileId = img.directus_files_id?.id || img.directus_files_id;
+          if (!fileId) {
+            logger.warn('⚠️ Portfolio item has no file ID:', img);
+            return null;
+          }
+          return {
+            id: img.id,
+            directus_files_id: fileId,
+            url: `${getDirectusUrl()}/assets/${fileId}?access_token=${DIRECTUS_TOKEN}`
+          };
+        }).filter(Boolean);
+      }
+      
+      logger.debug('🔍 getStylistById: Portfolio data:', {
+        portfolio_length: portfolio.length,
+        portfolio_items: portfolio
       });
       
       // Debug availability and social media data
@@ -732,6 +814,7 @@ export const simpleDirectusApi = {
       const result: StylistWithProfileData = {
         stylist: {
           ...stylistProfile,
+          portfolio, // Use the processed portfolio array
           services: stylistProfile.services?.map((s: any) => s.services_id).filter((s: any) => s !== null) || []
         } as unknown as SimpleStylist,
         profile: user as SimpleProfile,

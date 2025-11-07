@@ -125,28 +125,45 @@ const StylistDashboard: React.FC = () => {
       setPortfolioImages([]);
     }
 
-    // Handle cover image
-    if (stylistData?.stylist?.cover_image) {
-      logger.debug(
-        "🖼️ Loading cover image from stylist data:",
-        stylistData.stylist.cover_image
-      );
-      const coverImageUrl =
-        typeof stylistData.stylist.cover_image === "string"
-          ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${
-              stylistData.stylist.cover_image
-            }?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
-          : `${import.meta.env.VITE_DIRECTUS_URL}/assets/${
-              (stylistData.stylist.cover_image as any)?.directus_files_id ||
-              (stylistData.stylist.cover_image as any)?.id
-            }?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`;
-      setCoverImage(coverImageUrl);
-    } else {
-      logger.debug(
-        "🖼️ No cover image found in stylist data, clearing local state"
-      );
-      setCoverImage(null);
-    }
+    // Handle cover image - extract ID properly and use getDirectusAssetUrl
+    (async () => {
+      if (stylistData?.stylist?.cover_image) {
+        logger.debug(
+          "🖼️ Loading cover image from stylist data:",
+          stylistData.stylist.cover_image
+        );
+        
+        let coverImageId: string | null = null;
+        if (typeof stylistData.stylist.cover_image === "string") {
+          coverImageId = stylistData.stylist.cover_image;
+        } else if ((stylistData.stylist.cover_image as any)?.id) {
+          coverImageId = (stylistData.stylist.cover_image as any).id;
+        } else if ((stylistData.stylist.cover_image as any)?.directus_files_id) {
+          const fileId = (stylistData.stylist.cover_image as any).directus_files_id;
+          coverImageId = typeof fileId === 'string' ? fileId : fileId?.id;
+        }
+        
+        if (coverImageId) {
+          try {
+            const { getDirectusAssetUrl } = await import('@/lib/directus-blog');
+            const coverImageUrl = getDirectusAssetUrl(coverImageId, { width: 800, quality: 80 }, { autoFormat: true, responsive: true });
+            setCoverImage(coverImageUrl);
+            logger.debug("✅ Cover image URL generated:", coverImageUrl);
+          } catch (error) {
+            logger.error("❌ Failed to generate cover image URL:", error);
+            setCoverImage(null);
+          }
+        } else {
+          logger.debug("⚠️ Could not extract cover image ID");
+          setCoverImage(null);
+        }
+      } else {
+        logger.debug(
+          "🖼️ No cover image found in stylist data, clearing local state"
+        );
+        setCoverImage(null);
+      }
+    })();
   }, [
     stylistData?.stylist?.id,
     stylistData?.stylist?.portfolio?.length,
@@ -192,33 +209,24 @@ const StylistDashboard: React.FC = () => {
     setActiveTab("account");
   };
 
-  const handlePhotoUpdate = async (imageUrl: string | null) => {
+  const handlePhotoUpdate = async (imageId: string | null) => {
+    logger.debug("🔄 Profile photo updated callback:", imageId);
+    
+    // Note: ProfilePhotoUpload already updates the backend via updateStylistCoverImage
+    // We just need to refetch the data to get the updated image from the server
     setIsUpdatingPhoto(true);
+    
     try {
-      logger.debug("🔄 Updating profile photo:", imageUrl);
-
-      // Update the local state immediately for better UX
-      if (stylistData) {
-        await updateStylistData({
-          stylist: {
-            cover_image: imageUrl,
-          },
-        });
-
-        // Force a data refresh to ensure UI shows updated data
-        logger.debug("🔄 Refreshing data to show updated profile photo...");
-        await refetch();
-      }
-
-      showSuccess("Profile photo updated successfully!");
+      // Force a data refresh to ensure UI shows updated data from the server
+      logger.debug("🔄 Refreshing data to show updated profile photo...");
+      await refetch();
+      
+      // After refetch, the useEffect will update coverImage from stylistData
+      logger.debug("✅ Data refreshed, profile photo should now be visible");
     } catch (error) {
-      logger.error("❌ Failed to update profile photo:", error);
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error occurred";
-      showError(
-        "Failed to update profile photo",
-        `Please try again. ${errorMessage}`
-      );
+      logger.error("❌ Failed to refresh data after profile photo update:", error);
+      // Don't show error - the image might still be uploaded successfully
+      // The success message is already shown by ProfilePhotoUpload
     } finally {
       setIsUpdatingPhoto(false);
     }
@@ -253,56 +261,46 @@ const StylistDashboard: React.FC = () => {
   };
 
   const handlePortfolioImagesUpdate = async (images: any[]) => {
-    logger.debug("🖼️ Portfolio images updated:", images.length);
+    logger.debug("🖼️ Portfolio images updated callback:", images.length);
+    
+    // Note: PortfolioImageUpload already updates the backend via updateStylistPortfolio
+    // and refreshes the data. We just need to update local state and ensure UI is refreshed
     setPortfolioImages(images);
 
-    // Update the stylist data in the backend
+    // Force a data refresh to ensure UI shows updated data from the server
     try {
-      await updateStylistData({
-        portfolio: images,
-      });
-      logger.debug("✅ Portfolio images saved to backend");
-
-      // Force a data refresh to ensure UI shows updated data
       logger.debug("🔄 Refreshing data to show updated portfolio...");
       await refetch();
-
-      showSuccess("Portfolio images updated successfully!");
+      
+      // After refetch, the useEffect will update portfolioImages from stylistData
+      logger.debug("✅ Data refreshed, portfolio images should now be visible");
     } catch (error) {
-      logger.error("❌ Failed to save portfolio images:", error);
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error occurred";
-      showError(
-        "Failed to save portfolio images",
-        `Please try again. ${errorMessage}`
-      );
+      logger.error("❌ Failed to refresh data after portfolio update:", error);
+      // Don't show error - the images might still be uploaded successfully
+      // The success message is already shown by PortfolioImageUpload
     }
   };
 
   const handleCoverImageUpdate = async (imageUrl: string | null) => {
     logger.debug("🖼️ Cover image updated:", imageUrl);
-    setCoverImage(imageUrl);
+    
+    // Note: ProfilePhotoUpload already updates the backend via updateStylistCoverImage
+    // We just need to refetch the data to get the updated image
+    // Set the preview URL temporarily while we refetch
+    if (imageUrl) {
+      setCoverImage(imageUrl);
+    }
 
-    // Update the stylist data in the backend
+    // Force a data refresh to ensure UI shows updated data from the server
     try {
-      await updateStylistData({
-        cover_image: imageUrl,
-      });
-      logger.debug("✅ Cover image saved to backend");
-
-      // Force a data refresh to ensure UI shows updated data
       logger.debug("🔄 Refreshing data to show updated cover image...");
       await refetch();
-
-      showSuccess("Cover image updated successfully!");
+      
+      // After refetch, the useEffect will update coverImage from stylistData
+      logger.debug("✅ Data refreshed, cover image should now be visible");
     } catch (error) {
-      logger.error("❌ Failed to save cover image:", error);
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error occurred";
-      showError(
-        "Failed to save cover image",
-        `Please try again. ${errorMessage}`
-      );
+      logger.error("❌ Failed to refresh data after cover image update:", error);
+      // Don't show error to user - the image might still be uploaded successfully
     }
   };
 
@@ -843,23 +841,19 @@ const StylistDashboard: React.FC = () => {
                 coverImage
               );
               if (coverImage) {
-                const imageUrl =
-                  typeof coverImage === "string"
-                    ? `${
-                        import.meta.env.VITE_DIRECTUS_URL
-                      }/assets/${coverImage}?access_token=${
-                        import.meta.env.VITE_DIRECTUS_TOKEN
-                      }`
-                    : `${import.meta.env.VITE_DIRECTUS_URL}/assets/${
-                        (coverImage as any)?.directus_files_id ||
-                        (coverImage as any)?.id
-                      }?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`;
-                logger.debug("🔍 DEBUG: Constructed image URL:", imageUrl);
-                return imageUrl;
+                // Extract the image ID (not URL) - ProfilePhotoUpload will handle URL generation
+                if (typeof coverImage === "string") {
+                  return coverImage; // Already an ID string
+                } else if ((coverImage as any)?.id) {
+                  return (coverImage as any).id; // Extract ID from object
+                } else if ((coverImage as any)?.directus_files_id) {
+                  const fileId = (coverImage as any).directus_files_id;
+                  return typeof fileId === 'string' ? fileId : fileId?.id; // Extract ID from nested object
+                }
               }
-              return undefined;
+              return coverImage || undefined; // Return coverImage or undefined
             })()}
-            onImageUpdate={handlePhotoUpdate}
+            onImageUpdate={handleCoverImageUpdate}
             isOnline={stylistData?.stylist?.is_online || false}
             onOnlineToggle={handleOnlineToggle}
             isUpdating={isUpdatingPhoto || isUpdatingOnline}

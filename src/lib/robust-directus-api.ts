@@ -126,6 +126,16 @@ async function robustDirectusRequest(endpoint: string, options: RequestInit = {}
   const directusUrl = getDirectusUrl();
   const url = `${directusUrl}${endpoint}`;
   
+  // Log PATCH requests for debugging
+  if (options.method === 'PATCH') {
+    logger.debug('📤 [robustDirectusRequest] PATCH request:', {
+      url,
+      endpoint,
+      hasBody: !!options.body,
+      bodyPreview: options.body ? (typeof options.body === 'string' ? options.body.substring(0, 200) : 'non-string body') : undefined
+    });
+  }
+  
   try {
     const response = await fetch(url, {
       ...options,
@@ -135,6 +145,16 @@ async function robustDirectusRequest(endpoint: string, options: RequestInit = {}
         ...options.headers,
       },
     });
+    
+    // Log PATCH response for debugging
+    if (options.method === 'PATCH') {
+      logger.debug('📥 [robustDirectusRequest] PATCH response:', {
+        url,
+        status: response.status,
+        statusText: response.statusText,
+        ok: response.ok
+      });
+    }
 
     if (!response.ok) {
       const text = await response.text().catch(() => '');
@@ -393,18 +413,52 @@ export const robustDirectusApi = {
       
       // First try Directus API
       try {
-        // Explicitly request cover_image and portfolio fields
+        // Explicitly request cover_image and portfolio fields with proper nested fields
+        // For Directus, we need to expand relationships properly
+        // cover_image is a direct file relationship, portfolio is a many-to-many through junction table
         const response = await robustDirectusRequest(
-          `/items/stylist_profiles?filter[clerk_user_id][_eq]=${clerkUserId}&fields=*,cover_image.*,portfolio.*,portfolio.directus_files_id.*`
+          `/items/stylist_profiles?filter[clerk_user_id][_eq]=${clerkUserId}&fields=*,cover_image.id,cover_image.filename_download,cover_image.type,portfolio.id,portfolio.directus_files_id.id,portfolio.directus_files_id.filename_download,portfolio.directus_files_id.type`
         );
         const profiles = response.data || [];
         if (profiles.length > 0) {
+          const profile = profiles[0];
+          
+          // Debug the response structure
           logger.debug('✅ Stylist profile fetched:', {
-            id: profiles[0].id,
-            hasCoverImage: !!profiles[0].cover_image,
-            portfolioCount: profiles[0].portfolio?.length || 0
+            id: profile.id,
+            cover_image: profile.cover_image,
+            cover_image_type: typeof profile.cover_image,
+            portfolio: profile.portfolio,
+            portfolio_type: typeof profile.portfolio,
+            portfolio_is_array: Array.isArray(profile.portfolio),
+            portfolio_length: Array.isArray(profile.portfolio) ? profile.portfolio.length : 'N/A',
+            portfolio_first_item: Array.isArray(profile.portfolio) && profile.portfolio.length > 0 ? profile.portfolio[0] : 'N/A'
           });
-          return { profile: profiles[0], error: null };
+          
+          // If portfolio is just IDs (numbers), we need to fetch the full data separately
+          // This happens when Directus doesn't expand the relationship properly
+          if (profile.portfolio && Array.isArray(profile.portfolio) && profile.portfolio.length > 0) {
+            const firstItem = profile.portfolio[0];
+            // Check if it's just an ID (number) or an object without directus_files_id
+            if (typeof firstItem === 'number' || (typeof firstItem === 'object' && firstItem !== null && !firstItem.directus_files_id)) {
+              logger.debug('⚠️ Portfolio appears to be IDs only, fetching full portfolio data separately...');
+              // Fetch portfolio separately using getStylistPortfolio
+              try {
+                const { images: portfolioImages } = await this.getStylistPortfolio(clerkUserId);
+                profile.portfolio = portfolioImages;
+                logger.debug('✅ Portfolio images fetched separately:', portfolioImages.length);
+              } catch (portfolioError) {
+                logger.warn('⚠️ Failed to fetch portfolio separately:', portfolioError);
+                // Set to empty array if fetch fails
+                profile.portfolio = [];
+              }
+            }
+          } else if (!profile.portfolio) {
+            // If portfolio is null/undefined, set to empty array
+            profile.portfolio = [];
+          }
+          
+          return { profile, error: null };
         }
       } catch (error) {
         logger.warn('⚠️ Directus API failed, checking fallback data:', error);
@@ -851,20 +905,63 @@ export const robustDirectusApi = {
 
   async updateStylistCoverImage(clerkUserId: string, imageId: string) {
     try {
-      logger.debug('🖼️ Updating stylist cover image...', { clerkUserId, imageId });
+      logger.debug('🖼️ [updateStylistCoverImage] Starting update...', { clerkUserId, imageId });
       
-      const result = await this.updateStylistProfile(clerkUserId, {
-        cover_image: imageId
+      // Find the stylist profile first
+      logger.debug('🔍 [updateStylistCoverImage] Looking for stylist profile...');
+      const stylistResponse = await robustDirectusRequest(`/items/stylist_profiles?filter[clerk_user_id][_eq]=${clerkUserId}`);
+      
+      logger.debug('🔍 [updateStylistCoverImage] Stylist response:', {
+        hasData: !!stylistResponse.data,
+        dataLength: stylistResponse.data?.length || 0,
+        data: stylistResponse.data
       });
       
-      if (result.error) {
-        throw new Error(result.error);
+      if (!stylistResponse.data || stylistResponse.data.length === 0) {
+        logger.error('❌ [updateStylistCoverImage] Stylist profile not found for clerkUserId:', clerkUserId);
+        throw new Error('Stylist profile not found');
       }
       
-      logger.debug('✅ Stylist cover image updated successfully');
+      const stylistId = stylistResponse.data[0].id;
+      logger.debug('📝 [updateStylistCoverImage] Found stylist profile ID:', stylistId);
+      
+      // Update cover_image directly
+      const updatePayload = {
+        cover_image: imageId
+      };
+      logger.debug('📤 [updateStylistCoverImage] Sending PATCH request:', {
+        url: `/items/stylist_profiles/${stylistId}`,
+        payload: updatePayload
+      });
+      
+      const updateResponse = await robustDirectusRequest(`/items/stylist_profiles/${stylistId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(updatePayload)
+      });
+      
+      logger.debug('✅ [updateStylistCoverImage] PATCH request completed:', {
+        stylistId,
+        imageId,
+        responseData: updateResponse.data,
+        responseKeys: updateResponse.data ? Object.keys(updateResponse.data) : []
+      });
+      
+      // Verify the update by fetching the profile again
+      logger.debug('🔍 [updateStylistCoverImage] Verifying update...');
+      const verifyResponse = await robustDirectusRequest(`/items/stylist_profiles/${stylistId}?fields=cover_image`);
+      logger.debug('🔍 [updateStylistCoverImage] Verification result:', {
+        cover_image: verifyResponse.data?.cover_image,
+        cover_image_type: typeof verifyResponse.data?.cover_image
+      });
+      
       return { success: true, error: null };
     } catch (error) {
-      logger.error('❌ Failed to update stylist cover image:', error);
+      logger.error('❌ [updateStylistCoverImage] Failed to update stylist cover image:', {
+        error: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined,
+        clerkUserId,
+        imageId
+      });
       return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   },
@@ -885,9 +982,9 @@ export const robustDirectusApi = {
         const stylistId = stylistResponse.data[0].id;
         
         // Get current portfolio to determine what to delete
-        const currentPortfolioResponse = await robustDirectusRequest(`/items/stylist_profiles/${stylistId}?fields=portfolio.*`);
-        const currentPortfolio = currentPortfolioResponse.data.portfolio || [];
-        const currentFileIds = currentPortfolio.map((img: any) => img.directus_files_id?.id || img.directus_files_id);
+        // Use getStylistPortfolio to get the full portfolio data with file IDs
+        const { images: currentPortfolioImages } = await this.getStylistPortfolio(clerkUserId);
+        const currentFileIds = currentPortfolioImages.map((img: any) => img.directus_files_id || img.id).filter(Boolean);
         
         // Determine what to create and what to delete
         const toCreate = imageIds.filter(id => !currentFileIds.includes(id));
@@ -996,19 +1093,66 @@ export const robustDirectusApi = {
         
         // Fetch portfolio images
         logger.debug('🔍 Fetching portfolio images for stylist ID:', stylistId);
-        const portfolioResponse = await robustDirectusRequest(`/items/stylist_profiles/${stylistId}?fields=portfolio.*,portfolio.directus_files_id.*`);
+        // Try to get portfolio with expanded relationships
+        const portfolioResponse = await robustDirectusRequest(`/items/stylist_profiles/${stylistId}?fields=portfolio.id,portfolio.directus_files_id.id,portfolio.directus_files_id.filename_download`);
         
-        logger.debug('🔍 Portfolio response:', portfolioResponse);
+        logger.debug('🔍 Portfolio response:', {
+          portfolio: portfolioResponse.data?.portfolio,
+          portfolio_type: typeof portfolioResponse.data?.portfolio,
+          portfolio_is_array: Array.isArray(portfolioResponse.data?.portfolio),
+          portfolio_length: Array.isArray(portfolioResponse.data?.portfolio) ? portfolioResponse.data.portfolio.length : 'N/A'
+        });
         
         const { getDirectusAssetUrl } = await import('@/lib/directus-blog');
-        const portfolioImages = portfolioResponse.data.portfolio?.map((img: any) => {
-          const fileId = img.directus_files_id?.id || img.directus_files_id;
-          return {
-            id: img.id,
-            directus_files_id: fileId,
-            url: getDirectusAssetUrl(fileId, { width: 800, quality: 80 }, { autoFormat: true, responsive: true })
-          };
-        }) || [];
+        
+        // Handle different portfolio response formats
+        let portfolioImages: any[] = [];
+        
+        if (portfolioResponse.data?.portfolio) {
+          const portfolio = portfolioResponse.data.portfolio;
+          
+          if (Array.isArray(portfolio) && portfolio.length > 0) {
+            // Check if portfolio items are objects with directus_files_id or just IDs
+            const firstItem = portfolio[0];
+            
+            if (typeof firstItem === 'number') {
+              // Portfolio is just junction record IDs - need to query junction table directly
+              logger.debug('⚠️ Portfolio is junction record IDs, querying junction table directly...');
+              try {
+                // Query the junction table to get file IDs
+                const junctionResponse = await robustDirectusRequest(`/items/stylist_profiles_files?filter[stylist_profiles_id][_eq]=${stylistId}&fields=id,directus_files_id.id,directus_files_id.filename_download`);
+                logger.debug('🔍 Junction table response:', junctionResponse);
+                
+                if (junctionResponse.data && Array.isArray(junctionResponse.data)) {
+                  portfolioImages = junctionResponse.data.map((item: any) => {
+                    const fileId = item.directus_files_id?.id || item.directus_files_id;
+                    if (!fileId) return null;
+                    return {
+                      id: item.id,
+                      directus_files_id: fileId,
+                      url: getDirectusAssetUrl(fileId, { width: 800, quality: 80 }, { autoFormat: true, responsive: true })
+                    };
+                  }).filter(Boolean);
+                }
+              } catch (junctionError) {
+                logger.error('❌ Failed to query junction table:', junctionError);
+              }
+            } else if (firstItem.directus_files_id) {
+              // Portfolio items have directus_files_id - use them directly
+              portfolioImages = portfolio.map((img: any) => {
+                const fileId = img.directus_files_id?.id || img.directus_files_id;
+                if (!fileId) return null;
+                return {
+                  id: img.id,
+                  directus_files_id: fileId,
+                  url: getDirectusAssetUrl(fileId, { width: 800, quality: 80 }, { autoFormat: true, responsive: true })
+                };
+              }).filter(Boolean);
+            } else {
+              logger.warn('⚠️ Portfolio items do not have directus_files_id structure:', firstItem);
+            }
+          }
+        }
         
         logger.debug('✅ Portfolio images fetched successfully from Directus:', portfolioImages.length);
         logger.debug('✅ Portfolio images data:', portfolioImages);
