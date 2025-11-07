@@ -519,7 +519,7 @@ const ImagesPage = () => {
                           aspectRatio="square"
                           objectFit="cover"
                           loading="lazy"
-                          fallbackSrc="/placeholder-image.svg"
+                          fallbackSrc="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik00MCA0MEg2MFY2MEg0MFY0MFoiIGZpbGw9IiM5Q0EzQUYiLz4KPC9zdmc+"
                         />
                         {preview.isOptimizing && (
                           <div className="absolute inset-0 bg-black/50 flex items-center justify-center">

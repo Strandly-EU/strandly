@@ -60,11 +60,17 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
     }
 
     try {
-      // Check if it's already a full URL
-      if (src.startsWith('http://') || src.startsWith('https://')) {
+      // Check if it's already a full URL, blob URL, or data URL
+      // These should be used directly without processing
+      if (
+        src.startsWith('http://') || 
+        src.startsWith('https://') || 
+        src.startsWith('blob:') || 
+        src.startsWith('data:')
+      ) {
         setImageSrc(src);
       } else {
-        // Use Directus asset URL with optimizations
+        // Use Directus asset URL with optimizations for file IDs
         const params: Record<string, string | number> = {
           quality
         };
@@ -84,6 +90,17 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
   // Generate responsive srcset
   const generateSrcSet = (): string | undefined => {
     if (!src || !width) return undefined;
+
+    // Don't generate srcset for blob URLs, data URLs, or full HTTP(S) URLs
+    // Only generate for Directus file IDs
+    if (
+      src.startsWith('blob:') || 
+      src.startsWith('data:') || 
+      src.startsWith('http://') || 
+      src.startsWith('https://')
+    ) {
+      return undefined;
+    }
 
     const widths = [width, width * 2, width * 3].filter(w => w <= 2400);
     return buildSrcSet(src, widths, { format: format || 'webp', quality });

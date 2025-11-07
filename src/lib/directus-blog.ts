@@ -214,27 +214,41 @@ export const getDirectusAssetUrl = (
     return '';
   }
   
+  // Convert to string for processing
+  let assetIdStr = typeof assetId === 'string' ? assetId : String(assetId);
+  
   logger.debug('🔍 getDirectusAssetUrl: Processing assetId:', {
-    assetId,
+    assetId: assetIdStr,
     assetIdType: typeof assetId,
     isString: typeof assetId === 'string',
     isObject: typeof assetId === 'object'
   });
+  
+  // Handle blob URLs, data URLs, and other non-Directus URLs - return as-is
+  if (assetIdStr.startsWith('blob:') || assetIdStr.startsWith('data:') || assetIdStr.startsWith('http://') || assetIdStr.startsWith('https://')) {
+    logger.debug('🔍 getDirectusAssetUrl: Detected non-Directus URL (blob/data/http), returning as-is');
+    return assetIdStr;
+  }
   
   // Handle object case (Directus file object)
   if (typeof assetId === 'object' && assetId !== null) {
     const fileId = (assetId as any)?.directus_files_id || (assetId as any)?.id;
     logger.debug('🔍 getDirectusAssetUrl: Object assetId, extracted fileId:', fileId);
     if (fileId) {
-      assetId = fileId;
+      assetIdStr = String(fileId);
+      // Check again if the extracted ID is a blob/data URL
+      if (assetIdStr.startsWith('blob:') || assetIdStr.startsWith('data:') || assetIdStr.startsWith('http://') || assetIdStr.startsWith('https://')) {
+        logger.debug('🔍 getDirectusAssetUrl: Extracted fileId is a non-Directus URL, returning as-is');
+        return assetIdStr;
+      }
     } else {
       logger.debug('🔍 getDirectusAssetUrl: No valid fileId found in object');
       return '';
     }
   }
   
-  const isAbsolute = assetId ? /^https?:\/\//i.test(assetId) : false;
-  const base = isAbsolute ? assetId : `${DIRECTUS_URL}/assets/${assetId}`;
+  const isAbsolute = /^https?:\/\//i.test(assetIdStr);
+  const base = isAbsolute ? assetIdStr : `${DIRECTUS_URL}/assets/${assetIdStr}`;
   
   // Create enhanced params with optimizations
   const enhancedParams: Record<string, string | number | boolean> = { ...params };
@@ -265,12 +279,11 @@ export const getDirectusAssetUrl = (
     enhancedParams.quality = options.defaultQuality;
   }
   
-  // Create cache key (only if assetId is valid)
-  // At this point, assetId is guaranteed to be a string (we return early if not)
-  // Store the cache key when created to avoid type issues
+  // Create cache key (only if assetIdStr is valid and not a blob/data/external URL)
+  // Don't cache blob URLs, data URLs, or external URLs
   let cacheKeyToStore: string | null = null;
-  if (assetId && typeof assetId === 'string') {
-    const key: string = `${assetId}_${JSON.stringify(enhancedParams)}`;
+  if (assetIdStr && !assetIdStr.startsWith('blob:') && !assetIdStr.startsWith('data:') && !assetIdStr.startsWith('http://') && !assetIdStr.startsWith('https://')) {
+    const key: string = `${assetIdStr}_${JSON.stringify(enhancedParams)}`;
     cacheKeyToStore = key;
     if (urlCache.has(key)) {
       return urlCache.get(key)!;
@@ -299,13 +312,10 @@ export const getDirectusAssetUrl = (
   const query = usp.toString();
   const finalUrl = query ? `${base}?${query}` : base;
   
-  // Cache the URL (only if we have a valid cache key)
-  // Use a type-safe helper to store the cache key
-  if (cacheKeyToStore !== null) {
-    // Type assertion is safe: cacheKeyToStore is assigned from a string template literal
-    // and we've verified it's not null, so it's definitely a string
-    // @ts-expect-error - TypeScript doesn't narrow properly here, but we know it's safe
-    urlCache.set(cacheKeyToStore, finalUrl);
+  // Cache the URL (only if we have a valid cache key and it's not a blob/data URL)
+  // Don't cache blob URLs, data URLs, or external URLs as they don't need caching
+  if (cacheKeyToStore !== null && !assetIdStr.startsWith('blob:') && !assetIdStr.startsWith('data:') && !assetIdStr.startsWith('http://') && !assetIdStr.startsWith('https://')) {
+    urlCache.set(cacheKeyToStore as string, finalUrl);
     
     // Limit cache size to prevent memory issues
     if (urlCache.size > 1000) {
