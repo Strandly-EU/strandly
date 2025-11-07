@@ -163,40 +163,138 @@ export const directusFetch = async (endpoint: string, options?: RequestInit) => 
   }
 };
 
-export const getDirectusAssetUrl = (assetId: string | null | undefined, params?: Record<string, string | number | boolean>) => {
+/**
+ * Check if WebP format is supported (cached result)
+ */
+let webPSupportedCache: boolean | null = null;
+const checkWebPSupport = (): boolean => {
+  if (webPSupportedCache !== null) return webPSupportedCache;
+  
+  if (typeof window === 'undefined') {
+    webPSupportedCache = false;
+    return false;
+  }
+
+  // Quick check using canvas
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = 1;
+    webPSupportedCache = canvas.toDataURL('image/webp').indexOf('data:image/webp') === 0;
+  } catch {
+    webPSupportedCache = false;
+  }
+  
+  return webPSupportedCache || false;
+};
+
+/**
+ * Get optimized image URL with automatic format detection and responsive parameters
+ * 
+ * Enhancements:
+ * - Automatic WebP format detection when supported
+ * - Responsive width parameters based on device pixel ratio
+ * - Quality optimization defaults
+ * - Caching for constructed URLs
+ */
+const urlCache = new Map<string, string>();
+
+export const getDirectusAssetUrl = (
+  assetId: string | null | undefined, 
+  params?: Record<string, string | number | boolean>,
+  options?: {
+    autoFormat?: boolean; // Auto-detect WebP support
+    responsive?: boolean; // Add responsive width based on device pixel ratio
+    defaultQuality?: number; // Default quality if not specified
+  }
+) => {
   // Handle null/undefined/empty values
   if (!assetId) {
     logger.debug('🔍 getDirectusAssetUrl: No assetId provided');
     return '';
   }
   
+  // Convert to string for processing
+  let assetIdStr = typeof assetId === 'string' ? assetId : String(assetId);
+  
   logger.debug('🔍 getDirectusAssetUrl: Processing assetId:', {
-    assetId,
+    assetId: assetIdStr,
     assetIdType: typeof assetId,
     isString: typeof assetId === 'string',
     isObject: typeof assetId === 'object'
   });
+  
+  // Handle blob URLs, data URLs, and other non-Directus URLs - return as-is
+  if (assetIdStr.startsWith('blob:') || assetIdStr.startsWith('data:') || assetIdStr.startsWith('http://') || assetIdStr.startsWith('https://')) {
+    logger.debug('🔍 getDirectusAssetUrl: Detected non-Directus URL (blob/data/http), returning as-is');
+    return assetIdStr;
+  }
   
   // Handle object case (Directus file object)
   if (typeof assetId === 'object' && assetId !== null) {
     const fileId = (assetId as any)?.directus_files_id || (assetId as any)?.id;
     logger.debug('🔍 getDirectusAssetUrl: Object assetId, extracted fileId:', fileId);
     if (fileId) {
-      assetId = fileId;
+      assetIdStr = String(fileId);
+      // Check again if the extracted ID is a blob/data URL
+      if (assetIdStr.startsWith('blob:') || assetIdStr.startsWith('data:') || assetIdStr.startsWith('http://') || assetIdStr.startsWith('https://')) {
+        logger.debug('🔍 getDirectusAssetUrl: Extracted fileId is a non-Directus URL, returning as-is');
+        return assetIdStr;
+      }
     } else {
       logger.debug('🔍 getDirectusAssetUrl: No valid fileId found in object');
       return '';
     }
   }
   
-  const isAbsolute = assetId ? /^https?:\/\//i.test(assetId) : false;
-  const base = isAbsolute ? assetId : `${DIRECTUS_URL}/assets/${assetId}`;
+  const isAbsolute = /^https?:\/\//i.test(assetIdStr);
+  const base = isAbsolute ? assetIdStr : `${DIRECTUS_URL}/assets/${assetIdStr}`;
+  
+  // Create enhanced params with optimizations
+  const enhancedParams: Record<string, string | number | boolean> = { ...params };
+  
+  // Auto-format detection (WebP when supported)
+  if (options?.autoFormat !== false && !enhancedParams.format) {
+    const webPSupported = checkWebPSupport();
+    if (webPSupported) {
+      enhancedParams.format = 'webp';
+      logger.debug('✅ WebP supported, using WebP format');
+    }
+  }
+  
+  // Responsive width based on device pixel ratio
+  if (options?.responsive && typeof window !== 'undefined' && enhancedParams.width) {
+    const devicePixelRatio = window.devicePixelRatio || 1;
+    const baseWidth = Number(enhancedParams.width);
+    if (!isNaN(baseWidth) && devicePixelRatio > 1) {
+      // Only adjust if we have a width parameter and device pixel ratio > 1
+      const responsiveWidth = Math.round(baseWidth * Math.min(devicePixelRatio, 2)); // Cap at 2x
+      enhancedParams.width = responsiveWidth;
+      logger.debug('📱 Responsive width adjusted:', { baseWidth, devicePixelRatio, responsiveWidth });
+    }
+  }
+  
+  // Default quality if not specified
+  if (options?.defaultQuality && !enhancedParams.quality) {
+    enhancedParams.quality = options.defaultQuality;
+  }
+  
+  // Create cache key (only if assetIdStr is valid and not a blob/data/external URL)
+  // Don't cache blob URLs, data URLs, or external URLs
+  let cacheKeyToStore: string | null = null;
+  if (assetIdStr && !assetIdStr.startsWith('blob:') && !assetIdStr.startsWith('data:') && !assetIdStr.startsWith('http://') && !assetIdStr.startsWith('https://')) {
+    const key: string = `${assetIdStr}_${JSON.stringify(enhancedParams)}`;
+    cacheKeyToStore = key;
+    if (urlCache.has(key)) {
+      return urlCache.get(key)!;
+    }
+  }
+  
   const usp = new URLSearchParams();
   
-  if (params) {
-    for (const [k, v] of Object.entries(params)) {
-      usp.set(k, String(v));
-    }
+  // Add all parameters
+  for (const [k, v] of Object.entries(enhancedParams)) {
+    usp.set(k, String(v));
   }
   
   // Append access token only for Directus-hosted assets (not for external URLs)
@@ -214,12 +312,27 @@ export const getDirectusAssetUrl = (assetId: string | null | undefined, params?:
   const query = usp.toString();
   const finalUrl = query ? `${base}?${query}` : base;
   
+  // Cache the URL (only if we have a valid cache key and it's not a blob/data URL)
+  // Don't cache blob URLs, data URLs, or external URLs as they don't need caching
+  if (cacheKeyToStore !== null && !assetIdStr.startsWith('blob:') && !assetIdStr.startsWith('data:') && !assetIdStr.startsWith('http://') && !assetIdStr.startsWith('https://')) {
+    urlCache.set(cacheKeyToStore as string, finalUrl);
+    
+    // Limit cache size to prevent memory issues
+    if (urlCache.size > 1000) {
+      const firstKey = urlCache.keys().next().value;
+      if (firstKey) {
+        urlCache.delete(firstKey);
+      }
+    }
+  }
+  
   logger.debug('🔍 getDirectusAssetUrl: Final URL constructed:', {
     base,
     query,
     finalUrl,
     DIRECTUS_URL,
-    DIRECTUS_TOKEN: DIRECTUS_TOKEN ? 'Present' : 'Missing'
+    DIRECTUS_TOKEN: DIRECTUS_TOKEN ? 'Present' : 'Missing',
+    cached: cacheKeyToStore !== null ? urlCache.has(cacheKeyToStore) : false
   });
   
   return finalUrl;
