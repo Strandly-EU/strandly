@@ -66,8 +66,20 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
       setLoading(true);
       setError(null);
       
+      const stylistId = stylistData.stylist.id;
+      
+      // Validate stylist ID
+      const numericId = typeof stylistId === 'string' ? parseInt(stylistId, 10) : stylistId;
+      if (!numericId || numericId === 0 || isNaN(numericId)) {
+        logger.warn('⚠️ Invalid stylist ID, cannot load services:', stylistId);
+        setServices([]);
+        setError('Invalid stylist profile. Please refresh the page or contact support.');
+        setLoading(false);
+        return;
+      }
+      
       // Check if stylist has a fallback ID (incomplete profile)
-      if (typeof stylistData.stylist.id === 'string' && String(stylistData.stylist.id).startsWith('fallback_stylist_')) {
+      if (typeof stylistId === 'string' && String(stylistId).startsWith('fallback_stylist_')) {
         logger.warn('⚠️ Stylist profile is incomplete, cannot load services');
         setServices([]);
         setError('Please complete your stylist profile before managing services');
@@ -75,10 +87,10 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
         return;
       }
       
-      logger.debug('📋 Loading services for stylist:', stylistData.stylist.id);
+      logger.debug('📋 Loading services for stylist:', stylistId);
       
       const servicesWithDetails = await ServiceLinkingManager.getStylistServicesWithDetails(
-        stylistData.stylist.id
+        stylistId
       );
       
       logger.debug('📋 Loaded services:', servicesWithDetails);
@@ -93,7 +105,10 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
         stack: err.stack,
         stylistId: stylistData.stylist.id
       });
-      setError(err.message || 'Failed to load services');
+      // Don't set error for expected cases (like invalid ID) - already handled above
+      if (err.message !== 'Stylist profile not found') {
+        setError(err.message || 'Failed to load services');
+      }
       setServices([]);
     } finally {
       setLoading(false);
@@ -544,8 +559,8 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
       {/* Link Service Dialog */}
       {showLinkDialog && (
         <Dialog open onOpenChange={setShowLinkDialog}>
-          <DialogContent className="w-full sm:w-11/12 md:w-3/4 lg:w-2/3 xl:max-w-4xl max-h-[90vh] p-4 sm:p-6">
-            <DialogHeader>
+          <DialogContent className="w-full sm:w-11/12 md:w-3/4 lg:w-2/3 xl:max-w-5xl max-h-[90vh] p-4 sm:p-6 flex flex-col">
+            <DialogHeader className="flex-shrink-0">
               <DialogTitle className="flex items-center gap-2 text-xl sm:text-2xl font-display">
                 <Link className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />
                 Link Existing Service
@@ -555,51 +570,66 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
               </DialogDescription>
             </DialogHeader>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 max-h-[60vh] overflow-y-auto px-1">
-              {availableServicesToLink.map(service => (
-                <Card 
-                  key={service.id} 
-                  className="cursor-pointer hover:shadow-md transition-shadow border-[#6B3F1D]/30 bg-background min-h-[44px]"
-                  onClick={() => {
-                    handleLinkService(service.id);
-                    setShowLinkDialog(false);
-                  }}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
+            <div className="flex-1 overflow-hidden flex flex-col min-h-0">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-5 overflow-y-auto px-1 py-2">
+                {availableServicesToLink.map(service => (
+                  <Card 
+                    key={service.id} 
+                    className="cursor-pointer hover:shadow-md transition-all duration-200 border-[#6B3F1D]/30 bg-background hover:border-[#6B3F1D]/50 min-h-[44px] flex flex-col"
+                    onClick={() => {
                       handleLinkService(service.id);
                       setShowLinkDialog(false);
-                    }
-                  }}
-                  aria-label={`Link ${service.name} service`}
-                >
-                  <CardContent className="p-4 sm:p-6">
-                    <h3 className="font-semibold text-foreground mb-2 text-base sm:text-lg font-display">{service.name}</h3>
-                    <p className="text-sm sm:text-base text-muted-foreground mb-3 line-clamp-2 font-body">
-                      {service.description}
-                    </p>
-                    <div className="flex items-center justify-between text-sm sm:text-base">
-                      <div className="flex items-center gap-1 text-[#6B3F1D]">
-                        <Euro className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
-                        <span className="font-medium">{service.price}</span>
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleLinkService(service.id);
+                        setShowLinkDialog(false);
+                      }
+                    }}
+                    aria-label={`Link ${service.name} service`}
+                  >
+                    <CardContent className="p-4 sm:p-5 flex flex-col flex-1">
+                      <h3 className="font-semibold text-foreground mb-2 text-base sm:text-lg font-display line-clamp-2">
+                        {service.name}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-muted-foreground mb-3 line-clamp-2 font-body flex-1">
+                        {service.description || 'No description available'}
+                      </p>
+                      <div className="flex items-center justify-between text-xs sm:text-sm mt-auto pt-2 border-t border-[#6B3F1D]/10">
+                        <div className="flex items-center gap-1 text-[#6B3F1D]">
+                          <Euro className="w-3 h-3 sm:w-4 sm:h-4" aria-hidden="true" />
+                          <span className="font-medium">
+                            {typeof service.price === 'number' 
+                              ? `€${service.price.toFixed(2)}` 
+                              : service.price || '€0.00'}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1 text-muted-foreground">
+                          <Clock className="w-3 h-3 sm:w-4 sm:h-4" aria-hidden="true" />
+                          <span>{service.duration_minutes || service.duration || 0}m</span>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-1 text-muted-foreground">
-                        <Clock className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
-                        <span>{service.duration_minutes}m</span>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-
-            {availableServicesToLink.length === 0 && (
-              <div className="text-center py-8 sm:py-12">
-                <p className="text-sm sm:text-base text-muted-foreground font-body">No available services to link.</p>
+                    </CardContent>
+                  </Card>
+                ))}
               </div>
-            )}
+
+              {availableServicesToLink.length === 0 && (
+                <div className="text-center py-8 sm:py-12 flex-1 flex items-center justify-center">
+                  <div>
+                    <p className="text-sm sm:text-base text-muted-foreground font-body mb-2">
+                      No available services to link.
+                    </p>
+                    <p className="text-xs sm:text-sm text-muted-foreground/75">
+                      All services may already be linked to your profile.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
           </DialogContent>
         </Dialog>
       )}

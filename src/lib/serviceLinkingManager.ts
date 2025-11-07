@@ -139,6 +139,13 @@ export class ServiceLinkingManager {
     try {
       logger.debug('📋 Fetching stylist services with details:', stylistId);
       
+      // Validate stylist ID
+      const numericId = typeof stylistId === 'string' ? parseInt(stylistId, 10) : stylistId;
+      if (!numericId || numericId === 0 || isNaN(numericId)) {
+        logger.warn('⚠️ Invalid stylist ID:', stylistId);
+        return [];
+      }
+      
       // Handle fallback stylist IDs
       if (typeof stylistId === 'string' && stylistId.startsWith('fallback_stylist_')) {
         logger.warn('⚠️ Cannot fetch services for fallback stylist.');
@@ -147,9 +154,10 @@ export class ServiceLinkingManager {
       
       // Get the stylist profile
       const stylistProfileData = await simpleDirectusApi.getStylistById(String(stylistId));
-      if (!stylistProfileData) {
+      if (!stylistProfileData || !stylistProfileData.stylist) {
         logger.error('❌ Stylist profile not found:', stylistId);
-        throw new Error('Stylist profile not found');
+        // Don't throw error, just return empty array to prevent UI breaking
+        return [];
       }
 
       const stylistProfile = stylistProfileData.stylist;
