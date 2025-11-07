@@ -8,7 +8,7 @@ const SignInPage = () => {
           path="/sign-in" 
           routing="path"
           signUpUrl="/sign-up"
-          redirectUrl="/dashboard/stylist"
+          fallbackRedirectUrl="/stylist/dashboard"
           appearance={{
             elements: {
               rootBox: "w-full max-w-md",
