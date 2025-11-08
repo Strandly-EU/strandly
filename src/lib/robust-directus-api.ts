@@ -112,6 +112,17 @@ const DIRECTUS_TOKEN = (
     : '')
 );
 
+// Determine if we are on a production Strandly domain
+const isProdDomain = ((): boolean => {
+  try {
+    if (typeof window !== 'undefined' && window.location) {
+      const host = window.location.hostname || '';
+      return host.includes('strandlyeu.com');
+    }
+  } catch (_) {}
+  return false;
+})();
+
 if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
   logger.error('❌ Missing required environment variables:', {
     DIRECTUS_URL: !!DIRECTUS_URL,
@@ -622,9 +633,9 @@ export const robustDirectusApi = {
           logger.warn('⚠️ Stylist profile query also failed:', profileError);
         }
         
-        // If both methods failed, return empty array (don't use fallback in production)
-        logger.warn('⚠️ All service query methods failed, returning empty array');
-        return { services: [], error: null };
+        // If both methods failed, surface a soft error so callers can fallback
+        logger.warn('⚠️ All service query methods failed, triggering fallback');
+        return { services: [], error: 'NO_SERVICE_RESULTS' };
         
       } catch (error) {
         logger.error('❌ Error fetching services from Directus:', error);
@@ -655,9 +666,12 @@ export const robustDirectusApi = {
         return { service: response.data, error: null };
       } catch (error) {
         if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
-          logger.warn('⚠️ Directus API failed, creating fallback service');
-          
-          // Create fallback service
+          // In production, do NOT create fallback data – surface the error to the UI
+          if (isProdDomain) {
+            logger.warn('⚠️ Directus API failed in production, no fallback created');
+            return { service: null, error: error.message };
+          }
+          logger.warn('⚠️ Directus API failed, creating fallback service (non-production)');
           const fallbackService = {
             id: Date.now(),
             ...serviceData,
@@ -665,7 +679,6 @@ export const robustDirectusApi = {
             date_updated: new Date().toISOString(),
             created_via_fallback: true
           };
-          
           logger.debug('✅ Service created successfully in fallback storage');
           return { service: fallbackService, error: null };
         }
@@ -692,16 +705,17 @@ export const robustDirectusApi = {
         return { service: response.data, error: null };
       } catch (error) {
         if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
-          logger.warn('⚠️ Directus API failed, updating fallback service');
-          
-          // Update fallback service (in a real app, you'd store this in localStorage)
+          if (isProdDomain) {
+            logger.warn('⚠️ Directus API failed in production, no fallback update');
+            return { service: null, error: error.message };
+          }
+          logger.warn('⚠️ Directus API failed, updating fallback service (non-production)');
           const fallbackService = {
             id: serviceId,
             ...updateData,
             date_updated: new Date().toISOString(),
             updated_via_fallback: true
           };
-          
           logger.debug('✅ Service updated successfully in fallback storage');
           return { service: fallbackService, error: null };
         }
@@ -727,9 +741,11 @@ export const robustDirectusApi = {
         return { success: true, error: null };
       } catch (error) {
         if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
-          logger.warn('⚠️ Directus API failed, deleting fallback service');
-          
-          // In a real app, you'd remove from localStorage
+          if (isProdDomain) {
+            logger.warn('⚠️ Directus API failed in production, no fallback delete');
+            return { success: false, error: error.message };
+          }
+          logger.warn('⚠️ Directus API failed, deleting fallback service (non-production)');
           logger.debug('✅ Service deleted successfully from fallback storage');
           return { success: true, error: null };
         }
@@ -771,16 +787,17 @@ export const robustDirectusApi = {
         return { junction: response.data, error: null };
       } catch (error) {
         if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
-          logger.warn('⚠️ Directus API failed, linking fallback service');
-          
-          // Create fallback junction
+          if (isProdDomain) {
+            logger.warn('⚠️ Directus API failed in production, no fallback link');
+            return { junction: null, error: error.message };
+          }
+          logger.warn('⚠️ Directus API failed, linking fallback service (non-production)');
           const fallbackJunction = {
             id: Date.now(),
             stylist_profiles_id: stylistId,
             services_id: serviceId,
             created_via_fallback: true
           };
-          
           logger.debug('✅ Service linked successfully in fallback storage');
           return { junction: fallbackJunction, error: null };
         }
