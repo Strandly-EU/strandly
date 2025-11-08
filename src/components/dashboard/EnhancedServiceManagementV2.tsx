@@ -559,8 +559,8 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
       {/* Link Service Dialog */}
       {showLinkDialog && (
         <Dialog open onOpenChange={setShowLinkDialog}>
-          <DialogContent className="w-full sm:w-11/12 md:w-3/4 lg:w-2/3 xl:max-w-5xl max-h-[90vh] p-4 sm:p-6 flex flex-col">
-            <DialogHeader className="flex-shrink-0">
+          <DialogContent className="w-[calc(100vw-2rem)] sm:w-11/12 lg:w-4/5 xl:w-[1100px] max-w-screen-xl max-h-[90vh] p-3 sm:p-5 md:p-6 flex flex-col">
+            <DialogHeader className="flex-shrink-0 sticky top-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/75 border-b border-[#6B3F1D]/10 pb-3 sm:pb-4">
               <DialogTitle className="flex items-center gap-2 text-xl sm:text-2xl font-display">
                 <Link className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />
                 Link Existing Service
@@ -571,7 +571,7 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
             </DialogHeader>
 
             <div className="flex-1 overflow-hidden flex flex-col min-h-0">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-5 overflow-y-auto px-1 py-2">
+              <div className="grid grid-cols-1 sm:[grid-template-columns:repeat(auto-fill,minmax(220px,1fr))] md:[grid-template-columns:repeat(auto-fill,minmax(240px,1fr))] gap-3 sm:gap-4 md:gap-5 overflow-y-auto px-1 py-2 pr-2">
                 {availableServicesToLink.map(service => (
                   <Card 
                     key={service.id} 
