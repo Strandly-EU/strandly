@@ -452,23 +452,23 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
           </div>
           
           {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row flex-wrap sm:flex-nowrap gap-2 sm:gap-3 w-full sm:w-auto">
             <Button
               onClick={handleOpenLinkDialog}
               variant="outline"
-              className="w-full sm:w-auto border-[#6B3F1D]/30 hover:bg-[#6B3F1D]/10 text-foreground px-4 py-3 sm:px-6 sm:py-3 min-h-[44px]"
+              className="w-full sm:w-auto md:flex-1 min-w-0 border-[#6B3F1D]/30 hover:bg-[#6B3F1D]/10 text-foreground px-4 py-3 sm:px-6 sm:py-3 min-h-[44px]"
               size="lg"
             >
-              <Link className="mr-2 h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
-              <span className="text-sm sm:text-base">Link Existing Service</span>
+              <Link className="mr-2 h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" aria-hidden="true" />
+              <span className="text-sm sm:text-base truncate max-w-full">Link Existing Service</span>
             </Button>
             <Button
               onClick={() => setShowCreateDialog(true)}
-              className="w-full sm:w-auto bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white px-4 py-3 sm:px-6 sm:py-3 min-h-[44px]"
+              className="w-full sm:w-auto md:flex-1 min-w-0 bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white px-4 py-3 sm:px-6 sm:py-3 min-h-[44px]"
               size="lg"
             >
-              <Plus className="mr-2 h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
-              <span className="text-sm sm:text-base">Create New Service</span>
+              <Plus className="mr-2 h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" aria-hidden="true" />
+              <span className="text-sm sm:text-base truncate max-w-full">Create New Service</span>
             </Button>
           </div>
         </div>

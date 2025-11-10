@@ -3,6 +3,8 @@ import { logger } from '@/utils/logger';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useUser, useAuth } from '@clerk/clerk-react';
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 export interface Booking {
   id: number;
   stylist: {
@@ -24,9 +26,11 @@ export interface Booking {
   total_amount: number;
   discount_amount?: number;
   promo_code?: string;
-  status: 'pending' | 'confirmed' | 'cancelled' | 'completed';
+  status: 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'pending_payment';
   notes?: string;
   payment_method?: string;
+  payment_status?: 'pending' | 'paid' | 'refunded' | 'failed';
+  payment_intent_id?: string;
   created_at: string;
   updated_at: string;
   google_calendar_event_id?: string;
@@ -393,6 +397,97 @@ export function useBookings() {
     cancelBooking,
     checkAvailability,
     updateBookingStatus,
-    stats
+    stats,
   };
+}
+
+/**
+ * Create booking with payment intent
+ * Returns booking and payment client secret for Stripe checkout
+ */
+export interface BookingWithPaymentResult {
+  booking: Booking;
+  clientSecret: string;
+  paymentIntentId: string;
+}
+
+export async function createBookingWithPayment(
+  bookingData: CreateBookingData,
+  user: any,
+  getToken: () => Promise<string | null>
+): Promise<BookingWithPaymentResult> {
+  if (!user) {
+    throw new Error('User not authenticated');
+  }
+
+  try {
+    const token = await getToken();
+
+    // 1. Create booking with pending_payment status
+    const bookingResponse = await fetch('/api/bookings', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        ...bookingData,
+        status: 'pending_payment',
+        payment_status: 'pending',
+      })
+    });
+
+    const bookingResult: BookingResponse = await bookingResponse.json();
+
+    if (!bookingResponse.ok || !bookingResult.booking) {
+      throw new Error(bookingResult.error || 'Failed to create booking');
+    }
+
+    const booking = bookingResult.booking;
+
+    // 2. Create payment intent
+    const paymentResponse = await fetch(`${API_BASE_URL}/api/payments/create-intent`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        bookingId: booking.id,
+        amount: bookingData.totalAmount,
+        currency: 'eur',
+        customerEmail: user.emailAddresses?.[0]?.emailAddress || user.primaryEmailAddress?.emailAddress,
+        customerName: user.fullName || `${user.firstName} ${user.lastName}`,
+        userId: user.id,
+        savePaymentMethod: true,
+        metadata: {
+          bookingId: booking.id.toString(),
+          userId: user.id,
+          stylistId: bookingData.stylistId.toString(),
+        },
+        description: `Booking #${booking.id} - ${bookingData.services.map(s => s.name).join(', ')}`,
+      })
+    });
+
+    const paymentResult = await paymentResponse.json();
+
+    if (!paymentResponse.ok || !paymentResult.clientSecret) {
+      // If payment intent creation fails, we might want to cancel the booking
+      throw new Error(paymentResult.error || 'Failed to create payment intent');
+    }
+
+    logger.info('Created booking with payment:', {
+      bookingId: booking.id,
+      paymentIntentId: paymentResult.paymentIntentId,
+    });
+
+    return {
+      booking,
+      clientSecret: paymentResult.clientSecret,
+      paymentIntentId: paymentResult.paymentIntentId,
+    };
+  } catch (err) {
+    logger.error('Error creating booking with payment:', err);
+    throw err;
+  }
 }
