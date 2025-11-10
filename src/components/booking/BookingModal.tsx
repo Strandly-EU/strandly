@@ -1,6 +1,7 @@
 import { logger } from '@/utils/logger';
 
 import React, { useState, useEffect, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { X, Clock, Euro, CreditCard, Smartphone, Shield, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +10,9 @@ import { cn } from "@/lib/utils";
 import { useToastSimple } from "@/hooks/use-toast-simple";
 import { googleCalendarService } from "@/lib/google-calendar";
 import { useUser, useAuth } from "@clerk/clerk-react";
+import { useAvailability } from "@/hooks/useAvailability";
+import { format } from "date-fns";
+import type { CreateBookingData } from "@/hooks/useBookings";
 
 export interface Service {
   id: string;
@@ -59,64 +63,41 @@ const BookingModal: React.FC<BookingModalProps> = ({
   stylistId: _stylistId,
   availableServices = []
 }) => {
+  const navigate = useNavigate();
   const toastNotifications = useToastSimple();
   const { user } = useUser();
   const { getToken } = useAuth();
+  const [isProcessing, setIsProcessing] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [selectedTime, setSelectedTime] = useState<string>("");
   const [currentMonth, setCurrentMonth] = useState<Date>(new Date());
   const [showMonthPicker, setShowMonthPicker] = useState<boolean>(false);
-  const [availableTimeSlots, setAvailableTimeSlots] = useState<Array<{time: string, available: boolean}>>([]);
-  const [loadingAvailability, setLoadingAvailability] = useState(false);
+  const [selectedServices, setSelectedServices] = useState<Service[]>([]);
+
+  // Calculate total service duration for availability checking
+  const totalServiceDuration = useMemo(() => {
+    if (selectedServices.length === 0) {
+      // Default to 60 minutes if no services selected yet
+      return 60;
+    }
+    return selectedServices.reduce((total, service) => {
+      const duration = service.duration || service.duration_minutes || 60;
+      return total + duration;
+    }, 0);
+  }, [selectedServices]);
+
+  // Use availability hook to fetch and generate time slots
+  const { timeSlots: availableTimeSlots, loading: loadingAvailability, error: availabilityError } = useAvailability({
+    stylistId: _stylistId,
+    date: selectedDate,
+    serviceDuration: totalServiceDuration,
+    slotDuration: 30
+  });
 
   // Reset selected time when date changes
   useEffect(() => {
     setSelectedTime("");
   }, [selectedDate]);
-
-  // Check availability when date changes
-  useEffect(() => {
-    if (isOpen && user) {
-      checkAvailability();
-    }
-  }, [selectedDate, isOpen, user]);
-
-  const checkAvailability = async () => {
-    if (!user) return;
-    
-    setLoadingAvailability(true);
-    try {
-      const token = await getToken();
-      const dateString = selectedDate.toISOString().split('T')[0];
-      
-      const response = await fetch('/api/bookings/availability', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          stylistId: _stylistId,
-          date: dateString
-        })
-      });
-
-      const result = await response.json();
-      
-      if (response.ok) {
-        setAvailableTimeSlots(result.timeSlots || []);
-      } else {
-        logger.error('Error checking availability:', result.error);
-        setAvailableTimeSlots([]);
-      }
-    } catch (error) {
-      logger.error('Error checking availability:', error);
-      setAvailableTimeSlots([]);
-    } finally {
-      setLoadingAvailability(false);
-    }
-  };
-  const [selectedServices, setSelectedServices] = useState<Service[]>([]);
   const [promoCode, setPromoCode] = useState<string>("");
   const [appliedPromo, setAppliedPromo] = useState<string>("");
   const [discount, setDiscount] = useState<number>(0);
@@ -283,14 +264,53 @@ const BookingModal: React.FC<BookingModalProps> = ({
       toastNotifications.showValidationError("Services", "Please select at least one service.");
       return;
     }
-    
-    if (!selectedPaymentMethod) {
-      toastNotifications.showValidationError("Payment Method", "Please select a payment method.");
+
+    if (!user) {
+      toastNotifications.showValidationError("Authentication", "Please log in to complete your booking.");
       return;
     }
 
     try {
-      const bookingData: BookingData = {
+      setIsProcessing(true);
+
+      // Format date as YYYY-MM-DD
+      const appointmentDate = format(selectedDate, 'yyyy-MM-dd');
+      
+      // Convert services to the format expected by CreateBookingData
+      const formattedServices = selectedServices.map(service => ({
+        id: service.id,
+        name: service.name,
+        price: toNumberPrice(service.price),
+        duration: service.duration || service.duration_minutes || 60,
+        description: service.description
+      }));
+
+      // Create booking data in the format expected by the API
+      const bookingData: CreateBookingData = {
+        stylistId: typeof _stylistId === 'string' ? parseInt(_stylistId) : _stylistId,
+        appointmentDate: appointmentDate,
+        appointmentTime: selectedTime,
+        services: formattedServices,
+        totalAmount: currentTotals.total,
+        discountAmount: currentTotals.discount > 0 ? currentTotals.discount : undefined,
+        promoCode: appliedPromo || undefined,
+        paymentMethod: selectedPaymentMethod || 'card', // Default to card if not selected
+        notes: `Booking for ${stylistName}`
+      };
+
+      // Close modal first for better UX
+      onClose();
+
+      // Navigate to checkout with booking data in state (React Router best practice)
+      navigate('/booking/checkout', {
+        state: {
+          bookingData,
+          stylistName
+        } as { bookingData: CreateBookingData; stylistName: string }
+      });
+
+      // Also call onConfirm for backward compatibility (if parent component needs it)
+      const legacyBookingData: BookingData = {
         date: selectedDate,
         time: selectedTime,
         services: selectedServices,
@@ -300,49 +320,16 @@ const BookingModal: React.FC<BookingModalProps> = ({
         originalTotal: currentTotals.subtotal,
         paymentMethod: selectedPaymentMethod
       };
+      onConfirm(legacyBookingData);
 
-      // Try to create calendar event (optional feature)
-      setIsCreatingCalendarEvent(true);
-      // let calendarEventCreated = false;
-      
-      try {
-        // Check if Google API is available
-        if (typeof window !== 'undefined' && window.gapi) {
-          // Initialize Google Calendar service
-          const initialized = await googleCalendarService.initialize();
-          if (initialized) {
-            // Create calendar event
-            // const calendarBookingData: CalendarBookingData = {
-            //   date: selectedDate,
-            //   time: selectedTime,
-            //   services: selectedServices,
-            //   total: currentTotals.total,
-            //   stylistName: stylistName,
-            //   customerEmail: undefined, // Could be added from user profile
-            //   customerName: undefined  // Could be added from user profile
-            // };
-
-            // const eventId = await googleCalendarService.createEvent(calendarBookingData);
-            // calendarEventCreated = !!eventId;
-          }
-        }
-      } catch (error) {
-        
-        // Silently fail - this is an optional feature
-      } finally {
-        setIsCreatingCalendarEvent(false);
-      }
-
-      // Always confirm booking regardless of calendar status
-      setBookingConfirmed(true);
-      // setCalendarEventCreated(calendarEventCreated);
-      
-      // Show success message (calendar integration is silent/optional)
-      toastNotifications.showBookingSuccess(`Your appointment with ${stylistName} has been confirmed!`);
-
-      onConfirm(bookingData);
     } catch (error) {
-      toastNotifications.showBookingError("Failed to confirm your appointment. Please try again.");
+      logger.error('Error processing booking:', error);
+      toastNotifications.showBookingError(
+        error instanceof Error 
+          ? error.message 
+          : "Failed to process your booking. Please try again."
+      );
+      setIsProcessing(false);
     }
   };
 
@@ -599,6 +586,12 @@ const BookingModal: React.FC<BookingModalProps> = ({
                 <div className="flex items-center justify-center py-8">
                   <Loader2 className="h-6 w-6 animate-spin text-cocoa-brown mr-2" />
                   <span className="text-cocoa-brown">Checking availability...</span>
+                </div>
+              ) : availabilityError ? (
+                <div className="text-center py-8">
+                  <Clock className="h-8 w-8 text-cocoa-brown/30 mx-auto mb-2" />
+                  <p className="text-cocoa-brown/70">Error loading availability</p>
+                  <p className="text-sm text-cocoa-brown/50">{availabilityError}</p>
                 </div>
               ) : availableTimeSlots.length > 0 ? (
                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 max-h-48 overflow-y-auto scrollbar-thin scrollbar-thumb-cocoa-brown/30 scrollbar-track-transparent">
@@ -872,10 +865,15 @@ const BookingModal: React.FC<BookingModalProps> = ({
           <div className="pt-4">
             <Button
               onClick={handleConfirm}
-              disabled={!selectedTime || selectedServices.length === 0 || !selectedPaymentMethod || isCalculating || isCreatingCalendarEvent}
+              disabled={!selectedTime || selectedServices.length === 0 || isProcessing || isCalculating || isCreatingCalendarEvent}
               className="w-full bg-cocoa-brown hover:bg-cocoa-brown/90 text-warm-beige font-body py-3 text-lg disabled:bg-cocoa-brown/50 disabled:text-cocoa-brown/50"
             >
-              {isCalculating ? (
+              {isProcessing ? (
+                <div className="flex items-center gap-2">
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                  <span>Processing...</span>
+                </div>
+              ) : isCalculating ? (
                 <div className="flex items-center gap-2">
                   <div className="w-4 h-4 border-2 border-warm-beige/30 border-t-warm-beige rounded-full animate-spin"></div>
                   Calculating...
@@ -888,7 +886,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
               ) : (
                 <div className="flex items-center justify-center gap-2">
                   <Euro className="w-5 h-5" />
-                  PAY €{Number(currentTotals.total || 0).toFixed(2)}
+                  Proceed to Payment (€{Number(currentTotals.total || 0).toFixed(2)})
                 </div>
               )}
             </Button>

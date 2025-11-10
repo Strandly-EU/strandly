@@ -22,6 +22,8 @@ import Terms from "./pages/Terms";
 import Cookies from "./pages/Cookies";
 import Contact from "./pages/Contact";
 import AboutUs from "./pages/AboutUs";
+import { BookingCheckout } from "./pages/BookingCheckout";
+import { PaymentSuccess } from "./pages/PaymentSuccess";
 
 // New simplified auth pages
 import CombinedSignIn from "./pages/auth/CombinedSignIn";
@@ -69,6 +71,10 @@ function App() {
                 <Route path="/blog/:slug" element={<BlogPost />} />
                 <Route path="/feedback" element={<FeedbackPage />} />
                 <Route path="/settings" element={<Settings />} />
+                
+                {/* Booking & Payment Routes */}
+                <Route path="/booking/checkout" element={<BookingCheckout />} />
+                <Route path="/booking/success" element={<PaymentSuccess />} />
                 
                 {/* Legal Pages */}
                 <Route path="/impressum" element={<Impressum />} />
