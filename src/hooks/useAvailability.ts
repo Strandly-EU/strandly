@@ -2,7 +2,7 @@
  * Hook for fetching stylist availability and generating time slots
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { createDirectus, rest, readItems, staticToken } from '@directus/sdk';
 import { logger } from '@/utils/logger';
@@ -105,11 +105,11 @@ export function useAvailability({
           })
         );
 
-        return existingBookings || [];
+        return (existingBookings || []) as Array<{ appointment_time: string; end_time?: string }>;
       } catch (err) {
         logger.error('Error fetching bookings:', err);
         // Don't throw - return empty array if bookings can't be fetched
-        return [];
+        return [] as Array<{ appointment_time: string; end_time?: string }>;
       }
     },
     enabled: !!stylistId && !!dateString && !isNaN(date.getTime()), // Only run if date is valid

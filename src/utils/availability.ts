@@ -145,6 +145,6 @@ export function isDateAvailable(date: Date, availability: StylistAvailability | 
   }
 
   const dayAvailability = parsedAvailability[dayName];
-  return dayAvailability && !dayAvailability.closed && dayAvailability.open && dayAvailability.close;
+  return !!(dayAvailability && !dayAvailability.closed && dayAvailability.open && dayAvailability.close);
 }
 

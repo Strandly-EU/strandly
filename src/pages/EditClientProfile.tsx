@@ -423,7 +423,7 @@ const AppointmentsTab = () => {
                     </div>
                     <div className="flex-1">
                       <h4 className="font-display text-lg text-foreground">
-                        {appointment.stylist_id?.business_name || 'Stylist'}
+                        {appointment.stylist?.name || 'Stylist'}
                       </h4>
                       <p className="text-foreground/80 text-sm">
                         {new Date(appointment.appointment_date).toLocaleDateString('en-US', {
@@ -493,7 +493,7 @@ const AppointmentsTab = () => {
                     </div>
                     <div className="flex-1">
                       <h4 className="font-display text-lg text-foreground">
-                        {appointment.stylist_id?.business_name || 'Stylist'}
+                        {appointment.stylist?.name || 'Stylist'}
                       </h4>
                       <p className="text-foreground/80 text-sm">
                         {new Date(appointment.appointment_date).toLocaleDateString('en-US', {

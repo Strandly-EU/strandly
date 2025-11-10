@@ -4,13 +4,14 @@
  */
 
 import { logger } from '@/utils/logger';
-import { X, Clock, Loader2, Calendar as CalendarIcon } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Clock, Loader2, Calendar as CalendarIcon } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useToastSimple } from '@/hooks/use-toast-simple';
 import { useAvailability } from '@/hooks/useAvailability';
-import { format, addMinutes } from 'date-fns';
+import { format } from 'date-fns';
 import type { Booking } from '@/hooks/useBookings';
 
 export interface RescheduleBookingModalProps {

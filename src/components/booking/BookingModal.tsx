@@ -8,8 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useToastSimple } from "@/hooks/use-toast-simple";
-import { googleCalendarService } from "@/lib/google-calendar";
-import { useUser, useAuth } from "@clerk/clerk-react";
+import { useUser } from "@clerk/clerk-react";
 import { useAvailability } from "@/hooks/useAvailability";
 import { format } from "date-fns";
 import type { CreateBookingData } from "@/hooks/useBookings";
@@ -66,7 +65,6 @@ const BookingModal: React.FC<BookingModalProps> = ({
   const navigate = useNavigate();
   const toastNotifications = useToastSimple();
   const { user } = useUser();
-  const { getToken } = useAuth();
   const [isProcessing, setIsProcessing] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [selectedTime, setSelectedTime] = useState<string>("");
@@ -103,9 +101,6 @@ const BookingModal: React.FC<BookingModalProps> = ({
   const [discount, setDiscount] = useState<number>(0);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<string>("");
   const [isCalculating] = useState<boolean>(false);
-  const [isCreatingCalendarEvent, setIsCreatingCalendarEvent] = useState<boolean>(false);
-  // const [calendarEventCreated, setCalendarEventCreated] = useState<boolean>(false);
-  const [bookingConfirmed, setBookingConfirmed] = useState<boolean>(false);
 
   // Utility: Coerce any price input (number | string like "€180" or "180.00") to a number
   const toNumberPrice = (value: unknown): number => {
@@ -410,23 +405,6 @@ const BookingModal: React.FC<BookingModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-warm-beige/80 backdrop-blur-sm">
       <div className="bg-warm-beige rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-cocoa-brown/20 relative">
-        {/* Booking Confirmation Banner */}
-        {bookingConfirmed && (
-          <div className="bg-green-100 border-l-4 border-green-500 p-4 mb-4">
-            <div className="flex items-center">
-              <div className="flex-shrink-0">
-                <svg className="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                </svg>
-              </div>
-              <div className="ml-3">
-                <p className="text-sm font-medium text-green-800">
-                  Booking Confirmed! Your appointment with {stylistName} has been confirmed.
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-cocoa-brown/20 bg-warm-beige">
@@ -865,7 +843,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
           <div className="pt-4">
             <Button
               onClick={handleConfirm}
-              disabled={!selectedTime || selectedServices.length === 0 || isProcessing || isCalculating || isCreatingCalendarEvent}
+              disabled={!selectedTime || selectedServices.length === 0 || isProcessing || isCalculating}
               className="w-full bg-cocoa-brown hover:bg-cocoa-brown/90 text-warm-beige font-body py-3 text-lg disabled:bg-cocoa-brown/50 disabled:text-cocoa-brown/50"
             >
               {isProcessing ? (
@@ -877,11 +855,6 @@ const BookingModal: React.FC<BookingModalProps> = ({
                 <div className="flex items-center gap-2">
                   <div className="w-4 h-4 border-2 border-warm-beige/30 border-t-warm-beige rounded-full animate-spin"></div>
                   Calculating...
-                </div>
-              ) : isCreatingCalendarEvent ? (
-                <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 border-2 border-warm-beige/30 border-t-warm-beige rounded-full animate-spin"></div>
-                  Creating Calendar Event...
                 </div>
               ) : (
                 <div className="flex items-center justify-center gap-2">

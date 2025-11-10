@@ -27,7 +27,6 @@ export async function createBookingDirectus(
 
     // Calculate end time based on service duration
     const totalDuration = bookingData.services.reduce((sum, service) => sum + service.duration, 0);
-    const [hours, minutes] = bookingData.appointmentTime.split(':').map(Number);
     const appointmentDateTime = new Date(`${bookingData.appointmentDate}T${bookingData.appointmentTime}`);
     const endDateTime = addMinutes(appointmentDateTime, totalDuration);
     const endTime = format(endDateTime, 'HH:mm');

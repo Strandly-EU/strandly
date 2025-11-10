@@ -306,7 +306,6 @@ export function useBookings() {
       }
 
       const totalDuration = booking.services.reduce((sum, service) => sum + service.duration, 0);
-      const [hours, minutes] = newTime.split(':').map(Number);
       const appointmentDateTime = new Date(`${newDate}T${newTime}`);
       const endDateTime = addMinutes(appointmentDateTime, totalDuration);
       const endTime = format(endDateTime, 'HH:mm');
