@@ -76,7 +76,7 @@ export function useConfirmPayment() {
 
       return response.json();
     },
-    onSuccess: (_, variables) => {
+    onSuccess: (_data: PaymentIntentResponse, variables: ConfirmPaymentData) => {
       // Invalidate booking queries
       queryClient.invalidateQueries({ queryKey: ['booking', variables.bookingId] });
       queryClient.invalidateQueries({ queryKey: ['bookings'] });
@@ -113,7 +113,7 @@ export function usePaymentStatus(paymentIntentId?: string) {
       return response.json();
     },
     enabled: !!paymentIntentId,
-    refetchInterval: (query) => {
+    refetchInterval: (query: { state: { data?: PaymentDetails } }) => {
       // Poll every 2 seconds if payment is pending
       if (query.state.data && query.state.data.status === 'processing') {
         return 2000;
