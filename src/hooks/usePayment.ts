@@ -113,9 +113,9 @@ export function usePaymentStatus(paymentIntentId?: string) {
       return response.json();
     },
     enabled: !!paymentIntentId,
-    refetchInterval: (data) => {
+    refetchInterval: (query) => {
       // Poll every 2 seconds if payment is pending
-      if (data && data.status === 'processing') {
+      if (query.state.data && query.state.data.status === 'processing') {
         return 2000;
       }
       return false;
