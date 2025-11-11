@@ -89,7 +89,8 @@ export function useAvailability({
     },
     enabled: !!stylistId && !isNaN(date.getTime()), // Only run if stylistId and valid date
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
-    retry: 1, // Only retry once to avoid excessive API calls
+    retry: false, // Disable retries to prevent excessive API calls when stylist doesn't exist
+    retryOnMount: false, // Don't retry on mount
   });
 
   // Fetch existing bookings for the date

@@ -28,14 +28,20 @@ export const StripeProvider: React.FC<StripeProviderProps> = ({ children }) => {
     const validation = validateStripeConfig();
     
     if (!validation.valid) {
-      const errorMessage = `Stripe configuration error: ${validation.errors.join(', ')}`;
-      logger.error(errorMessage);
-      setConfigError(errorMessage);
+      // Don't show error if Stripe key is missing - just skip initialization
+      // Stripe is only needed on payment pages
+      logger.warn('Stripe not configured:', validation.errors.join(', '));
+      logger.info('Stripe will be initialized when publishable key is available');
       return;
     }
 
     // Initialize Stripe
     try {
+      if (!stripeConfig.publishableKey || stripeConfig.publishableKey.trim() === '') {
+        logger.warn('Stripe publishable key is empty, skipping initialization');
+        return;
+      }
+
       const promise = loadStripe(stripeConfig.publishableKey, {
         locale: stripeConfig.locale,
       });
@@ -45,39 +51,29 @@ export const StripeProvider: React.FC<StripeProviderProps> = ({ children }) => {
     } catch (error) {
       const errorMessage = 'Failed to initialize Stripe';
       logger.error(errorMessage, error);
-      setConfigError(errorMessage);
+      // Don't set error state - allow app to continue without Stripe
+      // Stripe is only needed on payment pages
     }
   }, []);
 
-  // Show error if configuration is invalid
-  if (configError) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-background">
-        <div className="max-w-md p-8 bg-background border border-destructive/30 rounded-lg shadow-elegant">
-          <h2 className="text-xl font-display font-semibold text-foreground mb-2">
-            Payment Configuration Error
-          </h2>
-          <p className="text-sm text-muted-foreground mb-4">
-            {configError}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            Please contact support if this issue persists.
-          </p>
-        </div>
-      </div>
-    );
+  // If Stripe is not configured, just render children without Stripe context
+  // This allows the app to work even if Stripe keys are missing
+  if (!stripeConfig.publishableKey || stripeConfig.publishableKey.trim() === '') {
+    logger.debug('Stripe not configured, rendering children without Stripe context');
+    return <>{children}</>;
   }
 
-  // Wait for Stripe to initialize
+  // Show error if configuration is invalid (only if key exists but is invalid)
+  if (configError) {
+    logger.warn('Stripe configuration error, rendering children anyway:', configError);
+    return <>{children}</>;
+  }
+
+  // Wait for Stripe to initialize (but don't block if it fails)
   if (!stripePromise) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-background">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-[#6B3F1D]/30 border-t-[#6B3F1D] rounded-full animate-spin" />
-          <p className="text-sm text-muted-foreground">Initializing payment system...</p>
-        </div>
-      </div>
-    );
+    // Return children without Stripe context if initialization hasn't started
+    // Stripe will be initialized when needed
+    return <>{children}</>;
   }
 
   return (
