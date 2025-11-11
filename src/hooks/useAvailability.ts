@@ -207,7 +207,7 @@ export async function checkAvailability({
     const dateString = format(date, 'yyyy-MM-dd');
 
     // Fetch existing bookings
-    const existingBookings = await directus.request(
+    const existingBookings: Array<{ appointment_time: string; end_time?: string }> = await directus.request(
       readItems('bookings', {
         filter: {
           stylist_id: { _eq: typeof stylistId === 'string' ? parseInt(stylistId) : stylistId },
@@ -216,13 +216,13 @@ export async function checkAvailability({
         },
         fields: ['appointment_time', 'end_time'],
       })
-    ).catch(() => []); // Return empty array if bookings can't be fetched
+    ).catch(() => []) as Array<{ appointment_time: string; end_time?: string }>; // Return empty array if bookings can't be fetched
 
     // Generate time slots
     return generateTimeSlots(
       date,
       stylist.availability,
-      existingBookings || [],
+      existingBookings,
       slotDuration,
       serviceDuration
     );
