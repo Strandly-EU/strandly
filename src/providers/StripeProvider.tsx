@@ -21,7 +21,6 @@ interface StripeProviderProps {
  */
 export const StripeProvider: React.FC<StripeProviderProps> = ({ children }) => {
   const [stripePromise, setStripePromise] = useState<Promise<Stripe | null> | null>(null);
-  const [configError, setConfigError] = useState<string | null>(null);
 
   useEffect(() => {
     // Validate Stripe configuration
@@ -63,11 +62,8 @@ export const StripeProvider: React.FC<StripeProviderProps> = ({ children }) => {
     return <>{children}</>;
   }
 
-  // Show error if configuration is invalid (only if key exists but is invalid)
-  if (configError) {
-    logger.warn('Stripe configuration error, rendering children anyway:', configError);
-    return <>{children}</>;
-  }
+  // If Stripe initialization failed, just render children without Stripe context
+  // This allows the app to work even if Stripe initialization fails
 
   // Wait for Stripe to initialize (but don't block if it fails)
   if (!stripePromise) {
