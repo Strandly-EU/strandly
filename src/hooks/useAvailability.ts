@@ -76,17 +76,20 @@ export function useAvailability({
         }
 
         if (!stylists || stylists.length === 0) {
-          throw new Error('Stylist not found');
+          logger.warn(`Stylist with ID ${stylistId} not found in stylists or stylist_profiles collections`);
+          throw new Error(`Stylist not found. Please check if the stylist ID (${stylistId}) is correct.`);
         }
 
         return stylists[0];
       } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : 'Failed to fetch stylist availability';
         logger.error('Error fetching stylist availability:', err);
-        throw err;
+        throw new Error(errorMessage);
       }
     },
     enabled: !!stylistId && !isNaN(date.getTime()), // Only run if stylistId and valid date
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    retry: 1, // Only retry once to avoid excessive API calls
   });
 
   // Fetch existing bookings for the date
