@@ -22,8 +22,6 @@ import Terms from "./pages/Terms";
 import Cookies from "./pages/Cookies";
 import Contact from "./pages/Contact";
 import AboutUs from "./pages/AboutUs";
-import { BookingCheckout } from "./pages/BookingCheckout";
-import { PaymentSuccess } from "./pages/PaymentSuccess";
 
 // New simplified auth pages
 import CombinedSignIn from "./pages/auth/CombinedSignIn";
@@ -31,8 +29,6 @@ import AuthLanding from "./pages/auth/AuthLanding";
 import ClientDiscovery from "./pages/ClientDiscovery";
 import ClientDashboard from "./pages/client/ClientDashboard";
 import StylistDashboard from "./pages/dashboard/StylistDashboard";
-import ConnectOnboarding from "./pages/dashboard/ConnectOnboarding";
-import PayoutHistory from "./pages/dashboard/PayoutHistory";
 import { OnboardingRedirect } from "./components/auth/OnboardingRedirect";
 
 // Signup pages
@@ -73,10 +69,6 @@ function App() {
                 <Route path="/blog/:slug" element={<BlogPost />} />
                 <Route path="/feedback" element={<FeedbackPage />} />
                 <Route path="/settings" element={<Settings />} />
-                
-                {/* Booking & Payment Routes */}
-                <Route path="/booking/checkout" element={<BookingCheckout />} />
-                <Route path="/booking/success" element={<PaymentSuccess />} />
                 
                 {/* Legal Pages */}
                 <Route path="/impressum" element={<Impressum />} />
@@ -139,26 +131,6 @@ function App() {
                         <OnboardingRedirect userType="stylist" allowIncompleteOnboarding={true}>
                           <StylistDashboard />
                         </OnboardingRedirect>
-                      </StylistRoute>
-                    </StylistAuthProvider>
-                  } 
-                />
-                <Route 
-                  path="/dashboard/connect-onboarding" 
-                  element={
-                    <StylistAuthProvider>
-                      <StylistRoute>
-                        <ConnectOnboarding />
-                      </StylistRoute>
-                    </StylistAuthProvider>
-                  } 
-                />
-                <Route 
-                  path="/dashboard/payout-history" 
-                  element={
-                    <StylistAuthProvider>
-                      <StylistRoute>
-                        <PayoutHistory />
                       </StylistRoute>
                     </StylistAuthProvider>
                   } 

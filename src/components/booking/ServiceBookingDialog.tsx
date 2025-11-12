@@ -18,11 +18,9 @@ import {
   Scissors,
   CreditCard,
   Shield,
-  CheckCircle,
-  Loader2
+  CheckCircle
 } from 'lucide-react';
 import { format } from 'date-fns';
-import { useAvailability } from '@/hooks/useAvailability';
 
 interface ServiceBookingDialogProps {
   service: {
@@ -72,14 +70,6 @@ export const ServiceBookingDialog: React.FC<ServiceBookingDialogProps> = ({
   const [paymentMethod, setPaymentMethod] = useState<string>('');
   const [step, setStep] = useState<'details' | 'datetime' | 'contact' | 'payment' | 'confirmation'>('details');
 
-  // Use availability hook to fetch and generate time slots
-  const { timeSlots: availableTimeSlots, loading: loadingAvailability, error: availabilityError } = useAvailability({
-    stylistId: service.stylist.id,
-    date: selectedDate || new Date(),
-    serviceDuration: service.duration_minutes || 60,
-    slotDuration: 30
-  });
-
   const formatDuration = (minutes: number) => {
     const hours = Math.floor(minutes / 60);
     const mins = minutes % 60;
@@ -112,12 +102,17 @@ export const ServiceBookingDialog: React.FC<ServiceBookingDialogProps> = ({
     return total;
   };
 
-  // Get available time slots from the hook, filtered to only show available ones
   const getAvailableTimeSlots = () => {
-    if (!selectedDate) return [];
-    return availableTimeSlots
-      .filter(slot => slot.available)
-      .map(slot => slot.time);
+    // This would typically come from the stylist's availability
+    // For now, we'll generate some sample slots
+    const slots = [];
+    for (let hour = 9; hour <= 17; hour++) {
+      for (let minute = 0; minute < 60; minute += 30) {
+        const time = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+        slots.push(time);
+      }
+    }
+    return slots;
   };
 
   const handleNext = () => {
@@ -327,33 +322,18 @@ export const ServiceBookingDialog: React.FC<ServiceBookingDialogProps> = ({
                   </div>
                   <div>
                     <Label className="text-sm font-medium">Select Time</Label>
-                    {loadingAvailability ? (
-                      <div className="flex items-center justify-center py-4 border rounded-md">
-                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                        <span className="text-sm">Loading availability...</span>
-                      </div>
-                    ) : availabilityError ? (
-                      <div className="p-4 border rounded-md bg-destructive/10 text-destructive text-sm">
-                        Error loading availability: {availabilityError}
-                      </div>
-                    ) : getAvailableTimeSlots().length === 0 ? (
-                      <div className="p-4 border rounded-md bg-muted text-muted-foreground text-sm">
-                        {selectedDate ? 'No available time slots for this date' : 'Please select a date first'}
-                      </div>
-                    ) : (
-                      <Select value={selectedTime} onValueChange={setSelectedTime}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Choose time slot" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {getAvailableTimeSlots().map(time => (
-                            <SelectItem key={time} value={time}>
-                              {time}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
+                    <Select value={selectedTime} onValueChange={setSelectedTime}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Choose time slot" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {getAvailableTimeSlots().map(time => (
+                          <SelectItem key={time} value={time}>
+                            {time}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
               </div>

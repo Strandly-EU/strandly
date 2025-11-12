@@ -593,51 +593,6 @@ export const simpleDirectusApi = {
     }
   },
 
-  async updateStylistCoverImageById(stylistId: number, imageId: string): Promise<void> {
-    try {
-      logger.debug('📤 Updating stylist cover image with ID:', { stylistId, imageId });
-      
-      // Update stylist profile with cover image ID
-      await directus.request(updateItem('stylist_profiles', stylistId, {
-        cover_image: imageId
-      }));
-      
-      logger.debug('✅ Cover image updated successfully:', imageId);
-    } catch (error) {
-      logger.error('❌ Failed to update cover image:', error);
-      throw error;
-    }
-  },
-
-  async linkPortfolioImagesByIds(stylistId: number, imageIds: string[]): Promise<void> {
-    try {
-      logger.debug('📤 Linking portfolio images with IDs:', { stylistId, imageIds });
-      
-      // Link portfolio images through junction table
-      for (const fileId of imageIds) {
-        try {
-          await directus.request(createItem('stylist_profiles_files', {
-            stylist_profiles_id: parseInt(stylistId.toString()),
-            directus_files_id: fileId
-          }));
-          logger.debug('✅ Portfolio image linked to stylist:', fileId, 'with stylist ID:', parseInt(stylistId.toString()));
-        } catch (error: any) {
-          // If the record already exists, that's okay - just log and continue
-          if (error?.message?.includes('already exists') || error?.errors?.[0]?.extensions?.code === 'RECORD_NOT_UNIQUE') {
-            logger.debug('⚠️ Portfolio image already linked, skipping:', fileId);
-          } else {
-            throw error;
-          }
-        }
-      }
-      
-      logger.debug('✅ Portfolio images linked successfully');
-    } catch (error) {
-      logger.error('❌ Failed to link portfolio images:', error);
-      throw error;
-    }
-  },
-
   async getStylists(): Promise<StylistWithProfileData[]> {
     try {
       logger.debug('🔍 Fetching stylists...');
@@ -682,18 +637,83 @@ export const simpleDirectusApi = {
 
   async getStylistById(stylistId: string): Promise<StylistWithProfileData | null> {
     try {
-      logger.debug('🔍 Fetching stylist by ID...', { stylistId });
+      logger.debug('🔍 Fetching stylist by ID...', { stylistId, stylistIdType: typeof stylistId });
 
-      const response = await directus.request(readItems('stylist_profiles', {
-        filter: { id: { _eq: stylistId } },
-        fields: ['*', 'cover_image.*', 'portfolio.*', 'services.services_id.*']
-      }));
+      // Handle both string and number IDs - try number first, then string
+      let stylistIdNum: number | string = stylistId;
+      
+      // Try to convert to number if it's a string that looks like a number
+      if (typeof stylistId === 'string' && /^\d+$/.test(stylistId)) {
+        stylistIdNum = parseInt(stylistId, 10);
+        if (isNaN(stylistIdNum)) {
+          logger.warn('⚠️ Failed to parse stylist ID as number, using string:', stylistId);
+          stylistIdNum = stylistId;
+        }
+      }
+
+      logger.debug('🔍 Querying Directus with ID:', { stylistIdNum, type: typeof stylistIdNum });
+
+      // Try querying with the ID (both numeric and string formats)
+      let response;
+      try {
+        // First try with numeric ID
+        if (typeof stylistIdNum === 'number') {
+          response = await directus.request(readItems('stylist_profiles', {
+            filter: { id: { _eq: stylistIdNum } },
+            fields: ['*', 'cover_image.*', 'portfolio.*', 'services.services_id.*', 'availability']
+          }));
+        } else {
+          // Try with string ID
+          response = await directus.request(readItems('stylist_profiles', {
+            filter: { id: { _eq: stylistIdNum } },
+            fields: ['*', 'cover_image.*', 'portfolio.*', 'services.services_id.*', 'availability']
+          }));
+        }
+      } catch (queryError: any) {
+        logger.error('❌ Directus query error:', {
+          error: queryError?.message || queryError,
+          stylistId,
+          stylistIdNum,
+          errorDetails: queryError
+        });
+        throw queryError;
+      }
+
+      if (!response || !Array.isArray(response) || response.length === 0) {
+        logger.warn('⚠️ No stylist found with ID:', { stylistId, stylistIdNum, responseLength: response?.length || 0 });
+        
+        // Try querying without status filter to see if stylist exists but is unpublished
+        try {
+          const allResponse = await directus.request(readItems('stylist_profiles', {
+            filter: { id: { _eq: typeof stylistIdNum === 'number' ? stylistIdNum : parseInt(String(stylistIdNum), 10) } },
+            fields: ['id', 'status', 'business_name']
+          }));
+          
+          if (allResponse && allResponse.length > 0) {
+            logger.warn('⚠️ Stylist exists but might have wrong status:', {
+              id: allResponse[0].id,
+              status: allResponse[0].status,
+              business_name: allResponse[0].business_name
+            });
+          }
+        } catch (checkError) {
+          logger.debug('⚠️ Could not check stylist status:', checkError);
+        }
+        
+        return null;
+      }
 
       const stylistProfile = response[0];
       if (!stylistProfile) {
-        logger.debug('📭 No stylist found with that ID');
+        logger.warn('⚠️ Stylist profile is null or undefined');
         return null;
       }
+
+      logger.debug('✅ Stylist profile found:', {
+        id: stylistProfile.id,
+        business_name: stylistProfile.business_name,
+        status: stylistProfile.status
+      });
 
       // Debug cover image data
       logger.debug('🔍 getStylistById: Cover image data:', {
@@ -1262,11 +1282,10 @@ export const simpleDirectusApi = {
         filter: { id: { _eq: stylistId } },
         fields: ['portfolio.*', 'portfolio.directus_files_id.id']
       }));
-      const { getDirectusAssetUrl } = await import('@/lib/directus-blog');
       const images = response[0].portfolio.map((img: any) => ({
         id: img.id, // This is the junction record ID
         directus_files_id: img.directus_files_id.id,
-        url: getDirectusAssetUrl(img.directus_files_id.id, { width: 800, quality: 80 }, { autoFormat: true, responsive: true })
+        url: `${getDirectusUrl()}/assets/${img.directus_files_id.id}`
       }));
       logger.debug('✅ Fetched portfolio images:', images.length);
       return images || [];

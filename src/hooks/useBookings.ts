@@ -2,10 +2,6 @@ import { logger } from '@/utils/logger';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useUser, useAuth } from '@clerk/clerk-react';
-import { createBookingDirectus, checkBookingEndpoint } from '@/lib/booking-api';
-import { format, addMinutes } from 'date-fns';
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export interface Booking {
   id: number;
@@ -28,11 +24,9 @@ export interface Booking {
   total_amount: number;
   discount_amount?: number;
   promo_code?: string;
-  status: 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'pending_payment';
+  status: 'pending' | 'confirmed' | 'cancelled' | 'completed';
   notes?: string;
   payment_method?: string;
-  payment_status?: 'pending' | 'paid' | 'refunded' | 'failed';
-  payment_intent_id?: string;
   created_at: string;
   updated_at: string;
   google_calendar_event_id?: string;
@@ -141,49 +135,26 @@ export function useBookings() {
     try {
       const token = await getToken();
 
-      // Try API endpoint first, fallback to Directus SDK
-      let booking: Booking;
-      const hasEndpoint = await checkBookingEndpoint(token || '');
+      const response = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(bookingData)
+      });
 
-      if (hasEndpoint) {
-        try {
-          const response = await fetch('/api/bookings', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify(bookingData)
-          });
+      const result: BookingResponse = await response.json();
 
-          const result: BookingResponse = await response.json();
-
-          if (!response.ok) {
-            throw new Error(result.error || 'Failed to create booking');
-          }
-
-          if (!result.booking) {
-            throw new Error('No booking returned from API');
-          }
-
-          booking = result.booking;
-        } catch (apiError) {
-          logger.warn('API endpoint failed, trying Directus SDK:', apiError);
-          // Fallback to Directus SDK
-          const directusBooking = await createBookingDirectus(bookingData, user.id);
-          booking = directusBooking as Booking;
-        }
-      } else {
-        // Use Directus SDK directly
-        logger.debug('Using Directus SDK to create booking');
-        const directusBooking = await createBookingDirectus(bookingData, user.id);
-        booking = directusBooking as Booking;
+      if (!response.ok) {
+        throw new Error(result.error || 'Failed to create booking');
       }
 
-      // Add to local state
-      setBookings(prev => [booking, ...prev]);
+      if (result.booking) {
+        setBookings(prev => [result.booking!, ...prev]);
+      }
 
-      return booking;
+      return result.booking!;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to create booking';
       setError(errorMessage);
@@ -192,7 +163,7 @@ export function useBookings() {
     } finally {
       setLoading(false);
     }
-  }, [user, isLoaded, getToken]);
+  }, [user, isLoaded]);
 
   // Get a specific booking
   const getBooking = useCallback(async (bookingId: number): Promise<Booking> => {
@@ -283,12 +254,8 @@ export function useBookings() {
     }
   }, [user, isLoaded]);
 
-  // Reschedule a booking
-  const rescheduleBooking = useCallback(async (
-    bookingId: number,
-    newDate: string,
-    newTime: string
-  ): Promise<Booking> => {
+  // Cancel a booking
+  const cancelBooking = useCallback(async (bookingId: number, reason?: string): Promise<Booking> => {
     if (!user || !isLoaded) {
       throw new Error('User not authenticated');
     }
@@ -299,168 +266,13 @@ export function useBookings() {
     try {
       const token = await getToken();
 
-      // Calculate new end time based on service duration
-      const booking = bookings.find(b => b.id === bookingId);
-      if (!booking) {
-        throw new Error('Booking not found');
-      }
-
-      const totalDuration = booking.services.reduce((sum, service) => sum + service.duration, 0);
-      const appointmentDateTime = new Date(`${newDate}T${newTime}`);
-      const endDateTime = addMinutes(appointmentDateTime, totalDuration);
-      const endTime = format(endDateTime, 'HH:mm');
-
-      // Try API endpoint first, fallback to Directus SDK
-      let updatedBooking: Booking;
-      
-      try {
-        const response = await fetch(`/api/bookings/${bookingId}`, {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
-          body: JSON.stringify({
-            appointment_date: newDate,
-            appointment_time: newTime,
-            end_time: endTime,
-            status: 'confirmed' // Keep as confirmed when rescheduling
-          })
-        });
-
-        const result: BookingResponse = await response.json();
-
-        if (!response.ok) {
-          throw new Error(result.error || 'Failed to reschedule booking');
-        }
-
-        if (!result.booking) {
-          throw new Error('No booking returned from API');
-        }
-
-        updatedBooking = result.booking;
-      } catch (apiError) {
-        logger.warn('API endpoint failed, trying Directus SDK:', apiError);
-        // Fallback: Update via Directus SDK
-        const { updateItem } = await import('@directus/sdk');
-        const { createDirectus, rest, staticToken } = await import('@directus/sdk');
-        
-        const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com';
-        const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_STATIC_TOKEN || import.meta.env.VITE_DIRECTUS_TOKEN || '';
-        
-        const directus = createDirectus(DIRECTUS_URL)
-          .with(rest())
-          .with(staticToken(DIRECTUS_TOKEN));
-
-        // Try bookings collection first, then appointments
-        try {
-          const updated = await directus.request(
-            updateItem('bookings', bookingId, {
-              appointment_date: newDate,
-              appointment_time: newTime,
-              end_time: endTime,
-              status: 'confirmed'
-            })
-          );
-          updatedBooking = { ...booking, ...updated } as Booking;
-        } catch (err) {
-          // Try appointments collection
-          const updated = await directus.request(
-            updateItem('appointments', bookingId, {
-              appointment_date: newDate,
-              appointment_time: newTime,
-              end_time: endTime,
-              status: 'confirmed'
-            })
-          );
-          updatedBooking = { ...booking, ...updated } as Booking;
-        }
-      }
-
-      // Update local state
-      setBookings(prev => 
-        prev.map(booking => 
-          booking.id === bookingId ? updatedBooking : booking
-        )
-      );
-
-      return updatedBooking;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to reschedule booking';
-      setError(errorMessage);
-      logger.error('Error rescheduling booking:', err);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user, isLoaded, getToken, bookings]);
-
-  // Cancel a booking with optional refund
-  const cancelBooking = useCallback(async (
-    bookingId: number, 
-    reason?: string,
-    refundPayment: boolean = true
-  ): Promise<Booking> => {
-    if (!user || !isLoaded) {
-      throw new Error('User not authenticated');
-    }
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      const token = await getToken();
-      const booking = bookings.find(b => b.id === bookingId);
-      
-      if (!booking) {
-        throw new Error('Booking not found');
-      }
-
-      // If refund is requested and payment was made, process refund first
-      if (refundPayment && booking.payment_status === 'paid' && booking.payment_intent_id) {
-        try {
-          const refundResponse = await fetch(`${API_BASE_URL}/api/payments/refund`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify({
-              paymentIntentId: booking.payment_intent_id,
-              amount: booking.total_amount * 100, // Convert to cents
-              reason: reason || 'requested_by_customer',
-              metadata: {
-                bookingId: bookingId.toString(),
-                userId: user.id,
-                cancellationReason: reason || 'customer_request'
-              }
-            })
-          });
-
-          if (!refundResponse.ok) {
-            const refundError = await refundResponse.json();
-            logger.warn('Refund failed, continuing with cancellation:', refundError);
-            // Continue with cancellation even if refund fails
-          } else {
-            logger.debug('Refund processed successfully');
-          }
-        } catch (refundError) {
-          logger.warn('Refund error, continuing with cancellation:', refundError);
-          // Continue with cancellation even if refund fails
-        }
-      }
-
-      // Cancel the booking
       const response = await fetch(`/api/bookings/${bookingId}/cancel`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ 
-          reason,
-          refund_processed: refundPayment && booking.payment_status === 'paid'
-        })
+        body: JSON.stringify({ reason })
       });
 
       const result: BookingResponse = await response.json();
@@ -486,7 +298,7 @@ export function useBookings() {
     } finally {
       setLoading(false);
     }
-  }, [user, isLoaded, getToken, bookings]);
+  }, [user, isLoaded]);
 
   // Check stylist availability
   const checkAvailability = useCallback(async (stylistId: number, date: string) => {
@@ -578,119 +390,9 @@ export function useBookings() {
     createBooking,
     getBooking,
     updateBooking,
-    rescheduleBooking,
     cancelBooking,
     checkAvailability,
     updateBookingStatus,
-    stats,
+    stats
   };
-}
-
-/**
- * Create booking with payment intent
- * Returns booking and payment client secret for Stripe checkout
- */
-export interface BookingWithPaymentResult {
-  booking: Booking;
-  clientSecret: string;
-  paymentIntentId: string;
-}
-
-export async function createBookingWithPayment(
-  bookingData: CreateBookingData,
-  user: any,
-  getToken: () => Promise<string | null>
-): Promise<BookingWithPaymentResult> {
-  if (!user) {
-    throw new Error('User not authenticated');
-  }
-
-  try {
-    const token = await getToken();
-
-    // 1. Create booking with pending_payment status
-    let booking: Booking;
-    const hasEndpoint = await checkBookingEndpoint(token || '');
-
-    if (hasEndpoint) {
-      try {
-        const bookingResponse = await fetch('/api/bookings', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
-          body: JSON.stringify({
-            ...bookingData,
-            status: 'pending_payment',
-            payment_status: 'pending',
-          })
-        });
-
-        const bookingResult: BookingResponse = await bookingResponse.json();
-
-        if (!bookingResponse.ok || !bookingResult.booking) {
-          throw new Error(bookingResult.error || 'Failed to create booking');
-        }
-
-        booking = bookingResult.booking;
-      } catch (apiError) {
-        logger.warn('API endpoint failed, trying Directus SDK:', apiError);
-        // Fallback to Directus SDK
-        const directusBooking = await createBookingDirectus(
-          { ...bookingData, paymentMethod: bookingData.paymentMethod || 'card' },
-          user.id
-        );
-        booking = directusBooking as Booking;
-      }
-    } else {
-      // Use Directus SDK directly
-      const directusBooking = await createBookingDirectus(
-        { ...bookingData, paymentMethod: bookingData.paymentMethod || 'card' },
-        user.id
-      );
-      booking = directusBooking as Booking;
-    }
-
-    // 2. Create payment intent via stripe-server
-    const { createPaymentIntent } = await import('@/lib/stripe-server-client');
-    
-    const paymentResult = await createPaymentIntent(
-      {
-        bookingId: booking.id,
-        amount: bookingData.totalAmount,
-        currency: 'eur',
-        customerEmail: user.emailAddresses?.[0]?.emailAddress || user.primaryEmailAddress?.emailAddress || undefined,
-        customerName: user.fullName || `${user.firstName || ''} ${user.lastName || ''}`.trim() || undefined,
-        userId: user.id,
-        savePaymentMethod: true,
-        metadata: {
-          bookingId: booking.id.toString(),
-          userId: user.id,
-          stylistId: bookingData.stylistId.toString(),
-        },
-        description: `Booking #${booking.id} - ${bookingData.services.map(s => s.name).join(', ')}`,
-      },
-      token || ''
-    );
-
-    if (!paymentResult.clientSecret) {
-      // If payment intent creation fails, we might want to cancel the booking
-      throw new Error('Failed to create payment intent: No client secret returned');
-    }
-
-    logger.info('Created booking with payment:', {
-      bookingId: booking.id,
-      paymentIntentId: paymentResult.paymentIntentId,
-    });
-
-    return {
-      booking,
-      clientSecret: paymentResult.clientSecret,
-      paymentIntentId: paymentResult.paymentIntentId,
-    };
-  } catch (err) {
-    logger.error('Error creating booking with payment:', err);
-    throw err;
-  }
 }

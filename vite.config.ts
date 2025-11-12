@@ -40,14 +40,6 @@ export default defineConfig(({ mode }) => {
       // Google
       "import.meta.env.VITE_GOOGLE_MAPS_API_KEY": JSON.stringify(getEnv("VITE_GOOGLE_MAPS_API_KEY", "")),
       "import.meta.env.VITE_GOOGLE_CLIENT_ID": JSON.stringify(getEnv("VITE_GOOGLE_CLIENT_ID", "")),
-
-      // Stripe
-      "import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY": JSON.stringify(
-        getEnv("VITE_STRIPE_PUBLISHABLE_KEY", "")
-      ),
-      "import.meta.env.VITE_STRIPE_SERVER_URL": JSON.stringify(
-        getEnv("VITE_STRIPE_SERVER_URL", "https://stripe-server.sliplane.app")
-      ),
     },
 
     server: {

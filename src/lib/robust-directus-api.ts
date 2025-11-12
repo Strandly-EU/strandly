@@ -112,17 +112,6 @@ const DIRECTUS_TOKEN = (
     : '')
 );
 
-// Determine if we are on a production Strandly domain
-const isProdDomain = ((): boolean => {
-  try {
-    if (typeof window !== 'undefined' && window.location) {
-      const host = window.location.hostname || '';
-      return host.includes('strandlyeu.com');
-    }
-  } catch (_) {}
-  return false;
-})();
-
 if (!DIRECTUS_URL || !DIRECTUS_TOKEN) {
   logger.error('❌ Missing required environment variables:', {
     DIRECTUS_URL: !!DIRECTUS_URL,
@@ -404,17 +393,9 @@ export const robustDirectusApi = {
       
       // First try Directus API
       try {
-        // Explicitly request cover_image and portfolio fields
-        const response = await robustDirectusRequest(
-          `/items/stylist_profiles?filter[clerk_user_id][_eq]=${clerkUserId}&fields=*,cover_image.*,portfolio.*,portfolio.directus_files_id.*`
-        );
+        const response = await robustDirectusRequest(`/items/stylist_profiles?filter[clerk_user_id][_eq]=${clerkUserId}`);
         const profiles = response.data || [];
         if (profiles.length > 0) {
-          logger.debug('✅ Stylist profile fetched:', {
-            id: profiles[0].id,
-            hasCoverImage: !!profiles[0].cover_image,
-            portfolioCount: profiles[0].portfolio?.length || 0
-          });
           return { profile: profiles[0], error: null };
         }
       } catch (error) {
@@ -567,83 +548,43 @@ export const robustDirectusApi = {
     try {
       logger.debug('🔍 Getting services for stylist...', { stylistId });
       
-      // First try Directus API - get services through junction table with full service details
+      // First try Directus API - get services through junction table
       try {
-        // Try multiple query formats to handle different Directus response structures
-        let response: any;
-        let services: any[] = [];
-        
-        // Method 1: Query junction table with nested service fields
-        try {
-          response = await robustDirectusRequest(
-            `/items/stylist_profiles_services?` +
-            `filter[stylist_profiles_id][_eq]=${stylistId}&` +
-            `fields=*,services_id.*`
-          );
-          
-          logger.debug('📋 Junction table response:', response);
-          
-          // Handle different response structures
-          const junctions = response.data || response || [];
-          logger.debug('📋 Junctions found:', junctions.length);
-          
-          services = junctions
-            .map((junction: any) => {
-              // Handle different response structures
-              const service = junction.services_id || junction.service || junction;
-              if (service && service.id) {
-                return service;
-              }
-              return null;
-            })
-            .filter((service: any) => service !== null);
-          
-          logger.debug('📋 Services extracted from junctions:', services.length);
-          
-          // If we got services, return them
-          if (services.length > 0) {
-            logger.debug('✅ Services fetched successfully from Directus:', services.length);
-            return { services, error: null };
-          }
-        } catch (junctionError) {
-          logger.warn('⚠️ Junction table query failed, trying alternative method:', junctionError);
-        }
-        
-        // Method 2: Try querying services directly through stylist profile relation
-        try {
-          response = await robustDirectusRequest(
-            `/items/stylist_profiles/${stylistId}?` +
-            `fields=*,services.*,services.services_id.*`
-          );
-          
-          logger.debug('📋 Stylist profile response:', response);
-          
-          const profileData = response.data || response;
-          if (profileData?.services) {
-            services = Array.isArray(profileData.services)
-              ? profileData.services.map((s: any) => s.services_id || s).filter((s: any) => s && s.id)
-              : [];
-          }
-          
-          if (services.length > 0) {
-            logger.debug('✅ Services fetched via stylist profile:', services.length);
-            return { services, error: null };
-          }
-        } catch (profileError) {
-          logger.warn('⚠️ Stylist profile query also failed:', profileError);
-        }
-        
-        // If both methods failed, surface a soft error so callers can fallback
-        logger.warn('⚠️ All service query methods failed, triggering fallback');
-        return { services: [], error: 'NO_SERVICE_RESULTS' };
-        
+        const response = await robustDirectusRequest(`/items/stylist_profiles_services?filter[stylist_profiles_id][_eq]=${stylistId}&fields=services_id.*`);
+        const services = response.data?.map((junction: any) => junction.services_id).filter(Boolean) || [];
+        logger.debug('✅ Services fetched successfully from Directus:', services.length);
+        return { services, error: null };
       } catch (error) {
-        logger.error('❌ Error fetching services from Directus:', error);
-        logger.error('❌ Error details:', {
-          message: error instanceof Error ? error.message : String(error),
-          stylistId
-        });
-        return { services: [], error: error instanceof Error ? error.message : 'Unknown error' };
+        logger.warn('⚠️ Directus API failed, using fallback services data:', error);
+        
+        // Fallback to mock services
+        const fallbackServices = [
+          {
+            id: 1,
+            name: 'Hair Cut & Style',
+            description: 'Professional haircut and styling service',
+            price: 50,
+            duration: 60,
+            is_active: true,
+            requires_confirmation: false,
+            date_created: new Date().toISOString(),
+            date_updated: new Date().toISOString()
+          },
+          {
+            id: 2,
+            name: 'Hair Coloring',
+            description: 'Full hair coloring service with consultation',
+            price: 120,
+            duration: 120,
+            is_active: true,
+            requires_confirmation: true,
+            date_created: new Date().toISOString(),
+            date_updated: new Date().toISOString()
+          }
+        ];
+        
+        logger.debug('✅ Using fallback services data:', fallbackServices.length);
+        return { services: fallbackServices, error: null };
       }
     } catch (error) {
       logger.error('❌ Failed to get services:', error);
@@ -666,12 +607,9 @@ export const robustDirectusApi = {
         return { service: response.data, error: null };
       } catch (error) {
         if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
-          // In production, do NOT create fallback data – surface the error to the UI
-          if (isProdDomain) {
-            logger.warn('⚠️ Directus API failed in production, no fallback created');
-            return { service: null, error: error.message };
-          }
-          logger.warn('⚠️ Directus API failed, creating fallback service (non-production)');
+          logger.warn('⚠️ Directus API failed, creating fallback service');
+          
+          // Create fallback service
           const fallbackService = {
             id: Date.now(),
             ...serviceData,
@@ -679,6 +617,7 @@ export const robustDirectusApi = {
             date_updated: new Date().toISOString(),
             created_via_fallback: true
           };
+          
           logger.debug('✅ Service created successfully in fallback storage');
           return { service: fallbackService, error: null };
         }
@@ -705,17 +644,16 @@ export const robustDirectusApi = {
         return { service: response.data, error: null };
       } catch (error) {
         if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
-          if (isProdDomain) {
-            logger.warn('⚠️ Directus API failed in production, no fallback update');
-            return { service: null, error: error.message };
-          }
-          logger.warn('⚠️ Directus API failed, updating fallback service (non-production)');
+          logger.warn('⚠️ Directus API failed, updating fallback service');
+          
+          // Update fallback service (in a real app, you'd store this in localStorage)
           const fallbackService = {
             id: serviceId,
             ...updateData,
             date_updated: new Date().toISOString(),
             updated_via_fallback: true
           };
+          
           logger.debug('✅ Service updated successfully in fallback storage');
           return { service: fallbackService, error: null };
         }
@@ -741,11 +679,9 @@ export const robustDirectusApi = {
         return { success: true, error: null };
       } catch (error) {
         if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
-          if (isProdDomain) {
-            logger.warn('⚠️ Directus API failed in production, no fallback delete');
-            return { success: false, error: error.message };
-          }
-          logger.warn('⚠️ Directus API failed, deleting fallback service (non-production)');
+          logger.warn('⚠️ Directus API failed, deleting fallback service');
+          
+          // In a real app, you'd remove from localStorage
           logger.debug('✅ Service deleted successfully from fallback storage');
           return { success: true, error: null };
         }
@@ -787,17 +723,16 @@ export const robustDirectusApi = {
         return { junction: response.data, error: null };
       } catch (error) {
         if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
-          if (isProdDomain) {
-            logger.warn('⚠️ Directus API failed in production, no fallback link');
-            return { junction: null, error: error.message };
-          }
-          logger.warn('⚠️ Directus API failed, linking fallback service (non-production)');
+          logger.warn('⚠️ Directus API failed, linking fallback service');
+          
+          // Create fallback junction
           const fallbackJunction = {
             id: Date.now(),
             stylist_profiles_id: stylistId,
             services_id: serviceId,
             created_via_fallback: true
           };
+          
           logger.debug('✅ Service linked successfully in fallback storage');
           return { junction: fallbackJunction, error: null };
         }
@@ -810,99 +745,52 @@ export const robustDirectusApi = {
   },
 
   // Image handling with robust error handling
-  /**
-   * Upload image to Directus following Context7 best practices
-   * - Uses multipart/form-data with 'file' property (required)
-   * - Includes file metadata (title, description)
-   * - Proper error handling and response parsing
-   */
   async uploadImage(file: File, type: 'profile' | 'portfolio' = 'profile') {
     try {
-      logger.debug('📤 Uploading image to Directus...', { 
-        fileName: file.name, 
-        fileSize: file.size,
-        fileType: file.type,
-        uploadType: type 
-      });
+      logger.debug('📤 Uploading image...', { fileName: file.name, type });
       
       // First try Directus API
       try {
-        // Create FormData with file and metadata (following Context7 Directus pattern)
         const formData = new FormData();
-        
-        // Required: 'file' property must contain the file content
         formData.append('file', file);
         
-        // Optional: Add file metadata (title, description, etc.)
-        // Note: filename_disk and filename_download are not allowed per Directus API
-        const title = file.name.replace(/\.[^/.]+$/, ''); // Remove extension for title
-        formData.append('title', title);
-        
-        // Add description based on upload type
-        if (type === 'profile') {
-          formData.append('description', 'Profile image uploaded during stylist onboarding');
-        } else {
-          formData.append('description', 'Portfolio image uploaded during stylist onboarding');
-        }
-        
         const directusUrl = getDirectusUrl();
-        const uploadUrl = `${directusUrl}/files`;
-        
-        logger.debug('📤 Uploading to Directus:', {
-          url: uploadUrl,
-          fileName: file.name,
-          fileSize: `${(file.size / 1024).toFixed(2)} KB`,
-          contentType: file.type
-        });
-        
-        const response = await fetch(uploadUrl, {
+        const response = await fetch(`${directusUrl}/files`, {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
-            // Don't set Content-Type header - browser will set it with boundary for multipart/form-data
           },
           body: formData,
         });
 
         if (!response.ok) {
-          let errorMessage = `Failed to upload image: ${response.status} ${response.statusText}`;
-          try {
-            const errorData = await response.json();
-            errorMessage = errorData?.errors?.[0]?.message || errorMessage;
-            logger.error('❌ Directus upload error response:', errorData);
-          } catch {
-            // If JSON parse fails, use status text
-          }
-          throw new Error(errorMessage);
+          throw new Error(`Failed to upload image: ${response.statusText}`);
         }
 
         const fileData = await response.json();
-        
-        // Validate response structure (following Context7 Directus pattern)
-        if (!fileData?.data?.id) {
-          logger.error('❌ Invalid Directus response structure:', fileData);
-          throw new Error('Invalid response from Directus: missing file ID');
-        }
-        
-        logger.debug('✅ Image uploaded successfully to Directus:', {
-          fileId: fileData.data.id,
-          fileName: fileData.data.filename_download || fileData.data.title,
-          fileSize: fileData.data.filesize,
-          fileType: fileData.data.type
-        });
-        
+        logger.debug('✅ Image uploaded successfully to Directus:', fileData.data.id);
         return { image: fileData.data, error: null };
       } catch (error) {
-        logger.error('❌ Directus API upload failed:', error);
-        // Don't create fallback - let the error propagate so the user knows upload failed
-        throw error;
+        logger.warn('⚠️ Directus API failed, creating fallback image');
+        
+        // Create fallback image data
+        const fallbackImage = {
+          id: Date.now().toString(),
+          filename_disk: file.name,
+          filename_download: file.name,
+          title: file.name,
+          type: file.type,
+          filesize: file.size,
+          uploaded_on: new Date().toISOString(),
+          created_via_fallback: true
+        };
+        
+        logger.debug('✅ Image created successfully in fallback storage');
+        return { image: fallbackImage, error: null };
       }
     } catch (error) {
       logger.error('❌ Failed to upload image:', error);
-      return { 
-        image: null, 
-        error: error instanceof Error ? error.message : 'Unknown error during image upload' 
-      };
+      return { image: null, error: error instanceof Error ? error.message : 'Unknown error' };
     }
   },
 
@@ -1057,15 +945,14 @@ export const robustDirectusApi = {
         
         logger.debug('🔍 Portfolio response:', portfolioResponse);
         
-        const { getDirectusAssetUrl } = await import('@/lib/directus-blog');
-        const portfolioImages = portfolioResponse.data.portfolio?.map((img: any) => {
-          const fileId = img.directus_files_id?.id || img.directus_files_id;
-          return {
-            id: img.id,
-            directus_files_id: fileId,
-            url: getDirectusAssetUrl(fileId, { width: 800, quality: 80 }, { autoFormat: true, responsive: true })
-          };
-        }) || [];
+        const directusUrl = getDirectusUrl();
+        const portfolioImages = portfolioResponse.data.portfolio?.map((img: any) => ({
+          id: img.id,
+          directus_files_id: img.directus_files_id?.id || img.directus_files_id,
+          url: img.directus_files_id?.id 
+            ? `${directusUrl}/assets/${img.directus_files_id.id}?access_token=${DIRECTUS_TOKEN}`
+            : `${directusUrl}/assets/${img.directus_files_id}?access_token=${DIRECTUS_TOKEN}`
+        })) || [];
         
         logger.debug('✅ Portfolio images fetched successfully from Directus:', portfolioImages.length);
         logger.debug('✅ Portfolio images data:', portfolioImages);

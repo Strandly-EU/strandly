@@ -11,11 +11,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@directus/sdk": "^18.0.3",
     "dotenv": "^16.6.1",
     "express": "^4.19.2",
     "node-fetch-native": "^1.6.7",
-    "stripe": "^19.3.0",
     "svix": "^1.76.1"
   },
   "devDependencies": {

@@ -34,7 +34,6 @@ import { useStylistData } from '@/hooks/useStylistData';
 import { useToastSimple } from '@/hooks/use-toast-simple';
 import { simpleDirectusApi } from '@/lib/simple-directus-api';
 import { useUser, useClerk } from '@clerk/clerk-react';
-import { BillingSetup } from '@/components/billing/BillingSetup';
 
 const AccountSettings: React.FC = () => {
   const { user } = useUser();
@@ -921,9 +920,6 @@ const AccountSettings: React.FC = () => {
 
         {/* Payment Tab */}
         <TabsContent value="payment" className="space-y-6">
-          {/* Billing Setup Component */}
-          <BillingSetup />
-          
           <Card className="bg-background border-strandly-brown/30 shadow-warm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">

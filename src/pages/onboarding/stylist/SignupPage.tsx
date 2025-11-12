@@ -53,7 +53,7 @@ const SignupPage = () => {
     }
   }, [isSignupComplete]);
 
-  // Handle signup success - will be handled by Clerk's forceRedirectUrl
+  // Handle signup success - will be handled by Clerk's afterSignUpUrl
   useEffect(() => {
     // Set user type in localStorage when component mounts (as backup)
     localStorage.setItem('user_type', 'stylist');
@@ -98,7 +98,7 @@ const SignupPage = () => {
           >
             {isMounted && !isSignupComplete && (
               <SignUp 
-                forceRedirectUrl="/stylist/dashboard"
+                fallbackRedirectUrl="/stylist/dashboard"
                 appearance={{
                   variables: {
                     colorPrimary: '#6B3F1D',
@@ -107,6 +107,8 @@ const SignupPage = () => {
                   }
                 }}
                 unsafeMetadata={{ userType: 'stylist' }}
+                afterSignUpUrl="/stylist/dashboard"
+                redirectUrl="/stylist/dashboard"
                 // Prefill names from onboarding
                 initialValues={{
                   firstName: onboardingName.first_name || undefined,

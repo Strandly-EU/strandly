@@ -12,10 +12,6 @@ import {
 import { useToastSimple } from '@/hooks/use-toast-simple';
 import { useUser } from '@clerk/clerk-react';
 import { robustDirectusApi } from '@/lib/robust-directus-api';
-import { ImageUploadService } from '@/lib/image-upload-service';
-import { useImageValidation } from '@/hooks/useImageValidation';
-import { OptimizedImage } from '@/components/ui/OptimizedImage';
-import { getDirectusAssetUrl } from '@/lib/directus-blog';
 
 interface ProfilePhotoUploadProps {
   currentImage?: string;
@@ -44,15 +40,7 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { showSuccess, showError } = useToastSimple();
 
-  // Image validation
-  const profileValidation = useImageValidation({
-    maxSize: 5 * 1024 * 1024, // 5MB
-    maxWidth: 2000,
-    maxHeight: 2000,
-    aspectRatio: 1 // Square aspect ratio for profile photos
-  });
-
-  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     logger.debug('🔄 File selected:', event.target.files);
     const file = event.target.files?.[0];
     if (!file) {
@@ -66,23 +54,30 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
       size: file.size
     });
 
-    // Validate file
-    const isValid = await profileValidation.validateFile(file);
-    if (!isValid) {
-      profileValidation.errors.forEach(err => showError(err.message));
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      logger.debug('❌ Invalid file type:', file.type);
+      showError('Please select a valid image file');
       return;
     }
 
-    logger.debug('✅ File validation passed, creating preview...');
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      logger.debug('❌ File too large:', file.size);
+      showError('Image size must be less than 5MB');
+      return;
+    }
+
+    logger.debug('✅ File validation passed, starting upload...');
 
     // Create preview
-    const preview = URL.createObjectURL(file);
-    setPreviewUrl(preview);
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setPreviewUrl(e.target?.result as string);
+    };
+    reader.readAsDataURL(file);
 
-    // Upload to Directus with optimization
+    // Upload to Directus
     uploadImage(file);
   };
 
@@ -90,29 +85,31 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
     setIsUploading(true);
     
     try {
-      logger.debug('🔄 Starting optimized image upload...', {
+      logger.debug('🔄 Starting image upload...', {
         fileName: file.name,
         fileSize: file.size,
         fileType: file.type,
       });
 
-      // Use ImageUploadService for optimized upload
-      const result = await ImageUploadService.uploadImage(file, { type: 'profile' });
+      // Use robust API for image upload
+      const result = await robustDirectusApi.uploadImage(file, 'profile');
       
-      logger.debug('✅ Image uploaded successfully:', result);
+      if (result.error) {
+        throw new Error(result.error);
+      }
+
+      logger.debug('✅ Image uploaded successfully:', result.image);
       
       // Update the stylist profile with the new cover image
-      await updateStylistCoverImage(result.id);
+      await updateStylistCoverImage(result.image.id);
       
-      // Use the URL from the upload result
-      onImageUpdate(result.url);
+      // Construct the full image URL for the parent component
+      const imageUrl = `https://strandly.onrender.com/assets/${result.image.id}`;
+      onImageUpdate(imageUrl);
       showSuccess('Profile photo updated successfully!');
     } catch (error) {
       logger.error('❌ Failed to upload image:', error);
       showError(`Failed to upload profile photo: ${error instanceof Error ? error.message : 'Unknown error'}`);
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-      }
       setPreviewUrl(null);
     } finally {
       setIsUploading(false);
@@ -169,9 +166,6 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
       // Update the stylist profile to remove cover image
       await updateStylistCoverImage(null);
       onImageUpdate(null);
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-      }
       setPreviewUrl(null);
       showSuccess('Profile photo removed successfully!');
     } catch (error) {
@@ -187,9 +181,6 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
   };
 
   const displayImage = previewUrl || currentImage;
-  const imageUrl = displayImage 
-    ? (previewUrl || getDirectusAssetUrl(displayImage, { width: 200, quality: 90 }, { autoFormat: true, responsive: true }))
-    : null;
 
   return (
     <Card className="bg-background border-strandly-brown/30 shadow-warm">
@@ -199,17 +190,15 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
           <div className="flex-shrink-0">
             <div className="relative">
               <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-strandly-brown/10 border-4 border-strandly-brown/20 flex items-center justify-center overflow-hidden">
-                {imageUrl ? (
-                  <OptimizedImage
-                    src={imageUrl}
+                {displayImage ? (
+                  <img
+                    src={previewUrl || displayImage}
                     alt="Profile"
-                    width={128}
-                    height={128}
-                    className="w-full h-full rounded-full"
-                    aspectRatio={1}
-                    objectFit="cover"
-                    quality={90}
-                    loading="eager"
+                    className="w-full h-full object-cover rounded-full"
+                    onError={(e) => {
+                      logger.error('❌ Failed to load profile image:', displayImage);
+                      e.currentTarget.style.display = 'none';
+                    }}
                   />
                 ) : (
                   <div className="w-full h-full bg-strandly-brown/20 rounded-full flex items-center justify-center">

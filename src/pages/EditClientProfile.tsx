@@ -14,10 +14,6 @@ import { useClientAuth } from '@/contexts/ClientAuthContext';
 import { Link } from 'react-router-dom';
 import { UserTypeBanner } from '@/components/ui/UserTypeBanner';
 import { simpleDirectusApi } from '@/lib/simple-directus-api';
-import { useBookings } from '@/hooks/useBookings';
-import { RescheduleBookingModal } from '@/components/booking/RescheduleBookingModal';
-import { useToastSimple } from '@/hooks/use-toast-simple';
-import type { Booking } from '@/hooks/useBookings';
 
 const ClientSidebar = () => {
   const { user: clientUser, isLoading, refetch: refetchClientUser } = useClientAuth();
@@ -350,41 +346,26 @@ const FavoritesTab = () => {
 };
 
 const AppointmentsTab = () => {
-  const { bookings, loading, rescheduleBooking, cancelBooking, fetchBookings } = useBookings();
-  const toastNotifications = useToastSimple();
-  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
-  const [isRescheduleModalOpen, setIsRescheduleModalOpen] = useState(false);
-  const [isCancelling, setIsCancelling] = useState<number | null>(null);
-
+  const [appointments, setAppointments] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   // Fetch appointments data
   useEffect(() => {
-    fetchBookings();
-  }, [fetchBookings]);
+    const fetchAppointments = async () => {
+      try {
+        setIsLoading(true);
+        // TODO: Implement appointments API call
+        setAppointments([]);
+      } catch (error) {
+        logger.error('Failed to fetch appointments:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-  const handleReschedule = async (bookingId: number, newDate: string, newTime: string) => {
-    await rescheduleBooking(bookingId, newDate, newTime);
-    await fetchBookings(); // Refresh list
-  };
-
-  const handleCancel = async (bookingId: number) => {
-    if (!confirm('Are you sure you want to cancel this appointment? A refund will be processed if payment was made.')) {
-      return;
-    }
-
-    try {
-      setIsCancelling(bookingId);
-      await cancelBooking(bookingId, 'Customer cancellation', true); // Process refund
-      toastNotifications.showBookingSuccess('Booking cancelled successfully. Refund processed if applicable.');
-      await fetchBookings(); // Refresh list
-    } catch (error) {
-      logger.error('Error cancelling booking:', error);
-      toastNotifications.showBookingError('Failed to cancel booking. Please try again.');
-    } finally {
-      setIsCancelling(null);
-    }
-  };
-
-  if (loading) {
+    fetchAppointments();
+  }, []);
+  
+  if (isLoading) {
     return (
       <div className="space-y-6">
         <div className="animate-pulse">
@@ -400,11 +381,12 @@ const AppointmentsTab = () => {
     );
   }
 
-  const upcomingAppointments = bookings?.filter(apt => 
+
+  const upcomingAppointments = appointments?.filter(apt => 
     new Date(apt.appointment_date) > new Date() && apt.status === 'confirmed'
   ) || [];
   
-  const previousAppointments = bookings?.filter(apt => 
+  const previousAppointments = appointments?.filter(apt => 
     new Date(apt.appointment_date) <= new Date() || apt.status === 'completed'
   ) || [];
 
@@ -423,7 +405,7 @@ const AppointmentsTab = () => {
                     </div>
                     <div className="flex-1">
                       <h4 className="font-display text-lg text-foreground">
-                        {appointment.stylist?.name || 'Stylist'}
+                        {appointment.stylist_id?.business_name || 'Stylist'}
                       </h4>
                       <p className="text-foreground/80 text-sm">
                         {new Date(appointment.appointment_date).toLocaleDateString('en-US', {
@@ -437,25 +419,8 @@ const AppointmentsTab = () => {
                         €{appointment.total_amount} • {appointment.services?.length || 0} service(s)
                       </p>
                       <div className="flex gap-2 mt-2">
-                        <Button 
-                          variant="outline" 
-                          size="sm"
-                          onClick={() => {
-                            setSelectedBooking(appointment);
-                            setIsRescheduleModalOpen(true);
-                          }}
-                        >
-                          Reschedule
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="text-red-600"
-                          onClick={() => handleCancel(appointment.id)}
-                          disabled={isCancelling === appointment.id}
-                        >
-                          {isCancelling === appointment.id ? 'Cancelling...' : 'Cancel'}
-                        </Button>
+                        <Button variant="outline" size="sm">Reschedule</Button>
+                        <Button variant="outline" size="sm" className="text-red-600">Cancel</Button>
                       </div>
                     </div>
                   </div>
@@ -493,7 +458,7 @@ const AppointmentsTab = () => {
                     </div>
                     <div className="flex-1">
                       <h4 className="font-display text-lg text-foreground">
-                        {appointment.stylist?.name || 'Stylist'}
+                        {appointment.stylist_id?.business_name || 'Stylist'}
                       </h4>
                       <p className="text-foreground/80 text-sm">
                         {new Date(appointment.appointment_date).toLocaleDateString('en-US', {
@@ -524,19 +489,6 @@ const AppointmentsTab = () => {
           </Card>
         )}
       </div>
-
-      {/* Reschedule Modal */}
-      {selectedBooking && (
-        <RescheduleBookingModal
-          isOpen={isRescheduleModalOpen}
-          onClose={() => {
-            setIsRescheduleModalOpen(false);
-            setSelectedBooking(null);
-          }}
-          onReschedule={handleReschedule}
-          booking={selectedBooking}
-        />
-      )}
     </div>
   );
 };

@@ -12,10 +12,6 @@ import {
 import { useToastSimple } from '@/hooks/use-toast-simple';
 import { useUser } from '@clerk/clerk-react';
 import { robustDirectusApi } from '@/lib/robust-directus-api';
-import { ImageUploadService } from '@/lib/image-upload-service';
-import { useImageValidation } from '@/hooks/useImageValidation';
-import { OptimizedImage } from '@/components/ui/OptimizedImage';
-import { getDirectusAssetUrl } from '@/lib/directus-blog';
 import { useUpdateStatus } from '@/hooks/useUpdateStatus';
 import { UpdateStatusIndicator } from './UpdateStatusIndicator';
 
@@ -50,13 +46,6 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
     }
   });
 
-  // Image validation
-  const portfolioValidation = useImageValidation({
-    maxSize: 5 * 1024 * 1024, // 5MB
-    maxWidth: 3000,
-    maxHeight: 3000
-  });
-
   // Debug logging
   logger.debug('🖼️ PortfolioImageUpload: currentImages received:', {
     length: currentImages?.length || 0,
@@ -66,24 +55,32 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
     allImageIds: currentImages?.map(img => img.id)
   });
 
-  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
     if (!files || files.length === 0) return;
 
-    const fileArray = Array.from(files);
-
-    // Validate all files
-    const isValid = await portfolioValidation.validateFiles(fileArray);
-    if (!isValid) {
-      portfolioValidation.errors.forEach(err => showError(err.message));
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
+    // Validate files
+    const validFiles: File[] = [];
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        showError(`Please select a valid image file for ${file.name}`);
+        continue;
       }
-      return;
+
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        showError(`Image size must be less than 5MB for ${file.name}`);
+        continue;
+      }
+
+      validFiles.push(file);
     }
 
-    if (fileArray.length > 0) {
-      uploadImages(fileArray);
+    if (validFiles.length > 0) {
+      uploadImages(validFiles);
     }
 
     // Reset input
@@ -102,22 +99,32 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
       });
 
       await updateStatus.executeUpdate(async () => {
-        // Upload files using optimized ImageUploadService
-        logger.debug('📤 Uploading files with optimization...', { count: files.length });
-        
-        const uploadResults = await ImageUploadService.uploadImages(files, { type: 'portfolio' });
-        
-        logger.debug('✅ Files uploaded successfully:', uploadResults.length);
-        
-        // Convert upload results to PortfolioImage format
-        uploadResults.forEach(result => {
-          const newImage: PortfolioImage = {
-            id: result.id,
-            directus_files_id: result.id,
-            url: result.url
-          };
-          newImages.push(newImage);
-        });
+        // Upload each file using robust API
+        for (const file of files) {
+          try {
+            logger.debug('📤 Uploading file:', file.name);
+
+            const result = await robustDirectusApi.uploadImage(file, 'portfolio');
+            
+            if (result.error) {
+              logger.error('❌ Upload failed for', file.name, ':', result.error);
+              throw new Error(`Failed to upload ${file.name}: ${result.error}`);
+            } else {
+              logger.debug('✅ File uploaded successfully:', result.image);
+              
+              const newImage: PortfolioImage = {
+                id: result.image.id,
+                directus_files_id: result.image.id,
+                url: `${import.meta.env.VITE_DIRECTUS_URL}/assets/${result.image.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
+              };
+              
+              newImages.push(newImage);
+            }
+          } catch (error) {
+            logger.error('❌ Failed to upload file:', file.name, error);
+            throw new Error(`Failed to upload ${file.name}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+          }
+        }
 
         if (newImages.length > 0) {
           // Update the stylist profile with new portfolio images
@@ -246,36 +253,39 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
 
           {/* Images Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {(currentImages || []).map((image, index) => {
-              const imageUrl = image.url || getDirectusAssetUrl(image.directus_files_id, { width: 400, quality: 80 }, { autoFormat: true });
-              
-              return (
-                <div key={image.id || index} className="relative group">
-                  <div className="aspect-square rounded-lg overflow-hidden bg-muted">
-                    <OptimizedImage
-                      src={imageUrl || image.directus_files_id}
-                      alt={`Portfolio ${index + 1}`}
-                      className="w-full h-full"
-                      aspectRatio="square"
-                      objectFit="cover"
-                      loading="lazy"
-                      width={400}
-                      quality={80}
-                      fallbackSrc="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik00MCA0MEg2MFY2MEg0MFY0MFoiIGZpbGw9IiM5Q0EzQUYiLz4KPC9zdmc+"
-                    />
-                  </div>
-                  <Button
-                    onClick={() => handleRemoveImage(image)}
-                    disabled={isUpdating}
-                    variant="destructive"
-                    size="sm"
-                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 p-0"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
+            {(currentImages || []).map((image, index) => (
+              <div key={image.id || index} className="relative group">
+                <div className="aspect-square rounded-lg overflow-hidden bg-muted">
+                  <img
+                    src={image.url || `https://strandly.onrender.com/assets/${image.directus_files_id}`}
+                    alt={`Portfolio ${index + 1}`}
+                    className="w-full h-full object-cover"
+                    onLoad={() => {
+                      logger.debug('✅ Image loaded successfully:', image.id, image.url);
+                    }}
+                    onError={(e) => {
+                      logger.error('❌ Failed to load image:', {
+                        image,
+                        url: image.url,
+                        directus_files_id: image.directus_files_id,
+                        constructedUrl: `https://strandly.onrender.com/assets/${image.directus_files_id}`
+                      });
+                      // Show a placeholder instead of hiding
+                      e.currentTarget.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik00MCA0MEg2MFY2MEg0MFY0MFoiIGZpbGw9IiM5Q0EzQUYiLz4KPC9zdmc+';
+                    }}
+                  />
                 </div>
-              );
-            })}
+                <Button
+                  onClick={() => handleRemoveImage(image)}
+                  disabled={isUpdating}
+                  variant="destructive"
+                  size="sm"
+                  className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 p-0"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              </div>
+            ))}
 
             {/* Upload Placeholder */}
             {(currentImages || []).length === 0 && (
