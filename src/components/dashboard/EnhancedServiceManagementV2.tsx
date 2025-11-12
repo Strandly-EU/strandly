@@ -452,23 +452,23 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
           </div>
           
           {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row flex-wrap sm:flex-nowrap gap-2 sm:gap-3 w-full sm:w-auto">
             <Button
               onClick={handleOpenLinkDialog}
               variant="outline"
-              className="w-full sm:w-auto border-[#6B3F1D]/30 hover:bg-[#6B3F1D]/10 text-foreground px-4 py-3 sm:px-6 sm:py-3 min-h-[44px]"
+              className="w-full sm:w-auto md:flex-1 min-w-0 border-[#6B3F1D]/30 hover:bg-[#6B3F1D]/10 text-foreground px-4 py-3 sm:px-6 sm:py-3 min-h-[44px]"
               size="lg"
             >
-              <Link className="mr-2 h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
-              <span className="text-sm sm:text-base">Link Existing Service</span>
+              <Link className="mr-2 h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" aria-hidden="true" />
+              <span className="text-sm sm:text-base truncate max-w-full">Link Existing Service</span>
             </Button>
             <Button
               onClick={() => setShowCreateDialog(true)}
-              className="w-full sm:w-auto bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white px-4 py-3 sm:px-6 sm:py-3 min-h-[44px]"
+              className="w-full sm:w-auto md:flex-1 min-w-0 bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white px-4 py-3 sm:px-6 sm:py-3 min-h-[44px]"
               size="lg"
             >
-              <Plus className="mr-2 h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
-              <span className="text-sm sm:text-base">Create New Service</span>
+              <Plus className="mr-2 h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" aria-hidden="true" />
+              <span className="text-sm sm:text-base truncate max-w-full">Create New Service</span>
             </Button>
           </div>
         </div>
@@ -559,8 +559,8 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
       {/* Link Service Dialog */}
       {showLinkDialog && (
         <Dialog open onOpenChange={setShowLinkDialog}>
-          <DialogContent className="w-full sm:w-11/12 md:w-3/4 lg:w-2/3 xl:max-w-5xl max-h-[90vh] p-4 sm:p-6 flex flex-col">
-            <DialogHeader className="flex-shrink-0">
+          <DialogContent className="w-[calc(100vw-2rem)] sm:w-11/12 lg:w-4/5 xl:w-[1100px] max-w-screen-xl max-h-[90vh] p-3 sm:p-5 md:p-6 flex flex-col">
+            <DialogHeader className="flex-shrink-0 sticky top-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/75 border-b border-[#6B3F1D]/10 pb-3 sm:pb-4">
               <DialogTitle className="flex items-center gap-2 text-xl sm:text-2xl font-display">
                 <Link className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />
                 Link Existing Service
@@ -571,11 +571,11 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
             </DialogHeader>
 
             <div className="flex-1 overflow-hidden flex flex-col min-h-0">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-5 overflow-y-auto px-1 py-2">
+              <div className="grid grid-cols-1 sm:[grid-template-columns:repeat(auto-fill,minmax(260px,1fr))] md:[grid-template-columns:repeat(auto-fill,minmax(280px,1fr))] xl:[grid-template-columns:repeat(auto-fill,minmax(320px,1fr))] gap-4 sm:gap-5 overflow-y-auto px-1 py-2 pr-2">
                 {availableServicesToLink.map(service => (
                   <Card 
                     key={service.id} 
-                    className="cursor-pointer hover:shadow-md transition-all duration-200 border-[#6B3F1D]/30 bg-background hover:border-[#6B3F1D]/50 min-h-[44px] flex flex-col"
+                    className="cursor-pointer hover:shadow-md transition-all duration-200 border-[#6B3F1D]/30 bg-background hover:border-[#6B3F1D]/50 overflow-hidden flex flex-col"
                     onClick={() => {
                       handleLinkService(service.id);
                       setShowLinkDialog(false);
@@ -591,14 +591,14 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
                     }}
                     aria-label={`Link ${service.name} service`}
                   >
-                    <CardContent className="p-4 sm:p-5 flex flex-col flex-1">
-                      <h3 className="font-semibold text-foreground mb-2 text-base sm:text-lg font-display line-clamp-2">
+                    <CardContent className="p-4 sm:p-5 grid grid-rows-[auto,1fr,auto] gap-2 flex-1 min-h-[150px]">
+                      <h3 className="font-semibold text-foreground text-base sm:text-lg font-display line-clamp-1 truncate break-words">
                         {service.name}
                       </h3>
-                      <p className="text-xs sm:text-sm text-muted-foreground mb-3 line-clamp-2 font-body flex-1">
+                      <p className="text-xs sm:text-sm leading-snug text-muted-foreground line-clamp-2 break-words font-body">
                         {service.description || 'No description available'}
                       </p>
-                      <div className="flex items-center justify-between text-xs sm:text-sm mt-auto pt-2 border-t border-[#6B3F1D]/10">
+                      <div className="flex items-center justify-between text-xs sm:text-sm pt-2 border-t border-[#6B3F1D]/10">
                         <div className="flex items-center gap-1 text-[#6B3F1D]">
                           <Euro className="w-3 h-3 sm:w-4 sm:h-4" aria-hidden="true" />
                           <span className="font-medium">
