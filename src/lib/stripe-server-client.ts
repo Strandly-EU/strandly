@@ -6,7 +6,13 @@
 
 import { logger } from '@/utils/logger';
 
-const STRIPE_SERVER_URL = import.meta.env.VITE_STRIPE_SERVER_URL || 'https://stripe-server.sliplane.app';
+// Ensure URL doesn't have trailing slash
+const getStripeServerUrl = () => {
+  const url = import.meta.env.VITE_STRIPE_SERVER_URL || 'https://stripe-server.sliplane.app';
+  return url.replace(/\/+$/, ''); // Remove trailing slashes
+};
+
+const STRIPE_SERVER_URL = getStripeServerUrl();
 
 export interface CreatePaymentIntentRequest {
   bookingId: number;

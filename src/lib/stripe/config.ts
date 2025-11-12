@@ -3,12 +3,18 @@
  * Centralized configuration for Stripe integration across the application
  */
 
+// Ensure URL doesn't have trailing slash
+const getStripeServerUrl = () => {
+  const url = import.meta.env.VITE_STRIPE_SERVER_URL || 'https://stripe-server.sliplane.app';
+  return url.replace(/\/+$/, ''); // Remove trailing slashes
+};
+
 export const stripeConfig = {
   // Publishable key (safe to expose to client)
   publishableKey: import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '',
   
   // Stripe Server URL (backend API)
-  stripeServerUrl: import.meta.env.VITE_STRIPE_SERVER_URL || 'https://stripe-server.sliplane.app',
+  stripeServerUrl: getStripeServerUrl(),
   
   // Currency configuration (EUR for European market)
   currency: 'eur',
