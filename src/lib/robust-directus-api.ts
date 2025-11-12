@@ -932,20 +932,32 @@ export const robustDirectusApi = {
 
         const fileData = await response.json();
         
-        // Validate response structure (following Context7 Directus pattern)
-        if (!fileData?.data?.id) {
+        // Handle different Directus response structures
+        // Directus can return: { data: {...} } or directly the file object
+        let uploadedFile;
+        if (fileData?.data) {
+          uploadedFile = fileData.data;
+        } else if (fileData?.id) {
+          uploadedFile = fileData;
+        } else {
           logger.error('❌ Invalid Directus response structure:', fileData);
+          throw new Error('Invalid response from Directus: unexpected response format');
+        }
+        
+        // Validate that we have an ID
+        if (!uploadedFile?.id) {
+          logger.error('❌ Invalid Directus response: missing file ID:', uploadedFile);
           throw new Error('Invalid response from Directus: missing file ID');
         }
         
         logger.debug('✅ Image uploaded successfully to Directus:', {
-          fileId: fileData.data.id,
-          fileName: fileData.data.filename_download || fileData.data.title,
-          fileSize: fileData.data.filesize,
-          fileType: fileData.data.type
+          fileId: uploadedFile.id,
+          fileName: uploadedFile.filename_download || uploadedFile.filename_disk || uploadedFile.title || file.name,
+          fileSize: uploadedFile.filesize,
+          fileType: uploadedFile.type || uploadedFile.type_mime
         });
         
-        return { image: fileData.data, error: null };
+        return { image: uploadedFile, error: null };
       } catch (error) {
         logger.error('❌ Directus API upload failed:', error);
         // Don't create fallback - let the error propagate so the user knows upload failed

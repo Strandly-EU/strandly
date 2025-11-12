@@ -258,12 +258,20 @@ const ImagesPage = () => {
         setOptimizationProgress('Optimizing and uploading profile image...');
         try {
           const result = await ImageUploadService.uploadImage(coverImage, { type: 'profile' });
+          
+          if (!result?.id) {
+            throw new Error('Upload succeeded but no image ID was returned');
+          }
+          
           coverImageId = result.id;
           logger.debug('✅ Cover image uploaded:', coverImageId);
           showSuccess('Profile image uploaded successfully!');
         } catch (error: any) {
-          logger.warn('⚠️ Failed to upload cover image, continuing without it:', error);
-          showError('Failed to upload profile image. You can add it later.');
+          logger.error('❌ Failed to upload cover image:', error);
+          const errorMessage = error?.message || 'Failed to upload profile image';
+          showError(`Failed to upload profile image: ${errorMessage}. You can add it later.`);
+          // Don't set coverImageId, let it remain null so user knows it failed
+          // Continue with onboarding but without the image
         }
       }
 
@@ -273,12 +281,36 @@ const ImagesPage = () => {
         setOptimizationProgress(`Optimizing and uploading ${portfolio.length} portfolio image(s)...`);
         try {
           const results = await ImageUploadService.uploadImages(portfolio, { type: 'portfolio' });
-          portfolioIds = results.map(r => r.id);
+          
+          if (!results || results.length === 0) {
+            throw new Error('No images were uploaded successfully');
+          }
+          
+          portfolioIds = results.map(r => {
+            if (!r?.id) {
+              logger.warn('⚠️ Upload result missing ID:', r);
+              return null;
+            }
+            return r.id;
+          }).filter((id): id is string => id !== null);
+          
+          if (portfolioIds.length === 0) {
+            throw new Error('All portfolio image uploads failed');
+          }
+          
           logger.debug('✅ Portfolio images uploaded:', portfolioIds);
-          showSuccess(`${results.length} portfolio image(s) uploaded successfully!`);
+          
+          if (portfolioIds.length < portfolio.length) {
+            showError(`Only ${portfolioIds.length} of ${portfolio.length} portfolio image(s) uploaded successfully. You can add more later.`);
+          } else {
+            showSuccess(`${portfolioIds.length} portfolio image(s) uploaded successfully!`);
+          }
         } catch (error: any) {
-          logger.warn('⚠️ Failed to upload portfolio images, continuing without them:', error);
-          showError('Some portfolio images failed to upload. You can add them later.');
+          logger.error('❌ Failed to upload portfolio images:', error);
+          const errorMessage = error?.message || 'Failed to upload portfolio images';
+          showError(`Failed to upload portfolio images: ${errorMessage}. You can add them later.`);
+          // Don't set portfolioIds, let it remain empty so user knows it failed
+          // Continue with onboarding but without the images
         }
       }
       

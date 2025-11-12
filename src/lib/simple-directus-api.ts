@@ -595,6 +595,10 @@ export const simpleDirectusApi = {
 
   async updateStylistCoverImageById(stylistId: number, imageId: string): Promise<void> {
     try {
+      if (!imageId || imageId.trim() === '') {
+        throw new Error('Invalid image ID: imageId is empty or null');
+      }
+      
       logger.debug('📤 Updating stylist cover image with ID:', { stylistId, imageId });
       
       // Update stylist profile with cover image ID
@@ -603,37 +607,104 @@ export const simpleDirectusApi = {
       }));
       
       logger.debug('✅ Cover image updated successfully:', imageId);
-    } catch (error) {
-      logger.error('❌ Failed to update cover image:', error);
+    } catch (error: any) {
+      logger.error('❌ Failed to update cover image:', {
+        stylistId,
+        imageId,
+        error: error?.message || error,
+        errorDetails: error
+      });
       throw error;
     }
   },
 
   async linkPortfolioImagesByIds(stylistId: number, imageIds: string[]): Promise<void> {
     try {
-      logger.debug('📤 Linking portfolio images with IDs:', { stylistId, imageIds });
+      if (!imageIds || imageIds.length === 0) {
+        logger.warn('⚠️ No portfolio image IDs provided, skipping linking');
+        return;
+      }
+      
+      // Filter out invalid IDs
+      const validImageIds = imageIds.filter(id => id && id.trim() !== '');
+      if (validImageIds.length === 0) {
+        logger.warn('⚠️ No valid portfolio image IDs provided, skipping linking');
+        return;
+      }
+      
+      if (validImageIds.length < imageIds.length) {
+        logger.warn('⚠️ Some invalid portfolio image IDs were filtered out:', {
+          provided: imageIds.length,
+          valid: validImageIds.length
+        });
+      }
+      
+      logger.debug('📤 Linking portfolio images with IDs:', { stylistId, imageIds: validImageIds });
+      
+      let successCount = 0;
+      let skipCount = 0;
+      let errorCount = 0;
       
       // Link portfolio images through junction table
-      for (const fileId of imageIds) {
+      for (const fileId of validImageIds) {
         try {
+          if (!fileId || fileId.trim() === '') {
+            logger.warn('⚠️ Skipping empty or invalid file ID');
+            skipCount++;
+            continue;
+          }
+          
           await directus.request(createItem('stylist_profiles_files', {
             stylist_profiles_id: parseInt(stylistId.toString()),
             directus_files_id: fileId
           }));
           logger.debug('✅ Portfolio image linked to stylist:', fileId, 'with stylist ID:', parseInt(stylistId.toString()));
+          successCount++;
         } catch (error: any) {
           // If the record already exists, that's okay - just log and continue
-          if (error?.message?.includes('already exists') || error?.errors?.[0]?.extensions?.code === 'RECORD_NOT_UNIQUE') {
+          if (error?.message?.includes('already exists') || 
+              error?.errors?.[0]?.extensions?.code === 'RECORD_NOT_UNIQUE' ||
+              error?.extensions?.code === 'RECORD_NOT_UNIQUE') {
             logger.debug('⚠️ Portfolio image already linked, skipping:', fileId);
+            skipCount++;
           } else {
-            throw error;
+            logger.error('❌ Failed to link portfolio image:', {
+              fileId,
+              stylistId,
+              error: error?.message || error,
+              errorDetails: error
+            });
+            errorCount++;
+            // Continue with other images even if one fails
           }
         }
       }
       
-      logger.debug('✅ Portfolio images linked successfully');
+      logger.debug('✅ Portfolio images linking complete:', {
+        total: validImageIds.length,
+        success: successCount,
+        skipped: skipCount,
+        errors: errorCount
+      });
+      
+      // If all images failed to link, throw an error
+      if (successCount === 0 && errorCount > 0) {
+        throw new Error(`Failed to link any portfolio images: ${errorCount} error(s)`);
+      }
+      
+      // If some images failed, log a warning but don't throw
+      if (errorCount > 0) {
+        logger.warn('⚠️ Some portfolio images failed to link:', {
+          failed: errorCount,
+          succeeded: successCount
+        });
+      }
     } catch (error) {
-      logger.error('❌ Failed to link portfolio images:', error);
+      logger.error('❌ Failed to link portfolio images:', {
+        stylistId,
+        imageIds,
+        error: error instanceof Error ? error.message : error
+      });
       throw error;
     }
   },
