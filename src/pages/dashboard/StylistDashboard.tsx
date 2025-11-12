@@ -51,6 +51,7 @@ import { ProfilePhotoUpload } from "@/components/dashboard/ProfilePhotoUpload";
 import { ProfileCompletionBanner } from "@/components/dashboard/ProfileCompletionBanner";
 import { PortfolioImageUpload } from "@/components/dashboard/PortfolioImageUpload";
 import { ImageUpload } from "@/components/dashboard/ImageUpload";
+import { BillingSetup } from "@/components/billing/BillingSetup";
 
 const StylistDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -1858,6 +1859,9 @@ const StylistDashboard: React.FC = () => {
           </TabsContent>
 
           <TabsContent value="account" className="space-y-6">
+            {/* Billing Setup Component */}
+            <BillingSetup />
+            
             <AccountSettings />
           </TabsContent>
         </Tabs>
