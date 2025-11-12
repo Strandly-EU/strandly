@@ -27,9 +27,6 @@ import {
   LogOut,
   UserCircle,
   Loader2,
-  CreditCard,
-  ArrowRight,
-  CheckCircle2,
 } from "lucide-react";
 import { useStylistData } from "@/hooks/useStylistData";
 import { useToastSimple } from "@/hooks/use-toast-simple";

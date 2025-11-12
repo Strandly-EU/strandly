@@ -4,7 +4,7 @@
  */
 
 import { useState, useCallback } from 'react';
-import { useUser } from '@clerk/clerk-react';
+import { useUser, useAuth } from '@clerk/clerk-react';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
@@ -34,6 +34,7 @@ export interface ConnectAccountDetails {
 
 export function useStripeConnect() {
   const { user } = useUser();
+  const { getToken } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -83,11 +84,12 @@ export function useStripeConnect() {
         throw new Error('Stylist ID not found. Please ensure you are logged in as a stylist.');
       }
 
+      const token = await getToken();
       const response = await fetch(`${API_BASE_URL}/api/connect/create-account`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${await user?.getToken()}`,
+          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({
           stylistId,
@@ -110,7 +112,7 @@ export function useStripeConnect() {
     } finally {
       setLoading(false);
     }
-  }, [user, getStylistId]);
+  }, [user, getToken, getStylistId]);
 
   /**
    * Get onboarding link
@@ -125,11 +127,12 @@ export function useStripeConnect() {
         throw new Error('Stylist ID not found');
       }
 
+      const token = await getToken();
       const response = await fetch(`${API_BASE_URL}/api/connect/create-onboarding-link`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${await user?.getToken()}`,
+          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({
           stylistId,
@@ -152,7 +155,7 @@ export function useStripeConnect() {
     } finally {
       setLoading(false);
     }
-  }, [user, getStylistId]);
+  }, [user, getToken, getStylistId]);
 
   /**
    * Check account status
@@ -167,9 +170,10 @@ export function useStripeConnect() {
         throw new Error('Stylist ID not found');
       }
 
+      const token = await getToken();
       const response = await fetch(`${API_BASE_URL}/api/connect/account-status/${stylistId}`, {
         headers: {
-          'Authorization': `Bearer ${await user?.getToken()}`,
+          'Authorization': `Bearer ${token}`,
         },
       });
 
@@ -187,7 +191,7 @@ export function useStripeConnect() {
     } finally {
       setLoading(false);
     }
-  }, [user, getStylistId]);
+  }, [user, getToken, getStylistId]);
 
   /**
    * Get account details
@@ -202,9 +206,10 @@ export function useStripeConnect() {
         throw new Error('Stylist ID not found');
       }
 
+      const token = await getToken();
       const response = await fetch(`${API_BASE_URL}/api/connect/account-details/${stylistId}`, {
         headers: {
-          'Authorization': `Bearer ${await user?.getToken()}`,
+          'Authorization': `Bearer ${token}`,
         },
       });
 
@@ -222,7 +227,7 @@ export function useStripeConnect() {
     } finally {
       setLoading(false);
     }
-  }, [user, getStylistId]);
+  }, [user, getToken, getStylistId]);
 
   return {
     loading,

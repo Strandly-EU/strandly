@@ -40,13 +40,13 @@ export const BillingSetup: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (stylistData?.id) {
+    if (stylistData?.stylist?.id) {
       loadAccountStatus();
     }
   }, [stylistData]);
 
   const loadAccountStatus = async () => {
-    if (!stylistData?.id || !user) return;
+    if (!stylistData?.stylist?.id || !user) return;
 
     try {
       setLoading(true);
@@ -57,7 +57,7 @@ export const BillingSetup: React.FC = () => {
         throw new Error('Not authenticated');
       }
 
-      const status = await getAccountStatus(stylistData.id, token);
+      const status = await getAccountStatus(stylistData.stylist.id, token);
       setAccountStatus(status);
     } catch (err) {
       console.error('Failed to load account status:', err);
@@ -73,7 +73,7 @@ export const BillingSetup: React.FC = () => {
   };
 
   const handleCreateAccount = async () => {
-    if (!stylistData?.id || !user) return;
+    if (!stylistData?.stylist?.id || !user) return;
 
     try {
       setCreating(true);
@@ -92,7 +92,7 @@ export const BillingSetup: React.FC = () => {
       // Create Connect account
       await createConnectAccount(
         {
-          stylistId: stylistData.id,
+          stylistId: stylistData.stylist.id,
           email,
           country: 'DE', // Default to Germany, can be made configurable
         },
@@ -120,7 +120,7 @@ export const BillingSetup: React.FC = () => {
   };
 
   const handleStartOnboarding = async () => {
-    if (!stylistData?.id || !user) return;
+    if (!stylistData?.stylist?.id || !user) return;
 
     try {
       setCreatingLink(true);
@@ -134,7 +134,7 @@ export const BillingSetup: React.FC = () => {
       // Create onboarding link
       const result = await createOnboardingLink(
         {
-          stylistId: stylistData.id,
+          stylistId: stylistData.stylist.id,
           returnUrl: `${window.location.origin}/dashboard?tab=account&onboarding=complete`,
           refreshUrl: `${window.location.origin}/dashboard?tab=account&onboarding=refresh`,
         },

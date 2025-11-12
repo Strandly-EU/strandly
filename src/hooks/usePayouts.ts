@@ -4,7 +4,7 @@
  */
 
 import { useState, useCallback } from 'react';
-import { useUser } from '@clerk/clerk-react';
+import { useUser, useAuth } from '@clerk/clerk-react';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
@@ -34,6 +34,7 @@ export interface PayoutFilters {
 
 export function usePayouts() {
   const { user } = useUser();
+  const { getToken } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [payouts, setPayouts] = useState<Payout[]>([]);
@@ -89,11 +90,12 @@ export function usePayouts() {
       if (filters.limit) queryParams.append('limit', filters.limit.toString());
       if (filters.offset) queryParams.append('offset', filters.offset.toString());
 
+      const token = await getToken();
       const response = await fetch(
         `${API_BASE_URL}/api/payouts/${stylistId}?${queryParams.toString()}`,
         {
           headers: {
-            'Authorization': `Bearer ${await user?.getToken()}`,
+            'Authorization': `Bearer ${token}`,
           },
         }
       );
@@ -114,7 +116,7 @@ export function usePayouts() {
     } finally {
       setLoading(false);
     }
-  }, [user, getStylistId]);
+  }, [user, getToken, getStylistId]);
 
   /**
    * Get single payout details
@@ -124,9 +126,10 @@ export function usePayouts() {
     setError(null);
 
     try {
+      const token = await getToken();
       const response = await fetch(`${API_BASE_URL}/api/payouts/details/${payoutId}`, {
         headers: {
-          'Authorization': `Bearer ${await user?.getToken()}`,
+          'Authorization': `Bearer ${token}`,
         },
       });
 
@@ -144,7 +147,7 @@ export function usePayouts() {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [user, getToken]);
 
   return {
     loading,

@@ -19,7 +19,6 @@ import {
   Loader2,
   AlertCircle,
   ArrowRight,
-  ExternalLink,
   DollarSign,
   Shield,
   Clock,
@@ -41,7 +40,6 @@ const ConnectOnboarding: React.FC = () => {
   const [accountStatus, setAccountStatus] = useState<ConnectAccountStatus | null>(null);
   const [isCreatingAccount, setIsCreatingAccount] = useState(false);
   const [isGettingLink, setIsGettingLink] = useState(false);
-  const [onboardingUrl, setOnboardingUrl] = useState<string | null>(null);
 
   const isReturn = searchParams.get('return') === 'true';
   const isRefresh = searchParams.get('refresh') === 'true';
@@ -107,7 +105,6 @@ const ConnectOnboarding: React.FC = () => {
       const refreshUrl = `${window.location.origin}/dashboard/connect-onboarding?refresh=true`;
       
       const url = await getOnboardingLink(returnUrl, refreshUrl);
-      setOnboardingUrl(url);
       
       // Redirect to Stripe onboarding
       window.location.href = url;

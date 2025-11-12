@@ -6,11 +6,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { usePayouts, type Payout } from '@/hooks/usePayouts';
-import { useToastSimple } from '@/hooks/use-toast-simple';
 import {
   ArrowLeft,
   DollarSign,
@@ -24,7 +23,6 @@ import { format } from 'date-fns';
 
 const PayoutHistory: React.FC = () => {
   const navigate = useNavigate();
-  const { showError } = useToastSimple();
   const { loading, error, payouts, getPayouts } = usePayouts();
   const [statusFilter, setStatusFilter] = useState<string>('all');
 
