@@ -1,0 +1,190 @@
+/**
+ * Stripe Connect Client
+ * Client for communicating with the Stripe Connect server endpoints
+ * Handles stylist billing account setup and onboarding
+ */
+
+import { logger } from '@/utils/logger';
+
+const STRIPE_SERVER_URL = import.meta.env.VITE_STRIPE_SERVER_URL || 'https://stripe-server.sliplane.app';
+
+export interface CreateConnectAccountRequest {
+  stylistId: number;
+  email: string;
+  country?: string;
+}
+
+export interface CreateConnectAccountResponse {
+  success: boolean;
+  accountId: string;
+  account: {
+    id: string;
+    type: string;
+    email: string;
+    country: string;
+    chargesEnabled: boolean;
+    payoutsEnabled: boolean;
+    detailsSubmitted: boolean;
+  };
+  directusAccountId: number;
+  message?: string;
+}
+
+export interface CreateOnboardingLinkRequest {
+  stylistId: number;
+  returnUrl?: string;
+  refreshUrl?: string;
+}
+
+export interface CreateOnboardingLinkResponse {
+  success: boolean;
+  url: string;
+  expiresAt: number;
+}
+
+export interface AccountStatusResponse {
+  hasAccount: boolean;
+  accountId?: string;
+  onboardingStatus?: 'pending' | 'in_progress' | 'completed';
+  chargesEnabled?: boolean;
+  payoutsEnabled?: boolean;
+  detailsSubmitted?: boolean;
+  currentlyDue?: string[];
+  pastDue?: string[];
+  isReady?: boolean;
+  message?: string;
+}
+
+export interface AccountDetailsResponse {
+  account: {
+    id: string;
+    type: string;
+    email: string;
+    country: string;
+    chargesEnabled: boolean;
+    payoutsEnabled: boolean;
+    detailsSubmitted: boolean;
+    defaultCurrency: string;
+    created: number;
+  };
+  directusAccount: any;
+}
+
+/**
+ * Create a Stripe Connect account for a stylist
+ */
+export async function createConnectAccount(
+  request: CreateConnectAccountRequest,
+  authToken: string
+): Promise<CreateConnectAccountResponse> {
+  try {
+    const response = await fetch(`${STRIPE_SERVER_URL}/api/connect/create-account`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`,
+      },
+      body: JSON.stringify(request),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to create Connect account');
+    }
+
+    const data: CreateConnectAccountResponse = await response.json();
+    logger.info('Connect account created', { accountId: data.accountId, stylistId: request.stylistId });
+    return data;
+  } catch (error) {
+    logger.error('Failed to create Connect account', error);
+    throw error;
+  }
+}
+
+/**
+ * Create an onboarding link for a Connect account
+ */
+export async function createOnboardingLink(
+  request: CreateOnboardingLinkRequest,
+  authToken: string
+): Promise<CreateOnboardingLinkResponse> {
+  try {
+    const response = await fetch(`${STRIPE_SERVER_URL}/api/connect/create-onboarding-link`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`,
+      },
+      body: JSON.stringify(request),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to create onboarding link');
+    }
+
+    const data: CreateOnboardingLinkResponse = await response.json();
+    logger.info('Onboarding link created', { stylistId: request.stylistId });
+    return data;
+  } catch (error) {
+    logger.error('Failed to create onboarding link', error);
+    throw error;
+  }
+}
+
+/**
+ * Get account status for a stylist
+ */
+export async function getAccountStatus(
+  stylistId: number,
+  authToken: string
+): Promise<AccountStatusResponse> {
+  try {
+    const response = await fetch(`${STRIPE_SERVER_URL}/api/connect/account-status/${stylistId}`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${authToken}`,
+      },
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to get account status');
+    }
+
+    const data: AccountStatusResponse = await response.json();
+    return data;
+  } catch (error) {
+    logger.error('Failed to get account status', error);
+    throw error;
+  }
+}
+
+/**
+ * Get account details for a stylist
+ */
+export async function getAccountDetails(
+  stylistId: number,
+  authToken: string
+): Promise<AccountDetailsResponse> {
+  try {
+    const response = await fetch(`${STRIPE_SERVER_URL}/api/connect/account-details/${stylistId}`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${authToken}`,
+      },
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to get account details');
+    }
+
+    const data: AccountDetailsResponse = await response.json();
+    return data;
+  } catch (error) {
+    logger.error('Failed to get account details', error);
+    throw error;
+  }
+}
+

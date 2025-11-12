@@ -7,6 +7,9 @@ export const stripeConfig = {
   // Publishable key (safe to expose to client)
   publishableKey: import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '',
   
+  // Stripe Server URL (backend API)
+  stripeServerUrl: import.meta.env.VITE_STRIPE_SERVER_URL || 'https://stripe-server.sliplane.app',
+  
   // Currency configuration (EUR for European market)
   currency: 'eur',
   locale: 'auto', // Auto-detect user's locale

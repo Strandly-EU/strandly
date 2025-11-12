@@ -31,6 +31,8 @@ import AuthLanding from "./pages/auth/AuthLanding";
 import ClientDiscovery from "./pages/ClientDiscovery";
 import ClientDashboard from "./pages/client/ClientDashboard";
 import StylistDashboard from "./pages/dashboard/StylistDashboard";
+import ConnectOnboarding from "./pages/dashboard/ConnectOnboarding";
+import PayoutHistory from "./pages/dashboard/PayoutHistory";
 import { OnboardingRedirect } from "./components/auth/OnboardingRedirect";
 
 // Signup pages
@@ -137,6 +139,26 @@ function App() {
                         <OnboardingRedirect userType="stylist" allowIncompleteOnboarding={true}>
                           <StylistDashboard />
                         </OnboardingRedirect>
+                      </StylistRoute>
+                    </StylistAuthProvider>
+                  } 
+                />
+                <Route 
+                  path="/dashboard/connect-onboarding" 
+                  element={
+                    <StylistAuthProvider>
+                      <StylistRoute>
+                        <ConnectOnboarding />
+                      </StylistRoute>
+                    </StylistAuthProvider>
+                  } 
+                />
+                <Route 
+                  path="/dashboard/payout-history" 
+                  element={
+                    <StylistAuthProvider>
+                      <StylistRoute>
+                        <PayoutHistory />
                       </StylistRoute>
                     </StylistAuthProvider>
                   } 

@@ -652,19 +652,16 @@ export async function createBookingWithPayment(
       booking = directusBooking as Booking;
     }
 
-    // 2. Create payment intent
-    const paymentResponse = await fetch(`${API_BASE_URL}/api/payments/create-intent`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify({
+    // 2. Create payment intent via stripe-server
+    const { createPaymentIntent } = await import('@/lib/stripe-server-client');
+    
+    const paymentResult = await createPaymentIntent(
+      {
         bookingId: booking.id,
         amount: bookingData.totalAmount,
         currency: 'eur',
-        customerEmail: user.emailAddresses?.[0]?.emailAddress || user.primaryEmailAddress?.emailAddress,
-        customerName: user.fullName || `${user.firstName} ${user.lastName}`,
+        customerEmail: user.emailAddresses?.[0]?.emailAddress || user.primaryEmailAddress?.emailAddress || undefined,
+        customerName: user.fullName || `${user.firstName || ''} ${user.lastName || ''}`.trim() || undefined,
         userId: user.id,
         savePaymentMethod: true,
         metadata: {
@@ -673,14 +670,13 @@ export async function createBookingWithPayment(
           stylistId: bookingData.stylistId.toString(),
         },
         description: `Booking #${booking.id} - ${bookingData.services.map(s => s.name).join(', ')}`,
-      })
-    });
+      },
+      token || ''
+    );
 
-    const paymentResult = await paymentResponse.json();
-
-    if (!paymentResponse.ok || !paymentResult.clientSecret) {
+    if (!paymentResult.clientSecret) {
       // If payment intent creation fails, we might want to cancel the booking
-      throw new Error(paymentResult.error || 'Failed to create payment intent');
+      throw new Error('Failed to create payment intent: No client secret returned');
     }
 
     logger.info('Created booking with payment:', {
