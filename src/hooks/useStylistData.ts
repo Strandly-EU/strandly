@@ -89,6 +89,67 @@ export const useStylistData = () => {
       if (stylistProfile && !stylistError) {
         logger.debug('✅ useStylistData: Found stylist profile:', stylistProfile);
         
+        // Check for pending images in localStorage and link them if they exist
+        const stylistOnboardingData = localStorage.getItem('stylistOnboardingData');
+        if (stylistOnboardingData) {
+          try {
+            const onboardingData = JSON.parse(stylistOnboardingData);
+            const { cover_image_id, portfolio_ids } = onboardingData;
+            
+            if (cover_image_id || (portfolio_ids && portfolio_ids.length > 0)) {
+              logger.debug('📸 useStylistData: Found pending images in localStorage, linking them...', {
+                hasCoverImage: !!cover_image_id,
+                portfolioCount: portfolio_ids?.length || 0
+              });
+              
+              try {
+                // Import simpleDirectusApi for image linking
+                const { simpleDirectusApi } = await import('@/lib/simple-directus-api');
+                
+                // Link cover image if available
+                if (cover_image_id && stylistProfile.id) {
+                  logger.debug('📸 Linking cover image:', cover_image_id);
+                  await simpleDirectusApi.updateStylistCoverImageById(stylistProfile.id, cover_image_id);
+                  logger.debug('✅ Cover image linked successfully');
+                  
+                  // Update the stylist profile object
+                  stylistProfile.cover_image = cover_image_id;
+                }
+                
+                // Link portfolio images if available
+                if (portfolio_ids && portfolio_ids.length > 0 && stylistProfile.id) {
+                  logger.debug('📸 Linking portfolio images:', portfolio_ids);
+                  await simpleDirectusApi.linkPortfolioImagesByIds(stylistProfile.id, portfolio_ids);
+                  logger.debug('✅ Portfolio images linked successfully');
+                }
+                
+                // Remove image IDs from localStorage after successful linking
+                const updatedOnboardingData = { ...onboardingData };
+                delete updatedOnboardingData.cover_image_id;
+                delete updatedOnboardingData.portfolio_ids;
+                delete updatedOnboardingData.imagesReady;
+                localStorage.setItem('stylistOnboardingData', JSON.stringify(updatedOnboardingData));
+                logger.debug('🧹 Removed image IDs from localStorage after successful linking');
+                
+                showSuccess('Images linked successfully!');
+                
+                // Refetch the stylist profile to get the updated images
+                logger.debug('🔄 Refetching stylist profile after image linking...');
+                const { profile: updatedProfile } = await robustDirectusApi.getStylistProfile(user.id);
+                if (updatedProfile) {
+                  stylistProfile.cover_image = updatedProfile.cover_image || stylistProfile.cover_image;
+                  logger.debug('✅ Stylist profile refreshed with linked images');
+                }
+              } catch (imageLinkError) {
+                logger.error('❌ useStylistData: Failed to link pending images:', imageLinkError);
+                // Don't fail the whole operation - images can be linked later
+              }
+            }
+          } catch (parseError) {
+            logger.warn('⚠️ useStylistData: Failed to parse onboarding data:', parseError);
+          }
+        }
+        
         // Fetch portfolio images using robust API to ensure we get the latest data
         logger.debug('🔍 useStylistData: Fetching portfolio images...');
         const { images: portfolioImages, error: portfolioError } = await robustDirectusApi.getStylistPortfolio(user.id);

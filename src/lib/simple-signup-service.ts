@@ -140,19 +140,47 @@ export class SimpleSignupService {
 
       // Step 3: Handle images - use pre-uploaded IDs if available, otherwise upload files
       if (onboardingData.cover_image_id) {
-        logger.debug('📤 Step 3: Updating stylist profile with pre-uploaded cover image ID...');
-        await simpleDirectusApi.updateStylistCoverImageById(stylistProfile.id, onboardingData.cover_image_id);
+        try {
+          logger.debug('📤 Step 3: Updating stylist profile with pre-uploaded cover image ID...');
+          await simpleDirectusApi.updateStylistCoverImageById(stylistProfile.id, onboardingData.cover_image_id);
+          logger.debug('✅ Cover image linked successfully');
+        } catch (error: any) {
+          logger.error('❌ Failed to link cover image:', error);
+          // Don't throw - profile creation succeeded, image can be added later
+          logger.warn('⚠️ Continuing without cover image - user can add it later');
+        }
       } else if (onboardingData.cover_image) {
-        logger.debug('📤 Step 3: Uploading cover image file...');
-        await simpleDirectusApi.uploadCoverImage(stylistProfile.id, onboardingData.cover_image);
+        try {
+          logger.debug('📤 Step 3: Uploading cover image file...');
+          await simpleDirectusApi.uploadCoverImage(stylistProfile.id, onboardingData.cover_image);
+          logger.debug('✅ Cover image uploaded and linked successfully');
+        } catch (error: any) {
+          logger.error('❌ Failed to upload cover image:', error);
+          // Don't throw - profile creation succeeded, image can be added later
+          logger.warn('⚠️ Continuing without cover image - user can add it later');
+        }
       }
 
       if (onboardingData.portfolio_ids && onboardingData.portfolio_ids.length > 0) {
-        logger.debug('📤 Step 4: Linking pre-uploaded portfolio images...');
-        await simpleDirectusApi.linkPortfolioImagesByIds(stylistProfile.id, onboardingData.portfolio_ids);
+        try {
+          logger.debug('📤 Step 4: Linking pre-uploaded portfolio images...');
+          await simpleDirectusApi.linkPortfolioImagesByIds(stylistProfile.id, onboardingData.portfolio_ids);
+          logger.debug('✅ Portfolio images linked successfully');
+        } catch (error: any) {
+          logger.error('❌ Failed to link portfolio images:', error);
+          // Don't throw - profile creation succeeded, images can be added later
+          logger.warn('⚠️ Continuing without portfolio images - user can add them later');
+        }
       } else if (onboardingData.portfolio && onboardingData.portfolio.length > 0) {
-        logger.debug('📤 Step 4: Uploading portfolio image files...');
-        await simpleDirectusApi.uploadMultiplePortfolioImages(stylistProfile.id, onboardingData.portfolio);
+        try {
+          logger.debug('📤 Step 4: Uploading portfolio image files...');
+          await simpleDirectusApi.uploadMultiplePortfolioImages(stylistProfile.id, onboardingData.portfolio);
+          logger.debug('✅ Portfolio images uploaded and linked successfully');
+        } catch (error: any) {
+          logger.error('❌ Failed to upload portfolio images:', error);
+          // Don't throw - profile creation succeeded, images can be added later
+          logger.warn('⚠️ Continuing without portfolio images - user can add them later');
+        }
       }
 
       logger.debug('✅ Stylist user and profile created successfully with images.');
