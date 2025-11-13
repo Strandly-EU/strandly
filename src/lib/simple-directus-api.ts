@@ -780,7 +780,9 @@ export const simpleDirectusApi = {
           stylist: {
             ...stylist,
             portfolio,
-            services: stylist.services?.map((s: any) => s.services_id).filter((s: any) => s !== null && s !== undefined) || []
+            services: stylist.services
+              ?.map((s: any) => s.services_id)
+              .filter((s: any) => s !== null && s !== undefined) || [],
           },
           profile: {
             id: stylist.clerk_user_id,
@@ -790,10 +792,10 @@ export const simpleDirectusApi = {
             bio: stylist.bio || '',
             email: stylist.clerk_user_id, // We'll use clerk_user_id as email fallback
             date_created: stylist.date_created || new Date().toISOString(),
-            date_updated: stylist.date_updated || new Date().toISOString()
-          }
+            date_updated: stylist.date_updated || new Date().toISOString(),
+          },
         };
-      });
+      }));
 
       logger.debug('✅ Fetched stylists with profiles, portfolio, and services:', result.length);
       return result;

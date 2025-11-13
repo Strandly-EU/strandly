@@ -226,6 +226,8 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
     }
   }
 
+  const hasImage = !!imageUrl;
+
   return (
     <Card className="bg-background border-strandly-brown/30 shadow-warm">
       <CardContent className="p-6">
@@ -309,7 +311,7 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
                   {isUploading ? 'Uploading...' : 'Change Photo'}
                 </Button>
 
-                {displayImage && (
+                {hasImage && (
                   <Button
                     onClick={handleRemoveImage}
                     disabled={isUploading || isUpdating}

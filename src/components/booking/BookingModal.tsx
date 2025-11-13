@@ -2,7 +2,7 @@ import { logger } from '@/utils/logger';
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { X, Clock, Euro, CreditCard, Smartphone, Shield, Loader2 } from "lucide-react";
+import { X, Clock, Euro, CreditCard, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -35,14 +35,6 @@ export interface BookingData {
   originalTotal: number;
   paymentMethod?: string;
   paymentIntentId?: string;
-}
-
-export interface PaymentMethod {
-  id: string;
-  name: string;
-  icon: React.ReactNode;
-  description: string;
-  processingFee?: number;
 }
 
 export interface BookingModalProps {
@@ -99,8 +91,8 @@ const BookingModal: React.FC<BookingModalProps> = ({
   const [promoCode, setPromoCode] = useState<string>("");
   const [appliedPromo, setAppliedPromo] = useState<string>("");
   const [discount, setDiscount] = useState<number>(0);
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<string>("");
   const [isCalculating] = useState<boolean>(false);
+  const STRIPE_PROCESSING_FEE_RATE = 0.029;
 
   // Utility: Coerce any price input (number | string like "€180" or "180.00") to a number
   const toNumberPrice = (value: unknown): number => {
@@ -170,34 +162,6 @@ const BookingModal: React.FC<BookingModalProps> = ({
     };
   });
 
-  // (debug logs removed)
-
-  // Payment methods
-  const paymentMethods: PaymentMethod[] = [
-    {
-      id: "card",
-      name: "Credit/Debit Card",
-      icon: <CreditCard className="w-5 h-5" />,
-      description: "Visa, Mastercard, American Express",
-      processingFee: 0.029 // 2.9% processing fee
-    },
-    {
-      id: "paypal",
-      name: "PayPal",
-      icon: <Smartphone className="w-5 h-5" />,
-      description: "Pay with your PayPal account",
-      processingFee: 0.034 // 3.4% processing fee
-    },
-    {
-      id: "bank_transfer",
-      name: "Bank Transfer",
-      icon: <Shield className="w-5 h-5" />,
-      description: "Direct bank transfer",
-      processingFee: 0 // No processing fee
-    }
-  ];
-
-
   // Calculate totals using useMemo for better performance and reliability
   const currentTotals = useMemo(() => {
     
@@ -207,14 +171,12 @@ const BookingModal: React.FC<BookingModalProps> = ({
     }, 0);
 
     const discountAmount = discount || 0;
-    const selectedPayment = paymentMethods.find(pm => pm.id === selectedPaymentMethod);
-    const processingFee = selectedPayment?.processingFee ? 
-      (subtotal - discountAmount) * selectedPayment.processingFee : 0;
-    
+    const processingFee = Math.max(0, (subtotal - discountAmount) * STRIPE_PROCESSING_FEE_RATE);
+
     const total = Math.max(0, subtotal - discountAmount + processingFee);
 
     return { subtotal, discount: discountAmount, processingFee, total };
-  }, [selectedServices, discount, selectedPaymentMethod, paymentMethods]);
+  }, [selectedServices, discount, STRIPE_PROCESSING_FEE_RATE]);
 
 
   // Real-time pricing calculation handled by currentTotals useMemo
@@ -289,7 +251,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
         totalAmount: currentTotals.total,
         discountAmount: currentTotals.discount > 0 ? currentTotals.discount : undefined,
         promoCode: appliedPromo || undefined,
-        paymentMethod: selectedPaymentMethod || 'card', // Default to card if not selected
+        paymentMethod: 'card',
         notes: `Booking for ${stylistName}`
       };
 
@@ -313,7 +275,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
         total: currentTotals.total,
         discount: currentTotals.discount,
         originalTotal: currentTotals.subtotal,
-        paymentMethod: selectedPaymentMethod
+        paymentMethod: 'card'
       };
       onConfirm(legacyBookingData);
 
@@ -746,52 +708,29 @@ const BookingModal: React.FC<BookingModalProps> = ({
             <h3 className="text-lg font-display font-semibold text-cocoa-brown mb-4">
               Payment Method
             </h3>
-            <div className="space-y-3">
-              {paymentMethods.map((method) => (
-                <div
-                  key={method.id}
-                  className={cn(
-                    "p-4 rounded-lg border-2 transition-colors cursor-pointer",
-                    selectedPaymentMethod === method.id
-                      ? "border-cocoa-brown bg-cocoa-brown/10"
-                      : "border-cocoa-brown/30 hover:border-cocoa-brown/60 bg-warm-white"
-                  )}
-                  onClick={() => setSelectedPaymentMethod(method.id)}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className={cn(
-                        "w-6 h-6 rounded-full border-2 flex items-center justify-center",
-                        selectedPaymentMethod === method.id
-                          ? "bg-cocoa-brown border-cocoa-brown"
-                          : "border-cocoa-brown/40"
-                      )}>
-                        {selectedPaymentMethod === method.id && (
-                          <div className="w-2 h-2 bg-warm-beige rounded-full" />
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {method.icon}
-                        <div>
-                          <h4 className="font-semibold text-cocoa-brown font-body">
-                            {method.name}
-                          </h4>
-                          <p className="text-sm text-cocoa-brown/70 font-body">
-                            {method.description}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    {method.processingFee && method.processingFee > 0 && (
-                      <div className="text-right">
-                        <span className="text-sm text-cocoa-brown/70 font-body">
-                          +{(method.processingFee * 100).toFixed(1)}% fee
-                        </span>
-                      </div>
-                    )}
+            <p className="text-sm text-cocoa-brown/70 font-body mb-3">
+              All payments are processed securely through Stripe. Supported cards and digital wallets will be shown at checkout.
+            </p>
+            <div
+              className="p-4 rounded-lg border-2 border-cocoa-brown bg-cocoa-brown/10 flex items-center justify-between"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-6 h-6 rounded-full border-2 flex items-center justify-center bg-cocoa-brown border-cocoa-brown">
+                  <div className="w-2 h-2 bg-warm-beige rounded-full" />
+                </div>
+                <div className="flex items-center gap-2">
+                  <CreditCard className="w-5 h-5" />
+                  <div>
+                    <h4 className="font-semibold text-cocoa-brown font-body">Stripe Checkout</h4>
+                    <p className="text-sm text-cocoa-brown/70 font-body">
+                      Pay securely with your preferred card or wallet via Stripe
+                    </p>
                   </div>
                 </div>
-              ))}
+              </div>
+              <div className="text-right">
+                <span className="text-sm text-cocoa-brown/70 font-body">+{(STRIPE_PROCESSING_FEE_RATE * 100).toFixed(1)}% fee</span>
+              </div>
             </div>
           </div>
 

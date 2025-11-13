@@ -1089,7 +1089,7 @@ export const robustDirectusApi = {
         // Delete removed relationships
         for (const fileId of toDelete) {
           // Find the junction record ID for this file
-          const junctionRecord = currentPortfolio.find((img: any) => 
+          const junctionRecord = currentPortfolioImages.find((img: any) =>
             (img.directus_files_id?.id || img.directus_files_id) === fileId
           );
           

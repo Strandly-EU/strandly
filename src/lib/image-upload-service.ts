@@ -100,7 +100,7 @@ export class ImageUploadService {
       // Get dimensions from optimized result or try to get from image metadata
       const dimensions = optimizedResult.dimensions.width > 0 && optimizedResult.dimensions.height > 0
         ? optimizedResult.dimensions
-        : { width: uploadResult.image.width || 0, height: uploadResult.image.height || 0 };
+        : { width: 0, height: 0 };
       
       logger.debug('✅ Image upload complete:', {
         imageId: uploadResult.image.id,

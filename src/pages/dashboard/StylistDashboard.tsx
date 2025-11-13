@@ -210,29 +210,6 @@ const StylistDashboard: React.FC = () => {
     setActiveTab("account");
   };
 
-  const handlePhotoUpdate = async (imageId: string | null) => {
-    logger.debug("🔄 Profile photo updated callback:", imageId);
-    
-    // Note: ProfilePhotoUpload already updates the backend via updateStylistCoverImage
-    // We just need to refetch the data to get the updated image from the server
-    setIsUpdatingPhoto(true);
-    
-    try {
-      // Force a data refresh to ensure UI shows updated data from the server
-      logger.debug("🔄 Refreshing data to show updated profile photo...");
-      await refetch();
-      
-      // After refetch, the useEffect will update coverImage from stylistData
-      logger.debug("✅ Data refreshed, profile photo should now be visible");
-    } catch (error) {
-      logger.error("❌ Failed to refresh data after profile photo update:", error);
-      // Don't show error - the image might still be uploaded successfully
-      // The success message is already shown by ProfilePhotoUpload
-    } finally {
-      setIsUpdatingPhoto(false);
-    }
-  };
-
   const handleOnlineToggle = async (isOnline: boolean) => {
     setIsUpdatingOnline(true);
     try {
@@ -292,6 +269,8 @@ const StylistDashboard: React.FC = () => {
       setCoverImage(imageUrl);
     }
 
+    setIsUpdatingPhoto(true);
+
     // Force a data refresh to ensure UI shows updated data from the server
     try {
       logger.debug("🔄 Refreshing data to show updated cover image...");
@@ -302,6 +281,8 @@ const StylistDashboard: React.FC = () => {
     } catch (error) {
       logger.error("❌ Failed to refresh data after cover image update:", error);
       // Don't show error to user - the image might still be uploaded successfully
+    } finally {
+      setIsUpdatingPhoto(false);
     }
   };
 
