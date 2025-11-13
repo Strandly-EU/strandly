@@ -777,7 +777,7 @@ export const simpleDirectusApi = {
             { ratings: { _gte: 4 } }
           ]
         },
-        limit
+        limit: limit
       }));
       let stylists = response || [];
 
@@ -786,7 +786,7 @@ export const simpleDirectusApi = {
         logger.debug('📭 No high-rated stylists found, fetching any published stylists...');
         response = await directus.request(readItems('stylist_profiles', {
           filter: { status: { _eq: 'published' } },
-          limit,
+          limit: limit,
           sort: ['-date_created']
         }));
         stylists = response || [];
@@ -797,7 +797,7 @@ export const simpleDirectusApi = {
         return [];
       }
 
-      const featuredStylists: StylistWithProfile[] = [];
+      const featuredStylists: StylistWithProfileData[] = [];
 
       for (const stylist of stylists) {
         try {

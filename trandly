@@ -1,0 +1,78 @@
+[33m1daaa3a02[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mdev[m[33m, [m[1;31morigin/dev[m[33m)[m Merge pull request #19 from Strandly-EU/feature/services
+[33m1f92ac3c4[m[33m ([m[1;31morigin/feature/services[m[33m, [m[1;32mfeature/services[m[33m)[m Adds Billing setup
+[33m11243f201[m Adds stripe payment stuff
+[33m240eb4845[m Adds stripe payment stuff
+[33m9ef1afc00[m Adds stripe payment stuff
+[33m9f91494f3[m Fixes build errors
+[33m6c8d643db[m Fixes build errors
+[33m481de52b1[m Fixes build problems
+[33maf7157e94[m Fixes build problems
+[33m86d81fc34[m Fixes build issues
+[33m35860aeb0[m Adds booking management improvements
+[33m19133011b[m fix: Add explicit type annotations to payment hook callbacks
+[33m78b808ad7[m fix: Update refetchInterval for React Query v5 compatibility
+[33m4f784aac5[m feat: Complete Stripe payment integration (Phases 1-5)
+[33md5630faee[m Fixes service cards UI
+[33m1a74c671a[m Fixes services UI screen
+[33me764bd935[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain-temp[m[33m)[m Merge pull request #18 from Strandly-EU/feature/services
+[33m21dc98bb0[m fix(services): stop creating fallback data in production and surface errors from robust Directus client; return NO_SERVICE_RESULTS to trigger SDK fallback; gate create/update/delete/link fallbacks behind non-prod only
+[33mc87e32be4[m fix: make link service dialog responsive and handle invalid stylist IDs
+[33mbfd95312b[m fix: use business_address instead of location_address for SimpleStylist type
+[33m22ec43e3a[m Merge pull request #17 from Strandly-EU/feature/services
+[33mc54541e16[m fix: improve service refresh timing after create/link operations
+[33mb454eb4e9[m feat: improve service management UI/UX and fix service refresh issues
+[33mecdeb9b27[m Merge pull request #16 from Strandly-EU/bug/image-errors
+[33m4bebd7a93[m Fix image loading errors: handle blob URLs correctly in OptimizedImage and getDirectusAssetUrl
+[33mdb29ed54c[m Remove accidentally created file
+[33mbf1310c15[m Implement Context7 best practices for image upload and signup flow
+[33ma24bedcf3[m Fix signup page: redirect already signed-in users to prevent 400 error
+[33m80a99bee7[m Fix Clerk deprecated props: replace afterSignUpUrl/redirectUrl with forceRedirectUrl/fallbackRedirectUrl
+[33m9fc5c0a02[m Fix image upload and display: prevent duplicate uploads and ensure images are saved correctly
+[33mb31cbe4ab[m Fix TypeScript build errors: directus-blog.ts type narrowing and ReactQueryDevtools optional import
+[33m2de4d0a51[m Fixes build issues
+[33m47cad4c0d[m Adds image optimization
+[33m3cf4fba06[m[33m ([m[1;32mfeature/webhook-migration[m[33m)[m Remove node_modules from git tracking
+[33m35ef7672f[m Merge pull request #15 from Strandly-EU/feature/webhook-migration
+[33m8e13cab59[m[33m ([m[1;31morigin/feature/webhook-migration[m[33m)[m Merge branch 'main' into feature/webhook-migration
+[33m44666e242[m fix(webhooks): never throw on user.created failures - always return 200 to Clerk to prevent blocking; log errors but allow Clerk sign-up to complete even if Directus sync fails
+[33m3e019d2b8[m fix(webhooks): add validation and enhanced error logging for stylist profile creation; validate user_id exists before creating stylist; log full Directus error responses including validation errors
+[33mb5ea31c93[m chore(webhooks): verbose payload logging to Directus, file-backed debug logs, CORS + inspect endpoint; help diagnose missing Directus users
+[33m612eaee41[m fix(cors): enable global CORS and allow /health and /debug endpoints to be fetched from app.strandlyeu.com
+[33m53a58dc1c[m chore(csp): allow connect-src to webhooks.strandlyeu.com for in-browser webhook debug endpoints
+[33m2519364ad[m feat(webhooks): add /debug/webhooks/logs endpoint and persist debug entries to webhook-server.log for Cloudflare/remote access
+[33mec754aa46[m chore(webhooks): add in-memory debug capture + /debug/webhooks endpoints; log raw body, verification, processing results
+[33mc4532f6e3[m build: fix asset packaging and SWC in Docker; feat(search): merge featured stylists into search results when no filters; fix: use public asset path for Dark.png; chore: include public/ in build context
+[33m845fb887f[m Builds app
+[33m0b6f4aa47[m fix(docker): Copy public directory to Nginx for serving static assets
+[33m33dd1f0bf[m Fixes docker issues
+[33m1f947c4d9[m Adds build fixes docker 2
+[33m0049ec623[m Adds build fixes docker
+[33m6f7658414[m Adds build fixes docker
+[33m6f95088c9[m Adds build fixes docker
+[33m45ba4fff4[m Adds build fixes docker
+[33m3a5c0f0b5[m Adds build fixes docker
+[33m0a5cba00b[m Fix: sync package-lock.json with package.json
+[33m2f066da1b[m Adds build fixes
+[33mdb64c7516[m Adds build fixes
+[33m2fc0d67c0[m fix(footer): Correct broken links in the footer
+[33m55c36a740[m feat: Improve UI, implement i18n and refactor carousels
+[33mbde7638cf[m[33m ([m[1;32mmain[m[33m)[m build: remove .env and .env.local from git tracking
+[33mbe5a33d29[m Merge branch 'feature/webhook-migration'
+[33md6e783602[m feat: Add favicon and OG image
+[33m2144e2aa7[m Changes Docker config
+[33mebc06db85[m Fixes sliplane configs
+[33m8f3a7dd66[m Adds vite configs
+[33m8e35394e8[m Adds vite configs
+[33m1d30fba54[m chore: Remove debug logging for VITE_DIRECTUS_TOKEN
+[33m9c3e24372[m chore: Debug VITE_DIRECTUS_TOKEN in build process
+[33m2782c30d6[m Adds sliplane debig prints
+[33m75b850674[m Fixes build issues 2
+[33m203ec8cf6[m Fixes build issues
+[33m79422aef1[m Migrates Webhook
+[33md3842963c[m[33m ([m[1;31morigin/bug/image-handling[m[33m)[m fixes clerk ui pages
+[33m3ddcde060[m fixes clerk ui pages
+[33md771580e4[m fixes clerk ui
+[33mf41c70f74[m fixes proxy
+[33m75fbc6b0e[m Fix clerk issues
+[33m58389193e[m Fixes env configurations
+[33m9aff6925a[m fix(blogs): build error - remove leftover proxyUrl reference; use urlToFetch
