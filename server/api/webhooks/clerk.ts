@@ -23,6 +23,64 @@
  */
 
 import { Webhook } from 'svix';
+import { fetch, FormData } from 'node-fetch-native';
+import fs from 'fs';
+import path from 'path';
+
+// ===== Debug Capture (in-memory) =====
+export interface WebhookDebugEntry {
+  id: string;
+  type: string;
+  stage: string;
+  receivedAt: string;
+  verificationOk?: boolean;
+  status?: 'success' | 'error' | 'partial_failure';
+  error?: string;
+  // Raw payload as string to preserve signature; safe to expose only in non-prod
+  rawBody?: string;
+  // Parsed fragments (redacted)
+  userId?: string;
+  directus?: {
+    createdUserId?: string;
+    createdStylistId?: string | number | null;
+  };
+}
+
+const DEBUG_BUFFER_MAX = 50;
+const debugEvents: WebhookDebugEntry[] = [];
+
+export function addWebhookDebug(entry: WebhookDebugEntry) {
+  debugEvents.push(entry);
+  if (debugEvents.length > DEBUG_BUFFER_MAX) debugEvents.shift();
+  // Also append to local log file for out-of-band access
+  try {
+    const cwd = process.cwd();
+    const logPath = path.resolve(cwd, 'webhook-server.log');
+    fs.appendFileSync(logPath, `${new Date().toISOString()} ${JSON.stringify(entry)}\n`, { encoding: 'utf8' });
+  } catch {
+    // ignore file errors in serverless environments
+  }
+}
+
+export function getWebhookDebugRecent() {
+  return [...debugEvents].reverse();
+}
+
+export function getWebhookDebugLast() {
+  return debugEvents.length ? debugEvents[debugEvents.length - 1] : null;
+}
+
+// Debug helper to inspect whether a Directus user exists for a given clerk_user_id
+export async function debugInspectByClerkId(clerkId: string) {
+  try {
+    const users = await directusRequest(
+      `/items/user_profiles?filter[clerk_user_id][_eq]=${encodeURIComponent(clerkId)}&limit=1`
+    );
+    return { ok: true, users: users?.data || [] };
+  } catch (e: any) {
+    return { ok: false, error: e.message };
+  }
+}
 
 // In-memory event tracking for idempotency (use Redis in production for distributed systems)
 const processedEvents = new Map<string, { processed: boolean; timestamp: number }>();
@@ -204,6 +262,12 @@ async function createUserProfile(clerkUser: any): Promise<any> {
     note: userType === 'client' ? '⚠️ Will create client profile only. Stylist profile will be created during onboarding.' : '✅ Will create stylist profile'
   });
 
+  // Upload avatar if there is one
+  let avatarId: string | null = null;
+  if (clerkUser.image_url) {
+    avatarId = await uploadClerkImageToDirectus(clerkUser.image_url, process.env.VITE_DIRECTUS_TOKEN || '');
+  }
+
   // Check if user already exists (idempotency at data level)
   try {
     const existingUsers = await directusRequest(
@@ -228,7 +292,7 @@ async function createUserProfile(clerkUser: any): Promise<any> {
     user_type: userType,
     status: 'published', // Active by default for production
     bio: '',
-    avatar: null, // FIXED: Directus expects UUID, so we set to null (do not send Clerk image_url)
+    avatar: avatarId, // Use file UUID if uploaded, otherwise null
   };
 
   console.log('🔄 Creating user profile in Directus:', { 
@@ -578,6 +642,7 @@ export async function POST(req: Request) {
   // Handle the webhook event
   const eventType = evt.type;
   const eventData = evt.data;
+
 
   // Log event with structured data (Clerk best practice)
   console.log(`📨 Webhook received: ${eventType}`, { 
