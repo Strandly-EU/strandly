@@ -81,7 +81,7 @@ export const SecurityConfig = {
     STYLE_SRC: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
     FONT_SRC: ["'self'", "https://fonts.gstatic.com"],
     IMG_SRC: ["'self'", "data:", "https:", "blob:"],
-    CONNECT_SRC: ["'self'", "https://api.clerk.dev", "https://*.clerk.accounts.dev", "https://strandly.onrender.com"],
+    CONNECT_SRC: ["'self'", "https://api.clerk.dev", "https://*.clerk.accounts.dev", "https://strandly.onrender.com", "https://stripe.strandlyeu.com"],
     FRAME_SRC: ["'self'", "https://js.clerk.dev"],
     OBJECT_SRC: ["'none'"],
     BASE_URI: ["'self'"],
