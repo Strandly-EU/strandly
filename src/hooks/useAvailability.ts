@@ -48,44 +48,35 @@ export function useAvailability({
   const { data: stylistData, isLoading: isLoadingStylist, error: stylistError } = useQuery({
     queryKey: ['stylist-availability', stylistId],
     queryFn: async () => {
-      try {
-        // Try 'stylists' first (most common)
-        let stylists;
-        try {
-          stylists = await directus.request(
-            readItems('stylists', {
-              filter: {
-                id: { _eq: typeof stylistId === 'string' ? parseInt(stylistId) : stylistId }
-              },
-              fields: ['id', 'availability'],
-              limit: 1
-            })
-          );
-        } catch (err) {
-          // Fallback to 'stylist_profiles' if 'stylists' doesn't exist
-          logger.debug('Trying stylist_profiles collection...');
-          stylists = await directus.request(
-            readItems('stylist_profiles', {
-              filter: {
-                id: { _eq: typeof stylistId === 'string' ? parseInt(stylistId) : stylistId }
-              },
-              fields: ['id', 'availability'],
-              limit: 1
-            })
-          );
-        }
-
-        if (!stylists || stylists.length === 0) {
-          logger.warn(`Stylist with ID ${stylistId} not found in stylists or stylist_profiles collections`);
-          throw new Error(`Stylist not found. Please check if the stylist ID (${stylistId}) is correct.`);
-        }
-
-        return stylists[0];
-      } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : 'Failed to fetch stylist availability';
-        logger.error('Error fetching stylist availability:', err);
-        throw new Error(errorMessage);
+      const id = typeof stylistId === 'string' ? parseInt(stylistId, 10) : stylistId;
+      if (isNaN(id)) {
+        throw new Error(`Invalid stylist ID: ${stylistId}`);
       }
+
+      const collectionsToTry = ['stylist_profiles', 'stylists', 'user_profiles'];
+      
+      for (const collection of collectionsToTry) {
+        try {
+          const items = await directus.request(
+            readItems(collection as any, {
+              filter: { id: { _eq: id } },
+              fields: ['id', 'availability'],
+              limit: 1
+            })
+          );
+
+          if (items && items.length > 0) {
+            logger.debug(`Found stylist with ID ${id} in collection: ${collection}`);
+            return items[0];
+          }
+        } catch (error) {
+          logger.debug(`Could not query collection ${collection}:`, error);
+        }
+      }
+
+      // If stylist is not found in any collection
+      logger.warn(`Stylist with ID ${id} not found in any of the collections: ${collectionsToTry.join(', ')}`);
+      throw new Error(`Stylist not found. Please check if the stylist ID (${id}) is correct.`);
     },
     enabled: !!stylistId && !isNaN(date.getTime()), // Only run if stylistId and valid date
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
