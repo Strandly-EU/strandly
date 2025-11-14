@@ -622,7 +622,6 @@ export async function createBookingWithPayment(
           },
           body: JSON.stringify({
             ...bookingData,
-            services: bookingData.services.map(s => ({ services_id: s.id })),
             status: 'pending_payment',
             payment_status: 'pending',
           })
