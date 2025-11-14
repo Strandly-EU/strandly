@@ -609,48 +609,11 @@ export async function createBookingWithPayment(
     const token = await getToken();
 
     // 1. Create booking with pending_payment status
-    let booking: Booking;
-    const hasEndpoint = await checkBookingEndpoint(token || '');
-
-    if (hasEndpoint) {
-      try {
-        const bookingResponse = await fetch('/api/bookings', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
-          body: JSON.stringify({
-            ...bookingData,
-            status: 'pending_payment',
-            payment_status: 'pending',
-          })
-        });
-
-        const bookingResult: BookingResponse = await bookingResponse.json();
-
-        if (!bookingResponse.ok || !bookingResult.booking) {
-          throw new Error(bookingResult.error || 'Failed to create booking');
-        }
-
-        booking = bookingResult.booking;
-      } catch (apiError) {
-        logger.warn('API endpoint failed, trying Directus SDK:', apiError);
-        // Fallback to Directus SDK
-        const directusBooking = await createBookingDirectus(
-          { ...bookingData, paymentMethod: bookingData.paymentMethod || 'card' },
-          user.id
-        );
-        booking = directusBooking as Booking;
-      }
-    } else {
-      // Use Directus SDK directly
-      const directusBooking = await createBookingDirectus(
-        { ...bookingData, paymentMethod: bookingData.paymentMethod || 'card' },
-        user.id
-      );
-      booking = directusBooking as Booking;
-    }
+    const directusBooking = await createBookingDirectus(
+      { ...bookingData, paymentMethod: bookingData.paymentMethod || 'card' },
+      user.id
+    );
+    const booking = directusBooking as Booking;
 
     // 2. Create payment intent via stripe-server
     const { createPaymentIntent } = await import('@/lib/stripe-server-client');
