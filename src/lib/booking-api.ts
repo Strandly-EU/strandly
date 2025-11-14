@@ -34,6 +34,7 @@ export async function createBookingDirectus(
     // Prepare booking data for Directus
     const directusBookingData: any = {
       stylist_id: bookingData.stylistId,
+      user_id: userId, // Explicitly set the user_id
       appointment_date: bookingData.appointmentDate,
       appointment_time: bookingData.appointmentTime,
       end_time: endTime,
@@ -45,38 +46,12 @@ export async function createBookingDirectus(
       status: 'pending_payment',
       payment_status: 'pending',
       payment_method: bookingData.paymentMethod || 'card',
-      // Note: user_id should be set based on the authenticated user
-      // This might need to be mapped from Clerk user ID to Directus user ID
     };
 
-    // Try to create booking
-    let booking;
-    try {
-      booking = await directus.request(
-        createItem('bookings', directusBookingData)
-      );
-      logger.debug('✅ Booking created successfully:', booking);
-    } catch (error: any) {
-      // If 'bookings' collection doesn't exist, try 'appointments'
-      if (error?.message?.includes('bookings') || error?.status === 404) {
-        logger.debug('Trying appointments collection...');
-        booking = await directus.request(
-          createItem('appointments', {
-            ...directusBookingData,
-            stylist_id: bookingData.stylistId,
-            customer_id: userId, // This might need mapping
-            appointment_date: bookingData.appointmentDate,
-            appointment_time: bookingData.appointmentTime,
-            end_time: endTime,
-            services: JSON.stringify(bookingData.services),
-            total_amount: bookingData.totalAmount,
-            status: 'pending_payment',
-          })
-        );
-      } else {
-        throw error;
-      }
-    }
+    const booking = await directus.request(
+      createItem('bookings', directusBookingData)
+    );
+    logger.debug('✅ Booking created successfully:', booking);
 
     // Transform to match Booking interface
     return {
@@ -109,21 +84,4 @@ export async function createBookingDirectus(
   }
 }
 
-/**
- * Check if booking API endpoint exists by trying to fetch
- */
-export async function checkBookingEndpoint(token: string): Promise<boolean> {
-  try {
-    const response = await fetch('/api/bookings?limit=1', {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      }
-    });
-    return response.ok || response.status === 401; // 401 means endpoint exists but needs auth
-  } catch {
-    return false;
-  }
-}
 
