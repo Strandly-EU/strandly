@@ -24,6 +24,11 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
+    server: {
+      headers: {
+        'Content-Security-Policy': "connect-src 'self' https://stripe.strandlyeu.com https://api.strandlyeu.com https://*.sliplane.app https://stripe-server.sliplane.app https://strandly.onrender.com https://api.clerk.dev https://*.clerk.accounts.dev https://clerk.strandlyeu.com https://*.clerk.strandlyeu.com https://clerk-telemetry.com https://maps.googleapis.com https://maps.gstatic.com https://apis.google.com https://*.googleapis.com https://webhooks.strandlyeu.com https://api.stripe.com https://*.stripe.com"
+      }
+    },
     define: {
       // Clerk
       "import.meta.env.VITE_CLERK_PUBLISHABLE_KEY": JSON.stringify(clerkKey),
