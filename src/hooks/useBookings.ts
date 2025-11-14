@@ -2,7 +2,7 @@ import { logger } from '@/utils/logger';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useUser, useAuth } from '@clerk/clerk-react';
-import { createBookingDirectus, checkBookingEndpoint } from '@/lib/booking-api';
+import { createBookingDirectus } from '@/lib/booking-api';
 import { format, addMinutes } from 'date-fns';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
@@ -139,46 +139,9 @@ export function useBookings() {
     setError(null);
 
     try {
-      const token = await getToken();
-
-      // Try API endpoint first, fallback to Directus SDK
-      let booking: Booking;
-      const hasEndpoint = await checkBookingEndpoint(token || '');
-
-      if (hasEndpoint) {
-        try {
-          const response = await fetch('/api/bookings', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify(bookingData)
-          });
-
-          const result: BookingResponse = await response.json();
-
-          if (!response.ok) {
-            throw new Error(result.error || 'Failed to create booking');
-          }
-
-          if (!result.booking) {
-            throw new Error('No booking returned from API');
-          }
-
-          booking = result.booking;
-        } catch (apiError) {
-          logger.warn('API endpoint failed, trying Directus SDK:', apiError);
-          // Fallback to Directus SDK
-          const directusBooking = await createBookingDirectus(bookingData, user.id);
-          booking = directusBooking as Booking;
-        }
-      } else {
-        // Use Directus SDK directly
-        logger.debug('Using Directus SDK to create booking');
-        const directusBooking = await createBookingDirectus(bookingData, user.id);
-        booking = directusBooking as Booking;
-      }
+      // Use Directus SDK to create the booking
+      const directusBooking = await createBookingDirectus(bookingData, user.id);
+      const booking = directusBooking as Booking;
 
       // Add to local state
       setBookings(prev => [booking, ...prev]);
