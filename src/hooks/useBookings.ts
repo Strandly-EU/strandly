@@ -562,14 +562,15 @@ export interface BookingWithPaymentResult {
 export async function createBookingWithPayment(
   bookingData: CreateBookingData,
   user: any,
-  getToken: () => Promise<string | null>
+  getToken: (options?: { template: string }) => Promise<string | null>
 ): Promise<BookingWithPaymentResult> {
   if (!user) {
     throw new Error('User not authenticated');
   }
 
   try {
-    const token = await getToken();
+    // Request a token specifically for the Stripe service
+    const token = await getToken({ template: 'stripe-api' });
 
     // 1. Create booking with pending_payment status
     const directusBooking = await createBookingDirectus(

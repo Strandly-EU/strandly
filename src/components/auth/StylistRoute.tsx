@@ -30,7 +30,7 @@ export const StylistRoute: React.FC<StylistRouteProps> = ({ children }) => {
         <div className="text-center space-y-4">
           <h2 className="text-2xl font-bold text-foreground">Access Denied</h2>
           <p className="text-muted-foreground">This area is for stylists only.</p>
-          <Navigate to="/client-dashboard" replace />
+          <Navigate to="/client/dashboard" replace />
         </div>
       </div>
     );
