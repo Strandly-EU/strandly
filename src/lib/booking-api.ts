@@ -17,8 +17,43 @@ interface UserProfile {
 
 interface Booking {
   id: number;
-  user_id: string;
-  // Add other fields as needed
+  stylist: {
+    id: number;
+    name: string;
+    location_city?: string;
+    cover_image?: string;
+  };
+  appointment_date: string;
+  appointment_time: string;
+  end_time?: string;
+  services: Array<{
+    id: string;
+    name: string;
+    price: number;
+    duration: number;
+    description?: string;
+  }>;
+  total_amount: number;
+  discount_amount?: number;
+  promo_code?: string;
+  status: 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'pending_payment';
+  notes?: string;
+  payment_method?: string;
+  payment_status?: 'pending' | 'paid' | 'refunded' | 'failed';
+  payment_intent_id?: string;
+  created_at: string;
+  updated_at: string;
+  google_calendar_event_id?: string;
+  calendar_integration_status?: 'pending' | 'created' | 'failed';
+  cancellation_reason?: string;
+  client_name?: string;
+  service_name?: string;
+  booking_date?: string;
+  booking_time?: string;
+  service_duration?: number;
+  duration?: number;
+  service_price?: number;
+  price?: number;
 }
 
 // Create a type for your Directus schema
@@ -88,28 +123,41 @@ export async function createBookingDirectus(
     
     logger.debug('✅ Booking created successfully:', booking);
 
-    // Transform to match the expected Booking interface
+    // Transform to match the Booking interface
     const result: Booking = {
       id: booking.id,
-      user_id: clerkUserId,
-      stylist_id: bookingData.stylistId,
+      stylist: {
+        id: bookingData.stylistId,
+        name: '' // Will be populated by the parent component
+      },
       appointment_date: booking.appointment_date || bookingData.appointmentDate,
       appointment_time: booking.appointment_time || bookingData.appointmentTime,
       end_time: booking.end_time || endTime,
       services: Array.isArray(booking.services) 
         ? booking.services 
         : typeof booking.services === 'string' 
-          ? JSON.parse(booking.services) 
-          : bookingData.services,
+          ? JSON.parse(booking.services)
+          : bookingData.services.map(s => ({
+              id: s.id,
+              name: s.name,
+              price: s.price,
+              duration: s.duration,
+              description: s.description
+            })),
       total_amount: booking.total_amount || bookingData.totalAmount,
-      discount_amount: booking.discount_amount || bookingData.discountAmount || null,
-      promo_code: booking.promo_code || bookingData.promoCode || null,
+      discount_amount: booking.discount_amount || bookingData.discountAmount,
+      promo_code: booking.promo_code || bookingData.promoCode,
       status: (booking.status as 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'pending_payment') || 'pending_payment',
       payment_status: (booking.payment_status as 'pending' | 'paid' | 'refunded' | 'failed') || 'pending',
       payment_method: booking.payment_method || bookingData.paymentMethod || 'card',
-      notes: booking.notes || bookingData.notes || null,
-      created_at: booking.date_created || booking.created_at || new Date().toISOString(),
-      updated_at: booking.date_updated || booking.updated_at || new Date().toISOString(),
+      notes: booking.notes || bookingData.notes,
+      // Directus returns date_created and date_updated fields
+      created_at: booking.date_created || booking.date_updated || new Date().toISOString(),
+      updated_at: booking.date_updated || booking.date_created || new Date().toISOString(),
+      payment_intent_id: booking.payment_intent_id,
+      google_calendar_event_id: booking.google_calendar_event_id,
+      calendar_integration_status: booking.calendar_integration_status as 'pending' | 'created' | 'failed' | undefined,
+      cancellation_reason: booking.cancellation_reason
     };
 
     return result;
