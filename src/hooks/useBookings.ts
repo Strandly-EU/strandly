@@ -689,8 +689,15 @@ export async function createBookingWithPayment(
       clientSecret: paymentResult.clientSecret,
       paymentIntentId: paymentResult.paymentIntentId,
     };
-  } catch (err) {
-    logger.error('Error creating booking with payment:', err);
-    throw err;
+  } catch (err: any) {
+    // Log the full error object to see validation details from Directus
+    const errorDetails = err.errors ? JSON.stringify(err.errors, null, 2) : err.message;
+    logger.error('Error creating booking with payment:', {
+      message: err.message,
+      details: errorDetails,
+      fullError: err
+    });
+    // Re-throw a more informative error
+    throw new Error(`Failed to create booking: ${errorDetails}`);
   }
 }
