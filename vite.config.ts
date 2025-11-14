@@ -51,7 +51,7 @@ export default defineConfig(({ mode }) => {
         getEnv("VITE_STRIPE_PUBLISHABLE_KEY", "")
       ),
       "import.meta.env.VITE_STRIPE_SERVER_URL": JSON.stringify(
-        getEnv("VITE_STRIPE_SERVER_URL", "https://stripe-server.sliplane.app")
+        getEnv("VITE_STRIPE_SERVER_URL", "https://stripe.strandlyeu.com")
       ),
     },
 
