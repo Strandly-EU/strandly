@@ -193,24 +193,31 @@ export const BookingCheckout: React.FC = () => {
                 <CardTitle>Payment Information</CardTitle>
               </CardHeader>
               <CardContent>
-                <Elements
-                  stripe={stripePromise}
-                  options={{
-                    clientSecret,
-                    appearance: stripeConfig.appearance,
-                    locale: stripeConfig.locale,
-                  }}
-                >
-                  <CheckoutForm
-                    clientSecret={clientSecret}
-                    amount={bookingState.bookingData.totalAmount}
-                    currency="eur"
-                    onSuccess={handlePaymentSuccess}
-                    onError={handlePaymentError}
-                    returnUrl={`${window.location.origin}/booking/success?booking_id=${bookingId}`}
-                    showSavePaymentMethod={true}
-                  />
-                </Elements>
+                {clientSecret ? (
+                  <Elements
+                    stripe={stripePromise}
+                    options={{
+                      clientSecret,
+                      appearance: {
+                        theme: 'stripe',
+                        variables: {
+                          colorPrimary: '#4f46e5',
+                        },
+                      },
+                      loader: 'auto',
+                    }}
+                  >
+                    <CheckoutForm
+                      clientSecret={clientSecret}
+                      amount={bookingState.bookingData.totalAmount}
+                      currency="EUR"
+                      onSuccess={handlePaymentSuccess}
+                      onError={handlePaymentError}
+                      returnUrl={`${window.location.origin}/booking/success?booking_id=${bookingId}`}
+                      showSavePaymentMethod={true}
+                    />
+                  </Elements>
+                ) : null}
               </CardContent>
             </Card>
 
