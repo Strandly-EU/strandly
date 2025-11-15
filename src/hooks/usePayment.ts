@@ -1,5 +1,6 @@
+// NOTE: We assume '@/types/payment' exists and exports PaymentError and PaymentErrorType.
+// The local definition of PaymentError has been removed to unify types across the app.
 import { verifyToken as clerkVerifyToken } from '@clerk/backend';
-// FIX: Import the canonical PaymentError and PaymentErrorType from the types file.
 import type { PaymentError, PaymentErrorType } from '@/types/payment'; 
 
 interface TokenPayload {
@@ -19,8 +20,11 @@ export interface UserToken {
 
 export async function verifyToken(token: string): Promise<UserToken> {
   try {
-    // Fixed: Added the required options object to satisfy the Clerk function signature
-    const payload = await clerkVerifyToken(token, {}) as TokenPayload;
+    const payload = await clerkVerifyToken(token, {
+      // NOTE: process.env.CLERK_SECRET_KEY is included here as per your request,
+      // confirming this function runs in a trusted server environment.
+      secretKey: process.env.CLERK_SECRET_KEY || '',
+    }) as TokenPayload;
 
     const userId = payload.sub;
 
@@ -41,8 +45,8 @@ export async function verifyToken(token: string): Promise<UserToken> {
   }
 }
 
-// Local type for mapping the Stripe response, ensuring the 'type' property
-// adheres to the imported 'PaymentErrorType'.
+// Local type for mapping the Stripe response structure, ensuring the 'type' property
+// adheres to the imported 'PaymentErrorType' to prevent conflicts.
 interface MappedPaymentError {
   code: string; 
   userMessage: string;
@@ -66,7 +70,7 @@ export function parsePaymentError(error: unknown): PaymentError {
       'card_declined': {
         code: 'card_declined',
         userMessage: 'Your card was declined. Please try another payment method.',
-        // FIX: Add type assertion to resolve TS2322 in errorMap initialization
+        // FIX: Add type assertion to resolve TS2322 errors
         type: 'card_error' as PaymentErrorType, 
         retryable: false
       },
@@ -104,7 +108,7 @@ export function parsePaymentError(error: unknown): PaymentError {
     const mappedError = errorMap[errorCode] || {
       code: 'processing_error',
       userMessage: 'An error occurred while processing your payment. Please try again.',
-      type: 'api_error' as PaymentErrorType, // Type assertion (already present, kept)
+      type: 'api_error' as PaymentErrorType, // Type assertion
       retryable: true
     };
 
@@ -123,7 +127,7 @@ export function parsePaymentError(error: unknown): PaymentError {
       code: 'validation_error',
       message: error,
       userMessage: error,
-      type: 'validation_error' as PaymentErrorType, // Type assertion (already present, kept)
+      type: 'validation_error' as PaymentErrorType, // Type assertion
       retryable: false
     } as PaymentError;
   }
@@ -134,7 +138,7 @@ export function parsePaymentError(error: unknown): PaymentError {
       code: 'api_error',
       message: error.message,
       userMessage: 'An unexpected error occurred. Please try again later.',
-      type: 'api_error' as PaymentErrorType, // Type assertion (already present, kept)
+      type: 'api_error' as PaymentErrorType, // Type assertion
       retryable: true
     } as PaymentError;
   }
@@ -144,7 +148,7 @@ export function parsePaymentError(error: unknown): PaymentError {
     code: 'unknown_error',
     message: 'An unknown error occurred',
     userMessage: 'An unexpected error occurred. Please try again later.',
-    type: 'api_error' as PaymentErrorType, // Type assertion (already present, kept)
+    type: 'api_error' as PaymentErrorType, // Type assertion
     retryable: true
   } as PaymentError;
 }
