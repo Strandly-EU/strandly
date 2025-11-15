@@ -61,7 +61,11 @@ export const BookingCheckout: React.FC = () => {
   }, [user, bookingState]);
 
   const initializePayment = async () => {
-    if (!bookingState || !user) return;
+    if (!bookingState || !user) {
+      setError('Missing booking information or user not authenticated');
+      setLoading(false);
+      return;
+    }
 
     try {
       setLoading(true);
@@ -73,19 +77,24 @@ export const BookingCheckout: React.FC = () => {
         getToken
       );
 
+      if (!result?.clientSecret) {
+        throw new Error('Failed to create payment intent: No client secret returned');
+      }
+
       setBookingId(result.booking.id);
       setClientSecret(result.clientSecret);
-      setLoading(false);
     } catch (err) {
-      console.error('Failed to initialize payment:', err);
-      setError(err instanceof Error ? err.message : 'Failed to initialize payment');
-      setLoading(false);
+      console.error('Payment initialization error:', err);
+      const errorMessage = err instanceof Error ? err.message : 'Failed to initialize payment';
+      setError(errorMessage);
       
       toast({
         variant: 'destructive',
         title: 'Payment Initialization Failed',
-        description: 'Please try again or contact support.',
+        description: errorMessage,
       });
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -193,7 +202,7 @@ export const BookingCheckout: React.FC = () => {
                 <CardTitle>Payment Information</CardTitle>
               </CardHeader>
               <CardContent>
-                {clientSecret ? (
+                {clientSecret && (
                   <Elements
                     stripe={stripePromise}
                     options={{
@@ -201,10 +210,12 @@ export const BookingCheckout: React.FC = () => {
                       appearance: {
                         theme: 'stripe',
                         variables: {
-                          colorPrimary: '#4f46e5',
-                        },
+                          colorPrimary: '#6B3F1D',
+                          colorBackground: '#ffffff',
+                          colorText: '#1a1a1a',
+                        }
                       },
-                      loader: 'auto',
+                      loader: 'auto'
                     }}
                   >
                     <CheckoutForm
@@ -217,7 +228,7 @@ export const BookingCheckout: React.FC = () => {
                       showSavePaymentMethod={true}
                     />
                   </Elements>
-                ) : null}
+                )}
               </CardContent>
             </Card>
 
