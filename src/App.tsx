@@ -51,6 +51,8 @@ import { StylistAuthProvider } from "./contexts/StylistAuthContext";
 import { ClientRoute } from "./components/auth/ClientRoute";
 import { StylistRoute } from "./components/auth/StylistRoute";
 import { FloatingFeedbackButton } from "./components/feedback/FloatingFeedbackButton";
+import BookingsPage from "./pages/Bookings";
+import BookingDetailPage from "./pages/client/BookingDetailPage";
 
 const queryClient = new QueryClient();
 
@@ -73,32 +75,13 @@ function App() {
                 <Route path="/blog/:slug" element={<BlogPost />} />
                 <Route path="/feedback" element={<FeedbackPage />} />
                 <Route path="/settings" element={<Settings />} />
-                
+
                 {/* Booking & Payment Routes */}
                 <Route path="/booking/checkout" element={<BookingCheckout />} />
                 <Route path="/booking/success" element={<PaymentSuccess />} />
-                
-                {/* Legal Pages */}
-                <Route path="/impressum" element={<Impressum />} />
-                <Route path="/datenschutz" element={<Datenschutz />} />
-                <Route path="/terms" element={<Terms />} />
-                <Route path="/cookies" element={<Cookies />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/about-us" element={<AboutUs />} />
-                
-                {/* Debug Routes */}
-                {/* Debug routes removed for production */}
-                
-                {/* Authentication Routes */}
-                <Route path="/sign-in" element={<CombinedSignIn />} />
-                
-                {/* Signup Routes */}
-                <Route path="/signup" element={<SignUpChooserPage />} />
-                <Route path="/signup/client" element={<SignUpClientPage />} />
-                <Route path="/signup/stylist" element={<PersonalPage />} />
-                <Route path="/discovery" element={<Search />} />
-                <Route 
-                  path="/client/dashboard" 
+                {/* Client Routes */}
+                <Route
+                  path="/client/dashboard"
                   element={
                     <ClientAuthProvider>
                       <ClientRoute>
@@ -107,79 +90,160 @@ function App() {
                         </OnboardingRedirect>
                       </ClientRoute>
                     </ClientAuthProvider>
-                  } 
+                  }
                 />
-                <Route 
-                  path="/favorites" 
+
+                {/* Add these new booking routes */}
+                <Route
+                  path="/bookings"
+                  element={
+                    <ClientAuthProvider>
+                      <ClientRoute>
+                        <OnboardingRedirect userType="client">
+                          <BookingsPage />
+                        </OnboardingRedirect>
+                      </ClientRoute>
+                    </ClientAuthProvider>
+                  }
+                />
+                <Route
+                  path="/bookings/:id"
+                  element={
+                    <ClientAuthProvider>
+                      <ClientRoute>
+                        <OnboardingRedirect userType="client">
+                          <BookingDetailPage />
+                        </OnboardingRedirect>
+                      </ClientRoute>
+                    </ClientAuthProvider>
+                  }
+                />
+                {/* Legal Pages */}
+                <Route path="/impressum" element={<Impressum />} />
+                <Route path="/datenschutz" element={<Datenschutz />} />
+                <Route path="/terms" element={<Terms />} />
+                <Route path="/cookies" element={<Cookies />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/about-us" element={<AboutUs />} />
+
+                {/* Debug Routes */}
+                {/* Debug routes removed for production */}
+
+                {/* Authentication Routes */}
+                <Route path="/sign-in" element={<CombinedSignIn />} />
+
+                {/* Signup Routes */}
+                <Route path="/signup" element={<SignUpChooserPage />} />
+                <Route path="/signup/client" element={<SignUpClientPage />} />
+                <Route path="/signup/stylist" element={<PersonalPage />} />
+                <Route path="/discovery" element={<Search />} />
+                <Route
+                  path="/client/dashboard"
+                  element={
+                    <ClientAuthProvider>
+                      <ClientRoute>
+                        <OnboardingRedirect userType="client">
+                          <ClientDashboard />
+                        </OnboardingRedirect>
+                      </ClientRoute>
+                    </ClientAuthProvider>
+                  }
+                />
+                <Route
+                  path="/favorites"
                   element={
                     <ClientAuthProvider>
                       <ClientRoute>
                         <FavoritesPage />
                       </ClientRoute>
                     </ClientAuthProvider>
-                  } 
+                  }
                 />
-                <Route 
-                  path="/client/edit-profile" 
+                <Route
+                  path="/client/edit-profile"
                   element={
                     <ClientAuthProvider>
                       <ClientRoute>
                         <EditClientProfile />
                       </ClientRoute>
                     </ClientAuthProvider>
-                  } 
+                  }
                 />
-                
+
                 {/* Stylist Routes */}
-                <Route 
-                  path="/stylist/dashboard" 
+                <Route
+                  path="/stylist/dashboard"
                   element={
                     <StylistAuthProvider>
                       <StylistRoute>
-                        <OnboardingRedirect userType="stylist" allowIncompleteOnboarding={true}>
+                        <OnboardingRedirect
+                          userType="stylist"
+                          allowIncompleteOnboarding={true}
+                        >
                           <StylistDashboard />
                         </OnboardingRedirect>
                       </StylistRoute>
                     </StylistAuthProvider>
-                  } 
+                  }
                 />
-                <Route 
-                  path="/dashboard/connect-onboarding" 
+                <Route
+                  path="/dashboard/connect-onboarding"
                   element={
                     <StylistAuthProvider>
                       <StylistRoute>
                         <ConnectOnboarding />
                       </StylistRoute>
                     </StylistAuthProvider>
-                  } 
+                  }
                 />
-                <Route 
-                  path="/dashboard/payout-history" 
+                <Route
+                  path="/dashboard/payout-history"
                   element={
                     <StylistAuthProvider>
                       <StylistRoute>
                         <PayoutHistory />
                       </StylistRoute>
                     </StylistAuthProvider>
-                  } 
+                  }
                 />
-                
+
                 {/* Stylist Onboarding Routes */}
-                <Route path="/onboarding/stylist/personal" element={<PersonalPage />} />
+                <Route
+                  path="/onboarding/stylist/personal"
+                  element={<PersonalPage />}
+                />
                 <Route path="/onboarding/stylist/bio" element={<BioPage />} />
-                <Route path="/onboarding/stylist/images" element={<ImagesPage />} />
-                <Route path="/onboarding/stylist/signup" element={<SignupPage />} />
-                
+                <Route
+                  path="/onboarding/stylist/images"
+                  element={<ImagesPage />}
+                />
+                <Route
+                  path="/onboarding/stylist/signup"
+                  element={<SignupPage />}
+                />
+
                 {/* Redirects for old routes */}
-                <Route path="/dashboard" element={<Navigate to="/client/dashboard" replace />} />
-                <Route path="/dashboard/stylist" element={<Navigate to="/stylist/dashboard" replace />} />
-                <Route path="/profile/edit" element={<Navigate to="/client/edit-profile" replace />} />
-                <Route path="/appointments" element={<Navigate to="/stylist/dashboard" replace />} />
-                
+                <Route
+                  path="/dashboard"
+                  element={<Navigate to="/client/dashboard" replace />}
+                />
+                <Route
+                  path="/dashboard/stylist"
+                  element={<Navigate to="/stylist/dashboard" replace />}
+                />
+                <Route
+                  path="/profile/edit"
+                  element={<Navigate to="/client/edit-profile" replace />}
+                />
+                <Route
+                  path="/appointments"
+                  element={<Navigate to="/stylist/dashboard" replace />}
+                />
+
                 {/* 404 */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
-              
+
               <Toaster />
               <Sonner />
               <FloatingFeedbackButton />
