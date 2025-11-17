@@ -131,6 +131,7 @@ function App() {
 
                 {/* Authentication Routes */}
                 <Route path="/sign-in" element={<CombinedSignIn />} />
+                <Route path="/login" element={<Navigate to="/sign-in" replace />} />
 
                 {/* Signup Routes */}
                 <Route path="/signup" element={<SignUpChooserPage />} />

@@ -60,9 +60,6 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
         case 'processing':
           setError('Your payment is processing.');
           break;
-        case 'requires_payment_method':
-          setError('Your payment was not successful, please try again.');
-          break;
         default:
           setError(null);
           break;

@@ -7,11 +7,13 @@ import React, { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { useToast } from '@/components/ui/use-toast';
 import { CheckCircle2, Calendar, ArrowRight, Download } from 'lucide-react';
 
 export const PaymentSuccess: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { toast } = useToast();
   
   const paymentIntentId = searchParams.get('payment_intent');
   const bookingId = searchParams.get('booking_id');
@@ -88,7 +90,17 @@ export const PaymentSuccess: React.FC = () => {
             <Button
               className="flex-1"
               size="lg"
-              onClick={() => navigate(`/bookings/${bookingId}`)}
+              onClick={() => {
+                if (!bookingId) {
+                  toast({
+                    variant: 'destructive',
+                    title: 'Missing booking',
+                    description: 'We could not determine which booking to open.',
+                  });
+                  return;
+                }
+                navigate(`/bookings/${bookingId}`);
+              }}
             >
               View Booking Details
               <ArrowRight className="ml-2 h-4 w-4" />
@@ -98,8 +110,15 @@ export const PaymentSuccess: React.FC = () => {
               variant="outline"
               size="lg"
               onClick={() => {
-                // TODO: Implement download receipt
-                console.log('Download receipt');
+                if (!bookingId) {
+                  toast({
+                    variant: 'destructive',
+                    title: 'Receipt unavailable',
+                    description: 'Booking information was not provided.',
+                  });
+                  return;
+                }
+                window.open(`/api/bookings/${bookingId}/receipt`, '_blank');
               }}
             >
               <Download className="mr-2 h-4 w-4" />
@@ -111,7 +130,7 @@ export const PaymentSuccess: React.FC = () => {
           <div className="mt-6 text-center">
             <Button
               variant="link"
-              onClick={() => navigate('/dashboard')}
+              onClick={() => navigate('/client/dashboard')}
             >
               Return to Dashboard
             </Button>
