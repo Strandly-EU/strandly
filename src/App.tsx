@@ -99,7 +99,7 @@ function App() {
                   element={
                     <ClientAuthProvider>
                       <ClientRoute>
-                        <OnboardingRedirect userType="client">
+                        <OnboardingRedirect userType="client" allowIncompleteOnboarding>
                           <BookingsPage />
                         </OnboardingRedirect>
                       </ClientRoute>
@@ -111,7 +111,7 @@ function App() {
                   element={
                     <ClientAuthProvider>
                       <ClientRoute>
-                        <OnboardingRedirect userType="client">
+                        <OnboardingRedirect userType="client" allowIncompleteOnboarding>
                           <BookingDetailPage />
                         </OnboardingRedirect>
                       </ClientRoute>
