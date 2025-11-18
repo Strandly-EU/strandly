@@ -133,7 +133,7 @@ const StylistDashboard: React.FC = () => {
           "🖼️ Loading cover image from stylist data:",
           stylistData.stylist.cover_image
         );
-        
+
         let coverImageId: string | null = null;
         if (typeof stylistData.stylist.cover_image === "string") {
           coverImageId = stylistData.stylist.cover_image;
@@ -143,7 +143,7 @@ const StylistDashboard: React.FC = () => {
           const fileId = (stylistData.stylist.cover_image as any).directus_files_id;
           coverImageId = typeof fileId === 'string' ? fileId : fileId?.id;
         }
-        
+
         if (coverImageId) {
           try {
             const { getDirectusAssetUrl } = await import('@/lib/directus-blog');
@@ -240,7 +240,7 @@ const StylistDashboard: React.FC = () => {
 
   const handlePortfolioImagesUpdate = async (images: any[]) => {
     logger.debug("🖼️ Portfolio images updated callback:", images.length);
-    
+
     // Note: PortfolioImageUpload already updates the backend via updateStylistPortfolio
     // and refreshes the data. We just need to update local state and ensure UI is refreshed
     setPortfolioImages(images);
@@ -249,7 +249,7 @@ const StylistDashboard: React.FC = () => {
     try {
       logger.debug("🔄 Refreshing data to show updated portfolio...");
       await refetch();
-      
+
       // After refetch, the useEffect will update portfolioImages from stylistData
       logger.debug("✅ Data refreshed, portfolio images should now be visible");
     } catch (error) {
@@ -261,7 +261,7 @@ const StylistDashboard: React.FC = () => {
 
   const handleCoverImageUpdate = async (imageUrl: string | null) => {
     logger.debug("🖼️ Cover image updated:", imageUrl);
-    
+
     // Note: ProfilePhotoUpload already updates the backend via updateStylistCoverImage
     // We just need to refetch the data to get the updated image
     // Set the preview URL temporarily while we refetch
@@ -275,7 +275,7 @@ const StylistDashboard: React.FC = () => {
     try {
       logger.debug("🔄 Refreshing data to show updated cover image...");
       await refetch();
-      
+
       // After refetch, the useEffect will update coverImage from stylistData
       logger.debug("✅ Data refreshed, cover image should now be visible");
     } catch (error) {
@@ -710,25 +710,25 @@ const StylistDashboard: React.FC = () => {
               {/* User Profile Dropdown */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    {clerkUser?.imageUrl ? (
-                      <img
-                        src={clerkUser.imageUrl}
-                        alt={clerkUser.fullName || "User"}
-                        className="h-8 w-8 rounded-full object-cover"
-                        style={{
-                          backgroundColor: "transparent",
-                          color: "white",
-                        }}
-                      />
-                    ) : (
-                      <span className="text-white text-sm font-semibold">
-                        {clerkUser?.firstName?.charAt(0) ||
-                          clerkUser?.emailAddresses?.[0]?.emailAddress?.charAt(
-                            0
-                          ) ||
-                          "U"}
-                      </span>
-                    )}
+                  {clerkUser?.imageUrl ? (
+                    <img
+                      src={clerkUser.imageUrl}
+                      alt={clerkUser.fullName || "User"}
+                      className="h-8 w-8 rounded-full object-cover"
+                      style={{
+                        backgroundColor: "transparent",
+                        color: "white",
+                      }}
+                    />
+                  ) : (
+                    <span className="text-white text-sm font-semibold">
+                      {clerkUser?.firstName?.charAt(0) ||
+                        clerkUser?.emailAddresses?.[0]?.emailAddress?.charAt(
+                          0
+                        ) ||
+                        "U"}
+                    </span>
+                  )}
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   className="w-56 bg-background border-strandly-brown/30 shadow-warm"
@@ -840,9 +840,8 @@ const StylistDashboard: React.FC = () => {
             onOnlineToggle={handleOnlineToggle}
             isUpdating={isUpdatingPhoto || isUpdatingOnline}
             userName={
-              `${stylistData?.profile?.first_name || ""} ${
-                stylistData?.profile?.last_name || ""
-              }`.trim() ||
+              `${stylistData?.profile?.first_name || ""} ${stylistData?.profile?.last_name || ""
+                }`.trim() ||
               clerkUser?.fullName ||
               "Stylist Name"
             }
@@ -868,12 +867,12 @@ const StylistDashboard: React.FC = () => {
                   </p>
                   <p className="text-2xl font-bold text-foreground">
                     {hasData(displayStylistData.stylist.ratings) &&
-                    displayStylistData.stylist.ratings > 0
+                      displayStylistData.stylist.ratings > 0
                       ? displayStylistData.stylist.ratings.toFixed(1)
                       : "N/A"}
                   </p>
                   {!hasData(displayStylistData.stylist.ratings) ||
-                  displayStylistData.stylist.ratings === 0 ? (
+                    displayStylistData.stylist.ratings === 0 ? (
                     <p className="text-xs text-muted-foreground mt-1 opacity-75">
                       Complete bookings to get rated
                     </p>
@@ -895,12 +894,12 @@ const StylistDashboard: React.FC = () => {
                   </p>
                   <p className="text-2xl font-bold text-foreground">
                     {hasData(displayStylistData.stylist.total_revenue) &&
-                    (displayStylistData.stylist.total_revenue || 0) > 0
+                      (displayStylistData.stylist.total_revenue || 0) > 0
                       ? `€${displayStylistData.stylist.total_revenue}`
                       : "€0.00"}
                   </p>
                   {!hasData(displayStylistData.stylist.total_revenue) ||
-                  displayStylistData.stylist.total_revenue === 0 ? (
+                    displayStylistData.stylist.total_revenue === 0 ? (
                     <p className="text-xs text-muted-foreground mt-1 opacity-75">
                       Start booking to earn revenue
                     </p>
@@ -924,7 +923,7 @@ const StylistDashboard: React.FC = () => {
                     {displayStylistData.stylist.total_bookings || 0}
                   </p>
                   {!hasData(displayStylistData.stylist.total_bookings) ||
-                  displayStylistData.stylist.total_bookings === 0 ? (
+                    displayStylistData.stylist.total_bookings === 0 ? (
                     <p className="text-xs text-muted-foreground mt-1 opacity-75">
                       Complete your profile to get bookings
                     </p>
@@ -992,33 +991,30 @@ const StylistDashboard: React.FC = () => {
             <div className="grid grid-cols-5 h-16">
               <button
                 onClick={() => setActiveTab("business")}
-                className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${
-                  activeTab === "business"
-                    ? "bg-strandly-brown text-white"
-                    : "text-white/70 hover:text-white hover:bg-strandly-brown/80"
-                } transition-colors`}
+                className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${activeTab === "business"
+                  ? "bg-strandly-brown text-white"
+                  : "text-white/70 hover:text-white hover:bg-strandly-brown/80"
+                  } transition-colors`}
               >
                 <User className="w-5 h-5" />
                 <span className="text-xs font-medium">Business</span>
               </button>
               <button
                 onClick={() => setActiveTab("services")}
-                className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${
-                  activeTab === "services"
-                    ? "bg-strandly-brown text-white"
-                    : "text-white/70 hover:text-white hover:bg-strandly-brown/80"
-                } transition-colors`}
+                className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${activeTab === "services"
+                  ? "bg-strandly-brown text-white"
+                  : "text-white/70 hover:text-white hover:bg-strandly-brown/80"
+                  } transition-colors`}
               >
                 <Settings className="w-5 h-5" />
                 <span className="text-xs font-medium">Services</span>
               </button>
               <button
                 onClick={() => setActiveTab("bookings")}
-                className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${
-                  activeTab === "bookings"
-                    ? "bg-strandly-brown text-white"
-                    : "text-white/70 hover:text-white hover:bg-strandly-brown/80"
-                } transition-colors`}
+                className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${activeTab === "bookings"
+                  ? "bg-strandly-brown text-white"
+                  : "text-white/70 hover:text-white hover:bg-strandly-brown/80"
+                  } transition-colors`}
               >
                 <Calendar className="w-5 h-5" />
                 <span className="text-xs font-medium">Bookings</span>
@@ -1036,11 +1032,10 @@ const StylistDashboard: React.FC = () => {
               </button> */}
               <button
                 onClick={() => setActiveTab("account")}
-                className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${
-                  activeTab === "account"
-                    ? "bg-strandly-brown text-white"
-                    : "text-white/70 hover:text-white hover:bg-strandly-brown/80"
-                } transition-colors`}
+                className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${activeTab === "account"
+                  ? "bg-strandly-brown text-white"
+                  : "text-white/70 hover:text-white hover:bg-strandly-brown/80"
+                  } transition-colors`}
               >
                 <Settings className="w-5 h-5" />
                 <span className="text-xs font-medium">Settings</span>
@@ -1291,7 +1286,7 @@ const StylistDashboard: React.FC = () => {
                           Years Experience
                         </span>
                         {hasData(displayStylistData.stylist.years_experience) &&
-                        (displayStylistData.stylist.years_experience || 0) >
+                          (displayStylistData.stylist.years_experience || 0) >
                           0 ? (
                           <Badge variant="outline" className="text-sm">
                             {displayStylistData.stylist.years_experience} years
@@ -1589,8 +1584,8 @@ const StylistDashboard: React.FC = () => {
                               typeof displayStylistData.stylist.availability ===
                                 "string"
                                 ? JSON.parse(
-                                    displayStylistData.stylist.availability
-                                  )
+                                  displayStylistData.stylist.availability
+                                )
                                 : displayStylistData.stylist.availability
                             ).map(([day, hours]: [string, any]) => (
                               <div
@@ -1718,62 +1713,62 @@ const StylistDashboard: React.FC = () => {
                   ) : (
                     <div className="p-4 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                       {hasData(displayStylistData.stylist.social_instagram) ||
-                      hasData(displayStylistData.stylist.social_website) ? (
+                        hasData(displayStylistData.stylist.social_website) ? (
                         <div className="space-y-3">
                           {hasData(
                             displayStylistData.stylist.social_instagram
                           ) && (
-                            <div className="flex items-center justify-between p-3 bg-background rounded-lg border border-strandly-brown/10">
-                              <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
-                                  <span className="text-white text-sm font-bold">
-                                    IG
+                              <div className="flex items-center justify-between p-3 bg-background rounded-lg border border-strandly-brown/10">
+                                <div className="flex items-center gap-3">
+                                  <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+                                    <span className="text-white text-sm font-bold">
+                                      IG
+                                    </span>
+                                  </div>
+                                  <span className="text-foreground font-medium">
+                                    Instagram
                                   </span>
                                 </div>
-                                <span className="text-foreground font-medium">
-                                  Instagram
-                                </span>
-                              </div>
-                              <a
-                                href={
-                                  (
-                                    displayStylistData.stylist
-                                      .social_instagram || ""
-                                  ).startsWith("http")
-                                    ? displayStylistData.stylist
+                                <a
+                                  href={
+                                    (
+                                      displayStylistData.stylist
+                                        .social_instagram || ""
+                                    ).startsWith("http")
+                                      ? displayStylistData.stylist
                                         .social_instagram
-                                    : `https://instagram.com/${displayStylistData.stylist.social_instagram}`
-                                }
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-primary hover:underline text-sm"
-                              >
-                                {displayStylistData.stylist.social_instagram}
-                              </a>
-                            </div>
-                          )}
+                                      : `https://instagram.com/${displayStylistData.stylist.social_instagram}`
+                                  }
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-primary hover:underline text-sm"
+                                >
+                                  {displayStylistData.stylist.social_instagram}
+                                </a>
+                              </div>
+                            )}
                           {hasData(
                             displayStylistData.stylist.social_website
                           ) && (
-                            <div className="flex items-center justify-between p-3 bg-background rounded-lg border border-strandly-brown/10">
-                              <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-                                  <Globe className="w-4 h-4 text-white" />
+                              <div className="flex items-center justify-between p-3 bg-background rounded-lg border border-strandly-brown/10">
+                                <div className="flex items-center gap-3">
+                                  <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                                    <Globe className="w-4 h-4 text-white" />
+                                  </div>
+                                  <span className="text-foreground font-medium">
+                                    Website
+                                  </span>
                                 </div>
-                                <span className="text-foreground font-medium">
-                                  Website
-                                </span>
+                                <a
+                                  href={displayStylistData.stylist.social_website}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-primary hover:underline text-sm"
+                                >
+                                  {displayStylistData.stylist.social_website}
+                                </a>
                               </div>
-                              <a
-                                href={displayStylistData.stylist.social_website}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-primary hover:underline text-sm"
-                              >
-                                {displayStylistData.stylist.social_website}
-                              </a>
-                            </div>
-                          )}
+                            )}
                         </div>
                       ) : (
                         <div className="text-center py-4">
@@ -1840,13 +1835,16 @@ const StylistDashboard: React.FC = () => {
             <ReviewsManagement />
           </TabsContent> */}
 
-          <TabsContent value="billing" className="space-y-6">
-            <BillingSetup />
+          {/* Account Settings Tab */}
+          <TabsContent value="account">
+            <AccountSettings />
           </TabsContent>
 
-          <TabsContent value="account" className="space-y-6">
-            {/* Account Settings Component */}
-            <AccountSettings />
+          {/* Billing Tab */}
+          <TabsContent value="billing">
+            <div className="max-w-3xl mx-auto">
+              <BillingSetup />
+            </div>
           </TabsContent>
         </Tabs>
       </main>

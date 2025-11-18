@@ -135,7 +135,9 @@ export async function createConnectAccount(
 
     if (!response.ok) {
       const error = await response.json();
-      throw new Error(error.error || 'Failed to create Connect account');
+      const errorMessage = error.error || 'Failed to create Connect account';
+      const errorDetails = error.details ? ` Details: ${JSON.stringify(error.details)}` : '';
+      throw new Error(`${errorMessage}${errorDetails}`);
     }
 
     const data: CreateConnectAccountResponse = await response.json();
