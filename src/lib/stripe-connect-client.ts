@@ -20,6 +20,36 @@ export interface CreateConnectAccountRequest {
   country?: string;
 }
 
+/**
+ * Create an account session for Connect components
+ */
+export async function createAccountSession(
+  request: CreateAccountSessionRequest,
+  authToken: string
+): Promise<CreateAccountSessionResponse> {
+  try {
+    const response = await fetch(`${STRIPE_SERVER_URL}/api/connect/account-session`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`,
+      },
+      body: JSON.stringify(request),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to create account session');
+    }
+
+    const data: CreateAccountSessionResponse = await response.json();
+    return data;
+  } catch (error) {
+    logger.error('Failed to create account session', error);
+    throw error;
+  }
+}
+
 export interface CreateConnectAccountResponse {
   success: boolean;
   accountId: string;
@@ -59,6 +89,16 @@ export interface AccountStatusResponse {
   pastDue?: string[];
   isReady?: boolean;
   message?: string;
+}
+
+export interface CreateAccountSessionRequest {
+  stylistId: number;
+  components?: Record<string, unknown>;
+}
+
+export interface CreateAccountSessionResponse {
+  clientSecret: string;
+  expiresAt: number;
 }
 
 export interface AccountDetailsResponse {

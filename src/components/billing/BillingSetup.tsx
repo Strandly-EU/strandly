@@ -3,7 +3,7 @@
  * Allows stylists to set up their Stripe Connect account for receiving payouts
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useUser, useAuth } from '@clerk/clerk-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -22,10 +22,13 @@ import { useToast } from '@/hooks/use-toast';
 import { 
   createConnectAccount, 
   createOnboardingLink, 
+  createAccountSession,
   getAccountStatus,
   type AccountStatusResponse,
 } from '@/lib/stripe-connect-client';
 import { useStylistData } from '@/hooks/useStylistData';
+import { loadConnectAndInitialize } from '@stripe/connect-js/pure';
+import { stripeConfig } from '@/lib/stripe/config';
 
 export const BillingSetup: React.FC = () => {
   const { user } = useUser();
@@ -38,12 +41,35 @@ export const BillingSetup: React.FC = () => {
   const [creating, setCreating] = useState(false);
   const [creatingLink, setCreatingLink] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [connectInitializing, setConnectInitializing] = useState(false);
+  const connectContainerRef = useRef<HTMLDivElement | null>(null);
+  const connectInstanceRef = useRef<any>(null);
+  const embeddedComponentRef = useRef<any>(null);
 
   useEffect(() => {
     if (stylistData?.stylist?.id) {
       loadAccountStatus();
     }
   }, [stylistData]);
+
+  useEffect(() => {
+    const hasAccount = accountStatus?.hasAccount;
+    const isReady = accountStatus?.isReady;
+
+    if (!hasAccount || isReady) return;
+    if (!stylistData?.stylist?.id || !stripeConfig.publishableKey) return;
+
+    initializeEmbeddedOnboarding();
+
+    return () => {
+      if (embeddedComponentRef.current) {
+        embeddedComponentRef.current.unmount?.();
+        embeddedComponentRef.current.destroy?.();
+        embeddedComponentRef.current = null;
+      }
+      connectInstanceRef.current = null;
+    };
+  }, [accountStatus?.hasAccount, accountStatus?.isReady, stylistData?.stylist?.id]);
 
   const loadAccountStatus = async () => {
     if (!stylistData?.stylist?.id || !user) return;
@@ -119,7 +145,11 @@ export const BillingSetup: React.FC = () => {
     }
   };
 
-  const handleStartOnboarding = async () => {
+  const handleReloadEmbeddedOnboarding = async () => {
+    await initializeEmbeddedOnboarding();
+  };
+
+  const handleOpenHostedOnboarding = async () => {
     if (!stylistData?.stylist?.id || !user) return;
 
     try {
@@ -131,7 +161,6 @@ export const BillingSetup: React.FC = () => {
         throw new Error('Not authenticated');
       }
 
-      // Create onboarding link
       const result = await createOnboardingLink(
         {
           stylistId: stylistData.stylist.id,
@@ -141,7 +170,6 @@ export const BillingSetup: React.FC = () => {
         token
       );
 
-      // Redirect to Stripe onboarding
       window.location.href = result.url;
     } catch (err) {
       console.error('Failed to create onboarding link:', err);
@@ -253,24 +281,66 @@ export const BillingSetup: React.FC = () => {
               )}
             </div>
 
-            <Button
-              onClick={handleStartOnboarding}
-              disabled={creatingLink}
-              className="w-full"
-              size="lg"
-            >
-              {creatingLink ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Preparing Onboarding...
-                </>
-              ) : (
-                <>
-                  <ExternalLink className="mr-2 h-4 w-4" />
-                  Complete Onboarding
-                </>
-              )}
-            </Button>
+            <div className="space-y-4">
+              <div
+                className="border border-dashed border-[#6B3F1D]/30 rounded-lg p-4 bg-white"
+              >
+                {connectInitializing && (
+                  <div className="flex items-center gap-2 text-[#6B3F1D] mb-4">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span className="text-sm font-medium">Loading embedded onboarding...</span>
+                  </div>
+                )}
+                <div
+                  ref={connectContainerRef}
+                  className="min-h-[420px]"
+                />
+                <p className="text-xs text-muted-foreground mt-3">
+                  Complete the form above to finish verifying your payout details without leaving Strandly.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                <Button
+                  onClick={handleReloadEmbeddedOnboarding}
+                  disabled={connectInitializing}
+                  className="flex-1 min-w-[180px]"
+                  size="lg"
+                >
+                  {connectInitializing ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Reloading...
+                    </>
+                  ) : (
+                    <>
+                      <RefreshCw className="mr-2 h-4 w-4" />
+                      Reload Embedded Form
+                    </>
+                  )}
+                </Button>
+
+                <Button
+                  onClick={handleOpenHostedOnboarding}
+                  disabled={creatingLink}
+                  variant="outline"
+                  className="flex-1 min-w-[200px]"
+                  size="lg"
+                >
+                  {creatingLink ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Opening Stripe...
+                    </>
+                  ) : (
+                    <>
+                      <ExternalLink className="mr-2 h-4 w-4" />
+                      Open in Stripe
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
           </div>
         )}
 

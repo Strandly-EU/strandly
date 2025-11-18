@@ -399,6 +399,19 @@ export const robustDirectusApi = {
         return { user: response.data, error: null };
       } catch (error) {
         if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
+          logger.warn('⚠️ Directus API failed when creating user, checking for existing profile...', { clerkUserId: clerkUser.id });
+
+          try {
+            const existingResponse = await robustDirectusRequest(`/items/user_profiles?filter[clerk_user_id][_eq]=${clerkUser.id}`);
+            const existingUsers = existingResponse.data || [];
+            if (existingUsers.length > 0) {
+              logger.warn('⚠️ Directus reported BAD_REQUEST but user already exists, returning existing profile');
+              return { user: existingUsers[0], error: null };
+            }
+          } catch (existingError) {
+            logger.warn('⚠️ Failed to fetch existing user profile after Directus error:', existingError);
+          }
+
           logger.warn('⚠️ Directus API failed, creating fallback user');
           
           // Create fallback user
