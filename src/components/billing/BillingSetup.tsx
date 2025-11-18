@@ -64,7 +64,7 @@ export const BillingSetup: React.FC = () => {
       setConnectInitializing(true);
       setError(null);
 
-      const token = await getToken({ template: 'strandly_backend' });
+      const token = await getToken({ template: 'stripe-api' });
       if (!token) {
         throw new Error('Not authenticated');
       }
@@ -135,7 +135,7 @@ export const BillingSetup: React.FC = () => {
       setLoading(true);
       setError(null);
 
-      const token = await getToken({ template: 'strandly_backend' });
+      const token = await getToken({ template: 'stripe-api' });
       if (!token) {
         throw new Error('Not authenticated');
       }
@@ -162,7 +162,7 @@ export const BillingSetup: React.FC = () => {
       setCreating(true);
       setError(null);
 
-      const token = await getToken({ template: 'strandly_backend' });
+      const token = await getToken({ template: 'stripe-api' });
       if (!token) {
         throw new Error('Not authenticated');
       }
@@ -213,7 +213,7 @@ export const BillingSetup: React.FC = () => {
       setCreatingLink(true);
       setError(null);
 
-      const token = await getToken({ template: 'strandly_backend' });
+      const token = await getToken({ template: 'stripe-api' });
       if (!token) {
         throw new Error('Not authenticated');
       }
