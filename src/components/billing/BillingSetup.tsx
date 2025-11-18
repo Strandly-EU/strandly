@@ -32,7 +32,8 @@ import { stripeConfig } from '@/lib/stripe/config';
 
 export const BillingSetup: React.FC = () => {
   const { user } = useUser();
-  const { getToken } = useAuth();
+  const { getToken, signOut } = useAuth();
+  const navigate = useNavigate();
   const { toast } = useToast();
   const { stylistData } = useStylistData();
 
@@ -62,12 +63,22 @@ export const BillingSetup: React.FC = () => {
       setAccountStatus(status);
     } catch (err) {
       console.error('Failed to load account status:', err);
-      setError(err instanceof Error ? err.message : 'Failed to load account status');
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Failed to load billing account status',
-      });
+      if (err instanceof Error && err.message.includes('403')) {
+        setError('Your session has expired. Please log in again.');
+        toast({
+          variant: 'destructive',
+          title: 'Session Expired',
+          description: 'You have been signed out. Please log in again.',
+        });
+        signOut(() => navigate('/sign-in'));
+      } else {
+        setError(err instanceof Error ? err.message : 'Failed to load account status');
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'Failed to load billing account status',
+        });
+      }
     } finally {
       setLoading(false);
     }
