@@ -92,7 +92,6 @@ const BookingModal: React.FC<BookingModalProps> = ({
   const [appliedPromo, setAppliedPromo] = useState<string>("");
   const [discount, setDiscount] = useState<number>(0);
   const [isCalculating] = useState<boolean>(false);
-  const STRIPE_PROCESSING_FEE_RATE = 0.029;
 
   // Utility: Coerce any price input (number | string like "€180" or "180.00") to a number
   const toNumberPrice = (value: unknown): number => {
@@ -171,12 +170,10 @@ const BookingModal: React.FC<BookingModalProps> = ({
     }, 0);
 
     const discountAmount = discount || 0;
-    const processingFee = Math.max(0, (subtotal - discountAmount) * STRIPE_PROCESSING_FEE_RATE);
+    const total = Math.max(0, subtotal - discountAmount);
 
-    const total = Math.max(0, subtotal - discountAmount + processingFee);
-
-    return { subtotal, discount: discountAmount, processingFee, total };
-  }, [selectedServices, discount, STRIPE_PROCESSING_FEE_RATE]);
+    return { subtotal, discount: discountAmount, total };
+  }, [selectedServices, discount]);
 
 
   // Real-time pricing calculation handled by currentTotals useMemo
@@ -728,9 +725,6 @@ const BookingModal: React.FC<BookingModalProps> = ({
                   </div>
                 </div>
               </div>
-              <div className="text-right">
-                <span className="text-sm text-cocoa-brown/70 font-body">+{(STRIPE_PROCESSING_FEE_RATE * 100).toFixed(1)}% fee</span>
-              </div>
             </div>
           </div>
 
@@ -758,23 +752,12 @@ const BookingModal: React.FC<BookingModalProps> = ({
                   <span className="text-green-600">-€{Number(currentTotals.discount || 0).toFixed(2)}</span>
                 </div>
               )}
-              {currentTotals.processingFee > 0 && (
-                <div className="flex justify-between text-sm font-body">
-                  <span className="text-cocoa-brown/70">Processing Fee</span>
-                  <span className="text-cocoa-brown/70">€{Number(currentTotals.processingFee || 0).toFixed(2)}</span>
-                </div>
-              )}
               <div className="border-t border-cocoa-brown/20 pt-2">
                 <div className="flex justify-between text-lg font-bold font-body">
                   <span className="text-cocoa-brown">TOTAL TO PAY</span>
                   <span className="text-cocoa-brown">€{Number(currentTotals.total || 0).toFixed(2)}</span>
                 </div>
               </div>
-              {selectedServices.length > 0 && (
-                <div className="text-xs text-cocoa-brown/60 font-body mt-2">
-                  * Total includes all selected services and applicable fees
-                </div>
-              )}
             </div>
           </div>
 
