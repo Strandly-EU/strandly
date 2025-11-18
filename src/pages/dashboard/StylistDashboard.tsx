@@ -1836,9 +1836,9 @@ const StylistDashboard: React.FC = () => {
             <BookingManagement />
           </TabsContent>
 
-          <TabsContent value="reviews" className="space-y-6">
+          {/* <TabsContent value="reviews" className="space-y-6">
             <ReviewsManagement />
-          </TabsContent>
+          </TabsContent> */}
 
           <TabsContent value="billing" className="space-y-6">
             <BillingSetup />
