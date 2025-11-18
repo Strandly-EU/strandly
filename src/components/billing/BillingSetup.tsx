@@ -3,7 +3,7 @@
  * Allows stylists to set up their Stripe Connect account for receiving payouts
  */
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useUser, useAuth } from '@clerk/clerk-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -52,6 +52,63 @@ export const BillingSetup: React.FC = () => {
     }
   }, [stylistData]);
 
+  const initializeEmbeddedOnboarding = useCallback(async () => {
+    if (!stylistData?.stylist?.id || !user) return;
+
+    if (!stripeConfig.publishableKey) {
+      setError('Stripe publishable key is not configured.');
+      return;
+    }
+
+    try {
+      setConnectInitializing(true);
+      setError(null);
+
+      const token = await getToken({ template: 'strandly_backend' });
+      if (!token) {
+        throw new Error('Not authenticated');
+      }
+
+      const session = await createAccountSession(
+        {
+          stylistId: stylistData.stylist.id,
+          components: {
+            account_onboarding: { enabled: true },
+          },
+        },
+        token
+      );
+
+      const connectInstance = await loadConnectAndInitialize({
+        publishableKey: stripeConfig.publishableKey,
+        fetchClientSecret: async () => session.clientSecret,
+        appearance: {
+          variables: {
+            colorPrimary: '#6B3F1D',
+            colorBackground: '#ffffff',
+          },
+        },
+      });
+
+      connectInstanceRef.current = connectInstance;
+
+      if (connectContainerRef.current) {
+        // Clear the container before mounting the new component
+        connectContainerRef.current.innerHTML = '';
+
+        const onboardingComponent = connectInstance.create('account-onboarding');
+
+        embeddedComponentRef.current = onboardingComponent;
+        connectContainerRef.current.appendChild(onboardingComponent);
+      }
+    } catch (err) {
+      console.error('Failed to initialize embedded onboarding:', err);
+      setError(err instanceof Error ? err.message : 'Failed to initialize embedded onboarding');
+    } finally {
+      setConnectInitializing(false);
+    }
+  }, [getToken, stylistData?.stylist?.id, stripeConfig.publishableKey, user]);
+
   useEffect(() => {
     const hasAccount = accountStatus?.hasAccount;
     const isReady = accountStatus?.isReady;
@@ -69,7 +126,7 @@ export const BillingSetup: React.FC = () => {
       }
       connectInstanceRef.current = null;
     };
-  }, [accountStatus?.hasAccount, accountStatus?.isReady, stylistData?.stylist?.id]);
+  }, [accountStatus?.hasAccount, accountStatus?.isReady, stylistData?.stylist?.id, initializeEmbeddedOnboarding, stripeConfig.publishableKey]);
 
   const loadAccountStatus = async () => {
     if (!stylistData?.stylist?.id || !user) return;
@@ -182,6 +239,10 @@ export const BillingSetup: React.FC = () => {
     } finally {
       setCreatingLink(false);
     }
+  };
+
+  const handleStartOnboarding = async () => {
+    await handleOpenHostedOnboarding();
   };
 
   if (loading) {
