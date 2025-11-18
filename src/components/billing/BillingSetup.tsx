@@ -46,11 +46,38 @@ export const BillingSetup: React.FC = () => {
   const connectInstanceRef = useRef<any>(null);
   const embeddedComponentRef = useRef<any>(null);
 
+  const loadAccountStatus = useCallback(async () => {
+    if (!stylistData?.stylist?.id || !user) return;
+
+    try {
+      setLoading(true);
+      setError(null);
+
+      const token = await getToken({ template: 'stripe-api' });
+      if (!token) {
+        throw new Error('Not authenticated');
+      }
+
+      const status = await getAccountStatus(stylistData.stylist.id, token);
+      setAccountStatus(status);
+    } catch (err) {
+      console.error('Failed to load account status:', err);
+      setError(err instanceof Error ? err.message : 'Failed to load account status');
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to load billing account status',
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, [stylistData?.stylist?.id, user, getToken, toast]);
+
   useEffect(() => {
     if (stylistData?.stylist?.id) {
       loadAccountStatus();
     }
-  }, [stylistData]);
+  }, [stylistData?.stylist?.id, loadAccountStatus]);
 
   const initializeEmbeddedOnboarding = useCallback(async () => {
     if (!stylistData?.stylist?.id || !user) return;
@@ -128,32 +155,6 @@ export const BillingSetup: React.FC = () => {
     };
   }, [accountStatus?.hasAccount, accountStatus?.isReady, stylistData?.stylist?.id, initializeEmbeddedOnboarding, stripeConfig.publishableKey]);
 
-  const loadAccountStatus = async () => {
-    if (!stylistData?.stylist?.id || !user) return;
-
-    try {
-      setLoading(true);
-      setError(null);
-
-      const token = await getToken({ template: 'stripe-api' });
-      if (!token) {
-        throw new Error('Not authenticated');
-      }
-
-      const status = await getAccountStatus(stylistData.stylist.id, token);
-      setAccountStatus(status);
-    } catch (err) {
-      console.error('Failed to load account status:', err);
-      setError(err instanceof Error ? err.message : 'Failed to load account status');
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Failed to load billing account status',
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleCreateAccount = async () => {
     if (!stylistData?.stylist?.id || !user) return;
