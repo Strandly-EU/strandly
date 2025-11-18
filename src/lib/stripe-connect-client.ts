@@ -14,10 +14,21 @@ const getStripeServerUrl = () => {
 
 const STRIPE_SERVER_URL = getStripeServerUrl();
 
-export interface CreateConnectAccountRequest {
+export interface CreateConnectAccountParams {
   stylistId: number;
   email: string;
   country?: string;
+  businessProfile?: {
+    name?: string;
+    url?: string;
+    mcc?: string;
+  };
+  individual?: {
+    first_name?: string;
+    last_name?: string;
+    email?: string;
+    phone?: string;
+  };
 }
 
 /**
@@ -120,7 +131,7 @@ export interface AccountDetailsResponse {
  * Create a Stripe Connect account for a stylist
  */
 export async function createConnectAccount(
-  request: CreateConnectAccountRequest,
+  params: CreateConnectAccountParams,
   authToken: string
 ): Promise<CreateConnectAccountResponse> {
   try {
@@ -130,18 +141,18 @@ export async function createConnectAccount(
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${authToken}`,
       },
-      body: JSON.stringify(request),
+      body: JSON.stringify(params),
     });
 
     if (!response.ok) {
       const error = await response.json();
       const errorMessage = error.error || 'Failed to create Connect account';
       const errorDetails = error.details ? ` Details: ${JSON.stringify(error.details)}` : '';
-      throw new Error(`${errorMessage}${errorDetails}`);
+      throw new Error(`${errorMessage}${errorDetails} (Stylist ID: ${params.stylistId})`);
     }
 
     const data: CreateConnectAccountResponse = await response.json();
-    logger.info('Connect account created', { accountId: data.accountId, stylistId: request.stylistId });
+    logger.info('Connect account created', { accountId: data.accountId, stylistId: params.stylistId });
     return data;
   } catch (error) {
     logger.error('Failed to create Connect account', error);

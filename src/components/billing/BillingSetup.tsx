@@ -10,19 +10,19 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
-import { 
-  CreditCard, 
-  CheckCircle2, 
-  AlertCircle, 
-  Loader2, 
+import {
+  CreditCard,
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
   ExternalLink,
   DollarSign,
   RefreshCw,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { 
-  createConnectAccount, 
-  createOnboardingLink, 
+import {
+  createConnectAccount,
+  createOnboardingLink,
   createAccountSession,
   getAccountStatus,
   type AccountStatusResponse,
@@ -185,12 +185,28 @@ export const BillingSetup: React.FC = () => {
         throw new Error('Email address is required');
       }
 
+      // Prepare prefill data
+      const businessName = stylistData.stylist.business_name || `${user.firstName} ${user.lastName}`;
+      const website = stylistData.stylist.social_website || stylistData.stylist.social_instagram;
+      const phone = stylistData.profile?.phone_number;
+
       // Create Connect account
       await createConnectAccount(
         {
           stylistId: stylistData.stylist.id,
           email,
           country: 'DE', // Default to Germany, can be made configurable
+          businessProfile: {
+            name: businessName,
+            url: website,
+            mcc: '7230', // Beauty Shops and Barber Shops
+          },
+          individual: {
+            first_name: user.firstName || undefined,
+            last_name: user.lastName || undefined,
+            email: email,
+            phone: phone,
+          },
         },
         token
       );
