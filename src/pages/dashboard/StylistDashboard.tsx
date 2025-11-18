@@ -972,6 +972,13 @@ const StylistDashboard: React.FC = () => {
               <span>Reviews</span>
             </TabsTrigger>
             <TabsTrigger
+              value="billing"
+              className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white"
+            >
+              <DollarSign className="w-4 h-4" />
+              <span>Billing</span>
+            </TabsTrigger>
+            <TabsTrigger
               value="account"
               className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white"
             >
@@ -1833,10 +1840,12 @@ const StylistDashboard: React.FC = () => {
             <ReviewsManagement />
           </TabsContent>
 
-          <TabsContent value="account" className="space-y-6">
-            {/* Billing Setup Component */}
+          <TabsContent value="billing" className="space-y-6">
             <BillingSetup />
-            
+          </TabsContent>
+
+          <TabsContent value="account" className="space-y-6">
+            {/* Account Settings Component */}
             <AccountSettings />
           </TabsContent>
         </Tabs>
