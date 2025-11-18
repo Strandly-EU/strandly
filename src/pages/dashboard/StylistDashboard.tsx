@@ -45,7 +45,7 @@ import {
 // import { ProfileManagement } from '@/components/dashboard/ProfileManagement';
 import { EnhancedServiceManagementV2 } from "@/components/dashboard/EnhancedServiceManagementV2";
 import BookingManagement from "@/components/dashboard/BookingManagement";
-import ReviewsManagement from "@/components/dashboard/ReviewsManagement";
+// import ReviewsManagement from "@/components/dashboard/ReviewsManagement";
 import AccountSettings from "@/components/dashboard/AccountSettings";
 import { ProfilePhotoUpload } from "@/components/dashboard/ProfilePhotoUpload";
 import { ProfileCompletionBanner } from "@/components/dashboard/ProfileCompletionBanner";
@@ -964,13 +964,13 @@ const StylistDashboard: React.FC = () => {
               <Calendar className="w-4 h-4" />
               <span>Bookings</span>
             </TabsTrigger>
-            <TabsTrigger
+            {/* <TabsTrigger
               value="reviews"
               className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white"
             >
               <Star className="w-4 h-4" />
               <span>Reviews</span>
-            </TabsTrigger>
+            </TabsTrigger> */}
             <TabsTrigger
               value="billing"
               className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white"
@@ -1023,7 +1023,7 @@ const StylistDashboard: React.FC = () => {
                 <Calendar className="w-5 h-5" />
                 <span className="text-xs font-medium">Bookings</span>
               </button>
-              <button
+              {/* <button
                 onClick={() => setActiveTab("reviews")}
                 className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${
                   activeTab === "reviews"
@@ -1033,7 +1033,7 @@ const StylistDashboard: React.FC = () => {
               >
                 <Star className="w-5 h-5" />
                 <span className="text-xs font-medium">Reviews</span>
-              </button>
+              </button> */}
               <button
                 onClick={() => setActiveTab("account")}
                 className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${
