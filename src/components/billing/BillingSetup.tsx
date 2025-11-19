@@ -142,7 +142,7 @@ export const BillingSetup: React.FC = () => {
       }
     } catch (err) {
       console.error('Failed to initialize embedded onboarding:', err);
-      setError(err instanceof Error ? err.message : 'Failed to initialize embedded onboarding');
+      setError('Failed to initialize embedded onboarding form. Please try the "Open in Stripe" button.');
     } finally {
       setConnectInitializing(false);
     }
@@ -373,61 +373,65 @@ export const BillingSetup: React.FC = () => {
 
             <div className="space-y-4">
               <div
-                className="border border-dashed border-[#6B3F1D]/30 rounded-lg p-4 bg-white"
+                className="border border-dashed border-[#6B3F1D]/30 rounded-lg p-4 bg-white min-h-[420px] relative"
               >
                 {connectInitializing && (
-                  <div className="flex items-center gap-2 text-[#6B3F1D] mb-4">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span className="text-sm font-medium">Loading embedded onboarding...</span>
+                  <div className="absolute inset-0 flex items-center justify-center bg-white/80 z-10">
+                    <div className="flex flex-col items-center gap-2 text-[#6B3F1D]">
+                      <Loader2 className="h-8 w-8 animate-spin" />
+                      <span className="text-sm font-medium">Loading secure form...</span>
+                    </div>
                   </div>
                 )}
-                <div
-                  ref={connectContainerRef}
-                  className="min-h-[420px]"
-                />
-                <p className="text-xs text-muted-foreground mt-3">
-                  Complete the form above to finish verifying your payout details without leaving Strandly.
-                </p>
+
+                {/* Error State for Embedded Component */}
+                {error && error.includes('embedded') ? (
+                  <div className="absolute inset-0 flex items-center justify-center p-6 text-center">
+                    <div className="space-y-4 max-w-md">
+                      <AlertCircle className="h-10 w-10 text-amber-600 mx-auto" />
+                      <h3 className="font-medium text-lg">Unable to load the embedded form</h3>
+                      <p className="text-sm text-muted-foreground">
+                        We couldn't load the secure onboarding form right here. Don't worry, you can still complete your setup directly on Stripe's secure website.
+                      </p>
+                      <Button onClick={handleOpenHostedOnboarding} className="w-full">
+                        <ExternalLink className="mr-2 h-4 w-4" />
+                        Continue on Stripe
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    ref={connectContainerRef}
+                    className="min-h-[420px]"
+                  />
+                )}
               </div>
 
-              <div className="flex flex-wrap gap-3">
+              {!error?.includes('embedded') && (
+                <p className="text-xs text-muted-foreground mt-3 text-center">
+                  Complete the form above to finish verifying your payout details.
+                </p>
+              )}
+
+              <div className="flex flex-wrap gap-3 justify-center mt-4">
                 <Button
                   onClick={handleReloadEmbeddedOnboarding}
                   disabled={connectInitializing}
-                  className="flex-1 min-w-[180px]"
-                  size="lg"
+                  variant="outline"
+                  size="sm"
                 >
-                  {connectInitializing ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Reloading...
-                    </>
-                  ) : (
-                    <>
-                      <RefreshCw className="mr-2 h-4 w-4" />
-                      Reload Embedded Form
-                    </>
-                  )}
+                  <RefreshCw className={`mr-2 h-3 w-3 ${connectInitializing ? 'animate-spin' : ''}`} />
+                  Reload Form
                 </Button>
 
                 <Button
                   onClick={handleOpenHostedOnboarding}
                   disabled={creatingLink}
-                  variant="outline"
-                  className="flex-1 min-w-[200px]"
-                  size="lg"
+                  variant="secondary"
+                  size="sm"
                 >
-                  {creatingLink ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Opening Stripe...
-                    </>
-                  ) : (
-                    <>
-                      <ExternalLink className="mr-2 h-4 w-4" />
-                      Open in Stripe
-                    </>
-                  )}
+                  <ExternalLink className="mr-2 h-3 w-3" />
+                  Open in Stripe Window
                 </Button>
               </div>
             </div>
