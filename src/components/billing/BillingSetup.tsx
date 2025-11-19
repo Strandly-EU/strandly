@@ -121,12 +121,25 @@ export const BillingSetup: React.FC = () => {
       const connectInstance = await loadConnectAndInitialize({
         publishableKey: stripeConfig.publishableKey,
         fetchClientSecret: async () => session.clientSecret,
+        fonts: [
+          {
+            cssSrc: 'https://fonts.googleapis.com/css2?family=Prata&display=swap',
+          },
+          {
+            cssSrc: 'https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap',
+          },
+        ],
         appearance: {
+          theme: 'flat',
           variables: {
             colorPrimary: '#6B3F1D',
             colorBackground: '#ffffff',
+            colorText: '#261a10', // cocoa-brown
+            fontFamily: '"Open Sans", system-ui, sans-serif',
+            borderRadius: '12px',
+            colorDanger: '#ef4444',
           },
-        },
+        } as any,
       });
 
       connectInstanceRef.current = connectInstance;
@@ -387,10 +400,10 @@ export const BillingSetup: React.FC = () => {
 
             <div className="flex items-center justify-between bg-[#6B3F1D]/5 p-3 rounded-lg border border-[#6B3F1D]/10">
               <div className="flex items-center gap-2">
-                <div className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+                <div className="h-2 w-2 rounded-full bg-[#6B3F1D] animate-pulse" />
                 <span className="text-sm font-medium text-[#6B3F1D]">Setup In Progress</span>
               </div>
-              <Badge variant="outline" className="border-amber-500 text-amber-700 bg-amber-50">
+              <Badge variant="outline" className="border-[#6B3F1D]/30 text-[#6B3F1D] bg-[#6B3F1D]/5">
                 Action Required
               </Badge>
             </div>
@@ -422,8 +435,8 @@ export const BillingSetup: React.FC = () => {
                 {error && error.includes('embedded') ? (
                   <div className="absolute inset-0 flex items-center justify-center p-8 text-center">
                     <div className="space-y-6 max-w-md">
-                      <div className="h-16 w-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto">
-                        <AlertCircle className="h-8 w-8 text-amber-600" />
+                      <div className="h-16 w-16 bg-[#6B3F1D]/10 rounded-full flex items-center justify-center mx-auto">
+                        <AlertCircle className="h-8 w-8 text-[#6B3F1D]" />
                       </div>
                       <div>
                         <h3 className="font-semibold text-xl text-gray-900">Unable to load form</h3>
@@ -431,7 +444,7 @@ export const BillingSetup: React.FC = () => {
                           We couldn't load the secure onboarding form here. You can complete your setup directly on Stripe's secure website instead.
                         </p>
                       </div>
-                      <Button onClick={handleOpenHostedOnboarding} className="w-full bg-[#635BFF] hover:bg-[#5851E1] text-white h-11 shadow-md transition-all">
+                      <Button onClick={handleOpenHostedOnboarding} className="w-full bg-[#6B3F1D] hover:bg-[#5a3518] text-white h-11 shadow-md transition-all">
                         <ExternalLink className="mr-2 h-4 w-4" />
                         Continue on Stripe
                       </Button>
@@ -452,7 +465,7 @@ export const BillingSetup: React.FC = () => {
                     disabled={connectInitializing}
                     variant="outline"
                     size="sm"
-                    className="text-muted-foreground hover:text-foreground"
+                    className="text-[#6B3F1D] border-[#6B3F1D]/20 hover:bg-[#6B3F1D]/5"
                   >
                     <RefreshCw className={`mr-2 h-3.5 w-3.5 ${connectInitializing ? 'animate-spin' : ''}`} />
                     Reload Form
@@ -463,7 +476,7 @@ export const BillingSetup: React.FC = () => {
                     disabled={creatingLink}
                     variant="ghost"
                     size="sm"
-                    className="text-[#635BFF] hover:text-[#5851E1] hover:bg-[#635BFF]/5"
+                    className="text-[#6B3F1D] hover:text-[#5a3518] hover:bg-[#6B3F1D]/5"
                   >
                     <ExternalLink className="mr-2 h-3.5 w-3.5" />
                     Open in Stripe Window
