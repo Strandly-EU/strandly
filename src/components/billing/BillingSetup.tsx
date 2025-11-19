@@ -416,6 +416,7 @@ export const BillingSetup: React.FC = () => {
             </div>
 
             <div className="space-y-4">
+              {/* 
               <div
                 className="border border-dashed border-[#6B3F1D]/30 rounded-xl p-1 bg-white min-h-[500px] relative shadow-sm overflow-hidden"
               >
@@ -431,7 +432,6 @@ export const BillingSetup: React.FC = () => {
                   </div>
                 )}
 
-                {/* Error State for Embedded Component */}
                 {error && error.includes('embedded') ? (
                   <div className="absolute inset-0 flex items-center justify-center p-8 text-center">
                     <div className="space-y-6 max-w-md">
@@ -457,6 +457,7 @@ export const BillingSetup: React.FC = () => {
                   />
                 )}
               </div>
+              */}
 
               {!error?.includes('embedded') && (
                 <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
