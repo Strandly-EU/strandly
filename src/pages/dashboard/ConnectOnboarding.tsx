@@ -87,7 +87,7 @@ const ConnectOnboarding: React.FC = () => {
     try {
       await createConnectAccount(user.primaryEmailAddress.emailAddress);
       showSuccess('Payment account created successfully!');
-      
+
       // Refresh status
       const status = await checkAccountStatus();
       setAccountStatus(status);
@@ -103,9 +103,9 @@ const ConnectOnboarding: React.FC = () => {
     try {
       const returnUrl = `${window.location.origin}/dashboard/connect-onboarding?return=true`;
       const refreshUrl = `${window.location.origin}/dashboard/connect-onboarding?refresh=true`;
-      
+
       const url = await getOnboardingLink(returnUrl, refreshUrl);
-      
+
       // Redirect to Stripe onboarding
       window.location.href = url;
     } catch (err: any) {
@@ -221,7 +221,7 @@ const ConnectOnboarding: React.FC = () => {
                   <div>
                     <h3 className="font-display font-semibold mb-1">Immediate Payouts</h3>
                     <p className="text-sm text-foreground/70 font-body">
-                      Receive 90% of each booking payment immediately to your bank account
+                      Receive 96% of each booking payment immediately to your bank account
                     </p>
                   </div>
                 </div>
@@ -322,8 +322,8 @@ const ConnectOnboarding: React.FC = () => {
                 <CheckCircle2 className="h-4 w-4 text-green-600" />
                 <AlertTitle className="text-green-800">Account Active</AlertTitle>
                 <AlertDescription className="text-green-700">
-                  You'll receive 90% of each booking payment immediately to your connected bank account.
-                  The platform retains 10% as commission.
+                  You'll receive 96% of each booking payment immediately to your connected bank account.
+                  The platform retains 4% as commission.
                 </AlertDescription>
               </Alert>
 
@@ -354,10 +354,10 @@ const ConnectOnboarding: React.FC = () => {
                 <strong>2. Complete Onboarding:</strong> Provide your business and bank details through Stripe's secure form
               </p>
               <p>
-                <strong>3. Receive Payments:</strong> When clients pay for bookings, 90% is immediately transferred to your account
+                <strong>3. Receive Payments:</strong> When clients pay for bookings, 96% is immediately transferred to your account
               </p>
               <p>
-                <strong>Commission:</strong> Strandly retains 10% of each transaction as a platform fee
+                <strong>Commission:</strong> Strandly retains 4% of each transaction as a platform fee
               </p>
             </div>
           </CardContent>

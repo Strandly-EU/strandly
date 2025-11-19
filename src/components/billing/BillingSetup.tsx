@@ -534,8 +534,8 @@ export const BillingSetup: React.FC = () => {
             <div className="flex-1 space-y-1">
               <p className="text-sm font-medium">How it works</p>
               <p className="text-xs text-muted-foreground">
-                When clients pay for bookings, 90% of the payment goes directly to your Stripe
-                Connect account. The remaining 10% is retained by the platform as commission.
+                When clients pay for bookings, 96% of the payment goes directly to your Stripe
+                Connect account. The remaining 4% is retained by the platform as commission.
                 Payouts are automatically processed to your bank account.
               </p>
             </div>
