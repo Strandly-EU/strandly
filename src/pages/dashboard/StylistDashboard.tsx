@@ -837,9 +837,12 @@ const StylistDashboard: React.FC = () => {
         {/* Profile Completion Banner */}
         {displayStylistData && (
           <ProfileCompletionBanner
+            billingReady={billingReady === null ? undefined : billingReady}
             onEdit={(section) => {
               // Navigate to the appropriate section for editing
-              if (section === "phone_number") {
+              if (section === "billing_setup") {
+                setActiveTab("billing");
+              } else if (section === "phone_number") {
                 setActiveTab("business");
                 setIsEditing(true);
               } else if (

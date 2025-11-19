@@ -10,10 +10,12 @@ import { useStylistData } from '@/hooks/useStylistData';
 interface ProfileCompletionBannerProps {
   onDismiss?: () => void;
   onEdit?: (section: string) => void;
+  billingReady?: boolean;
 }
 
 export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = ({
-  onEdit
+  onEdit,
+  billingReady = true // Default to true to not show error if not passed
 }) => {
   const { stylistData } = useStylistData();
   // const [isDismissed, setIsDismissed] = React.useState(false);
@@ -21,7 +23,7 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
   if (!stylistData) {
     return null;
   }
-  
+
   // Temporarily disable dismissal to ensure banner is always visible
   // if (isDismissed) {
   //   return null;
@@ -33,6 +35,7 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
       { key: 'headline', label: 'Headline', required: true },
       { key: 'bio', label: 'Bio', required: true },
       { key: 'phone_number', label: 'Phone Number', required: true },
+      { key: 'billing_setup', label: 'Payment Setup', required: true }, // NEW: Billing field
       { key: 'cover_image', label: 'Profile Photo', required: false },
       { key: 'portfolio', label: 'Portfolio Images', required: false },
       { key: 'social_instagram', label: 'Social Media', required: false },
@@ -40,10 +43,15 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
     ];
 
     const completed = fields.filter(field => {
-      const value = field.key === 'phone_number' 
+      // Special handling for billing_setup field
+      if (field.key === 'billing_setup') {
+        return billingReady === true;
+      }
+
+      const value = field.key === 'phone_number'
         ? stylistData.profile?.[field.key as keyof typeof stylistData.profile]
         : (stylistData.stylist as any)?.[field.key];
-      
+
       // Debug phone number detection
       if (field.key === 'phone_number') {
         logger.debug('🔍 ProfileCompletionBanner: Phone number detection:', {
@@ -54,21 +62,26 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
           length: value?.length
         });
       }
-      
+
       if (field.key === 'portfolio') {
         return value && Array.isArray(value) && value.length > 0;
       }
-      
+
       return value && value !== '';
     });
 
     const requiredCompleted = fields
       .filter(field => field.required)
       .filter(field => {
-        const value = field.key === 'phone_number' 
+        // Special handling for billing_setup field
+        if (field.key === 'billing_setup') {
+          return billingReady === true;
+        }
+
+        const value = field.key === 'phone_number'
           ? stylistData.profile?.[field.key as keyof typeof stylistData.profile]
           : (stylistData.stylist as any)?.[field.key];
-        
+
         // Debug required fields detection
         if (field.key === 'phone_number') {
           logger.debug('🔍 ProfileCompletionBanner: Required phone number detection:', {
@@ -78,7 +91,7 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
             isRequired: field.required
           });
         }
-        
+
         return value && value !== '';
       });
 
@@ -98,10 +111,15 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
       requiredFields,
       isRequiredComplete,
       missingFields: fields.filter(field => {
-        const value = field.key === 'phone_number' 
+        // Special handling for billing_setup field
+        if (field.key === 'billing_setup') {
+          return billingReady !== true;
+        }
+
+        const value = field.key === 'phone_number'
           ? stylistData.profile?.[field.key as keyof typeof stylistData.profile]
           : (stylistData.stylist as any)?.[field.key];
-        
+
         // Debug missing fields detection
         if (field.key === 'phone_number') {
           logger.debug('🔍 ProfileCompletionBanner: Missing phone number detection:', {
@@ -111,18 +129,18 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
             isMissing: !value || value === ''
           });
         }
-        
+
         if (field.key === 'portfolio') {
           return !value || !Array.isArray(value) || value.length === 0;
         }
-        
+
         return !value || value === '';
       })
     };
   };
 
   const completion = calculateCompletion();
-  
+
   // Debug overall completion status
   logger.debug('🔍 ProfileCompletionBanner: Overall completion status:', {
     percentage: completion.percentage,
@@ -187,11 +205,11 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
                 </p>
               </div>
             </div>
-            
+
             <div className="mb-3">
-              <Progress 
-                value={completion.percentage} 
-                className="h-2 bg-warm-beige/20 [&>div]:bg-warm-beige" 
+              <Progress
+                value={completion.percentage}
+                className="h-2 bg-warm-beige/20 [&>div]:bg-warm-beige"
               />
             </div>
 
@@ -249,7 +267,7 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
               </div>
             )}
           </div>
-          
+
           {/* Temporarily hide dismiss button to ensure banner stays visible */}
           {/* <Button
             variant="ghost"
