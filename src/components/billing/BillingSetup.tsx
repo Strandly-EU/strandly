@@ -385,49 +385,53 @@ export const BillingSetup: React.FC = () => {
               </AlertDescription>
             </Alert>
 
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Onboarding Status</span>
-                <Badge variant={onboardingStatus === 'in_progress' ? 'default' : 'secondary'}>
-                  {onboardingStatus === 'in_progress' ? 'In Progress' : 'Pending'}
-                </Badge>
+            <div className="flex items-center justify-between bg-[#6B3F1D]/5 p-3 rounded-lg border border-[#6B3F1D]/10">
+              <div className="flex items-center gap-2">
+                <div className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+                <span className="text-sm font-medium text-[#6B3F1D]">Setup In Progress</span>
               </div>
+              <Badge variant="outline" className="border-amber-500 text-amber-700 bg-amber-50">
+                Action Required
+              </Badge>
+            </div>
 
-              {accountStatus?.currentlyDue && accountStatus.currentlyDue.length > 0 && (
-                <div className="text-sm text-muted-foreground">
-                  <p className="font-medium mb-1">Required Information:</p>
-                  <ul className="list-disc list-inside space-y-1">
-                    {accountStatus.currentlyDue.map((item, index) => (
-                      <li key={index}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+            <div className="text-sm text-muted-foreground px-1">
+              <p>
+                Please complete the secure form below to verify your identity and bank details.
+                This is required to receive payouts.
+              </p>
             </div>
 
             <div className="space-y-4">
               <div
-                className="border border-dashed border-[#6B3F1D]/30 rounded-lg p-4 bg-white min-h-[420px] relative"
+                className="border border-dashed border-[#6B3F1D]/30 rounded-xl p-1 bg-white min-h-[500px] relative shadow-sm overflow-hidden"
               >
                 {connectInitializing && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-white/80 z-10">
-                    <div className="flex flex-col items-center gap-2 text-[#6B3F1D]">
-                      <Loader2 className="h-8 w-8 animate-spin" />
-                      <span className="text-sm font-medium">Loading secure form...</span>
+                  <div className="absolute inset-0 flex items-center justify-center bg-white/90 z-10 backdrop-blur-sm">
+                    <div className="flex flex-col items-center gap-3 text-[#6B3F1D]">
+                      <Loader2 className="h-10 w-10 animate-spin" />
+                      <div className="text-center">
+                        <p className="font-medium">Loading secure form...</p>
+                        <p className="text-xs text-muted-foreground mt-1">This may take a few seconds</p>
+                      </div>
                     </div>
                   </div>
                 )}
 
                 {/* Error State for Embedded Component */}
                 {error && error.includes('embedded') ? (
-                  <div className="absolute inset-0 flex items-center justify-center p-6 text-center">
-                    <div className="space-y-4 max-w-md">
-                      <AlertCircle className="h-10 w-10 text-amber-600 mx-auto" />
-                      <h3 className="font-medium text-lg">Unable to load the embedded form</h3>
-                      <p className="text-sm text-muted-foreground">
-                        We couldn't load the secure onboarding form right here. Don't worry, you can still complete your setup directly on Stripe's secure website.
-                      </p>
-                      <Button onClick={handleOpenHostedOnboarding} className="w-full">
+                  <div className="absolute inset-0 flex items-center justify-center p-8 text-center">
+                    <div className="space-y-6 max-w-md">
+                      <div className="h-16 w-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto">
+                        <AlertCircle className="h-8 w-8 text-amber-600" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-xl text-gray-900">Unable to load form</h3>
+                        <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
+                          We couldn't load the secure onboarding form here. You can complete your setup directly on Stripe's secure website instead.
+                        </p>
+                      </div>
+                      <Button onClick={handleOpenHostedOnboarding} className="w-full bg-[#635BFF] hover:bg-[#5851E1] text-white h-11 shadow-md transition-all">
                         <ExternalLink className="mr-2 h-4 w-4" />
                         Continue on Stripe
                       </Button>
@@ -436,38 +440,36 @@ export const BillingSetup: React.FC = () => {
                 ) : (
                   <div
                     ref={connectContainerRef}
-                    className="min-h-[420px]"
+                    className="min-h-[500px] w-full"
                   />
                 )}
               </div>
 
               {!error?.includes('embedded') && (
-                <p className="text-xs text-muted-foreground mt-3 text-center">
-                  Complete the form above to finish verifying your payout details.
-                </p>
+                <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                  <Button
+                    onClick={handleReloadEmbeddedOnboarding}
+                    disabled={connectInitializing}
+                    variant="outline"
+                    size="sm"
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    <RefreshCw className={`mr-2 h-3.5 w-3.5 ${connectInitializing ? 'animate-spin' : ''}`} />
+                    Reload Form
+                  </Button>
+
+                  <Button
+                    onClick={handleOpenHostedOnboarding}
+                    disabled={creatingLink}
+                    variant="ghost"
+                    size="sm"
+                    className="text-[#635BFF] hover:text-[#5851E1] hover:bg-[#635BFF]/5"
+                  >
+                    <ExternalLink className="mr-2 h-3.5 w-3.5" />
+                    Open in Stripe Window
+                  </Button>
+                </div>
               )}
-
-              <div className="flex flex-wrap gap-3 justify-center mt-4">
-                <Button
-                  onClick={handleReloadEmbeddedOnboarding}
-                  disabled={connectInitializing}
-                  variant="outline"
-                  size="sm"
-                >
-                  <RefreshCw className={`mr-2 h-3 w-3 ${connectInitializing ? 'animate-spin' : ''}`} />
-                  Reload Form
-                </Button>
-
-                <Button
-                  onClick={handleOpenHostedOnboarding}
-                  disabled={creatingLink}
-                  variant="secondary"
-                  size="sm"
-                >
-                  <ExternalLink className="mr-2 h-3 w-3" />
-                  Open in Stripe Window
-                </Button>
-              </div>
             </div>
           </div>
         )}
