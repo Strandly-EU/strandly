@@ -94,6 +94,7 @@ const StylistDashboard: React.FC = () => {
 
   const { getToken } = useAuth();
   const [billingReady, setBillingReady] = useState<boolean | null>(null);
+  const [showBillingBanner, setShowBillingBanner] = useState(true);
 
   // Initialize portfolio images and cover image from stylist data
   useEffect(() => {
@@ -805,9 +806,16 @@ const StylistDashboard: React.FC = () => {
       </header>
 
       {/* Floating Billing Setup Banner - Bottom Left */}
-      {billingReady === false && (
+      {billingReady === false && showBillingBanner && (
         <div className="fixed bottom-24 sm:bottom-6 left-6 z-50 max-w-md animate-in slide-in-from-bottom duration-500">
-          <Card className="border-2 border-[#6B3F1D] bg-[#e7cfb1] shadow-2xl">
+          <Card className="border-2 border-[#6B3F1D] bg-[#e7cfb1] shadow-2xl relative">
+            <button
+              onClick={() => setShowBillingBanner(false)}
+              className="absolute top-2 right-2 p-1 rounded-full hover:bg-[#6B3F1D]/10 text-[#6B3F1D] transition-colors"
+              aria-label="Dismiss"
+            >
+              <X className="h-4 w-4" />
+            </button>
             <CardContent className="p-4">
               <div className="flex items-start gap-3 mb-3">
                 <div className="p-2 bg-[#6B3F1D] rounded-full flex-shrink-0">
