@@ -1091,6 +1091,16 @@ const StylistDashboard: React.FC = () => {
                 <span className="text-xs font-medium">Reviews</span>
               </button> */}
               <button
+                onClick={() => setActiveTab("billing")}
+                className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${activeTab === "billing"
+                  ? "bg-strandly-brown text-white"
+                  : "text-white/70 hover:text-white hover:bg-strandly-brown/80"
+                  } transition-colors`}
+              >
+                <DollarSign className="w-5 h-5" />
+                <span className="text-xs font-medium">Billing</span>
+              </button>
+              <button
                 onClick={() => setActiveTab("account")}
                 className={`flex flex-col items-center justify-center space-y-1 px-2 py-2 ${activeTab === "account"
                   ? "bg-strandly-brown text-white"
