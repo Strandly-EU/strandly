@@ -30,7 +30,8 @@ import {
 } from "lucide-react";
 import { useStylistData } from "@/hooks/useStylistData";
 import { useToastSimple } from "@/hooks/use-toast-simple";
-import { useUser, useClerk } from "@clerk/clerk-react";
+import { useUser, useClerk, useAuth } from "@clerk/clerk-react";
+import { getAccountStatus } from "@/lib/stripe-connect-client";
 import { useStylistAuth } from "@/contexts/StylistAuthContext";
 import { useAuthStateLock } from "@/hooks/useAuthStateLock";
 import { useUserTypeDetection } from "@/hooks/useUserTypeDetection";
@@ -90,6 +91,9 @@ const StylistDashboard: React.FC = () => {
   const [portfolioImages, setPortfolioImages] = useState<any[]>([]);
   const [coverImage, setCoverImage] = useState<string | null>(null);
   const [phone, setPhone] = useState<E164Number | undefined>();
+
+  const { getToken } = useAuth();
+  const [billingReady, setBillingReady] = useState<boolean | null>(null);
 
   // Initialize portfolio images and cover image from stylist data
   useEffect(() => {
@@ -170,6 +174,23 @@ const StylistDashboard: React.FC = () => {
     stylistData?.stylist?.portfolio?.length,
     stylistData?.stylist?.cover_image,
   ]);
+
+  useEffect(() => {
+    const checkBillingStatus = async () => {
+      if (stylistData?.stylist?.id) {
+        try {
+          const token = await getToken({ template: 'stripe-api' });
+          if (token) {
+            const status = await getAccountStatus(stylistData.stylist.id, token);
+            setBillingReady(status.isReady);
+          }
+        } catch (error) {
+          logger.error('Failed to check billing status:', error);
+        }
+      }
+    };
+    checkBillingStatus();
+  }, [stylistData?.stylist?.id, getToken]);
 
   const handleExplore = () => {
     navigate("/search");
@@ -785,6 +806,32 @@ const StylistDashboard: React.FC = () => {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-20 sm:pb-8">
+        {/* Billing Setup Banner */}
+        {billingReady === false && (
+          <Card className="mb-8 border-amber-200 bg-amber-50">
+            <CardContent className="flex items-center justify-between p-4">
+              <div className="flex items-center gap-4">
+                <div className="p-2 bg-amber-100 rounded-full">
+                  <DollarSign className="h-6 w-6 text-amber-600" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-amber-900">Payment Setup Required</h3>
+                  <p className="text-sm text-amber-700">
+                    You need to complete your payment setup to receive payouts from bookings.
+                  </p>
+                </div>
+              </div>
+              <Button
+                variant="default"
+                className="bg-amber-600 hover:bg-amber-700 text-white border-none"
+                onClick={() => setActiveTab("billing")}
+              >
+                Setup Payments
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Profile Completion Banner */}
         {displayStylistData && (
           <ProfileCompletionBanner

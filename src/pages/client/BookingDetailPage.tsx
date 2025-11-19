@@ -1,4 +1,3 @@
-// /src/pages/client/BookingDetailPage.tsx
 import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { ArrowLeft, Calendar, Clock, MapPin, Scissors, CheckCircle, XCircle, Clock as ClockIcon, Download, RefreshCw } from 'lucide-react';
@@ -7,14 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/use-toast';
-import { useAuth } from '@/contexts/AuthContext';
 
 export default function BookingDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
- const { user: _user } = useAuth(); // Will be used in future implementation
- 
+
   const { data: booking, isLoading, refetch } = useQuery({
     queryKey: ['booking', id],
     queryFn: async () => {
@@ -32,8 +29,8 @@ export default function BookingDetailPage() {
       await refetch();
       toast({ title: 'Calendar event updated', description: 'Your calendar has been synced.' });
     } catch (error) {
-      toast({ 
-        title: 'Error', 
+      toast({
+        title: 'Error',
         description: 'Failed to sync with calendar. Please try again.',
         variant: 'destructive'
       });
@@ -89,11 +86,11 @@ export default function BookingDetailPage() {
                 <span className="capitalize">{booking.status}</span>
               </div>
             </div>
-            {isUpcoming && booking.status === 'confirmed' && (
+            {booking.status === 'confirmed' && booking.receipt_url && (
               <Button variant="outline" size="sm" asChild>
-                <a 
-                  href={`/api/bookings/${id}/receipt`} 
-                  target="_blank" 
+                <a
+                  href={booking.receipt_url}
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2"
                 >
@@ -201,8 +198,8 @@ export default function BookingDetailPage() {
                     <span>Not in your calendar</span>
                   </div>
                 )}
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   className="w-full"
                   onClick={handleResyncCalendar}
                 >
@@ -235,8 +232,8 @@ export default function BookingDetailPage() {
           </Card>
 
           {isUpcoming && booking.status === 'confirmed' && (
-            <Button 
-              variant="destructive" 
+            <Button
+              variant="destructive"
               className="w-full"
               onClick={async () => {
                 if (window.confirm('Are you sure you want to cancel this booking?')) {
