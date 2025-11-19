@@ -806,23 +806,23 @@ const StylistDashboard: React.FC = () => {
 
       {/* Floating Billing Setup Banner - Bottom Left */}
       {billingReady === false && (
-        <div className="fixed bottom-6 left-6 z-50 max-w-md animate-in slide-in-from-bottom duration-500">
-          <Card className="border-2 border-amber-300 bg-amber-50 shadow-2xl">
+        <div className="fixed bottom-24 sm:bottom-6 left-6 z-50 max-w-md animate-in slide-in-from-bottom duration-500">
+          <Card className="border-2 border-[#6B3F1D] bg-[#e7cfb1] shadow-2xl">
             <CardContent className="p-4">
               <div className="flex items-start gap-3 mb-3">
-                <div className="p-2 bg-amber-600 rounded-full flex-shrink-0">
+                <div className="p-2 bg-[#6B3F1D] rounded-full flex-shrink-0">
                   <DollarSign className="h-5 w-5 text-white" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-amber-900 text-base mb-1">Payment Setup Required</h3>
-                  <p className="text-sm text-amber-700 leading-snug">
+                  <h3 className="font-semibold text-[#6B3F1D] text-base mb-1">Payment Setup Required</h3>
+                  <p className="text-sm text-[#6B3F1D]/80 leading-snug">
                     You need to complete your payment setup to receive payouts from bookings.
                   </p>
                 </div>
               </div>
               <Button
                 variant="default"
-                className="w-full bg-amber-600 hover:bg-amber-700 text-white border-none"
+                className="w-full bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white border-none"
                 onClick={() => setActiveTab("billing")}
               >
                 Setup Payments
