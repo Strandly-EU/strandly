@@ -182,7 +182,7 @@ const StylistDashboard: React.FC = () => {
           const token = await getToken({ template: 'stripe-api' });
           if (token) {
             const status = await getAccountStatus(stylistData.stylist.id, token);
-            setBillingReady(status.isReady);
+            setBillingReady(status.isReady ?? false);
           }
         } catch (error) {
           logger.error('Failed to check billing status:', error);

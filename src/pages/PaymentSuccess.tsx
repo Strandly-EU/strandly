@@ -9,12 +9,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/components/ui/use-toast';
 import { CheckCircle2, Calendar, ArrowRight, Download } from 'lucide-react';
+import { useAuth } from '@clerk/clerk-react';
 
 export const PaymentSuccess: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
-  
+  const { getToken } = useAuth();
+
   const paymentIntentId = searchParams.get('payment_intent');
   const bookingId = searchParams.get('booking_id');
 
@@ -22,6 +24,43 @@ export const PaymentSuccess: React.FC = () => {
     // Track successful payment (analytics)
     console.log('Payment successful:', { paymentIntentId, bookingId });
   }, [paymentIntentId, bookingId]);
+
+  const handleDownloadReceipt = async () => {
+    if (!bookingId) {
+      toast({
+        variant: 'destructive',
+        title: 'Receipt unavailable',
+        description: 'Booking information was not provided.',
+      });
+      return;
+    }
+
+    try {
+      const token = await getToken({ template: 'stripe-api' });
+      const res = await fetch(`/api/bookings/${bookingId}/receipt?redirect=false`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/json'
+        }
+      });
+
+      if (!res.ok) throw new Error('Failed to get receipt');
+
+      const data = await res.json();
+      if (data.url) {
+        window.open(data.url, '_blank');
+      } else {
+        throw new Error('Receipt URL not found');
+      }
+    } catch (error) {
+      console.error('Receipt download error:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Could not download receipt. Please try again later.',
+      });
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
@@ -105,21 +144,11 @@ export const PaymentSuccess: React.FC = () => {
               View Booking Details
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
-            
+
             <Button
               variant="outline"
               size="lg"
-              onClick={() => {
-                if (!bookingId) {
-                  toast({
-                    variant: 'destructive',
-                    title: 'Receipt unavailable',
-                    description: 'Booking information was not provided.',
-                  });
-                  return;
-                }
-                window.open(`/api/bookings/${bookingId}/receipt`, '_blank');
-              }}
+              onClick={handleDownloadReceipt}
             >
               <Download className="mr-2 h-4 w-4" />
               Download Receipt
