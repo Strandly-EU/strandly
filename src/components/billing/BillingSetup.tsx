@@ -185,46 +185,53 @@ export const BillingSetup: React.FC = () => {
         throw new Error('Email address is required');
       }
 
-      // Prepare prefill data
-      const businessName = stylistData.stylist.business_name || `${user.firstName} ${user.lastName}`;
-      const website = stylistData.stylist.social_website || stylistData.stylist.social_instagram;
-      const phone = stylistData.profile?.phone_number;
+      // Gather prefill data
+      const businessProfile = {
+        name: stylistData.stylist.business_name || `${user.firstName} ${user.lastName}`,
+        url: stylistData.stylist.social_website || stylistData.stylist.social_instagram || undefined,
+        mcc: '7230', // Beauty Shops and Barber Shops
+      };
 
-      // Create Connect account
-      await createConnectAccount(
-        {
-          stylistId: stylistData.stylist.id,
-          email,
-          country: 'DE', // Default to Germany, can be made configurable
-          businessProfile: {
-            name: businessName,
-            url: website,
-            mcc: '7230', // Beauty Shops and Barber Shops
-          },
-          individual: {
-            first_name: user.firstName || undefined,
-            last_name: user.lastName || undefined,
-            email: email,
-            phone: phone,
-          },
-        },
-        token
-      );
+      const individual = {
+        first_name: user.firstName || undefined,
+        last_name: user.lastName || undefined,
+        email: email,
+        phone: stylistData.profile?.phone_number || undefined,
+      };
 
-      toast({
-        title: 'Account Created',
-        description: 'Stripe Connect account created successfully',
-      });
+      // Always call createConnectAccount to ensure we update the account with the latest prefill data
+      // The server now handles updating existing accounts
+      const account = await createConnectAccount({
+        stylistId: stylistData.stylist.id,
+        email: email,
+        country: 'DE', // Default to Germany for now
+        businessProfile,
+        individual,
+      }, token);
 
-      // Reload account status
-      await loadAccountStatus();
+      if (account.success) {
+        toast({
+          title: 'Account Action',
+          description: 'Stripe Connect account created or updated successfully',
+        });
+
+        // If we have an account ID, we can proceed to get the link or initialize embedded
+        // refresh status to be sure
+        await loadAccountStatus();
+
+        // If account already existed, we just updated it. 
+        // The embedded component should pick up changes on reload.
+        if (accountStatus?.hasAccount) {
+          setConnectInitializing(true); // This will trigger re-initialization of embedded component
+        }
+      }
     } catch (err) {
       console.error('Failed to create account:', err);
       setError(err instanceof Error ? err.message : 'Failed to create account');
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: err instanceof Error ? err.message : 'Failed to create account',
+        description: 'Failed to create Stripe Connect account',
       });
     } finally {
       setCreating(false);
@@ -240,26 +247,53 @@ export const BillingSetup: React.FC = () => {
 
     try {
       setCreatingLink(true);
-      setError(null);
-
       const token = await getToken({ template: 'stripe-api' });
       if (!token) {
         throw new Error('Not authenticated');
       }
+      setError(null); // Clear previous errors
 
+      // First, ensure account is created/updated with latest data
+      // We can't call handleCreateAccount directly because it uses state/hooks in a way that might be tricky here
+      // So we'll just duplicate the update logic or extract it. 
+      // Actually, calling handleCreateAccount is fine if we are careful, but it's async and updates state.
+      // Let's just call the API directly to be safe and avoid state race conditions.
+
+      // Gather prefill data (same as above)
+      const businessProfile = {
+        name: stylistData.stylist.business_name || `${user.firstName} ${user.lastName}`,
+        url: stylistData.stylist.social_website || stylistData.stylist.social_instagram || undefined,
+        mcc: '7230',
+      };
+      const individual = {
+        first_name: user.firstName || undefined,
+        last_name: user.lastName || undefined,
+        email: user.emailAddresses[0]?.emailAddress,
+        phone: stylistData.profile?.phone_number || undefined,
+      };
+
+      await createConnectAccount({
+        stylistId: stylistData.stylist.id,
+        email: user.emailAddresses[0]?.emailAddress || '',
+        country: 'DE',
+        businessProfile,
+        individual,
+      }, token);
+
+
+      // Then get the link
       const result = await createOnboardingLink(
         {
           stylistId: stylistData.stylist.id,
-          returnUrl: `${window.location.origin}/dashboard?tab=account&onboarding=complete`,
-          refreshUrl: `${window.location.origin}/dashboard?tab=account&onboarding=refresh`,
+          returnUrl: window.location.href,
+          refreshUrl: window.location.href,
         },
         token
       );
-
       window.location.href = result.url;
     } catch (err) {
-      console.error('Failed to create onboarding link:', err);
-      setError(err instanceof Error ? err.message : 'Failed to create onboarding link');
+      console.error('Failed to get onboarding link:', err);
+      setError('Failed to open Stripe onboarding. Please try again.');
       toast({
         variant: 'destructive',
         title: 'Error',
