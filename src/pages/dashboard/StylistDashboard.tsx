@@ -804,34 +804,37 @@ const StylistDashboard: React.FC = () => {
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-20 sm:pb-8">
-        {/* Billing Setup Banner */}
-        {billingReady === false && (
-          <Card className="mb-8 border-amber-200 bg-amber-50">
-            <CardContent className="flex items-center justify-between p-4">
-              <div className="flex items-center gap-4">
-                <div className="p-2 bg-amber-100 rounded-full">
-                  <DollarSign className="h-6 w-6 text-amber-600" />
+      {/* Floating Billing Setup Banner */}
+      {billingReady === false && (
+        <div className="fixed top-0 left-0 right-0 z-50 bg-amber-50 border-b-2 border-amber-300 shadow-lg animate-in slide-in-from-top duration-300">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between py-3 gap-4">
+              <div className="flex items-center gap-3 flex-1 min-w-0">
+                <div className="p-2 bg-amber-100 rounded-full flex-shrink-0">
+                  <DollarSign className="h-5 w-5 text-amber-600" />
                 </div>
-                <div>
-                  <h3 className="font-semibold text-amber-900">Payment Setup Required</h3>
-                  <p className="text-sm text-amber-700">
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-semibold text-amber-900 text-sm sm:text-base">Payment Setup Required</h3>
+                  <p className="text-xs sm:text-sm text-amber-700 truncate">
                     You need to complete your payment setup to receive payouts from bookings.
                   </p>
                 </div>
               </div>
               <Button
                 variant="default"
-                className="bg-amber-600 hover:bg-amber-700 text-white border-none"
+                size="sm"
+                className="bg-amber-600 hover:bg-amber-700 text-white border-none flex-shrink-0"
                 onClick={() => setActiveTab("billing")}
               >
                 Setup Payments
               </Button>
-            </CardContent>
-          </Card>
-        )}
+            </div>
+          </div>
+        </div>
+      )}
 
+      {/* Main Content with padding for floating banner */}
+      <main className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-20 sm:pb-8 ${billingReady === false ? 'pt-24' : ''}`}>
         {/* Profile Completion Banner */}
         {displayStylistData && (
           <ProfileCompletionBanner
