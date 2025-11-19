@@ -143,22 +143,12 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
       if (result.success) {
         showSuccess('Service linked successfully!');
 
-        // Close dialog first
+        // Close dialog immediately
         setShowLinkDialog(false);
 
-        // Wait a bit for the database to sync, then reload services
-        // Use a longer delay to ensure database replication
-        setTimeout(async () => {
-          await loadServices();
-          onUpdate?.();
-
-          // Retry once more after 1.5 seconds if needed (database might need more time)
-          setTimeout(async () => {
-            logger.debug('🔄 Final service reload check...');
-            await loadServices();
-            onUpdate?.();
-          }, 1500);
-        }, 1000);
+        // Immediately reload services
+        await loadServices();
+        onUpdate?.();
       } else {
         showError(result.error || 'Failed to link service');
         logger.error('❌ Failed to link service:', result.error);
@@ -180,6 +170,9 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
     try {
       logger.debug('🆕 Creating service:', { serviceData, stylistId: stylistData.stylist.id });
 
+      // Close dialog immediately for better UX
+      setShowCreateDialog(false);
+
       const result = await ServiceLinkingManager.createAndLinkService(
         stylistData.stylist.id,
         serviceData
@@ -190,22 +183,9 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
       if (result.success) {
         showSuccess('Service created and linked successfully!');
 
-        // Close dialog first
-        setShowCreateDialog(false);
-
-        // Wait a bit for the database to sync, then reload services
-        // Use a longer delay to ensure database replication
-        setTimeout(async () => {
-          await loadServices();
-          onUpdate?.();
-
-          // Retry once more after 1.5 seconds if needed (database might need more time)
-          setTimeout(async () => {
-            logger.debug('🔄 Final service reload check...');
-            await loadServices();
-            onUpdate?.();
-          }, 1500);
-        }, 1000);
+        // Immediately reload services
+        await loadServices();
+        onUpdate?.();
       } else {
         showError(result.error || 'Failed to create service');
         logger.error('❌ Failed to create service:', result.error);
@@ -226,6 +206,14 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
     try {
       logger.debug('🔄 Updating service:', { serviceId, updates });
 
+      // Optimistic update
+      setServices(prev => prev.map(s =>
+        s.id === serviceId ? { ...s, ...updates } : s
+      ));
+
+      // Close dialog immediately
+      setEditingService(null);
+
       const result = await ServiceLinkingManager.updateLinkedService(serviceId, updates);
 
       logger.debug('🔄 Update result:', result);
@@ -233,19 +221,18 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
       if (result.success) {
         showSuccess('Service updated successfully!');
 
-        // Close dialog first
-        setEditingService(null);
-
-        // Wait a bit for the database to sync, then reload services
-        setTimeout(async () => {
-          await loadServices();
-          onUpdate?.();
-        }, 500);
+        // Reload to ensure consistency
+        await loadServices();
+        onUpdate?.();
       } else {
+        // Revert optimistic update on error
+        await loadServices();
         showError(result.error || 'Failed to update service');
         logger.error('❌ Failed to update service:', result.error);
       }
     } catch (err: any) {
+      // Revert optimistic update on error
+      await loadServices();
       logger.error('❌ Error updating service:', err);
       logger.error('❌ Error details:', {
         message: err.message,
@@ -276,10 +263,8 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
         setServices(prevServices => prevServices.filter(s => s.id !== serviceId));
 
         // Reload to ensure consistency
-        setTimeout(async () => {
-          await loadServices();
-          onUpdate?.();
-        }, 300);
+        await loadServices();
+        onUpdate?.();
       } else {
         showError(result.error || 'Failed to delete service');
         logger.error('❌ Failed to delete service:', result.error);
