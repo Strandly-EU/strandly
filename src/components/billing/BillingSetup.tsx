@@ -17,7 +17,6 @@ import {
   Loader2,
   ExternalLink,
   DollarSign,
-  RefreshCw,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -43,7 +42,7 @@ export const BillingSetup: React.FC = () => {
   const [creating, setCreating] = useState(false);
   const [creatingLink, setCreatingLink] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [connectInitializing, setConnectInitializing] = useState(false);
+  // const [connectInitializing, setConnectInitializing] = useState(false);
   const connectContainerRef = useRef<HTMLDivElement | null>(null);
   const connectInstanceRef = useRef<any>(null);
   const embeddedComponentRef = useRef<any>(null);
@@ -100,7 +99,7 @@ export const BillingSetup: React.FC = () => {
     }
 
     try {
-      setConnectInitializing(true);
+      // setConnectInitializing(true);
       setError(null);
 
       const token = await getToken({ template: 'stripe-api' });
@@ -157,7 +156,7 @@ export const BillingSetup: React.FC = () => {
       console.error('Failed to initialize embedded onboarding:', err);
       setError('Failed to initialize embedded onboarding form. Please try the "Open in Stripe" button.');
     } finally {
-      setConnectInitializing(false);
+      // setConnectInitializing(false);
     }
   }, [getToken, stylistData?.stylist?.id, stripeConfig.publishableKey, user]);
 
@@ -168,7 +167,7 @@ export const BillingSetup: React.FC = () => {
     if (!hasAccount || isReady) return;
     if (!stylistData?.stylist?.id || !stripeConfig.publishableKey) return;
 
-    initializeEmbeddedOnboarding();
+    // initializeEmbeddedOnboarding();
 
     return () => {
       if (embeddedComponentRef.current) {
@@ -235,7 +234,7 @@ export const BillingSetup: React.FC = () => {
         // If account already existed, we just updated it. 
         // The embedded component should pick up changes on reload.
         if (accountStatus?.hasAccount) {
-          setConnectInitializing(true); // This will trigger re-initialization of embedded component
+          // setConnectInitializing(true); // This will trigger re-initialization of embedded component
         }
       }
     } catch (err) {
@@ -251,9 +250,9 @@ export const BillingSetup: React.FC = () => {
     }
   };
 
-  const handleReloadEmbeddedOnboarding = async () => {
-    await initializeEmbeddedOnboarding();
-  };
+  // const handleReloadEmbeddedOnboarding = async () => {
+  //   await initializeEmbeddedOnboarding();
+  // };
 
   const handleOpenHostedOnboarding = async () => {
     if (!stylistData?.stylist?.id || !user) return;
@@ -389,34 +388,31 @@ export const BillingSetup: React.FC = () => {
 
         {/* Account Created but Not Onboarded */}
         {hasAccount && needsOnboarding && (
-          <div className="space-y-4">
-            <Alert>
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>
-                Your billing account is created but needs to be completed. Complete the onboarding
-                process to start receiving payouts.
-              </AlertDescription>
-            </Alert>
-
-            <div className="flex items-center justify-between bg-[#6B3F1D]/5 p-3 rounded-lg border border-[#6B3F1D]/10">
-              <div className="flex items-center gap-2">
-                <div className="h-2 w-2 rounded-full bg-[#6B3F1D] animate-pulse" />
+          <div className="space-y-6 py-4">
+            <div className="flex items-center justify-between bg-[#6B3F1D]/5 p-4 rounded-lg border border-[#6B3F1D]/10">
+              <div className="flex items-center gap-3">
+                <div className="h-2.5 w-2.5 rounded-full bg-[#6B3F1D] animate-pulse" />
                 <span className="text-sm font-medium text-[#6B3F1D]">Setup In Progress</span>
               </div>
-              <Badge variant="outline" className="border-[#6B3F1D]/30 text-[#6B3F1D] bg-[#6B3F1D]/5">
+              <Badge variant="outline" className="border-[#6B3F1D]/30 text-[#6B3F1D] bg-white">
                 Action Required
               </Badge>
             </div>
 
-            <div className="text-sm text-muted-foreground px-1">
-              <p>
-                Please complete the secure form below to verify your identity and bank details.
+            <div className="text-center space-y-4 px-4">
+              <div className="h-16 w-16 bg-[#6B3F1D]/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CreditCard className="h-8 w-8 text-[#6B3F1D]" />
+              </div>
+              <h3 className="font-display text-xl font-semibold text-[#6B3F1D]">
+                Complete Your Billing Setup
+              </h3>
+              <p className="text-muted-foreground max-w-md mx-auto">
+                Click the button below to verify your identity and bank details on Stripe's secure hosted page.
                 This is required to receive payouts.
               </p>
             </div>
 
-            <div className="space-y-4">
-              {/* 
+            {/* 
               <div
                 className="border border-dashed border-[#6B3F1D]/30 rounded-xl p-1 bg-white min-h-[500px] relative shadow-sm overflow-hidden"
               >
@@ -457,40 +453,33 @@ export const BillingSetup: React.FC = () => {
                   />
                 )}
               </div>
-              */}
+            */}
 
-              {!error?.includes('embedded') && (
-                <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-                  <Button
-                    onClick={handleReloadEmbeddedOnboarding}
-                    disabled={connectInitializing}
-                    variant="outline"
-                    size="sm"
-                    className="text-[#6B3F1D] border-[#6B3F1D]/20 hover:bg-[#6B3F1D]/5"
-                  >
-                    <RefreshCw className={`mr-2 h-3.5 w-3.5 ${connectInitializing ? 'animate-spin' : ''}`} />
-                    Reload Form
-                  </Button>
-
-                  <Button
-                    onClick={handleOpenHostedOnboarding}
-                    disabled={creatingLink}
-                    variant="ghost"
-                    size="sm"
-                    className="text-[#6B3F1D] hover:text-[#5a3518] hover:bg-[#6B3F1D]/5"
-                  >
-                    <ExternalLink className="mr-2 h-3.5 w-3.5" />
-                    Open in Stripe Window
-                  </Button>
-                </div>
-              )}
+            <div className="flex justify-center pt-2">
+              <Button
+                onClick={handleOpenHostedOnboarding}
+                disabled={creatingLink}
+                className="w-full sm:w-auto min-w-[240px] bg-[#6B3F1D] hover:bg-[#5a3518] text-white h-12 shadow-md transition-all"
+              >
+                {creatingLink ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Redirecting to Stripe...
+                  </>
+                ) : (
+                  <>
+                    <ExternalLink className="mr-2 h-4 w-4" />
+                    Complete Setup on Stripe
+                  </>
+                )}
+              </Button>
             </div>
           </div>
         )}
 
         {/* Account Ready */}
         {hasAccount && isReady && (
-          <div className="space-y-4">
+          <div className="space-y-6">
             <Alert className="bg-green-50 border-green-200">
               <CheckCircle2 className="h-4 w-4 text-green-600" />
               <AlertDescription className="text-green-800">
@@ -498,46 +487,41 @@ export const BillingSetup: React.FC = () => {
               </AlertDescription>
             </Alert>
 
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Account Status</span>
-                <Badge variant="default" className="bg-green-600">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="bg-white p-4 rounded-lg border shadow-sm">
+                <div className="text-sm text-muted-foreground mb-1">Account Status</div>
+                <Badge variant="default" className="bg-green-600 hover:bg-green-700">
                   Active
                 </Badge>
               </div>
-
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Charges Enabled</span>
-                <Badge variant={accountStatus?.chargesEnabled ? 'default' : 'secondary'}>
+              <div className="bg-white p-4 rounded-lg border shadow-sm">
+                <div className="text-sm text-muted-foreground mb-1">Charges Enabled</div>
+                <Badge variant={accountStatus?.chargesEnabled ? 'default' : 'secondary'} className={accountStatus?.chargesEnabled ? 'bg-green-600 hover:bg-green-700' : ''}>
                   {accountStatus?.chargesEnabled ? 'Yes' : 'No'}
                 </Badge>
               </div>
-
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Payouts Enabled</span>
-                <Badge variant={accountStatus?.payoutsEnabled ? 'default' : 'secondary'}>
+              <div className="bg-white p-4 rounded-lg border shadow-sm">
+                <div className="text-sm text-muted-foreground mb-1">Payouts Enabled</div>
+                <Badge variant={accountStatus?.payoutsEnabled ? 'default' : 'secondary'} className={accountStatus?.payoutsEnabled ? 'bg-green-600 hover:bg-green-700' : ''}>
                   {accountStatus?.payoutsEnabled ? 'Yes' : 'No'}
                 </Badge>
               </div>
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+              <Button
+                onClick={() => navigate('/dashboard')}
+                className="flex-1 bg-[#6B3F1D] hover:bg-[#5a3518] text-white"
+              >
+                Go to Dashboard
+              </Button>
               <Button
                 onClick={handleStartOnboarding}
                 variant="outline"
-                className="flex-1"
-                size="sm"
+                className="flex-1 border-[#6B3F1D]/20 text-[#6B3F1D] hover:bg-[#6B3F1D]/5"
               >
-                <RefreshCw className="mr-2 h-4 w-4" />
-                Update Account
-              </Button>
-              <Button
-                onClick={loadAccountStatus}
-                variant="ghost"
-                size="sm"
-              >
-                <RefreshCw className="mr-2 h-4 w-4" />
-                Refresh
+                <ExternalLink className="mr-2 h-4 w-4" />
+                Update Settings in Stripe
               </Button>
             </div>
           </div>
