@@ -3,9 +3,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { 
-  Calendar, 
-  Clock, 
+import {
+  Calendar,
+  Clock,
   CheckCircle,
   XCircle,
   AlertCircle,
@@ -13,6 +13,7 @@ import {
   MoreVertical
 } from 'lucide-react';
 import { useBookings } from '@/hooks/useBookings';
+import { AddToCalendarButton } from '@/components/shared/AddToCalendarButton';
 
 // interface Booking {
 //   id: string;
@@ -47,7 +48,7 @@ const BookingManagement: React.FC = () => {
   const filteredBookings = bookings.filter(booking => {
     const matchesFilter = filter === 'all' || booking.status === filter;
     const matchesSearch = (booking.client_name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         (booking.service_name || booking.services?.[0]?.name || '').toLowerCase().includes(searchTerm.toLowerCase());
+      (booking.service_name || booking.services?.[0]?.name || '').toLowerCase().includes(searchTerm.toLowerCase());
     return matchesFilter && matchesSearch;
   });
 
@@ -210,8 +211,8 @@ const BookingManagement: React.FC = () => {
                 <Calendar className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
                 <h3 className="text-lg font-display text-foreground mb-2">No Bookings Found</h3>
                 <p className="text-muted-foreground">
-                  {searchTerm || filter !== 'all' 
-                    ? 'No bookings match your current filters.' 
+                  {searchTerm || filter !== 'all'
+                    ? 'No bookings match your current filters.'
                     : 'You don\'t have any bookings yet. Share your profile to start getting clients!'}
                 </p>
               </div>
@@ -272,6 +273,17 @@ const BookingManagement: React.FC = () => {
                   </div>
 
                   <div className="flex flex-col sm:flex-row gap-2">
+                    <AddToCalendarButton
+                      event={{
+                        title: `Appointment with ${booking.client_name || 'Client'}`,
+                        description: `Service: ${booking.service_name || booking.services?.[0]?.name || 'Service'}\nNotes: ${booking.notes || 'None'}`,
+                        startTime: `${booking.booking_date || booking.appointment_date} ${booking.booking_time || booking.appointment_time}`,
+                        endTime: booking.end_time ? `${booking.booking_date || booking.appointment_date} ${booking.end_time}` : `${booking.booking_date || booking.appointment_date} ${booking.appointment_time}`, // Fallback
+                        location: 'Strandly Appointment'
+                      }}
+                      variant="outline"
+                      size="sm"
+                    />
                     {booking.status === 'pending' && (
                       <>
                         <Button

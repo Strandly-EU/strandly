@@ -3,8 +3,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Calendar, Heart, User, Settings, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useClientBookings } from '@/hooks/useClientBookings';
+import { AddToCalendarButton } from '@/components/shared/AddToCalendarButton';
+import { Clock } from 'lucide-react';
 
 const ClientDashboard: React.FC = () => {
+  const { bookings, loading } = useClientBookings();
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-8">
@@ -105,13 +109,55 @@ const ClientDashboard: React.FC = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+              {loading ? (
+                <div className="text-center py-8">
+                  <div className="w-8 h-8 border-4 border-strandly-brown border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                  <p className="text-muted-foreground">Loading appointments...</p>
+                </div>
+              ) : bookings.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground">
                   <Calendar className="h-12 w-12 mx-auto mb-4 opacity-50" />
                   <p>No appointments yet</p>
                   <p className="text-sm">Book your first appointment to get started!</p>
                 </div>
-              </div>
+              ) : (
+                <div className="space-y-4">
+                  {bookings.map((booking) => (
+                    <div key={booking.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-strandly-brown/5 rounded-lg border border-strandly-brown/10">
+                      <div className="mb-4 sm:mb-0">
+                        <h4 className="font-display font-bold text-foreground">{booking.stylist_name}</h4>
+                        <p className="text-sm text-muted-foreground">
+                          {booking.services.map(s => s.name).join(', ')}
+                        </p>
+                        <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
+                          <span className="flex items-center gap-1">
+                            <Calendar className="h-3 w-3" />
+                            {new Date(booking.appointment_date).toLocaleDateString()}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
+                            {booking.appointment_time}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <AddToCalendarButton
+                          event={{
+                            title: `Appointment with ${booking.stylist_name}`,
+                            description: `Service: ${booking.services.map(s => s.name).join(', ')}\nNotes: ${booking.notes || 'None'}`,
+                            startTime: `${booking.appointment_date} ${booking.appointment_time}`,
+                            endTime: booking.end_time ? `${booking.appointment_date} ${booking.end_time}` : `${booking.appointment_date} ${booking.appointment_time}`, // Fallback if end_time missing
+                            location: 'Strandly Appointment'
+                          }}
+                        />
+                        <Button variant="outline" size="sm" asChild>
+                          <Link to={`/booking/${booking.id}`}>Details</Link>
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
 
