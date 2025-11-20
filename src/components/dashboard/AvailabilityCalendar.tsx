@@ -208,65 +208,38 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                             height: 32px;
                             border-radius: 6px;
                             transition: all 0.2s;
-                            color: #6B3F1D;
+                            color: #6B3F1D !important; /* Brown arrows */
                         }
                         
                         .custom-daypicker .rdp-nav_button:hover {
                             background-color: #F5E6D3;
+                            color: #5A3317 !important;
+                        }
+
+                        /* ... other styles ... */
+
+                        .custom-daypicker .rdp-day_disabled {
+                            opacity: 0.5;
+                            background-color: #E5E5E5 !important;
+                            color: #A3A3A3 !important;
+                            cursor: not-allowed;
+                            border: none !important;
                         }
                         
-                        .custom-daypicker .rdp-head_cell {
-                            color: #8B6F47;
-                            font-weight: 600;
-                            font-size: 0.875rem;
-                            text-transform: uppercase;
-                            padding: 0.75rem 0;
+                        .custom-daypicker .rdp-day_disabled:hover {
+                            background-color: #E5E5E5 !important;
+                            transform: none !important;
                         }
-                        
-                        .custom-daypicker .rdp-cell {
-                            padding: 4px;
-                        }
-                        
-                        .custom-daypicker .rdp-day {
-                            border-radius: 12px;
-                            font-size: 0.9375rem;
-                            font-weight: 500;
-                            transition: all 0.2s;
-                            color: #3E2723;
-                            border: 2px solid transparent;
-                            position: relative;
-                        }
-                        
-                        .custom-daypicker .rdp-day:hover {
-                            background-color: #F5E6D3;
-                            transform: scale(1.05);
-                        }
-                        
-                        .custom-daypicker .rdp-day_today {
-                            font-weight: 700;
-                            border-color: #6B3F1D;
-                            background-color: #FFF8F0;
-                        }
-                        
-                        .custom-daypicker .rdp-day_selected {
-                            background-color: #6B3F1D !important;
-                            color: white !important;
-                            font-weight: 600;
-                        }
-                        
-                        .custom-daypicker .rdp-day_outside {
-                            color: #B8B8B8;
-                        }
-                        
+
                         .custom-daypicker .day-closed {
-                            background-color: #D32F2F20 !important;
+                            background-color: #FFEBEE !important; /* Light red */
                             color: #C62828 !important;
-                            text-decoration: line-through;
+                            font-weight: 500;
                         }
                         
                         .custom-daypicker .day-custom {
-                            background-color: #8B6F4720 !important;
-                            color: #6B3F1D !important;
+                            background-color: #D7CCC8 !important; /* Light brown */
+                            color: #5D4037 !important;
                             font-weight: 600;
                         }
                         
@@ -279,11 +252,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                             width: 6px;
                             height: 6px;
                             border-radius: 50%;
-                            background-color: #2E7D32;
-                        }
-                        
-                        .custom-daypicker .rdp-day_disabled {
-                            opacity: 0.4;
+                            background-color: #2E7D32; /* Green dot */
                         }
                     `}</style>
 
@@ -293,6 +262,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                             selected={selectedDate}
                             onDayClick={handleDayClick}
                             onMonthChange={setCurrentMonth}
+                            disabled={{ before: new Date() }} // Disable past dates
                             modifiers={{
                                 closed: (date) => {
                                     const override = getOverride(date);
