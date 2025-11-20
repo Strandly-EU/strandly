@@ -27,6 +27,7 @@ import {
   LogOut,
   UserCircle,
   Loader2,
+  Image as ImageIcon,
 } from "lucide-react";
 import { useStylistData } from "@/hooks/useStylistData";
 import { useToastSimple } from "@/hooks/use-toast-simple";
@@ -1014,7 +1015,7 @@ const StylistDashboard: React.FC = () => {
               value="portfolio"
               className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white"
             >
-              <Image className="w-4 h-4" />
+              <ImageIcon className="w-4 h-4" />
               <span>Portfolio</span>
             </TabsTrigger>
             <TabsTrigger
@@ -1888,6 +1889,39 @@ const StylistDashboard: React.FC = () => {
               icon={<User className="w-8 h-8 text-strandly-brown" />}
               imageType="cover"
             />
+          </TabsContent>
+
+          <TabsContent value="availability" className="space-y-6">
+            <Card className="bg-background border-strandly-brown/30 shadow-warm">
+              <CardHeader>
+                <CardTitle className="text-xl font-display text-foreground">
+                  Manage Availability
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <AvailabilityCalendar
+                  availability={
+                    typeof displayStylistData.stylist.availability === "string"
+                      ? JSON.parse(displayStylistData.stylist.availability)
+                      : displayStylistData.stylist.availability || {}
+                  }
+                  onSave={async (newAvailability) => {
+                    try {
+                      await updateStylistData({
+                        stylist: {
+                          availability: newAvailability,
+                        },
+                      });
+                      await refetch();
+                      showSuccess("Availability updated successfully!");
+                    } catch (error) {
+                      logger.error("Failed to update availability:", error);
+                      showError("Failed to update availability. Please try again.");
+                    }
+                  }}
+                />
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="services" className="space-y-6">
