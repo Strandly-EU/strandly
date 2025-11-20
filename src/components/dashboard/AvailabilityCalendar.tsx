@@ -20,7 +20,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Calendar as CalendarIcon, Clock, MapPin, User } from "lucide-react";
+import { Calendar as CalendarIcon, Clock, User } from "lucide-react";
 import { useBookings } from "@/hooks/useBookings";
 
 interface AvailabilityOverride {
@@ -53,7 +53,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
     const [isSaving, setIsSaving] = useState(false);
 
     // Fetch bookings
-    const { bookings, loading: loadingBookings, fetchBookings } = useBookings();
+    const { bookings, fetchBookings } = useBookings();
 
     useEffect(() => {
         fetchBookings();
@@ -428,10 +428,10 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                                                 </div>
                                                 <Badge
                                                     className={`text-xs ${booking.status === "confirmed"
-                                                            ? "bg-green-100 text-green-800"
-                                                            : booking.status === "pending_payment"
-                                                                ? "bg-yellow-100 text-yellow-800"
-                                                                : "bg-gray-100 text-gray-800"
+                                                        ? "bg-green-100 text-green-800"
+                                                        : booking.status === "pending_payment"
+                                                            ? "bg-yellow-100 text-yellow-800"
+                                                            : "bg-gray-100 text-gray-800"
                                                         }`}
                                                 >
                                                     {booking.status}
