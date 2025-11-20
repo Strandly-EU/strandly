@@ -373,18 +373,23 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                                                     <div className="flex flex-col gap-1">
                                                         {override.closed ? (
                                                             <Badge className="bg-red-100 text-red-800 hover:bg-red-100 border-0 w-fit">
-                                                                Closed
+                                                                Day Off
                                                             </Badge>
                                                         ) : (
                                                             <div className="flex flex-col gap-1">
                                                                 <Badge className="bg-[#8B6F47]/10 text-[#6B3F1D] hover:bg-[#8B6F47]/20 border-0 flex items-center gap-1 w-fit">
                                                                     <Clock className="w-3 h-3" />
-                                                                    {override.open} - {override.close}
+                                                                    Working: {override.open} - {override.close}
                                                                 </Badge>
                                                                 {override.blockedPeriods && override.blockedPeriods.length > 0 && (
-                                                                    <span className="text-xs text-[#6B3F1D]/70 pl-1">
-                                                                        {override.blockedPeriods.length} break{override.blockedPeriods.length > 1 ? 's' : ''}
-                                                                    </span>
+                                                                    <div className="flex flex-col gap-1 mt-1">
+                                                                        {override.blockedPeriods.map((period, idx) => (
+                                                                            <span key={idx} className="text-xs text-[#6B3F1D]/80 flex items-center gap-1">
+                                                                                <span className="w-1.5 h-1.5 rounded-full bg-[#6B3F1D]/40"></span>
+                                                                                Break: {period.start} - {period.end}
+                                                                            </span>
+                                                                        ))}
+                                                                    </div>
                                                                 )}
                                                             </div>
                                                         )}
