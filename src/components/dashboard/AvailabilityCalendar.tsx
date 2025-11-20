@@ -20,7 +20,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Calendar as CalendarIcon, Clock, Plus, Trash2 } from "lucide-react";
+import { Calendar as CalendarIcon, Clock, Plus, Trash2, User } from "lucide-react";
+import { useStylistBookings } from "@/hooks/useStylistBookings";
+import { useUser } from "@clerk/clerk-react";
 
 interface BlockedPeriod {
     start: string;
@@ -50,7 +52,11 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
     availability,
     onSave,
 }) => {
+    const { user } = useUser();
+    const stylistId = user?.publicMetadata?.stylistId as number;
+
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+    const [currentMonth, setCurrentMonth] = useState<Date>(new Date());
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [overrideType, setOverrideType] = useState<"default" | "open" | "closed">("default");
     const [openTime, setOpenTime] = useState("09:00");
@@ -58,12 +64,26 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
     const [blockedPeriods, setBlockedPeriods] = useState<BlockedPeriod[]>([]);
     const [isSaving, setIsSaving] = useState(false);
 
+    // Fetch bookings for the current month
+    const { data: bookings = [] } = useStylistBookings(stylistId, currentMonth);
+
     // Helper to get override for a date
     const getOverride = (date: Date) => {
         if (!availability.overrides) return null;
         const dateStr = format(date, "yyyy-MM-dd");
         return availability.overrides[dateStr];
     };
+
+    // Helper to check if a date has bookings
+    const hasBookings = (date: Date) => {
+        const dateStr = format(date, "yyyy-MM-dd");
+        return bookings.some(booking => booking.appointment_date === dateStr);
+    };
+
+    // Get bookings for selected date
+    const selectedDateBookings = selectedDate
+        ? bookings.filter(b => b.appointment_date === format(selectedDate, "yyyy-MM-dd"))
+        : [];
 
     // Handle date selection
     const handleDayClick = (date: Date) => {
@@ -121,21 +141,9 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
         if (overrideType === "default" && blockedPeriods.length === 0) {
             delete newAvailability.overrides[dateStr];
         } else {
-            // If "default" but has blocked periods, we need to save it as an override
-            // We need to get the default hours for that day to save them
-            let saveOpen = openTime;
-            let saveClose = closeTime;
-
-            if (overrideType === "default") {
-                // If default, we should ideally fetch the default hours, 
-                // but for now we'll default to 9-5 if not set, or use the current state
-                // A better approach would be to pass the full availability object to get defaults
-                // For now, let's switch to "open" if adding blocks to default
-            }
-
             newAvailability.overrides[dateStr] = {
                 closed: overrideType === "closed",
-                open: overrideType === "default" ? openTime : openTime, // Use current state or default
+                open: overrideType === "default" ? openTime : openTime,
                 close: overrideType === "default" ? closeTime : closeTime,
                 blockedPeriods: overrideType === "closed" ? [] : blockedPeriods
             };
@@ -284,6 +292,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                             mode="single"
                             selected={selectedDate}
                             onDayClick={handleDayClick}
+                            onMonthChange={setCurrentMonth}
                             modifiers={{
                                 closed: (date) => {
                                     const override = getOverride(date);
@@ -293,10 +302,12 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                                     const override = getOverride(date);
                                     return !!override && !override.closed;
                                 },
+                                hasBookings: (date) => hasBookings(date),
                             }}
                             modifiersClassNames={{
                                 closed: "day-closed",
                                 custom: "day-custom",
+                                hasBookings: "day-has-bookings",
                             }}
                             className="mx-auto"
                         />
@@ -315,6 +326,10 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                             <div className="flex items-center gap-2">
                                 <div className="w-4 h-4 rounded bg-[#D32F2F20] border border-[#C62828]" />
                                 <span className="text-sm text-gray-700">Closed</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <div className="w-2 h-2 rounded-full bg-[#2E7D32]" />
+                                <span className="text-sm text-gray-700">Has Bookings</span>
                             </div>
                         </div>
                     </div>
@@ -414,6 +429,33 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                     </DialogHeader>
 
                     <div className="grid gap-6 py-4">
+                        {/* Bookings Section */}
+                        {selectedDateBookings.length > 0 && (
+                            <div className="mb-6 p-4 bg-white/50 rounded-lg border border-[#6B3F1D]/10">
+                                <h4 className="text-sm font-medium text-[#6B3F1D] mb-3 flex items-center gap-2">
+                                    <User className="w-4 h-4" />
+                                    Bookings for this day
+                                </h4>
+                                <div className="space-y-2">
+                                    {selectedDateBookings.map(booking => (
+                                        <div key={booking.id} className="flex items-center justify-between text-sm p-2 bg-white rounded border border-[#6B3F1D]/10">
+                                            <div className="flex items-center gap-2">
+                                                <Badge variant="outline" className="border-[#6B3F1D]/30 text-[#6B3F1D]">
+                                                    {booking.appointment_time.slice(0, 5)}
+                                                </Badge>
+                                                <span className="text-[#3E2723] font-medium">
+                                                    {booking.client_name || "Client Booking"}
+                                                </span>
+                                            </div>
+                                            <Badge className="bg-green-100 text-green-800 hover:bg-green-100 border-0">
+                                                {booking.status}
+                                            </Badge>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
                         <div className="space-y-3">
                             <Label className="text-sm font-medium text-[#3E2723]">Availability Status</Label>
                             <Select
