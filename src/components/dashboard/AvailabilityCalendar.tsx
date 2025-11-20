@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { format, parseISO } from "date-fns";
 import "react-day-picker/dist/style.css";
@@ -20,8 +20,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Calendar as CalendarIcon, Clock, User } from "lucide-react";
-import { useBookings } from "@/hooks/useBookings";
+import { Calendar as CalendarIcon } from "lucide-react";
 
 interface AvailabilityOverride {
     open: string;
@@ -51,28 +50,6 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
     const [openTime, setOpenTime] = useState("09:00");
     const [closeTime, setCloseTime] = useState("17:00");
     const [isSaving, setIsSaving] = useState(false);
-
-    // Fetch bookings (optional - gracefully handle if API endpoint doesn't exist)
-    const { bookings = [], fetchBookings } = useBookings();
-
-    useEffect(() => {
-        // Safely attempt to fetch bookings, but don't break if it fails
-        try {
-            if (fetchBookings) {
-                fetchBookings().catch(() => {
-                    // Silently fail - bookings will just be empty array
-                });
-            }
-        } catch (error) {
-            // Ignore errors - calendar will work without bookings display
-        }
-    }, [fetchBookings]);
-
-    // Helper to get bookings for a specific date
-    const getBookingsForDate = (date: Date) => {
-        const dateStr = format(date, "yyyy-MM-dd");
-        return bookings.filter(booking => booking.appointment_date === dateStr);
-    };
 
     // Helper to get override for a date
     const getOverride = (date: Date) => {
@@ -135,8 +112,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
         }
     };
 
-    // Get selected date bookings
-    const selectedDateBookings = selectedDate ? getBookingsForDate(selectedDate) : [];
+
 
     return (
         <div className="space-y-6">
@@ -280,14 +256,10 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                                     const override = getOverride(date);
                                     return !!override && !override.closed;
                                 },
-                                hasBookings: (date) => {
-                                    return getBookingsForDate(date).length > 0;
-                                },
                             }}
                             modifiersClassNames={{
                                 closed: "day-closed",
                                 custom: "day-custom",
-                                hasBookings: "day-has-bookings",
                             }}
                             className="mx-auto"
                         />
@@ -306,12 +278,6 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                             <div className="flex items-center gap-2">
                                 <div className="w-4 h-4 rounded bg-[#D32F2F20] border border-[#C62828]" />
                                 <span className="text-sm text-gray-700">Closed</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <div className="w-4 h-4 rounded bg-warm-beige border border-[#6B3F1D]/20 relative">
-                                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-green-700" />
-                                </div>
-                                <span className="text-sm text-gray-700">Has Bookings</span>
                             </div>
                         </div>
                     </div>
@@ -404,54 +370,6 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                     </DialogHeader>
 
                     <div className="grid gap-6 py-4">
-                        {/* Show bookings for the selected date */}
-                        {selectedDateBookings.length > 0 && (
-                            <div className="space-y-3">
-                                <div className="flex items-center gap-2 text-sm font-medium text-[#3E2723]">
-                                    <CalendarIcon className="w-4 h-4" />
-                                    <span>Bookings on this day ({selectedDateBookings.length})</span>
-                                </div>
-                                <div className="space-y-2 max-h-[200px] overflow-y-auto pr-2 custom-scrollbar">
-                                    {selectedDateBookings.map((booking) => (
-                                        <div
-                                            key={booking.id}
-                                            className="p-3 bg-white rounded-lg border border-[#6B3F1D]/20 shadow-sm"
-                                        >
-                                            <div className="flex items-start justify-between gap-3">
-                                                <div className="flex-1 space-y-1">
-                                                    <div className="flex items-center gap-2 text-sm font-medium text-[#3E2723]">
-                                                        <Clock className="w-3.5 h-3.5 text-[#6B3F1D]" />
-                                                        {booking.appointment_time}
-                                                    </div>
-                                                    {booking.client_name && (
-                                                        <div className="flex items-center gap-2 text-xs text-gray-600">
-                                                            <User className="w-3 h-3" />
-                                                            {booking.client_name}
-                                                        </div>
-                                                    )}
-                                                    {booking.services && booking.services.length > 0 && (
-                                                        <div className="text-xs text-gray-500">
-                                                            {booking.services.map(s => s.name).join(", ")}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                                <Badge
-                                                    className={`text-xs ${booking.status === "confirmed"
-                                                        ? "bg-green-100 text-green-800"
-                                                        : booking.status === "pending_payment"
-                                                            ? "bg-yellow-100 text-yellow-800"
-                                                            : "bg-gray-100 text-gray-800"
-                                                        }`}
-                                                >
-                                                    {booking.status}
-                                                </Badge>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
                         <div className="space-y-3">
                             <Label className="text-sm font-medium text-[#3E2723]">Availability Status</Label>
                             <Select
