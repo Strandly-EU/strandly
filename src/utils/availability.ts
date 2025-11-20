@@ -82,6 +82,19 @@ export function generateTimeSlots(
     return [];
   }
 
+  const { open, close } = dayConfig;
+  if (!open || !close) {
+    return [];
+  }
+
+  // Parse open and close times
+  const [openHour, openMin] = open.split(':').map(Number);
+  const [closeHour, closeMin] = close.split(':').map(Number);
+
+  // Create date objects for the start and end of the day
+  const dayStart = setMinutes(setHours(date, openHour), openMin);
+  const dayEnd = setMinutes(setHours(date, closeHour), closeMin);
+
   const slots: TimeSlot[] = [];
   let currentTime = dayStart;
 
