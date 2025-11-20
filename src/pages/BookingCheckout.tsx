@@ -85,12 +85,20 @@ export const BookingCheckout: React.FC = () => {
       setClientSecret(result.clientSecret);
     } catch (err) {
       console.error('Payment initialization error:', err);
-      const errorMessage = err instanceof Error ? err.message : 'Failed to initialize payment';
+      let errorMessage = err instanceof Error ? err.message : 'Failed to initialize payment';
+
+      // Graceful handling for missing billing setup
+      if (errorMessage.includes('connected account') ||
+        errorMessage.includes('onboarding') ||
+        errorMessage.includes('stripe_account_missing')) {
+        errorMessage = 'This stylist is not fully set up to accept payments yet. Please contact them directly to book.';
+      }
+
       setError(errorMessage);
-      
+
       toast({
         variant: 'destructive',
-        title: 'Payment Initialization Failed',
+        title: 'Booking Unavailable',
         description: errorMessage,
       });
     } finally {

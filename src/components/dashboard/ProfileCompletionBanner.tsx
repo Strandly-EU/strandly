@@ -35,11 +35,11 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
       { key: 'headline', label: 'Headline', required: true },
       { key: 'bio', label: 'Bio', required: true },
       { key: 'phone_number', label: 'Phone Number', required: true },
-      { key: 'billing_setup', label: 'Payment Setup', required: true }, // NEW: Billing field
-      { key: 'cover_image', label: 'Profile Photo', required: false },
+      { key: 'billing_setup', label: 'Payment Setup', required: true },
+      { key: 'cover_image', label: 'Profile Photo', required: true }, // Changed to required
       { key: 'portfolio', label: 'Portfolio Images', required: false },
       { key: 'social_instagram', label: 'Social Media', required: false },
-      { key: 'availability', label: 'Business Hours', required: false },
+      { key: 'availability', label: 'Business Hours', required: true }, // Changed to required
     ];
 
     const completed = fields.filter(field => {
