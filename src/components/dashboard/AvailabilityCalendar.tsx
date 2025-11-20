@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { format, parseISO } from "date-fns";
+import "react-day-picker/dist/style.css";
 import {
     Dialog,
     DialogContent,
@@ -19,8 +20,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Calendar as CalendarIcon, AlertCircle } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Calendar as CalendarIcon, Clock } from "lucide-react";
 
 interface AvailabilityOverride {
     open: string;
@@ -73,7 +73,6 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
             }
         } else {
             setOverrideType("default");
-            // Default times just in case they switch to 'open'
             setOpenTime("09:00");
             setCloseTime("17:00");
         }
@@ -94,10 +93,8 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
         }
 
         if (overrideType === "default") {
-            // Remove override
             delete newAvailability.overrides[dateStr];
         } else {
-            // Set override
             newAvailability.overrides[dateStr] = {
                 closed: overrideType === "closed",
                 open: openTime,
@@ -115,86 +112,215 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
         }
     };
 
-    // Custom modifiers for the calendar
-    const modifiers = {
-        hasOverride: (date: Date) => !!getOverride(date),
-        isClosed: (date: Date) => {
-            const override = getOverride(date);
-            return !!override?.closed;
-        },
-        isOpenOverride: (date: Date) => {
-            const override = getOverride(date);
-            return !!override && !override.closed;
-        },
-    };
-
-    const modifiersStyles = {
-        hasOverride: { fontWeight: "bold" },
-        isClosed: { color: "var(--destructive)", textDecoration: "line-through" },
-        isOpenOverride: { color: "var(--primary)" },
-    };
-
     return (
-        <div className="space-y-4">
-            <div className="flex flex-col md:flex-row gap-8">
-                <div className="p-4 bg-background border border-border rounded-lg shadow-sm w-fit">
-                    <DayPicker
-                        mode="single"
-                        selected={selectedDate}
-                        onSelect={setSelectedDate}
-                        onDayClick={handleDayClick}
-                        modifiers={modifiers}
-                        modifiersStyles={modifiersStyles}
-                        className="p-0"
-                        classNames={{
-                            day_selected: "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
-                            day_today: "bg-accent text-accent-foreground",
-                        }}
-                        footer={
-                            <div className="mt-4 text-sm text-muted-foreground flex gap-4 justify-center">
-                                <div className="flex items-center gap-1">
-                                    <div className="w-2 h-2 rounded-full bg-primary" />
-                                    <span>Custom Hours</span>
-                                </div>
-                                <div className="flex items-center gap-1">
-                                    <div className="w-2 h-2 rounded-full bg-destructive" />
-                                    <span>Closed</span>
-                                </div>
-                            </div>
+        <div className="space-y-6">
+            <div className="flex flex-col lg:flex-row gap-8">
+                {/* Calendar Section */}
+                <div className="flex-1 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#6B3F1D]/20">
+                    <style>{`
+                        .custom-daypicker .rdp {
+                            --rdp-cell-size: 52px;
+                            --rdp-accent-color: #6B3F1D;
+                            --rdp-background-color: #F5E6D3;
+                            font-family: inherit;
                         }
-                    />
+                        
+                        @media (max-width: 640px) {
+                            .custom-daypicker .rdp {
+                                --rdp-cell-size: 44px;
+                            }
+                        }
+                        
+                        .custom-daypicker .rdp-months {
+                            justify-content: center;
+                        }
+                        
+                        .custom-daypicker .rdp-month {
+                            margin: 0;
+                        }
+                        
+                        .custom-daypicker .rdp-caption {
+                            display: flex;
+                            justify-content: center;
+                            padding: 1rem 0;
+                            margin-bottom: 1rem;
+                        }
+                        
+                        .custom-daypicker .rdp-caption_label {
+                            font-size: 1.125rem;
+                            font-weight: 600;
+                            color: #6B3F1D;
+                        }
+                        
+                        .custom-daypicker .rdp-nav {
+                            gap: 0.5rem;
+                        }
+                        
+                        .custom-daypicker .rdp-nav_button {
+                            width: 32px;
+                            height: 32px;
+                            border-radius: 6px;
+                            transition: all 0.2s;
+                            color: #6B3F1D;
+                        }
+                        
+                        .custom-daypicker .rdp-nav_button:hover {
+                            background-color: #F5E6D3;
+                        }
+                        
+                        .custom-daypicker .rdp-head_cell {
+                            color: #8B6F47;
+                            font-weight: 600;
+                            font-size: 0.875rem;
+                            text-transform: uppercase;
+                            padding: 0.75rem 0;
+                        }
+                        
+                        .custom-daypicker .rdp-cell {
+                            padding: 4px;
+                        }
+                        
+                        .custom-daypicker .rdp-day {
+                            border-radius: 12px;
+                            font-size: 0.9375rem;
+                            font-weight: 500;
+                            transition: all 0.2s;
+                            color: #3E2723;
+                            border: 2px solid transparent;
+                        }
+                        
+                        .custom-daypicker .rdp-day:hover {
+                            background-color: #F5E6D3;
+                            transform: scale(1.05);
+                        }
+                        
+                        .custom-daypicker .rdp-day_today {
+                            font-weight: 700;
+                            border-color: #6B3F1D;
+                            background-color: #FFF8F0;
+                        }
+                        
+                        .custom-daypicker .rdp-day_selected {
+                            background-color: #6B3F1D !important;
+                            color: white !important;
+                            font-weight: 600;
+                        }
+                        
+                        .custom-daypicker .rdp-day_outside {
+                            color: #B8B8B8;
+                        }
+                        
+                        .custom-daypicker .day-closed {
+                            background-color: #D32F2F20 !important;
+                            color: #C62828 !important;
+                            text-decoration: line-through;
+                        }
+                        
+                        .custom-daypicker .day-custom {
+                            background-color: #8B6F4720 !important;
+                            color: #6B3F1D !important;
+                            font-weight: 600;
+                        }
+                        
+                        .custom-daypicker .rdp-day_disabled {
+                            opacity: 0.4;
+                        }
+                    `}</style>
+
+                    <div className="custom-daypicker">
+                        <DayPicker
+                            mode="single"
+                            selected={selectedDate}
+                            onDayClick={handleDayClick}
+                            modifiers={{
+                                closed: (date) => {
+                                    const override = getOverride(date);
+                                    return !!override?.closed;
+                                },
+                                custom: (date) => {
+                                    const override = getOverride(date);
+                                    return !!override && !override.closed;
+                                },
+                            }}
+                            modifiersClassNames={{
+                                closed: "day-closed",
+                                custom: "day-custom",
+                            }}
+                            className="mx-auto"
+                        />
+                    </div>
+
+                    <div className="mt-8 pt-6 border-t border-[#6B3F1D]/20">
+                        <div className="flex flex-wrap gap-4 justify-center sm:justify-start">
+                            <div className="flex items-center gap-2">
+                                <div className="w-4 h-4 rounded border-2 border-[#6B3F1D]" />
+                                <span className="text-sm text-gray-700">Today</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <div className="w-4 h-4 rounded bg-[#8B6F4720] border border-[#8B6F47]" />
+                                <span className="text-sm text-gray-700">Custom Hours</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <div className="w-4 h-4 rounded bg-[#D32F2F20] border border-[#C62828]" />
+                                <span className="text-sm text-gray-700">Closed</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <div className="flex-1 space-y-6">
-                    <div className="bg-muted/30 p-6 rounded-lg border border-border">
-                        <h3 className="text-lg font-medium mb-2 flex items-center gap-2">
-                            <CalendarIcon className="w-5 h-5 text-primary" />
-                            Date-Specific Availability
-                        </h3>
-                        <p className="text-muted-foreground text-sm mb-4">
-                            Click on a date in the calendar to set specific hours or mark it as closed.
-                            This overrides your weekly recurring schedule.
-                        </p>
+                {/* Upcoming Overrides Section */}
+                <div className="flex-1 lg:max-w-md">
+                    <div className="bg-[#F5E6D3]/30 rounded-2xl p-6 sm:p-8 border border-[#6B3F1D]/20 h-full">
+                        <div className="flex items-center gap-3 mb-6">
+                            <div className="p-2 bg-[#6B3F1D]/10 rounded-lg">
+                                <CalendarIcon className="w-5 h-5 text-[#6B3F1D]" />
+                            </div>
+                            <div>
+                                <h3 className="text-lg font-semibold text-[#3E2723]">
+                                    Date-Specific Availability
+                                </h3>
+                                <p className="text-sm text-[#6B3F1D]/70">
+                                    Click dates to customize
+                                </p>
+                            </div>
+                        </div>
 
-                        <div className="space-y-2">
-                            <h4 className="text-sm font-medium">Upcoming Overrides</h4>
+                        <div className="space-y-3">
+                            <h4 className="text-sm font-medium text-[#6B3F1D] uppercase tracking-wide">
+                                Upcoming Overrides
+                            </h4>
                             {availability.overrides && Object.keys(availability.overrides).length > 0 ? (
-                                <div className="space-y-2 max-h-[300px] overflow-y-auto pr-2">
+                                <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
                                     {Object.entries(availability.overrides)
                                         .sort(([a], [b]) => a.localeCompare(b))
                                         .filter(([date]) => new Date(date) >= new Date(new Date().setHours(0, 0, 0, 0)))
                                         .map(([date, override]) => (
-                                            <div key={date} className="flex items-center justify-between p-3 bg-background rounded border border-border text-sm">
-                                                <div className="flex items-center gap-3">
-                                                    <Badge variant="outline">{format(parseISO(date), "MMM d, yyyy")}</Badge>
-                                                    <span className={cn(override.closed ? "text-destructive" : "text-primary")}>
-                                                        {override.closed ? "Closed" : `${override.open} - ${override.close}`}
-                                                    </span>
+                                            <div
+                                                key={date}
+                                                className="group flex items-center justify-between p-4 bg-white rounded-xl border border-[#6B3F1D]/10 hover:border-[#6B3F1D]/30 hover:shadow-sm transition-all duration-200"
+                                            >
+                                                <div className="flex-1">
+                                                    <div className="font-medium text-[#3E2723] mb-1">
+                                                        {format(parseISO(date), "EEEE, MMM d")}
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                        {override.closed ? (
+                                                            <Badge className="bg-red-100 text-red-800 hover:bg-red-100 border-0">
+                                                                Closed
+                                                            </Badge>
+                                                        ) : (
+                                                            <Badge className="bg-[#8B6F47]/10 text-[#6B3F1D] hover:bg-[#8B6F47]/20 border-0 flex items-center gap-1">
+                                                                <Clock className="w-3 h-3" />
+                                                                {override.open} - {override.close}
+                                                            </Badge>
+                                                        )}
+                                                    </div>
                                                 </div>
                                                 <Button
                                                     variant="ghost"
                                                     size="sm"
                                                     onClick={() => handleDayClick(parseISO(date))}
+                                                    className="opacity-0 group-hover:opacity-100 transition-opacity text-[#6B3F1D] hover:bg-[#6B3F1D]/10"
                                                 >
                                                     Edit
                                                 </Button>
@@ -202,8 +328,16 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                                         ))}
                                 </div>
                             ) : (
-                                <div className="text-sm text-muted-foreground italic p-4 text-center border border-dashed rounded">
-                                    No upcoming overrides set.
+                                <div className="text-center py-12 px-4">
+                                    <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-[#6B3F1D]/10 flex items-center justify-center">
+                                        <CalendarIcon className="w-6 h-6 text-[#6B3F1D]/50" />
+                                    </div>
+                                    <p className="text-sm text-[#6B3F1D]/60">
+                                        No upcoming overrides set
+                                    </p>
+                                    <p className="text-xs text-[#6B3F1D]/50 mt-1">
+                                        Click on a date to create one
+                                    </p>
                                 </div>
                             )}
                         </div>
@@ -211,26 +345,27 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                 </div>
             </div>
 
+            {/* Edit Dialog */}
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogContent className="sm:max-w-[425px]">
+                <DialogContent className="sm:max-w-[480px]">
                     <DialogHeader>
-                        <DialogTitle>
+                        <DialogTitle className="text-xl font-semibold text-[#3E2723]">
                             {selectedDate ? format(selectedDate, "EEEE, MMMM d, yyyy") : "Edit Availability"}
                         </DialogTitle>
                     </DialogHeader>
 
-                    <div className="grid gap-4 py-4">
-                        <div className="space-y-2">
-                            <Label>Availability Status</Label>
+                    <div className="grid gap-6 py-4">
+                        <div className="space-y-3">
+                            <Label className="text-sm font-medium text-[#3E2723]">Availability Status</Label>
                             <Select
                                 value={overrideType}
                                 onValueChange={(val: any) => setOverrideType(val)}
                             >
-                                <SelectTrigger>
+                                <SelectTrigger className="w-full border-[#6B3F1D]/30 focus:border-[#6B3F1D]">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="default">Use Weekly Schedule (Default)</SelectItem>
+                                    <SelectItem value="default">Use Weekly Schedule</SelectItem>
                                     <SelectItem value="open">Custom Hours</SelectItem>
                                     <SelectItem value="closed">Closed</SelectItem>
                                 </SelectContent>
@@ -240,42 +375,78 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                         {overrideType === "open" && (
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label>Open Time</Label>
+                                    <Label className="text-sm font-medium text-[#3E2723]">Open Time</Label>
                                     <Input
                                         type="time"
                                         value={openTime}
                                         onChange={(e) => setOpenTime(e.target.value)}
+                                        className="border-[#6B3F1D]/30 focus:border-[#6B3F1D]"
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>Close Time</Label>
+                                    <Label className="text-sm font-medium text-[#3E2723]">Close Time</Label>
                                     <Input
                                         type="time"
                                         value={closeTime}
                                         onChange={(e) => setCloseTime(e.target.value)}
+                                        className="border-[#6B3F1D]/30 focus:border-[#6B3F1D]"
                                     />
                                 </div>
                             </div>
                         )}
 
                         {overrideType === "default" && (
-                            <div className="p-3 bg-muted rounded text-sm text-muted-foreground flex gap-2">
-                                <AlertCircle className="w-4 h-4 mt-0.5" />
-                                <p>The standard hours for this day of the week will be applied.</p>
+                            <div className="p-4 bg-[#F5E6D3]/50 rounded-lg border border-[#6B3F1D]/20">
+                                <p className="text-sm text-[#6B3F1D]">
+                                    The standard weekly hours will apply to this date.
+                                </p>
+                            </div>
+                        )}
+
+                        {overrideType === "closed" && (
+                            <div className="p-4 bg-red-50 rounded-lg border border-red-200">
+                                <p className="text-sm text-red-800">
+                                    No appointments will be available on this date.
+                                </p>
                             </div>
                         )}
                     </div>
 
-                    <DialogFooter>
-                        <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
+                    <DialogFooter className="gap-2 sm:gap-0">
+                        <Button
+                            variant="outline"
+                            onClick={() => setIsDialogOpen(false)}
+                            className="border-[#6B3F1D]/30 hover:bg-[#F5E6D3]/50"
+                        >
                             Cancel
                         </Button>
-                        <Button onClick={handleSaveOverride} disabled={isSaving}>
+                        <Button
+                            onClick={handleSaveOverride}
+                            disabled={isSaving}
+                            className="bg-[#6B3F1D] hover:bg-[#5A3317] text-white"
+                        >
                             {isSaving ? "Saving..." : "Save Changes"}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+
+            <style>{`
+                .custom-scrollbar::-webkit-scrollbar {
+                    width: 6px;
+                }
+                .custom-scrollbar::-webkit-scrollbar-track {
+                    background: #F5E6D3;
+                    border-radius: 10px;
+                }
+                .custom-scrollbar::-webkit-scrollbar-thumb {
+                    background: #6B3F1D;
+                    border-radius: 10px;
+                }
+                .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+                    background: #5A3317;
+                }
+            `}</style>
         </div>
     );
 };

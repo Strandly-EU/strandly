@@ -27,7 +27,6 @@ import {
   LogOut,
   UserCircle,
   Loader2,
-  Image as ImageIcon,
 } from "lucide-react";
 import { useStylistData } from "@/hooks/useStylistData";
 import { useToastSimple } from "@/hooks/use-toast-simple";
@@ -1003,20 +1002,13 @@ const StylistDashboard: React.FC = () => {
           className="space-y-6"
         >
           {/* Desktop Tabs */}
-          <TabsList className="hidden sm:grid w-full grid-cols-7 bg-strandly-brown border border-strandly-brown">
+          <TabsList className="hidden sm:grid w-full grid-cols-5 bg-strandly-brown border border-strandly-brown">
             <TabsTrigger
               value="business"
               className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white"
             >
               <User className="w-4 h-4" />
               <span>Business Info</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="portfolio"
-              className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white"
-            >
-              <ImageIcon className="w-4 h-4" />
-              <span>Portfolio</span>
             </TabsTrigger>
             <TabsTrigger
               value="availability"
@@ -1038,13 +1030,6 @@ const StylistDashboard: React.FC = () => {
             >
               <Calendar className="w-4 h-4" />
               <span>Bookings</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="reviews"
-              className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white"
-            >
-              <Star className="w-4 h-4" />
-              <span>Reviews</span>
             </TabsTrigger>
             <TabsTrigger
               value="billing"
@@ -1967,7 +1952,7 @@ const StylistDashboard: React.FC = () => {
           </TabsContent>
         </Tabs>
       </main>
-    </div>
+    </div >
   );
 };
 
