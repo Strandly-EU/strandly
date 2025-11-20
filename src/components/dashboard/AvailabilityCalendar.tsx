@@ -208,7 +208,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                             height: 32px;
                             border-radius: 6px;
                             transition: all 0.2s;
-                            color: #6B3F1D !important; /* Brown arrows */
+                            color: #6B3F1D !important;
                         }
                         
                         .custom-daypicker .rdp-nav_button:hover {
@@ -216,43 +216,65 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                             color: #5A3317 !important;
                         }
 
-                        /* ... other styles ... */
+                        .custom-daypicker .rdp-day_today {
+                            font-weight: 700;
+                            border: 1px solid #6B3F1D !important;
+                            background-color: transparent !important;
+                            color: #6B3F1D !important;
+                        }
 
-                        .custom-daypicker .rdp-day_disabled {
-                            opacity: 0.5;
-                            background-color: #E5E5E5 !important;
-                            color: #A3A3A3 !important;
-                            cursor: not-allowed;
+                        .custom-daypicker .rdp-day_selected:not(.rdp-day_disabled) {
+                            background-color: #6B3F1D !important;
+                            color: #FFF8F0 !important;
+                            font-weight: 600;
                             border: none !important;
                         }
-                        
-                        .custom-daypicker .rdp-day_disabled:hover {
-                            background-color: #E5E5E5 !important;
-                            transform: none !important;
+
+                        .custom-daypicker .rdp-day:hover:not(.rdp-day_disabled):not(.rdp-day_selected) {
+                            background-color: #F5E6D3 !important;
+                            color: #5A3317 !important;
                         }
 
+                        .custom-daypicker .rdp-day_disabled {
+                            opacity: 0.4;
+                            background-color: transparent !important;
+                            color: #A1887F !important; /* Muted brown */
+                            cursor: not-allowed;
+                        }
+
+                        /* Day Off - Hatched pattern */
                         .custom-daypicker .day-closed {
-                            background-color: #FFEBEE !important; /* Light red */
-                            color: #C62828 !important;
-                            font-weight: 500;
-                        }
-                        
-                        .custom-daypicker .day-custom {
-                            background-color: #D7CCC8 !important; /* Light brown */
-                            color: #5D4037 !important;
+                            background-image: repeating-linear-gradient(
+                                45deg,
+                                #FFEBEE,
+                                #FFEBEE 10px,
+                                #FFCDD2 10px,
+                                #FFCDD2 20px
+                            ) !important;
+                            color: #B71C1C !important;
                             font-weight: 600;
+                            border: 1px solid #EF9A9A !important;
                         }
                         
+                        /* Custom Hours - Solid warm beige */
+                        .custom-daypicker .day-custom {
+                            background-color: #D7CCC8 !important;
+                            color: #3E2723 !important;
+                            font-weight: 600;
+                            border: 1px dashed #8D6E63 !important;
+                        }
+                        
+                        /* Bookings - Copper dot */
                         .custom-daypicker .day-has-bookings::after {
                             content: '';
                             position: absolute;
-                            bottom: 4px;
-                            left: 50%;
-                            transform: translateX(-50%);
+                            top: 4px;
+                            right: 4px;
                             width: 6px;
                             height: 6px;
                             border-radius: 50%;
-                            background-color: #2E7D32; /* Green dot */
+                            background-color: #BF360C; /* Deep copper/rust */
+                            box-shadow: 0 0 0 1px #FFF8F0;
                         }
                     `}</style>
 
@@ -262,7 +284,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                             selected={selectedDate}
                             onDayClick={handleDayClick}
                             onMonthChange={setCurrentMonth}
-                            disabled={{ before: new Date() }} // Disable past dates
+                            disabled={{ before: new Date() }}
                             modifiers={{
                                 closed: (date) => {
                                     const override = getOverride(date);
@@ -286,19 +308,19 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                     <div className="mt-8 pt-6 border-t border-[#6B3F1D]/20">
                         <div className="flex flex-wrap gap-4 justify-center sm:justify-start">
                             <div className="flex items-center gap-2">
-                                <div className="w-4 h-4 rounded border-2 border-[#6B3F1D]" />
+                                <div className="w-4 h-4 rounded border border-[#6B3F1D]" />
                                 <span className="text-sm text-gray-700">Today</span>
                             </div>
                             <div className="flex items-center gap-2">
-                                <div className="w-4 h-4 rounded bg-[#8B6F4720] border border-[#8B6F47]" />
+                                <div className="w-4 h-4 rounded bg-[#D7CCC8] border border-dashed border-[#8D6E63]" />
                                 <span className="text-sm text-gray-700">Custom Hours</span>
                             </div>
                             <div className="flex items-center gap-2">
-                                <div className="w-4 h-4 rounded bg-[#D32F2F20] border border-[#C62828]" />
-                                <span className="text-sm text-gray-700">Closed</span>
+                                <div className="w-4 h-4 rounded bg-[#FFEBEE] border border-[#EF9A9A]" style={{ backgroundImage: 'repeating-linear-gradient(45deg, #FFEBEE, #FFEBEE 2px, #FFCDD2 2px, #FFCDD2 4px)' }} />
+                                <span className="text-sm text-gray-700">Day Off</span>
                             </div>
                             <div className="flex items-center gap-2">
-                                <div className="w-2 h-2 rounded-full bg-[#2E7D32]" />
+                                <div className="w-2 h-2 rounded-full bg-[#BF360C]" />
                                 <span className="text-sm text-gray-700">Has Bookings</span>
                             </div>
                         </div>
