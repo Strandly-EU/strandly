@@ -403,6 +403,18 @@ export const useStylistData = () => {
         phone_length: updates.phone_number?.length
       });
 
+      // Optimistic update
+      setStylistData((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          stylist: {
+            ...prev.stylist,
+            ...updates
+          }
+        };
+      });
+
       // Use robustDirectusApi to update the stylist profile
       const result = await robustDirectusApi.updateStylistProfile(user.id, updates);
 
