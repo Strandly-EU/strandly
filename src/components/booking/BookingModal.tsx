@@ -60,7 +60,8 @@ const BookingModal: React.FC<BookingModalProps> = ({
   const [isProcessing, setIsProcessing] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [selectedTime, setSelectedTime] = useState<string>("");
-  const [currentMonth] = useState<Date>(new Date());
+  const [currentMonth, setCurrentMonth] = useState<Date>(new Date());
+  const [showMonthPicker, setShowMonthPicker] = useState<boolean>(false);
   const [selectedServices, setSelectedServices] = useState<Service[]>([]);
 
   // Calculate total service duration for availability checking
@@ -116,7 +117,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
       description: "Professional knotless braids with medium length"
     },
     {
-      id: "2",
+      id: "2", 
       name: "Deep Conditioning / Protein Treatment",
       price: 45,
       duration: 60,
@@ -162,7 +163,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
 
   // Calculate totals using useMemo for better performance and reliability
   const currentTotals = useMemo(() => {
-
+    
     const subtotal = selectedServices.reduce((sum, service) => {
       const price = toNumberPrice(service.price);
       return sum + price;
@@ -191,7 +192,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
   const handleServiceToggle = (service: Service) => {
     setSelectedServices(prev => {
       const isSelected = prev.some(s => s.id === service.id);
-      const newSelection = isSelected
+      const newSelection = isSelected 
         ? prev.filter(s => s.id !== service.id)
         : [...prev, service];
       return newSelection;
@@ -212,7 +213,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
       toastNotifications.showValidationError("Time", "Please select a time slot for your appointment.");
       return;
     }
-
+    
     if (selectedServices.length === 0) {
       toastNotifications.showValidationError("Services", "Please select at least one service.");
       return;
@@ -228,7 +229,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
 
       // Format date as YYYY-MM-DD
       const appointmentDate = format(selectedDate, 'yyyy-MM-dd');
-
+      
       // Convert services to the format expected by CreateBookingData
       const formattedServices = selectedServices.map(service => ({
         id: service.id,
@@ -278,8 +279,8 @@ const BookingModal: React.FC<BookingModalProps> = ({
     } catch (error) {
       logger.error('Error processing booking:', error);
       toastNotifications.showBookingError(
-        error instanceof Error
-          ? error.message
+        error instanceof Error 
+          ? error.message 
           : "Failed to process your booking. Please try again."
       );
       setIsProcessing(false);
@@ -290,14 +291,14 @@ const BookingModal: React.FC<BookingModalProps> = ({
     const today = new Date();
     const tomorrow = new Date(today);
     tomorrow.setDate(today.getDate() + 1);
-
+    
     if (date.toDateString() === today.toDateString()) {
       return "TODAY";
     } else {
-      return date.toLocaleDateString('en-US', {
-        month: 'long',
-        day: 'numeric'
-      }).toUpperCase();
+    return date.toLocaleDateString('en-US', { 
+      month: 'long', 
+      day: 'numeric' 
+    }).toUpperCase();
     }
   };
 
@@ -309,42 +310,53 @@ const BookingModal: React.FC<BookingModalProps> = ({
   const getCalendarDays = (month: Date) => {
     const year = month.getFullYear();
     const monthIndex = month.getMonth();
-
+    
     // Get first day of month and last day of month
     const firstDay = new Date(year, monthIndex, 1);
     const lastDay = new Date(year, monthIndex + 1, 0);
-
+    
     // Get first day of week (0 = Sunday, 1 = Monday, etc.)
     const firstDayOfWeek = firstDay.getDay();
-
+    
     // Get last day of previous month for padding
     const prevMonth = new Date(year, monthIndex - 1, 0);
     const daysInPrevMonth = prevMonth.getDate();
-
+    
     const days = [];
-
+    
     // Add padding days from previous month
     for (let i = firstDayOfWeek - 1; i >= 0; i--) {
       const date = new Date(year, monthIndex - 1, daysInPrevMonth - i);
       days.push({ date, isCurrentMonth: false, isPast: true });
     }
-
+    
     // Add days of current month
     for (let day = 1; day <= lastDay.getDate(); day++) {
       const date = new Date(year, monthIndex, day);
-      const today = new Date();
+    const today = new Date();
       const isPast = date < today && date.toDateString() !== today.toDateString();
       days.push({ date, isCurrentMonth: true, isPast });
     }
-
+    
     // Add padding days from next month
     const remainingDays = 42 - days.length; // 6 weeks * 7 days
     for (let day = 1; day <= remainingDays; day++) {
       const date = new Date(year, monthIndex + 1, day);
       days.push({ date, isCurrentMonth: false, isPast: false });
     }
-
+    
     return days;
+  };
+
+  // Navigate months
+  const navigateMonth = (direction: 'prev' | 'next') => {
+    const newMonth = new Date(currentMonth);
+    if (direction === 'prev') {
+      newMonth.setMonth(currentMonth.getMonth() - 1);
+    } else {
+      newMonth.setMonth(currentMonth.getMonth() + 1);
+    }
+    setCurrentMonth(newMonth);
   };
 
   if (!isOpen) return null;
@@ -363,7 +375,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
               Select your preferred date and time
             </p>
           </div>
-
+          
           {/* Live Total Display */}
           {selectedServices.length > 0 && (
             <div className="flex items-center gap-3 mr-4">
@@ -378,7 +390,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
               </div>
             </div>
           )}
-
+          
           <Button
             variant="ghost"
             size="sm"
@@ -393,95 +405,158 @@ const BookingModal: React.FC<BookingModalProps> = ({
           {/* Date Selection */}
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-2xl font-display font-bold text-cocoa-brown uppercase">
-                {selectedDate.toDateString() === new Date().toDateString() ? 'Today' : formatDate(selectedDate)}
-              </h3>
-              <div className="px-4 py-2 text-sm font-body bg-timetable-beige text-timetable-brown rounded-full border border-cocoa-brown/20">
+              <h3 className="text-lg font-display font-semibold text-cocoa-brown">
+              {formatDate(selectedDate)}
+            </h3>
+              <button
+                onClick={() => setShowMonthPicker(!showMonthPicker)}
+                className="px-4 py-2 text-sm font-body bg-cocoa-brown/10 text-cocoa-brown rounded-lg border border-cocoa-brown/30 hover:bg-cocoa-brown/20 transition-colors"
+              >
                 {currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
-              </div>
+              </button>
             </div>
-
-            <div className="flex gap-3 mb-8 overflow-x-auto pb-4 scrollbar-hide -mx-2 px-2">
-              {getCalendarDays(currentMonth)
-                .filter(({ isCurrentMonth, isPast }) => isCurrentMonth && !isPast)
-                .slice(0, 14) // Show next 14 available days
-                .map(({ date }, index) => {
-                  const isToday = date.toDateString() === new Date().toDateString();
-                  const isTomorrow = date.toDateString() === new Date(Date.now() + 24 * 60 * 60 * 1000).toDateString();
-                  const isSelected = selectedDate.toDateString() === date.toDateString();
-
-                  return (
-                    <button
-                      key={index}
-                      onClick={() => setSelectedDate(date)}
-                      className={cn(
-                        "flex flex-col items-center justify-center min-w-[85px] h-[100px] rounded-xl border transition-all duration-200 flex-shrink-0",
-                        isSelected
-                          ? "bg-timetable-brown text-timetable-beige border-timetable-brown shadow-lg scale-105"
-                          : "bg-timetable-beige text-timetable-brown border-transparent hover:bg-[#DBC4A0]"
-                      )}
-                    >
-                      <span className="text-xs font-medium uppercase tracking-wider mb-1">
-                        {getDayOfWeek(date)}
-                      </span>
-                      <span className="text-2xl font-bold mb-1">
+            
+            {showMonthPicker && (
+              <div className="mb-4 p-4 bg-warm-white rounded-lg border border-cocoa-brown/20">
+                <div className="flex items-center justify-between mb-4">
+                  <button
+                    onClick={() => navigateMonth('prev')}
+                    className="p-2 hover:bg-cocoa-brown/10 rounded-lg transition-colors"
+                  >
+                    ←
+                  </button>
+                  <h4 className="text-lg font-display font-semibold text-cocoa-brown">
+                    {currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                  </h4>
+                  <button
+                    onClick={() => navigateMonth('next')}
+                    className="p-2 hover:bg-cocoa-brown/10 rounded-lg transition-colors"
+                  >
+                    →
+                  </button>
+                </div>
+                
+                <div className="grid grid-cols-7 gap-1 mb-2">
+                  {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
+                    <div key={day} className="text-center text-sm font-semibold text-cocoa-brown/70 font-body py-2">
+                      {day}
+                    </div>
+                  ))}
+                </div>
+                
+                <div className="grid grid-cols-7 gap-1">
+                  {getCalendarDays(currentMonth).map(({ date, isCurrentMonth, isPast }, index) => {
+                    const isToday = date.toDateString() === new Date().toDateString();
+                    const isSelected = selectedDate.toDateString() === date.toDateString();
+                    
+                    return (
+                      <button
+                        key={index}
+                        onClick={() => {
+                          if (!isPast && isCurrentMonth) {
+                            setSelectedDate(date);
+                            setShowMonthPicker(false);
+                          }
+                        }}
+                        disabled={isPast || !isCurrentMonth}
+                        className={cn(
+                          "h-10 w-10 text-sm font-body rounded-lg transition-colors flex items-center justify-center",
+                          isPast || !isCurrentMonth
+                            ? "text-gray-400 cursor-not-allowed"
+                            : isSelected
+                            ? "bg-cocoa-brown text-warm-beige"
+                            : isToday
+                            ? "bg-cocoa-brown/20 text-cocoa-brown border-2 border-cocoa-brown"
+                            : "hover:bg-cocoa-brown/10 text-cocoa-brown"
+                        )}
+                      >
                         {date.getDate()}
-                      </span>
-                      {(isToday || isTomorrow) && (
-                        <span className="text-[10px] uppercase tracking-widest opacity-80">
-                          {isToday ? 'Today' : 'Tomorrow'}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            
+            {!showMonthPicker && (
+              <div className="flex gap-2 mb-4 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-cocoa-brown/30 scrollbar-track-transparent">
+                {getCalendarDays(currentMonth)
+                  .filter(({ isCurrentMonth, isPast }) => isCurrentMonth && !isPast)
+                  .slice(0, 7) // Show next 7 available days
+                  .map(({ date }, index) => {
+                    const isToday = date.toDateString() === new Date().toDateString();
+                    const isTomorrow = date.toDateString() === new Date(Date.now() + 24 * 60 * 60 * 1000).toDateString();
+                    
+                    return (
+                <button
+                  key={index}
+                  onClick={() => setSelectedDate(date)}
+                  className={cn(
+                          "px-3 py-2 text-sm font-body rounded-lg border transition-colors flex-shrink-0 min-w-[60px]",
+                    selectedDate.toDateString() === date.toDateString()
+                      ? "bg-cocoa-brown text-warm-beige border-cocoa-brown"
+                      : "bg-warm-white text-cocoa-brown border-cocoa-brown/30 hover:border-cocoa-brown hover:bg-cocoa-brown/5"
+                  )}
+                >
+                  <div className="text-xs">{getDayOfWeek(date)}</div>
+                  <div className="font-semibold">{date.getDate()}</div>
+                        {isToday && (
+                          <div className="text-xs text-cocoa-brown/70 font-body">TODAY</div>
+                        )}
+                        {isTomorrow && (
+                          <div className="text-xs text-cocoa-brown/70 font-body">TOMORROW</div>
+                        )}
+                </button>
+                    );
+                  })}
             </div>
+            )}
           </div>
 
           {/* Time Selection */}
           <div>
-            <h3 className="text-2xl font-display font-bold text-cocoa-brown mb-6">
+            <h3 className="text-lg font-display font-semibold text-cocoa-brown mb-4">
               Select Time
             </h3>
             <div className="space-y-4">
               {loadingAvailability ? (
-                <div className="flex items-center justify-center py-12">
-                  <Loader2 className="h-8 w-8 animate-spin text-cocoa-brown mr-3" />
-                  <span className="text-cocoa-brown text-lg">Checking availability...</span>
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="h-6 w-6 animate-spin text-cocoa-brown mr-2" />
+                  <span className="text-cocoa-brown">Checking availability...</span>
                 </div>
               ) : availabilityError ? (
-                <div className="text-center py-8 bg-timetable-beige/30 rounded-xl border border-cocoa-brown/10">
-                  <Clock className="h-8 w-8 text-cocoa-brown/40 mx-auto mb-3" />
-                  <p className="text-cocoa-brown font-medium">Error loading availability</p>
-                  <p className="text-sm text-cocoa-brown/60">{availabilityError}</p>
+                <div className="text-center py-8">
+                  <Clock className="h-8 w-8 text-cocoa-brown/30 mx-auto mb-2" />
+                  <p className="text-cocoa-brown/70">Error loading availability</p>
+                  <p className="text-sm text-cocoa-brown/50">{availabilityError}</p>
                 </div>
               ) : availableTimeSlots.length > 0 ? (
-                <div className="grid grid-cols-3 gap-4 max-h-80 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-cocoa-brown/20">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 max-h-48 overflow-y-auto scrollbar-thin scrollbar-thumb-cocoa-brown/30 scrollbar-track-transparent">
                   {availableTimeSlots.map((slot) => (
                     <button
                       key={slot.time}
                       onClick={() => slot.available && setSelectedTime(slot.time)}
                       disabled={!slot.available}
                       className={cn(
-                        "w-full py-4 text-lg font-medium rounded-xl border transition-all duration-200",
-                        !slot.available
-                          ? "bg-gray-100 text-gray-300 border-transparent cursor-not-allowed"
+                        "w-full px-3 py-2 text-sm font-body rounded-lg border transition-colors",
+                        !slot.available 
+                          ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
                           : selectedTime === slot.time
-                            ? "bg-timetable-brown text-timetable-beige border-timetable-brown shadow-md"
-                            : "bg-timetable-beige text-timetable-brown border-transparent hover:bg-[#DBC4A0]"
+                            ? "bg-cocoa-brown text-warm-beige border-cocoa-brown"
+                            : "bg-warm-white text-cocoa-brown border-cocoa-brown/30 hover:border-cocoa-brown hover:bg-cocoa-brown/5"
                       )}
                     >
                       {slot.time}
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-12 bg-timetable-beige/30 rounded-xl border border-cocoa-brown/10">
-                  <Clock className="h-10 w-10 text-cocoa-brown/30 mx-auto mb-4" />
-                  <p className="text-cocoa-brown font-medium text-lg">No slots available</p>
-                  <p className="text-cocoa-brown/60">Please select another date</p>
-                </div>
-              )}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <Clock className="h-8 w-8 text-cocoa-brown/30 mx-auto mb-2" />
+                    <p className="text-cocoa-brown/70">No available time slots for this date</p>
+                    <p className="text-sm text-cocoa-brown/50">Please select a different date</p>
+                  </div>
+                )}
             </div>
           </div>
 
@@ -719,7 +794,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
             )}
           </div>
         </div>
-
+        
         {/* Floating Total Display - Moved to top to avoid overlay issues */}
         {selectedServices.length > 0 && (
           <div className="fixed top-6 right-6 z-60 bg-cocoa-brown text-warm-beige rounded-2xl shadow-2xl p-4 min-w-[200px]">

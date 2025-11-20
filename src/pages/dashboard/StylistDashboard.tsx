@@ -53,6 +53,7 @@ import { ProfileCompletionBanner } from "@/components/dashboard/ProfileCompletio
 import { PortfolioImageUpload } from "@/components/dashboard/PortfolioImageUpload";
 import { ImageUpload } from "@/components/dashboard/ImageUpload";
 import { BillingSetup } from "@/components/billing/BillingSetup";
+import { AvailabilityCalendar } from "@/components/dashboard/AvailabilityCalendar";
 
 const StylistDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -1001,13 +1002,27 @@ const StylistDashboard: React.FC = () => {
           className="space-y-6"
         >
           {/* Desktop Tabs */}
-          <TabsList className="hidden sm:grid w-full grid-cols-5 bg-strandly-brown border border-strandly-brown">
+          <TabsList className="hidden sm:grid w-full grid-cols-7 bg-strandly-brown border border-strandly-brown">
             <TabsTrigger
               value="business"
               className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white"
             >
               <User className="w-4 h-4" />
               <span>Business Info</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="portfolio"
+              className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white"
+            >
+              <Image className="w-4 h-4" />
+              <span>Portfolio</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="availability"
+              className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white"
+            >
+              <Calendar className="w-4 h-4" />
+              <span>Availability</span>
             </TabsTrigger>
             <TabsTrigger
               value="services"
@@ -1023,13 +1038,13 @@ const StylistDashboard: React.FC = () => {
               <Calendar className="w-4 h-4" />
               <span>Bookings</span>
             </TabsTrigger>
-            {/* <TabsTrigger
+            <TabsTrigger
               value="reviews"
               className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white"
             >
               <Star className="w-4 h-4" />
               <span>Reviews</span>
-            </TabsTrigger> */}
+            </TabsTrigger>
             <TabsTrigger
               value="billing"
               className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white"

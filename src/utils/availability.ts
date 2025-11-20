@@ -16,8 +16,24 @@ export interface DayAvailability {
   closed: boolean;
 }
 
+export interface AvailabilityOverride {
+  open: string;
+  close: string;
+  closed: boolean;
+}
+
 export interface StylistAvailability {
-  [day: string]: DayAvailability;
+  monday?: DayAvailability;
+  tuesday?: DayAvailability;
+  wednesday?: DayAvailability;
+  thursday?: DayAvailability;
+  friday?: DayAvailability;
+  saturday?: DayAvailability;
+  sunday?: DayAvailability;
+  overrides?: {
+    [date: string]: AvailabilityOverride;
+  };
+  [key: string]: any;
 }
 
 /**
@@ -51,13 +67,20 @@ export function generateTimeSlots(
     return [];
   }
 
-  // Get day of week (0 = Sunday, 6 = Saturday)
-  const dayOfWeek = date.getDay();
-  const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-  const dayName = dayNames[dayOfWeek];
+  // Check for date-specific override
+  const dateString = format(date, 'yyyy-MM-dd');
+  let dayAvailability: DayAvailability | AvailabilityOverride | undefined;
 
-  // Get availability for this day
-  const dayAvailability = parsedAvailability[dayName];
+  if (parsedAvailability.overrides && parsedAvailability.overrides[dateString]) {
+    dayAvailability = parsedAvailability.overrides[dateString];
+  } else {
+    // Fallback to weekly schedule
+    const dayOfWeek = date.getDay();
+    const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    const dayName = dayNames[dayOfWeek];
+    dayAvailability = parsedAvailability[dayName];
+  }
+
   if (!dayAvailability || dayAvailability.closed) {
     return [];
   }
@@ -94,13 +117,13 @@ export function generateTimeSlots(
     // Check if this slot conflicts with existing bookings
     const isBooked = existingBookings.some(booking => {
       const bookingStart = parse(booking.appointment_time, 'HH:mm', date);
-      const bookingEnd = booking.end_time 
+      const bookingEnd = booking.end_time
         ? parse(booking.end_time, 'HH:mm', date)
         : addMinutes(bookingStart, serviceDuration);
 
       // Check for overlap: slot starts before booking ends AND slot ends after booking starts
       return (
-        isBefore(currentTime, bookingEnd) && 
+        isBefore(currentTime, bookingEnd) &&
         isAfter(slotEndTime, bookingStart)
       );
     });
@@ -129,8 +152,6 @@ export function getDayName(date: Date): string {
  * Check if a date is available for booking
  */
 export function isDateAvailable(date: Date, availability: StylistAvailability | string | null | undefined): boolean {
-  const dayName = getDayName(date);
-  
   let parsedAvailability: StylistAvailability = {};
   if (typeof availability === 'string') {
     try {
@@ -144,6 +165,15 @@ export function isDateAvailable(date: Date, availability: StylistAvailability | 
     return false;
   }
 
+  // Check for date-specific override
+  const dateString = format(date, 'yyyy-MM-dd');
+  if (parsedAvailability.overrides && parsedAvailability.overrides[dateString]) {
+    const override = parsedAvailability.overrides[dateString];
+    return !!(override && !override.closed && override.open && override.close);
+  }
+
+  // Fallback to weekly schedule
+  const dayName = getDayName(date);
   const dayAvailability = parsedAvailability[dayName];
   return !!(dayAvailability && !dayAvailability.closed && dayAvailability.open && dayAvailability.close);
 }

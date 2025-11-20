@@ -423,9 +423,8 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
       <div className="space-y-4 sm:space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 sm:gap-6">
           <div className="flex-1">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-display text-foreground mb-2 sm:mb-3">
-              Service Management
-            </h1>
+            <h2 className="text-2xl font-display font-bold text-foreground">    Service Management
+            </h2>
             <p className="text-sm sm:text-base md:text-lg text-muted-foreground font-body">
               Manage your hair styling services and offerings.
               {services.length > 0 && (
