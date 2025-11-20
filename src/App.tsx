@@ -12,8 +12,6 @@ import BookingDemo from "./pages/BookingDemo";
 import PortfolioDemo from "./pages/PortfolioDemo";
 import BlogPage from "./pages/BlogPage";
 import BlogPost from "./pages/BlogPost";
-import Settings from "./pages/Settings";
-import FeedbackPage from "./pages/FeedbackPage";
 import FavoritesPage from "./components/favorites/FavoritesPage";
 import EditClientProfile from "./pages/EditClientProfile";
 import Impressum from "./pages/Impressum";
