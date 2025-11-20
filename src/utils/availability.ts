@@ -16,10 +16,16 @@ export interface DayAvailability {
   closed: boolean;
 }
 
+export interface BlockedPeriod {
+  start: string; // "HH:mm"
+  end: string;   // "HH:mm"
+}
+
 export interface AvailabilityOverride {
   open: string;
   close: string;
   closed: boolean;
+  blockedPeriods?: BlockedPeriod[];
 }
 
 export interface StylistAvailability {
@@ -48,57 +54,34 @@ export interface StylistAvailability {
 export function generateTimeSlots(
   date: Date,
   availability: StylistAvailability | string | null | undefined,
-  existingBookings: Array<{ appointment_time: string; end_time?: string }> = [],
-  slotDuration: number = 30,
-  serviceDuration: number = 60
+  existingBookings: any[] = [],
+  slotDuration = 30,
+  serviceDuration = 60
 ): TimeSlot[] {
+  if (!availability) return [];
+
   // Parse availability if it's a string
-  let parsedAvailability: StylistAvailability = {};
-  if (typeof availability === 'string') {
-    try {
-      parsedAvailability = JSON.parse(availability);
-    } catch (e) {
-      console.error('Failed to parse availability:', e);
-      return [];
-    }
-  } else if (availability && typeof availability === 'object') {
-    parsedAvailability = availability as StylistAvailability;
-  } else {
-    return [];
-  }
+  const availObj = typeof availability === 'string' ? JSON.parse(availability) : availability;
 
-  // Check for date-specific override
-  const dateString = format(date, 'yyyy-MM-dd');
-  let dayAvailability: DayAvailability | AvailabilityOverride | undefined;
+  const dayName = format(date, 'EEEE').toLowerCase();
+  const dateStr = format(date, 'yyyy-MM-dd');
 
-  if (parsedAvailability.overrides && parsedAvailability.overrides[dateString]) {
-    dayAvailability = parsedAvailability.overrides[dateString];
+  // Check for date-specific override first
+  const override = availObj.overrides?.[dateStr];
+  let dayConfig: DayAvailability | AvailabilityOverride | undefined;
+
+  if (override) {
+    // Use override if present
+    dayConfig = override;
   } else {
     // Fallback to weekly schedule
-    const dayOfWeek = date.getDay();
-    const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-    const dayName = dayNames[dayOfWeek];
-    dayAvailability = parsedAvailability[dayName];
+    dayConfig = availObj[dayName];
   }
 
-  if (!dayAvailability || dayAvailability.closed) {
+  if (!dayConfig || dayConfig.closed) {
     return [];
   }
 
-  const { open, close } = dayAvailability;
-  if (!open || !close) {
-    return [];
-  }
-
-  // Parse open and close times
-  const [openHour, openMin] = open.split(':').map(Number);
-  const [closeHour, closeMin] = close.split(':').map(Number);
-
-  // Create date objects for the start and end of the day
-  const dayStart = setMinutes(setHours(date, openHour), openMin);
-  const dayEnd = setMinutes(setHours(date, closeHour), closeMin);
-
-  // Generate all possible slots
   const slots: TimeSlot[] = [];
   let currentTime = dayStart;
 

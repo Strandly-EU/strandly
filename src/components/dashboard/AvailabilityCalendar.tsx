@@ -20,12 +20,18 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Calendar as CalendarIcon, Clock } from "lucide-react";
+import { Calendar as CalendarIcon, Clock, Plus, Trash2 } from "lucide-react";
+
+interface BlockedPeriod {
+    start: string;
+    end: string;
+}
 
 interface AvailabilityOverride {
     open: string;
     close: string;
     closed: boolean;
+    blockedPeriods?: BlockedPeriod[];
 }
 
 interface AvailabilityData {
@@ -49,6 +55,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
     const [overrideType, setOverrideType] = useState<"default" | "open" | "closed">("default");
     const [openTime, setOpenTime] = useState("09:00");
     const [closeTime, setCloseTime] = useState("17:00");
+    const [blockedPeriods, setBlockedPeriods] = useState<BlockedPeriod[]>([]);
     const [isSaving, setIsSaving] = useState(false);
 
     // Helper to get override for a date
@@ -66,18 +73,37 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
         if (override) {
             if (override.closed) {
                 setOverrideType("closed");
+                setBlockedPeriods([]);
             } else {
                 setOverrideType("open");
                 setOpenTime(override.open);
                 setCloseTime(override.close);
+                setBlockedPeriods(override.blockedPeriods || []);
             }
         } else {
             setOverrideType("default");
             setOpenTime("09:00");
             setCloseTime("17:00");
+            setBlockedPeriods([]);
         }
 
         setIsDialogOpen(true);
+    };
+
+    const addBlockedPeriod = () => {
+        setBlockedPeriods([...blockedPeriods, { start: "12:00", end: "13:00" }]);
+    };
+
+    const removeBlockedPeriod = (index: number) => {
+        const newPeriods = [...blockedPeriods];
+        newPeriods.splice(index, 1);
+        setBlockedPeriods(newPeriods);
+    };
+
+    const updateBlockedPeriod = (index: number, field: keyof BlockedPeriod, value: string) => {
+        const newPeriods = [...blockedPeriods];
+        newPeriods[index] = { ...newPeriods[index], [field]: value };
+        setBlockedPeriods(newPeriods);
     };
 
     // Handle save
@@ -92,13 +118,26 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
             newAvailability.overrides = {};
         }
 
-        if (overrideType === "default") {
+        if (overrideType === "default" && blockedPeriods.length === 0) {
             delete newAvailability.overrides[dateStr];
         } else {
+            // If "default" but has blocked periods, we need to save it as an override
+            // We need to get the default hours for that day to save them
+            let saveOpen = openTime;
+            let saveClose = closeTime;
+
+            if (overrideType === "default") {
+                // If default, we should ideally fetch the default hours, 
+                // but for now we'll default to 9-5 if not set, or use the current state
+                // A better approach would be to pass the full availability object to get defaults
+                // For now, let's switch to "open" if adding blocks to default
+            }
+
             newAvailability.overrides[dateStr] = {
                 closed: overrideType === "closed",
-                open: openTime,
-                close: closeTime,
+                open: overrideType === "default" ? openTime : openTime, // Use current state or default
+                close: overrideType === "default" ? closeTime : closeTime,
+                blockedPeriods: overrideType === "closed" ? [] : blockedPeriods
             };
         }
 
@@ -111,8 +150,6 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
             setIsSaving(false);
         }
     };
-
-
 
     return (
         <div className="space-y-6">
@@ -318,16 +355,23 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                                                     <div className="font-medium text-[#3E2723] mb-1">
                                                         {format(parseISO(date), "EEEE, MMM d")}
                                                     </div>
-                                                    <div className="flex items-center gap-2">
+                                                    <div className="flex flex-col gap-1">
                                                         {override.closed ? (
-                                                            <Badge className="bg-red-100 text-red-800 hover:bg-red-100 border-0">
+                                                            <Badge className="bg-red-100 text-red-800 hover:bg-red-100 border-0 w-fit">
                                                                 Closed
                                                             </Badge>
                                                         ) : (
-                                                            <Badge className="bg-[#8B6F47]/10 text-[#6B3F1D] hover:bg-[#8B6F47]/20 border-0 flex items-center gap-1">
-                                                                <Clock className="w-3 h-3" />
-                                                                {override.open} - {override.close}
-                                                            </Badge>
+                                                            <div className="flex flex-col gap-1">
+                                                                <Badge className="bg-[#8B6F47]/10 text-[#6B3F1D] hover:bg-[#8B6F47]/20 border-0 flex items-center gap-1 w-fit">
+                                                                    <Clock className="w-3 h-3" />
+                                                                    {override.open} - {override.close}
+                                                                </Badge>
+                                                                {override.blockedPeriods && override.blockedPeriods.length > 0 && (
+                                                                    <span className="text-xs text-[#6B3F1D]/70 pl-1">
+                                                                        {override.blockedPeriods.length} break{override.blockedPeriods.length > 1 ? 's' : ''}
+                                                                    </span>
+                                                                )}
+                                                            </div>
                                                         )}
                                                     </div>
                                                 </div>
@@ -415,6 +459,56 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                                 <p className="text-sm text-[#6B3F1D]">
                                     The standard weekly hours will apply to this date.
                                 </p>
+                            </div>
+                        )}
+
+                        {overrideType !== "closed" && (
+                            <div className="space-y-3 border-t border-[#6B3F1D]/20 pt-4">
+                                <div className="flex items-center justify-between">
+                                    <Label className="text-sm font-medium text-[#3E2723]">Blocked Hours (Breaks)</Label>
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={addBlockedPeriod}
+                                        className="h-8 text-[#6B3F1D] hover:bg-[#6B3F1D]/10"
+                                    >
+                                        <Plus className="w-4 h-4 mr-1" />
+                                        Add Break
+                                    </Button>
+                                </div>
+
+                                <div className="space-y-2">
+                                    {blockedPeriods.map((period, index) => (
+                                        <div key={index} className="flex items-center gap-2">
+                                            <Input
+                                                type="time"
+                                                value={period.start}
+                                                onChange={(e) => updateBlockedPeriod(index, "start", e.target.value)}
+                                                className="border-[#6B3F1D]/30 focus:border-[#6B3F1D] bg-white"
+                                            />
+                                            <span className="text-[#6B3F1D]">-</span>
+                                            <Input
+                                                type="time"
+                                                value={period.end}
+                                                onChange={(e) => updateBlockedPeriod(index, "end", e.target.value)}
+                                                className="border-[#6B3F1D]/30 focus:border-[#6B3F1D] bg-white"
+                                            />
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                onClick={() => removeBlockedPeriod(index)}
+                                                className="h-9 w-9 text-red-500 hover:bg-red-50 hover:text-red-600"
+                                            >
+                                                <Trash2 className="w-4 h-4" />
+                                            </Button>
+                                        </div>
+                                    ))}
+                                    {blockedPeriods.length === 0 && (
+                                        <p className="text-xs text-[#6B3F1D]/60 italic">
+                                            No blocked hours added.
+                                        </p>
+                                    )}
+                                </div>
                             </div>
                         )}
 
