@@ -52,11 +52,20 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
     const [closeTime, setCloseTime] = useState("17:00");
     const [isSaving, setIsSaving] = useState(false);
 
-    // Fetch bookings
-    const { bookings, fetchBookings } = useBookings();
+    // Fetch bookings (optional - gracefully handle if API endpoint doesn't exist)
+    const { bookings = [], fetchBookings } = useBookings();
 
     useEffect(() => {
-        fetchBookings();
+        // Safely attempt to fetch bookings, but don't break if it fails
+        try {
+            if (fetchBookings) {
+                fetchBookings().catch(() => {
+                    // Silently fail - bookings will just be empty array
+                });
+            }
+        } catch (error) {
+            // Ignore errors - calendar will work without bookings display
+        }
     }, [fetchBookings]);
 
     // Helper to get bookings for a specific date
