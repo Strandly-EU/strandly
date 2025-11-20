@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useUser, useAuth } from '@clerk/clerk-react';
 import { createBookingDirectus } from '@/lib/booking-api';
 import { format, addMinutes } from 'date-fns';
+import { createPaymentIntent } from '@/lib/stripe-server-client';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
@@ -100,7 +101,7 @@ export function useBookings() {
         limit: limit.toString(),
         offset: offset.toString()
       });
-      
+
       if (status) {
         params.append('status', status);
       }
@@ -194,7 +195,7 @@ export function useBookings() {
 
   // Update booking status
   const updateBooking = useCallback(async (
-    bookingId: number, 
+    bookingId: number,
     updates: {
       status?: 'pending' | 'confirmed' | 'cancelled' | 'completed';
       notes?: string;
@@ -228,8 +229,8 @@ export function useBookings() {
       }
 
       if (result.booking) {
-        setBookings(prev => 
-          prev.map(booking => 
+        setBookings(prev =>
+          prev.map(booking =>
             booking.id === bookingId ? result.booking! : booking
           )
         );
@@ -275,7 +276,7 @@ export function useBookings() {
 
       // Try API endpoint first, fallback to Directus SDK
       let updatedBooking: Booking;
-      
+
       try {
         const response = await fetch(`/api/bookings/${bookingId}`, {
           method: 'PATCH',
@@ -307,10 +308,10 @@ export function useBookings() {
         // Fallback: Update via Directus SDK
         const { updateItem } = await import('@directus/sdk');
         const { createDirectus, rest, staticToken } = await import('@directus/sdk');
-        
+
         const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com';
         const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_STATIC_TOKEN || import.meta.env.VITE_DIRECTUS_TOKEN || '';
-        
+
         const directus = createDirectus(DIRECTUS_URL)
           .with(rest())
           .with(staticToken(DIRECTUS_TOKEN));
@@ -341,8 +342,8 @@ export function useBookings() {
       }
 
       // Update local state
-      setBookings(prev => 
-        prev.map(booking => 
+      setBookings(prev =>
+        prev.map(booking =>
           booking.id === bookingId ? updatedBooking : booking
         )
       );
@@ -360,7 +361,7 @@ export function useBookings() {
 
   // Cancel a booking with optional refund
   const cancelBooking = useCallback(async (
-    bookingId: number, 
+    bookingId: number,
     reason?: string,
     refundPayment: boolean = true
   ): Promise<Booking> => {
@@ -374,7 +375,7 @@ export function useBookings() {
     try {
       const token = await getToken();
       const booking = bookings.find(b => b.id === bookingId);
-      
+
       if (!booking) {
         throw new Error('Booking not found');
       }
@@ -420,7 +421,7 @@ export function useBookings() {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           reason,
           refund_processed: refundPayment && booking.payment_status === 'paid'
         })
@@ -433,8 +434,8 @@ export function useBookings() {
       }
 
       if (result.booking) {
-        setBookings(prev => 
-          prev.map(booking => 
+        setBookings(prev =>
+          prev.map(booking =>
             booking.id === bookingId ? result.booking! : booking
           )
         );
@@ -492,7 +493,7 @@ export function useBookings() {
   // Update booking status
   const updateBookingStatus = useCallback(async (bookingId: string, status: string) => {
     if (!user || !isLoaded) return;
-    
+
     try {
       const token = await getToken();
       const response = await fetch(`/api/bookings/${bookingId}`, {
@@ -523,7 +524,7 @@ export function useBookings() {
     const confirmed = bookings.filter(b => b.status === 'confirmed').length;
     const cancelled = bookings.filter(b => b.status === 'cancelled').length;
     const completed = bookings.filter(b => b.status === 'completed').length;
-    
+
     return {
       total,
       pending,
@@ -580,8 +581,6 @@ export async function createBookingWithPayment(
     const booking = directusBooking as Booking;
 
     // 2. Create payment intent via stripe-server
-    const { createPaymentIntent } = await import('@/lib/stripe-server-client');
-    
     const paymentResult = await createPaymentIntent(
       {
         bookingId: booking.id,
