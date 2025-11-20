@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { DayPicker } from "react-day-picker";
 import { format, parseISO } from "date-fns";
 import "react-day-picker/dist/style.css";
@@ -20,7 +20,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Calendar as CalendarIcon, Clock } from "lucide-react";
+import { Calendar as CalendarIcon, Clock, MapPin, User } from "lucide-react";
+import { useBookings } from "@/hooks/useBookings";
 
 interface AvailabilityOverride {
     open: string;
@@ -29,7 +30,7 @@ interface AvailabilityOverride {
 }
 
 interface AvailabilityData {
-    [key: string]: any; // For weekly schedule (monday, tuesday, etc.)
+    [key: string]: any;
     overrides?: {
         [date: string]: AvailabilityOverride;
     };
@@ -50,6 +51,19 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
     const [openTime, setOpenTime] = useState("09:00");
     const [closeTime, setCloseTime] = useState("17:00");
     const [isSaving, setIsSaving] = useState(false);
+
+    // Fetch bookings
+    const { bookings, loading: loadingBookings, fetchBookings } = useBookings();
+
+    useEffect(() => {
+        fetchBookings();
+    }, [fetchBookings]);
+
+    // Helper to get bookings for a specific date
+    const getBookingsForDate = (date: Date) => {
+        const dateStr = format(date, "yyyy-MM-dd");
+        return bookings.filter(booking => booking.appointment_date === dateStr);
+    };
 
     // Helper to get override for a date
     const getOverride = (date: Date) => {
@@ -112,11 +126,14 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
         }
     };
 
+    // Get selected date bookings
+    const selectedDateBookings = selectedDate ? getBookingsForDate(selectedDate) : [];
+
     return (
         <div className="space-y-6">
             <div className="flex flex-col lg:flex-row gap-8">
                 {/* Calendar Section */}
-                <div className="flex-1 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#6B3F1D]/20">
+                <div className="flex-1 bg-warm-beige rounded-2xl p-6 sm:p-8 shadow-sm border border-[#6B3F1D]/20">
                     <style>{`
                         .custom-daypicker .rdp {
                             --rdp-cell-size: 52px;
@@ -187,6 +204,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                             transition: all 0.2s;
                             color: #3E2723;
                             border: 2px solid transparent;
+                            position: relative;
                         }
                         
                         .custom-daypicker .rdp-day:hover {
@@ -222,6 +240,18 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                             font-weight: 600;
                         }
                         
+                        .custom-daypicker .day-has-bookings::after {
+                            content: '';
+                            position: absolute;
+                            bottom: 4px;
+                            left: 50%;
+                            transform: translateX(-50%);
+                            width: 6px;
+                            height: 6px;
+                            border-radius: 50%;
+                            background-color: #2E7D32;
+                        }
+                        
                         .custom-daypicker .rdp-day_disabled {
                             opacity: 0.4;
                         }
@@ -241,10 +271,14 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                                     const override = getOverride(date);
                                     return !!override && !override.closed;
                                 },
+                                hasBookings: (date) => {
+                                    return getBookingsForDate(date).length > 0;
+                                },
                             }}
                             modifiersClassNames={{
                                 closed: "day-closed",
                                 custom: "day-custom",
+                                hasBookings: "day-has-bookings",
                             }}
                             className="mx-auto"
                         />
@@ -263,6 +297,12 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                             <div className="flex items-center gap-2">
                                 <div className="w-4 h-4 rounded bg-[#D32F2F20] border border-[#C62828]" />
                                 <span className="text-sm text-gray-700">Closed</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <div className="w-4 h-4 rounded bg-warm-beige border border-[#6B3F1D]/20 relative">
+                                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-green-700" />
+                                </div>
+                                <span className="text-sm text-gray-700">Has Bookings</span>
                             </div>
                         </div>
                     </div>
@@ -297,7 +337,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                                         .map(([date, override]) => (
                                             <div
                                                 key={date}
-                                                className="group flex items-center justify-between p-4 bg-white rounded-xl border border-[#6B3F1D]/10 hover:border-[#6B3F1D]/30 hover:shadow-sm transition-all duration-200"
+                                                className="group flex items-center justify-between p-4 bg-warm-beige rounded-xl border border-[#6B3F1D]/10 hover:border-[#6B3F1D]/30 hover:shadow-sm transition-all duration-200"
                                             >
                                                 <div className="flex-1">
                                                     <div className="font-medium text-[#3E2723] mb-1">
@@ -347,7 +387,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
 
             {/* Edit Dialog */}
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogContent className="sm:max-w-[480px]">
+                <DialogContent className="sm:max-w-[540px] bg-warm-beige">
                     <DialogHeader>
                         <DialogTitle className="text-xl font-semibold text-[#3E2723]">
                             {selectedDate ? format(selectedDate, "EEEE, MMMM d, yyyy") : "Edit Availability"}
@@ -355,16 +395,64 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                     </DialogHeader>
 
                     <div className="grid gap-6 py-4">
+                        {/* Show bookings for the selected date */}
+                        {selectedDateBookings.length > 0 && (
+                            <div className="space-y-3">
+                                <div className="flex items-center gap-2 text-sm font-medium text-[#3E2723]">
+                                    <CalendarIcon className="w-4 h-4" />
+                                    <span>Bookings on this day ({selectedDateBookings.length})</span>
+                                </div>
+                                <div className="space-y-2 max-h-[200px] overflow-y-auto pr-2 custom-scrollbar">
+                                    {selectedDateBookings.map((booking) => (
+                                        <div
+                                            key={booking.id}
+                                            className="p-3 bg-white rounded-lg border border-[#6B3F1D]/20 shadow-sm"
+                                        >
+                                            <div className="flex items-start justify-between gap-3">
+                                                <div className="flex-1 space-y-1">
+                                                    <div className="flex items-center gap-2 text-sm font-medium text-[#3E2723]">
+                                                        <Clock className="w-3.5 h-3.5 text-[#6B3F1D]" />
+                                                        {booking.appointment_time}
+                                                    </div>
+                                                    {booking.client_name && (
+                                                        <div className="flex items-center gap-2 text-xs text-gray-600">
+                                                            <User className="w-3 h-3" />
+                                                            {booking.client_name}
+                                                        </div>
+                                                    )}
+                                                    {booking.services && booking.services.length > 0 && (
+                                                        <div className="text-xs text-gray-500">
+                                                            {booking.services.map(s => s.name).join(", ")}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                <Badge
+                                                    className={`text-xs ${booking.status === "confirmed"
+                                                            ? "bg-green-100 text-green-800"
+                                                            : booking.status === "pending_payment"
+                                                                ? "bg-yellow-100 text-yellow-800"
+                                                                : "bg-gray-100 text-gray-800"
+                                                        }`}
+                                                >
+                                                    {booking.status}
+                                                </Badge>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
                         <div className="space-y-3">
                             <Label className="text-sm font-medium text-[#3E2723]">Availability Status</Label>
                             <Select
                                 value={overrideType}
                                 onValueChange={(val: any) => setOverrideType(val)}
                             >
-                                <SelectTrigger className="w-full border-[#6B3F1D]/30 focus:border-[#6B3F1D]">
+                                <SelectTrigger className="w-full border-[#6B3F1D]/30 focus:border-[#6B3F1D] bg-white">
                                     <SelectValue />
                                 </SelectTrigger>
-                                <SelectContent>
+                                <SelectContent className="bg-warm-beige">
                                     <SelectItem value="default">Use Weekly Schedule</SelectItem>
                                     <SelectItem value="open">Custom Hours</SelectItem>
                                     <SelectItem value="closed">Closed</SelectItem>
@@ -380,7 +468,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                                         type="time"
                                         value={openTime}
                                         onChange={(e) => setOpenTime(e.target.value)}
-                                        className="border-[#6B3F1D]/30 focus:border-[#6B3F1D]"
+                                        className="border-[#6B3F1D]/30 focus:border-[#6B3F1D] bg-white"
                                     />
                                 </div>
                                 <div className="space-y-2">
@@ -389,7 +477,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                                         type="time"
                                         value={closeTime}
                                         onChange={(e) => setCloseTime(e.target.value)}
-                                        className="border-[#6B3F1D]/30 focus:border-[#6B3F1D]"
+                                        className="border-[#6B3F1D]/30 focus:border-[#6B3F1D] bg-white"
                                     />
                                 </div>
                             </div>
@@ -416,7 +504,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
                         <Button
                             variant="outline"
                             onClick={() => setIsDialogOpen(false)}
-                            className="border-[#6B3F1D]/30 hover:bg-[#F5E6D3]/50"
+                            className="border-[#6B3F1D]/30 hover:bg-[#F5E6D3]/50 bg-white"
                         >
                             Cancel
                         </Button>
