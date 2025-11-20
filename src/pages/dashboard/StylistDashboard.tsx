@@ -1893,9 +1893,7 @@ const StylistDashboard: React.FC = () => {
                   onSave={async (newAvailability) => {
                     try {
                       await updateStylistData({
-                        stylist: {
-                          availability: newAvailability,
-                        },
+                        availability: newAvailability,
                       });
                       await refetch();
                       showSuccess("Availability updated successfully!");
