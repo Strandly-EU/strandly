@@ -228,7 +228,7 @@ export const BookingCheckout: React.FC = () => {
                   >
                     <CheckoutForm
                       clientSecret={clientSecret}
-                      amount={bookingState.bookingData.totalAmount}
+                      amount={Math.round(bookingState.bookingData.totalAmount * 100)} // Convert euros to cents
                       currency="EUR"
                       onSuccess={handlePaymentSuccess}
                       onError={handlePaymentError}
