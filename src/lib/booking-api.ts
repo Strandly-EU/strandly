@@ -93,7 +93,8 @@ type MyCollections = {
   bookings: Booking[];
 };
 
-const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com';
+// Use the proxy path to avoid CORS issues in development
+const DIRECTUS_URL = '/directus';
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_STATIC_TOKEN || import.meta.env.VITE_DIRECTUS_TOKEN || '';
 
 // Initialize the Directus client with proper typing
