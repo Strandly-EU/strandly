@@ -6,18 +6,20 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/use-toast';
+import { useBookings } from '@/hooks/useBookings';
 
 export default function BookingDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  const { getBooking } = useBookings();
+
   const { data: booking, isLoading, refetch } = useQuery({
     queryKey: ['booking', id],
     queryFn: async () => {
-      const res = await fetch(`/api/bookings/${id}`);
-      if (!res.ok) throw new Error('Booking not found');
-      return res.json();
+      if (!id) throw new Error('Booking ID is required');
+      return getBooking(Number(id));
     },
     enabled: !!id,
   });
@@ -124,14 +126,14 @@ export default function BookingDetailPage() {
                   <p className="text-sm font-medium text-muted-foreground">Stylist</p>
                   <div className="flex items-center gap-2">
                     <Scissors className="h-4 w-4" />
-                    <span>{booking.stylist_name}</span>
+                    <span>{booking.stylist.name}</span>
                   </div>
                 </div>
                 <div className="space-y-1">
                   <p className="text-sm font-medium text-muted-foreground">Location</p>
                   <div className="flex items-center gap-2">
                     <MapPin className="h-4 w-4" />
-                    <span>{booking.location || 'In-person appointment'}</span>
+                    <span>{booking.stylist.location_city || 'In-person appointment'}</span>
                   </div>
                 </div>
               </div>
@@ -187,7 +189,7 @@ export default function BookingDetailPage() {
                 <CardDescription>Add this event to your calendar</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                {booking.client_calendar_event_id ? (
+                {booking.google_calendar_event_id ? (
                   <div className="flex items-center gap-2 text-green-600">
                     <CheckCircle className="h-5 w-5" />
                     <span>Added to your Google Calendar</span>
@@ -204,7 +206,7 @@ export default function BookingDetailPage() {
                   onClick={handleResyncCalendar}
                 >
                   <RefreshCw className="h-4 w-4 mr-2" />
-                  {booking.client_calendar_event_id ? 'Resync Calendar' : 'Add to Calendar'}
+                  {booking.google_calendar_event_id ? 'Resync Calendar' : 'Add to Calendar'}
                 </Button>
               </CardContent>
             </Card>
