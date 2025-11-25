@@ -43,7 +43,16 @@ export const buildBookingApiUrl = (path: string): string => {
   const baseUrl = getBookingApiBaseUrl();
   // Ensure path starts with /
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
-  return `${baseUrl}${cleanPath}`;
+  
+  // In production, the Stripe server has all routes under /api prefix
+  // In development, the proxy already includes /api, so we don't add it again
+  if (isDevelopment) {
+    // Dev: /api/bookings/123 (proxy handles it)
+    return `${baseUrl}${cleanPath}`;
+  } else {
+    // Production: https://stripe.strandlyeu.com/api/bookings/123
+    return `${baseUrl}/api${cleanPath}`;
+  }
 };
 
 /**
