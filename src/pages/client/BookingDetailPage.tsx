@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/use-toast';
 import { useBookings } from '@/hooks/useBookings';
+import { buildBookingApiUrl } from '@/lib/api-config';
 
 export default function BookingDetailPage() {
   const { id } = useParams();
@@ -26,7 +27,7 @@ export default function BookingDetailPage() {
 
   const handleResyncCalendar = async () => {
     try {
-      const res = await fetch(`/api/bookings/${id}/calendar-sync`, { method: 'POST' });
+      const res = await fetch(buildBookingApiUrl(`/bookings/${id}/calendar-sync`), { method: 'POST' });
       if (!res.ok) throw new Error('Failed to resync calendar');
       await refetch();
       toast({ title: 'Calendar event updated', description: 'Your calendar has been synced.' });
@@ -240,7 +241,7 @@ export default function BookingDetailPage() {
               onClick={async () => {
                 if (window.confirm('Are you sure you want to cancel this booking?')) {
                   try {
-                    const res = await fetch(`/api/bookings/${id}/cancel`, {
+                    const res = await fetch(buildBookingApiUrl(`/bookings/${id}/cancel`), {
                       method: 'PATCH',
                       headers: { 'Content-Type': 'application/json' },
                       body: JSON.stringify({ reason: 'Cancelled by client' })

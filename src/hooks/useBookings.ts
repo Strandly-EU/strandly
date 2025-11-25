@@ -5,6 +5,7 @@ import { useUser, useAuth } from '@clerk/clerk-react';
 import { createBookingDirectus } from '@/lib/booking-api';
 import { format, addMinutes } from 'date-fns';
 import { createPaymentIntent } from '@/lib/stripe-server-client';
+import { buildBookingApiUrl } from '@/lib/api-config';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
@@ -108,7 +109,7 @@ export function useBookings() {
         params.append('status', status);
       }
 
-      const response = await fetch(`/api/bookings?${params}`, {
+      const response = await fetch(buildBookingApiUrl(`/bookings?${params}`), {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -172,7 +173,7 @@ export function useBookings() {
     try {
       const token = await getToken();
 
-      const response = await fetch(`/api/bookings/${bookingId}`, {
+      const response = await fetch(buildBookingApiUrl(`/bookings/${bookingId}`), {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -215,7 +216,7 @@ export function useBookings() {
     try {
       const token = await getToken();
 
-      const response = await fetch(`/api/bookings/${bookingId}`, {
+      const response = await fetch(buildBookingApiUrl(`/bookings/${bookingId}`), {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -280,7 +281,7 @@ export function useBookings() {
       let updatedBooking: Booking;
 
       try {
-        const response = await fetch(`/api/bookings/${bookingId}`, {
+        const response = await fetch(buildBookingApiUrl(`/bookings/${bookingId}`), {
           method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
@@ -417,7 +418,7 @@ export function useBookings() {
       }
 
       // Cancel the booking
-      const response = await fetch(`/api/bookings/${bookingId}/cancel`, {
+      const response = await fetch(buildBookingApiUrl(`/bookings/${bookingId}/cancel`), {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -463,7 +464,7 @@ export function useBookings() {
     try {
       const token = await getToken();
 
-      const response = await fetch('/api/bookings/availability', {
+      const response = await fetch(buildBookingApiUrl('/bookings/availability'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -498,7 +499,7 @@ export function useBookings() {
 
     try {
       const token = await getToken();
-      const response = await fetch(`/api/bookings/${bookingId}`, {
+      const response = await fetch(buildBookingApiUrl(`/bookings/${bookingId}`), {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',

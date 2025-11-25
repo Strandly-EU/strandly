@@ -6,6 +6,7 @@
 import { createDirectus, rest, staticToken, readItems, createItem } from '@directus/sdk';
 import { logger } from '@/utils/logger';
 import { addMinutes, format } from 'date-fns';
+import { getDirectusApiBaseUrl } from '@/lib/api-config';
 import type { CreateBookingData } from '@/hooks/useBookings';
 
 // Define your schema types
@@ -93,8 +94,8 @@ type MyCollections = {
   bookings: Booking[];
 };
 
-// Use the proxy path to avoid CORS issues in development
-const DIRECTUS_URL = '/directus';
+// Use environment-aware URL configuration
+const DIRECTUS_URL = getDirectusApiBaseUrl();
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_STATIC_TOKEN || import.meta.env.VITE_DIRECTUS_TOKEN || '';
 
 // Initialize the Directus client with proper typing

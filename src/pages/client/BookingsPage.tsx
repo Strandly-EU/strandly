@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/contexts/AuthContext';
+import { buildBookingApiUrl } from '@/lib/api-config';
 
 type Booking = {
   id: string;
@@ -27,7 +28,7 @@ export default function BookingsPage() {
   const { data: bookings, isLoading } = useQuery<Booking[]>({
     queryKey: ['user-bookings'],
     queryFn: async () => {
-      const res = await fetch('/api/bookings');
+      const res = await fetch(buildBookingApiUrl('/bookings'));
       if (!res.ok) throw new Error('Failed to fetch bookings');
       return res.json();
     },

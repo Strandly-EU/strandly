@@ -10,6 +10,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/components/ui/use-toast';
 import { CheckCircle2, Calendar, ArrowRight, Download } from 'lucide-react';
 import { useAuth } from '@clerk/clerk-react';
+import { buildBookingApiUrl } from '@/lib/api-config';
 
 export const PaymentSuccess: React.FC = () => {
   const navigate = useNavigate();
@@ -37,7 +38,7 @@ export const PaymentSuccess: React.FC = () => {
 
     try {
       const token = await getToken({ template: 'stripe-api' });
-      const res = await fetch(`/api/bookings/${bookingId}/receipt?redirect=false`, {
+      const res = await fetch(buildBookingApiUrl(`/bookings/${bookingId}/receipt?redirect=false`), {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: 'application/json'
