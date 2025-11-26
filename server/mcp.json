@@ -56,7 +56,7 @@
       "directus": {
         "url": "https://api.strandlyeu.com/mcp",
         "headers": {
-          "Authorization": "Bearer OEBt4M9TpPHcpgnOSJNyZj4w8yKjWQcd"
+          "Authorization": "Bearer daUsD1PA_800uk6XBwzM5xBLBgRrGXmW"
         }
       },
       "clerk-mcp-server": {

@@ -47,6 +47,7 @@ import AvailabilityPage from "./pages/onboarding/stylist/AvailabilityPage";
 import SpecialtiesPage from "./pages/onboarding/stylist/SpecialtiesPage";
 import BioPage from "./pages/onboarding/stylist/BioPage";
 import ImagesPage from "./pages/onboarding/stylist/ImagesPage";
+import OnboardingClientPage from "./pages/onboarding/client/OnboardingClientPage";
 
 // New simplified auth contexts and routes
 import { ClientAuthProvider } from "./contexts/ClientAuthContext";
@@ -228,6 +229,10 @@ function App() {
                   <Route
                     path="/onboarding/stylist/signup"
                     element={<SignupPage />}
+                  />
+                  <Route
+                    path="/onboarding/client"
+                    element={<OnboardingClientPage />}
                   />
 
                   {/* Redirects for old routes */}
