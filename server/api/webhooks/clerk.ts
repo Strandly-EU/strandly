@@ -507,12 +507,18 @@ async function updateUserProfile(clerkUser: any) {
       (e: any) => e.id === clerkUser.primary_email_address_id
     )?.email_address || clerkUser.email_addresses?.[0]?.email_address || '';
 
+    const userType = clerkUser.public_metadata?.userType || 
+                     clerkUser.unsafe_metadata?.userType || 
+                     clerkUser.private_metadata?.userType ||
+                     'client';
+
     const updateData: any = {
       email,
       first_name: clerkUser.first_name || '',
       last_name: clerkUser.last_name || '',
       phone_number: clerkUser.phone_numbers?.[0]?.phone_number || '',
       avatar: clerkUser.image_url || null,
+      user_type: userType,
     };
 
     // Find user by clerk_user_id
