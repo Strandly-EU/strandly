@@ -38,6 +38,24 @@ export const PaymentSuccess: React.FC = () => {
 
     try {
       const token = await getToken({ template: 'stripe-api' });
+      
+      // First try to get the booking details which might contain the receipt URL
+      const bookingRes = await fetch(buildBookingApiUrl(`/bookings/${bookingId}`), {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/json'
+        }
+      });
+
+      if (bookingRes.ok) {
+        const bookingData = await bookingRes.json();
+        if (bookingData.booking && bookingData.booking.receipt_url) {
+          window.open(bookingData.booking.receipt_url, '_blank');
+          return;
+        }
+      }
+
+      // Fallback to the receipt endpoint if receipt_url is missing in booking object
       const res = await fetch(buildBookingApiUrl(`/bookings/${bookingId}/receipt?redirect=false`), {
         headers: {
           Authorization: `Bearer ${token}`,

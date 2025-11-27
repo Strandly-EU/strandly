@@ -1,7 +1,8 @@
 import React, { useState, useContext } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, LayoutDashboard, User } from "lucide-react";
+import { Menu, X, LayoutDashboard, Calendar } from "lucide-react";
+import { useBookings } from '@/hooks/useBookings';
 import { UserButton, useAuth, useUser } from "@clerk/clerk-react";
 import { UnifiedAuthContext } from "@/contexts/UnifiedAuthContext";
 import { useUserTypeDetection } from "@/hooks/useUserTypeDetection";
@@ -15,6 +16,22 @@ export const HeaderSimple = () => {
   const { user: clerkUser } = useUser();
   const { detectUserType } = useUserTypeDetection();
   const [userType, setUserType] = useState<'stylist' | 'client' | null>(null);
+  const { bookings, fetchBookings } = useBookings();
+  
+  // Fetch bookings when user is client
+  React.useEffect(() => {
+    if (userType === 'client') {
+      fetchBookings();
+    }
+  }, [userType, fetchBookings]);
+
+  const upcomingCount = React.useMemo(() => {
+    if (!bookings) return 0;
+    return bookings.filter(b => 
+      new Date(b.appointment_date) > new Date() && 
+      (b.status === 'confirmed' || b.status === 'pending')
+    ).length;
+  }, [bookings]);
   
   // Safely get unified auth context (may be undefined if provider not available)
   const unifiedAuthContext = useContext(UnifiedAuthContext);
@@ -142,11 +159,16 @@ export const HeaderSimple = () => {
                 {userType === 'client' && (
                   <Button
                     onClick={() => navigate('/appointments')}
-                    className="bg-warm-beige hover:bg-warm-beige/90 text-cocoa-brown border-2 border-cocoa-brown rounded-full px-4 py-2 font-medium transition-all duration-200 hover:shadow-md"
-                    size="sm"
+                    variant="ghost"
+                    className="relative text-cocoa-brown hover:bg-warm-beige/50 rounded-full w-10 h-10 p-0"
+                    title="My Appointments"
                   >
-                    <User className="w-4 h-4 mr-2" />
-                    My Appointments
+                    <Calendar className="w-5 h-5" />
+                    {upcomingCount > 0 && (
+                      <span className="absolute -top-1 -right-1 bg-strandly-brown text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 border-2 border-warm-beige">
+                        {upcomingCount}
+                      </span>
+                    )}
                   </Button>
                 )}
 

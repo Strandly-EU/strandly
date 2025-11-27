@@ -1402,7 +1402,7 @@ export const simpleDirectusApi = {
   async updateUserProfile(profileId: string, profileData: any): Promise<any> {
     try {
       logger.debug('👤 Updating user profile...', { profileId, profileData });
-      const result = await directus.request(updateItem('profiles', profileId, profileData));
+      const result = await directus.request(updateItem('user_profiles', profileId, profileData));
       logger.debug('✅ User profile updated');
       return result;
     } catch (error) {
