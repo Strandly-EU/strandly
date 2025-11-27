@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowLeft, Edit, Star, Heart, MapPin, Calendar, Save, X } from "lucide-react";
 import { useClientAuth } from '@/contexts/ClientAuthContext';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { UserTypeBanner } from '@/components/ui/UserTypeBanner';
 import { simpleDirectusApi } from '@/lib/simple-directus-api';
 import { useBookings } from '@/hooks/useBookings';
@@ -350,6 +350,7 @@ const FavoritesTab = () => {
 };
 
 const AppointmentsTab = () => {
+  const navigate = useNavigate();
   const { bookings, loading, rescheduleBooking, cancelBooking, fetchBookings } = useBookings();
   const toastNotifications = useToastSimple();
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
@@ -506,7 +507,19 @@ const AppointmentsTab = () => {
                       <p className="text-foreground/80 text-sm">
                         €{appointment.total_amount} • {appointment.services?.length || 0} service(s)
                       </p>
-                      <Button variant="outline" size="sm" className="mt-2">Book Again</Button>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="mt-2"
+                        onClick={() => {
+                          if (appointment.stylist?.id) {
+                            navigate(`/stylist/${appointment.stylist.id}`);
+                          }
+                        }}
+                        disabled={!appointment.stylist?.id}
+                      >
+                        Book Again
+                      </Button>
                     </div>
                   </div>
                 </CardContent>

@@ -1,7 +1,7 @@
 import React, { useState, useContext } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, LayoutDashboard } from "lucide-react";
+import { Menu, X, LayoutDashboard, User } from "lucide-react";
 import { UserButton, useAuth, useUser } from "@clerk/clerk-react";
 import { UnifiedAuthContext } from "@/contexts/UnifiedAuthContext";
 import { useUserTypeDetection } from "@/hooks/useUserTypeDetection";
@@ -135,6 +135,18 @@ export const HeaderSimple = () => {
                   >
                     <LayoutDashboard className="w-4 h-4 mr-2" />
                     Dashboard
+                  </Button>
+                )}
+
+                {/* Client Edit Profile Button */}
+                {userType === 'client' && (
+                  <Button
+                    onClick={() => navigate('/client/edit-profile')}
+                    className="bg-warm-beige hover:bg-warm-beige/90 text-cocoa-brown border-2 border-cocoa-brown rounded-full px-4 py-2 font-medium transition-all duration-200 hover:shadow-md"
+                    size="sm"
+                  >
+                    <User className="w-4 h-4 mr-2" />
+                    Edit Profile
                   </Button>
                 )}
 
