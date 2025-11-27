@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Edit, Star, Heart, MapPin, Calendar, Save, X } from "lucide-react";
+import { ArrowLeft, Edit, Heart, Calendar, Save, X } from "lucide-react";
 import { useClientAuth } from '@/contexts/ClientAuthContext';
 import { Link, useNavigate } from 'react-router-dom';
 import { UserTypeBanner } from '@/components/ui/UserTypeBanner';
