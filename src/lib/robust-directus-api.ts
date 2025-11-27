@@ -643,22 +643,38 @@ export const robustDirectusApi = {
 
         // Method 1: Query junction table with nested service fields
         try {
-          response = await robustDirectusRequest(
-            `/items/stylist_profiles_services?` +
+          const junctionUrl = `/items/stylist_profiles_services?` +
             `filter[stylist_profiles_id][_eq]=${stylistId}&` +
-            `fields=*,services_id.*`
-          );
+            `fields=*,services_id.*`;
 
-          logger.debug('📋 Junction table response:', response);
+          logger.debug('📋 Attempting junction table query:', junctionUrl);
+
+          response = await robustDirectusRequest(junctionUrl);
+
+          logger.debug('📋 Junction table response:', {
+            hasData: !!response?.data,
+            dataType: typeof response?.data,
+            dataLength: Array.isArray(response?.data) ? response.data.length : 'not an array',
+            fullResponse: response
+          });
 
           // Handle different response structures
           const junctions = response.data || response || [];
-          logger.debug('📋 Junctions found:', junctions.length);
+          logger.debug('📋 Junctions found:', {
+            count: junctions.length,
+            firstJunction: junctions[0],
+            junctions: junctions
+          });
 
           services = junctions
             .map((junction: any) => {
               // Handle different response structures
               const service = junction.services_id || junction.service || junction;
+              logger.debug('📋 Processing junction:', {
+                junction,
+                extractedService: service,
+                hasId: !!service?.id
+              });
               if (service && service.id) {
                 return service;
               }
@@ -666,7 +682,10 @@ export const robustDirectusApi = {
             })
             .filter((service: any) => service !== null);
 
-          logger.debug('📋 Services extracted from junctions:', services.length);
+          logger.debug('📋 Services extracted from junctions:', {
+            count: services.length,
+            services: services
+          });
 
           // If we got services, return them
           if (services.length > 0) {
@@ -674,17 +693,28 @@ export const robustDirectusApi = {
             return { services, error: null };
           }
         } catch (junctionError) {
-          logger.warn('⚠️ Junction table query failed, trying alternative method:', junctionError);
+          logger.error('❌ Junction table query failed:', {
+            error: junctionError,
+            message: junctionError instanceof Error ? junctionError.message : String(junctionError),
+            stack: junctionError instanceof Error ? junctionError.stack : undefined
+          });
         }
 
         // Method 2: Try querying services directly through stylist profile relation
         try {
-          response = await robustDirectusRequest(
-            `/items/stylist_profiles/${stylistId}?` +
-            `fields=*,services.*,services.services_id.*`
-          );
+          const profileUrl = `/items/stylist_profiles/${stylistId}?` +
+            `fields=*,services.*,services.services_id.*`;
 
-          logger.debug('📋 Stylist profile response:', response);
+          logger.debug('📋 Attempting stylist profile query:', profileUrl);
+
+          response = await robustDirectusRequest(profileUrl);
+
+          logger.debug('📋 Stylist profile response:', {
+            hasData: !!response?.data,
+            dataKeys: response?.data ? Object.keys(response.data) : [],
+            servicesField: response?.data?.services,
+            fullResponse: response
+          });
 
           const profileData = response.data || response;
           if (profileData?.services) {
@@ -693,17 +723,25 @@ export const robustDirectusApi = {
               : [];
           }
 
+          logger.debug('📋 Services from profile:', {
+            count: services.length,
+            services: services
+          });
+
           if (services.length > 0) {
             logger.debug('✅ Services fetched via stylist profile:', services.length);
             return { services, error: null };
           }
         } catch (profileError) {
-          logger.warn('⚠️ Stylist profile query also failed:', profileError);
+          logger.error('❌ Stylist profile query also failed:', {
+            error: profileError,
+            message: profileError instanceof Error ? profileError.message : String(profileError),
+            stack: profileError instanceof Error ? profileError.stack : undefined
+          });
         }
 
         // If both methods failed, surface a soft error so callers can fallback
         logger.warn('⚠️ All service query methods failed, triggering fallback');
-        return { services: [], error: 'NO_SERVICE_RESULTS' };
 
       } catch (error) {
         logger.error('❌ Error fetching services from Directus:', error);

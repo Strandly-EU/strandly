@@ -146,15 +146,19 @@ export class ServiceTestManager {
       // Test robust API first
       try {
         const result = await robustDirectusApi.getServices(this.stylistId);
-        if (result.error) {
+        if (result && result.error) {
           logger.warn('⚠️ Robust API failed, testing simple API:', result.error);
           const services = await simpleDirectusApi.getServices(this.stylistId);
           logger.debug('✅ Services retrieved via simple API:', services.length);
           return { success: true, services };
         }
         
-        logger.debug('✅ Services retrieved via robust API:', result.services.length);
-        return { success: true, services: result.services };
+        if (result && result.services) {
+          logger.debug('✅ Services retrieved via robust API:', result.services.length);
+          return { success: true, services: result.services };
+        }
+        
+        throw new Error('No result returned from robust API');
       } catch (error) {
         logger.warn('⚠️ Robust API failed, testing simple API:', error);
         const services = await simpleDirectusApi.getServices(this.stylistId);

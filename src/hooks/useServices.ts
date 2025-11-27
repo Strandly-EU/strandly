@@ -25,14 +25,22 @@ export function useServices(stylistId: number) {
       // Try robust API first
       try {
         const result = await robustDirectusApi.getServices(stylistId);
-        if (result.error) {
+        
+        if (result && result.error) {
           logger.warn('⚠️ Robust API returned error, falling back to simple API:', result.error);
-          const servicesData = await simpleDirectusApi.getServices(stylistId);
-          logger.debug('📦 Services data received from simple API:', servicesData);
-          return servicesData;
+          const services = await simpleDirectusApi.getServices(stylistId);
+          logger.debug('📦 Services data fetched successfully from simple API');
+          return services;
         }
-        logger.debug('📦 Services data received from robust API:', result.services);
-        return result.services;
+        
+        if (result && result.services) {
+          logger.debug('📦 Services data received from robust API:', result.services);
+          return result.services;
+        }
+        
+        logger.warn('⚠️ No services returned from robust API, trying simple API');
+        const services = await simpleDirectusApi.getServices(stylistId);
+        return services;
       } catch (error) {
         logger.warn('⚠️ Robust API failed, falling back to simple API:', error);
         const servicesData = await simpleDirectusApi.getServices(stylistId);

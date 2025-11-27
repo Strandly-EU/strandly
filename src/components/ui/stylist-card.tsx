@@ -317,7 +317,7 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
             return (stylist.services && stylist.services.length > 0) || (stylist.specialties && stylist.specialties.length > 0);
           })() && (
             <div className="flex flex-wrap gap-2">
-              {((stylist.specialties && stylist.specialties.length > 0) ? stylist.specialties : stylist.services || []).slice(0, 6).map((item, index) => {
+              {((stylist.specialties && stylist.specialties.length > 0) ? stylist.specialties : stylist.services || []).slice(0, 2).map((item, index) => {
                 const serviceName = typeof item === 'string' ? item : (item?.name || 'Service');
                 return (
                   <Badge 
@@ -329,12 +329,12 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
                   </Badge>
                 );
               })}
-              {((stylist.specialties && stylist.specialties.length > 0) ? stylist.specialties : stylist.services || []).length > 6 && (
+              {((stylist.specialties && stylist.specialties.length > 0) ? stylist.specialties : stylist.services || []).length > 2 && (
                 <Badge 
                   variant="outline" 
                   className="font-body text-xs bg-warm-beige/50 text-cocoa-brown border-cocoa-brown/30 hover:bg-warm-beige/70 transition-colors duration-200 px-3 py-1.5 rounded-full"
                 >
-                  +{((stylist.specialties && stylist.specialties.length > 0) ? stylist.specialties : stylist.services || []).length - 6} more
+                  +{((stylist.specialties && stylist.specialties.length > 0) ? stylist.specialties : stylist.services || []).length - 2} more
                 </Badge>
               )}
             </div>
