@@ -13,7 +13,7 @@ import PortfolioDemo from "./pages/PortfolioDemo";
 import BlogPage from "./pages/BlogPage";
 import BlogPost from "./pages/BlogPost";
 import FavoritesPage from "./components/favorites/FavoritesPage";
-import EditClientProfile from "./pages/EditClientProfile";
+import ClientAppointments from "./pages/ClientAppointments";
 import Impressum from "./pages/Impressum";
 import Datenschutz from "./pages/Datenschutz";
 import Terms from "./pages/Terms";
@@ -145,11 +145,11 @@ function App() {
                     }
                   />
                   <Route
-                    path="/client/edit-profile"
+                    path="/appointments"
                     element={
                       <ClientAuthProvider>
                         <ClientRoute>
-                          <EditClientProfile />
+                          <ClientAppointments />
                         </ClientRoute>
                       </ClientAuthProvider>
                     }
@@ -222,7 +222,7 @@ function App() {
                   />
                   <Route
                     path="/profile/edit"
-                    element={<Navigate to="/client/edit-profile" replace />}
+                    element={<Navigate to="/appointments" replace />}
                   />
                   <Route
                     path="/appointments"

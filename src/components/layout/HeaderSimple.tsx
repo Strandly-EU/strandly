@@ -138,15 +138,15 @@ export const HeaderSimple = () => {
                   </Button>
                 )}
 
-                {/* Client Edit Profile Button */}
+                {/* Client Appointments Button */}
                 {userType === 'client' && (
                   <Button
-                    onClick={() => navigate('/client/edit-profile')}
+                    onClick={() => navigate('/appointments')}
                     className="bg-warm-beige hover:bg-warm-beige/90 text-cocoa-brown border-2 border-cocoa-brown rounded-full px-4 py-2 font-medium transition-all duration-200 hover:shadow-md"
                     size="sm"
                   >
                     <User className="w-4 h-4 mr-2" />
-                    Edit Profile
+                    My Appointments
                   </Button>
                 )}
 

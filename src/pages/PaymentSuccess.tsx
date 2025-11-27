@@ -131,7 +131,7 @@ export const PaymentSuccess: React.FC = () => {
               className="flex-1"
               size="lg"
               onClick={() => {
-                navigate('/client/edit-profile?tab=appointments');
+                navigate('/appointments?tab=appointments');
               }}
             >
               View Appointments
