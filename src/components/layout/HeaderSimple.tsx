@@ -46,7 +46,7 @@ export const HeaderSimple = () => {
     if (isStylistRoute) {
       navigate('/stylist/dashboard');
     } else {
-      navigate('/client/dashboard');
+      navigate('/');
     }
   };
 

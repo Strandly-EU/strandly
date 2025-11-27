@@ -23,7 +23,6 @@ import Contact from "./pages/Contact";
 
 // New simplified auth pages
 import CombinedSignIn from "./pages/auth/CombinedSignIn";
-import ClientDashboard from "./pages/client/ClientDashboard";
 import StylistDashboardSimple from "./pages/stylist/StylistDashboardSimple";
 
 // New simplified auth contexts and routes
@@ -69,16 +68,7 @@ function App() {
                     </ClientAuthProvider>
                   } 
                 />
-                <Route 
-                  path="/client/dashboard" 
-                  element={
-                    <ClientAuthProvider>
-                      <ClientRoute>
-                        <ClientDashboard />
-                      </ClientRoute>
-                    </ClientAuthProvider>
-                  } 
-                />
+                {/* Client dashboard removed - clients now use root discovery page */}
                 <Route 
                   path="/favorites" 
                   element={
@@ -104,7 +94,7 @@ function App() {
                 />
                 
                 {/* Redirects */}
-                <Route path="/dashboard" element={<Navigate to="/client/dashboard" replace />} />
+                <Route path="/dashboard" element={<Navigate to="/" replace />} />
                 
                 {/* 404 */}
                 <Route path="*" element={<NotFound />} />

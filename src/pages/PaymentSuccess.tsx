@@ -148,13 +148,12 @@ export const PaymentSuccess: React.FC = () => {
             </Button>
           </div>
 
-          {/* Additional Actions */}
           <div className="mt-6 text-center">
             <Button
               variant="link"
-              onClick={() => navigate('/client/dashboard')}
+              onClick={() => navigate('/')}
             >
-              Return to Dashboard
+              Return to Home
             </Button>
           </div>
 

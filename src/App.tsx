@@ -29,7 +29,6 @@ import { StripeProvider } from "./providers/StripeProvider";
 import CombinedSignIn from "./pages/auth/CombinedSignIn";
 import AuthLanding from "./pages/auth/AuthLanding";
 import ClientDiscovery from "./pages/ClientDiscovery";
-import ClientDashboard from "./pages/client/ClientDashboard";
 import StylistDashboard from "./pages/dashboard/StylistDashboard";
 import ConnectOnboarding from "./pages/dashboard/ConnectOnboarding";
 import PayoutHistory from "./pages/dashboard/PayoutHistory";
@@ -87,19 +86,7 @@ function App() {
                   <Route path="/booking/success" element={<PaymentSuccess />} />
                   <Route path="/booking/cancel" element={<PaymentCancelled />} />
 
-                  {/* Client Routes */}
-                  <Route
-                    path="/client/dashboard"
-                    element={
-                      <ClientAuthProvider>
-                        <ClientRoute>
-                          <OnboardingRedirect userType="client">
-                            <ClientDashboard />
-                          </OnboardingRedirect>
-                        </ClientRoute>
-                      </ClientAuthProvider>
-                    }
-                  />
+                  {/* Client Routes - Removed /client/dashboard, clients now use root discovery page */}
 
                   {/* Add these new booking routes */}
                   <Route
@@ -146,18 +133,7 @@ function App() {
                   <Route path="/signup/client" element={<SignUpClientPage />} />
                   <Route path="/signup/stylist" element={<PersonalPage />} />
                   <Route path="/discovery" element={<Search />} />
-                  <Route
-                    path="/client/dashboard"
-                    element={
-                      <ClientAuthProvider>
-                        <ClientRoute>
-                          <OnboardingRedirect userType="client">
-                            <ClientDashboard />
-                          </OnboardingRedirect>
-                        </ClientRoute>
-                      </ClientAuthProvider>
-                    }
-                  />
+                  {/* Client dashboard removed - clients use root discovery page */}
                   <Route
                     path="/favorites"
                     element={
@@ -238,7 +214,7 @@ function App() {
                   {/* Redirects for old routes */}
                   <Route
                     path="/dashboard"
-                    element={<Navigate to="/client/dashboard" replace />}
+                    element={<Navigate to="/" replace />}
                   />
                   <Route
                     path="/dashboard/stylist"
