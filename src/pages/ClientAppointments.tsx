@@ -31,16 +31,22 @@ const FavoritesTab = () => {
 
   if (favorites.length === 0) {
     return (
-      <div className="text-center py-8">
-        <Heart className="h-12 w-12 text-muted-foreground/30 mx-auto mb-3" />
-        <h3 className="text-lg font-medium text-foreground">No favorites yet</h3>
-        <p className="text-sm text-muted-foreground mt-2">Browse stylists and add them to your favorites!</p>
-        <Link to="/search">
-          <Button variant="outline" className="mt-4">
-            Find Stylists
-          </Button>
-        </Link>
-      </div>
+      <Card className="bg-[#F3EFEA] border-none shadow-sm rounded-2xl">
+        <CardContent className="p-6">
+          <div className="text-center py-8">
+            <div className="bg-strandly-brown/10 rounded-full p-3 w-12 h-12 mx-auto mb-4 flex items-center justify-center">
+              <Heart className="h-6 w-6 text-strandly-brown" />
+            </div>
+            <h3 className="text-lg font-medium text-foreground">No favorites yet</h3>
+            <p className="text-sm text-foreground/60 mt-2">Browse stylists and add them to your favorites!</p>
+            <Link to="/search">
+              <Button className="mt-4 bg-strandly-brown text-white hover:bg-strandly-brown/90">
+                Find Stylists
+              </Button>
+            </Link>
+          </div>
+        </CardContent>
+      </Card>
     );
   }
 
@@ -135,7 +141,7 @@ const AppointmentsTab = () => {
         {upcomingAppointments.length > 0 ? (
           <div className="space-y-4">
             {upcomingAppointments.map((appointment) => (
-              <Card key={appointment.id} className="bg-white/60 rounded-2xl overflow-hidden">
+              <Card key={appointment.id} className="bg-[#F3EFEA] border-none shadow-sm rounded-2xl overflow-hidden">
                 <CardContent className="p-4">
                   <div className="flex gap-4">
                     <div className="w-20 h-20 bg-strandly-brown/10 rounded-lg flex items-center justify-center">
@@ -143,7 +149,9 @@ const AppointmentsTab = () => {
                     </div>
                     <div className="flex-1">
                       <h4 className="font-display text-lg text-foreground">
-                        {appointment.stylist?.name || 'Stylist'}
+                        {appointment.stylist?.name && appointment.stylist.name !== 'Stylist' 
+                          ? appointment.stylist.name 
+                          : 'Stylist'}
                       </h4>
                       <p className="text-foreground/80 text-sm">
                         {new Date(appointment.appointment_date).toLocaleDateString('en-US', {
@@ -160,6 +168,7 @@ const AppointmentsTab = () => {
                         <Button 
                           variant="outline" 
                           size="sm"
+                          className="bg-white/50 hover:bg-white/80 border-strandly-brown/20"
                           onClick={() => {
                             setSelectedBooking(appointment);
                             setIsRescheduleModalOpen(true);
@@ -170,7 +179,7 @@ const AppointmentsTab = () => {
                         <Button 
                           variant="outline" 
                           size="sm" 
-                          className="text-red-600"
+                          className="text-red-600 bg-white/50 hover:bg-white/80 border-strandly-brown/20"
                           onClick={() => handleCancel(appointment.id)}
                           disabled={isCancelling === appointment.id}
                         >
@@ -184,16 +193,19 @@ const AppointmentsTab = () => {
             ))}
           </div>
         ) : (
-          <Card className="bg-white/60 rounded-2xl">
+          <Card className="bg-[#F3EFEA] border-none shadow-sm rounded-2xl">
             <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="bg-strandly-brown/10 rounded-full p-3">
+              <div className="text-center py-8">
+                <div className="bg-strandly-brown/10 rounded-full p-3 w-12 h-12 mx-auto mb-4 flex items-center justify-center">
                   <Calendar className="h-6 w-6 text-strandly-brown" />
                 </div>
-                <div>
-                  <p className="text-foreground font-medium">No upcoming appointments</p>
-                  <p className="text-foreground/80 text-sm">Your upcoming appointments will appear here once you book.</p>
-                </div>
+                <p className="text-foreground font-medium text-lg">No upcoming appointments</p>
+                <p className="text-foreground/60 text-sm mt-1">Your upcoming appointments will appear here once you book.</p>
+                <Link to="/search">
+                  <Button className="mt-4 bg-strandly-brown text-white hover:bg-strandly-brown/90">
+                    Book Now
+                  </Button>
+                </Link>
               </div>
             </CardContent>
           </Card>
@@ -205,7 +217,7 @@ const AppointmentsTab = () => {
         {previousAppointments.length > 0 ? (
           <div className="space-y-4">
             {previousAppointments.map((appointment) => (
-              <Card key={appointment.id} className="bg-white/60 rounded-2xl overflow-hidden">
+              <Card key={appointment.id} className="bg-[#F3EFEA] border-none shadow-sm rounded-2xl overflow-hidden">
                 <CardContent className="p-4">
                   <div className="flex gap-4">
                     <div className="w-20 h-20 bg-strandly-brown/10 rounded-lg flex items-center justify-center">
@@ -213,7 +225,9 @@ const AppointmentsTab = () => {
                     </div>
                     <div className="flex-1">
                       <h4 className="font-display text-lg text-foreground">
-                        {appointment.stylist?.name || 'Stylist'}
+                        {appointment.stylist?.name && appointment.stylist.name !== 'Stylist' 
+                          ? appointment.stylist.name 
+                          : 'Stylist'}
                       </h4>
                       <p className="text-foreground/80 text-sm">
                         {new Date(appointment.appointment_date).toLocaleDateString('en-US', {
@@ -229,7 +243,7 @@ const AppointmentsTab = () => {
                       <Button 
                         variant="outline" 
                         size="sm" 
-                        className="mt-2"
+                        className="mt-2 bg-white/50 hover:bg-white/80 border-strandly-brown/20"
                         onClick={() => {
                           if (appointment.stylist?.id) {
                             navigate(`/stylist/${appointment.stylist.id}`);
@@ -246,11 +260,11 @@ const AppointmentsTab = () => {
             ))}
           </div>
         ) : (
-          <Card className="bg-white/60 rounded-2xl">
+          <Card className="bg-[#F3EFEA] border-none shadow-sm rounded-2xl">
             <CardContent className="p-6">
               <div className="text-center py-8">
                 <Calendar className="h-12 w-12 text-foreground/40 mx-auto mb-4" />
-                <p className="text-foreground/60">No previous appointments</p>
+                <p className="text-foreground/60 font-medium">No previous appointments</p>
               </div>
             </CardContent>
           </Card>
