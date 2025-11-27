@@ -18,6 +18,8 @@ import { useBookings } from '@/hooks/useBookings';
 import { RescheduleBookingModal } from '@/components/booking/RescheduleBookingModal';
 import { useToastSimple } from '@/hooks/use-toast-simple';
 import type { Booking } from '@/hooks/useBookings';
+import { useFavorites } from '@/hooks/useFavorites';
+import { StylistCard } from '@/components/ui/stylist-card';
 
 const ClientSidebar = () => {
   const { user: clientUser, isLoading, refetch: refetchClientUser } = useClientAuth();
@@ -295,54 +297,54 @@ const StylistCard = ({ name, specialty, location, rating, price, image, topRated
 );
 
 const FavoritesTab = () => {
-  const [favoriteStylists, setFavoriteStylists] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { favorites, loading, refetch } = useFavorites();
 
   useEffect(() => {
-    const fetchFavoriteStylists = async () => {
-      try {
-        // TODO: Implement actual favorites API call
-        // For now, show empty state
-        setFavoriteStylists([]);
-      } catch (error) {
-        logger.error('Failed to fetch favorite stylists:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+    refetch();
+  }, [refetch]);
 
-    fetchFavoriteStylists();
-  }, []);
-
-  if (isLoading) {
+  if (loading) {
     return (
       <div className="text-center py-8">
-        <p className="text-muted-foreground">Loading favorites...</p>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-strandly-brown mx-auto"></div>
+        <p className="text-sm text-muted-foreground mt-2">Loading favorites...</p>
       </div>
     );
   }
 
-  if (favoriteStylists.length === 0) {
+  if (favorites.length === 0) {
     return (
       <div className="text-center py-8">
-        <p className="text-muted-foreground">No favorite stylists yet.</p>
+        <Heart className="h-12 w-12 text-muted-foreground/30 mx-auto mb-3" />
+        <h3 className="text-lg font-medium text-foreground">No favorites yet</h3>
         <p className="text-sm text-muted-foreground mt-2">Browse stylists and add them to your favorites!</p>
+        <Link to="/search">
+          <Button variant="outline" className="mt-4">
+            Find Stylists
+          </Button>
+        </Link>
       </div>
     );
   }
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-      {favoriteStylists.map((stylist) => (
+      {favorites.map((stylist) => (
         <StylistCard
           key={stylist.id}
-          name={stylist.name}
-          specialty={stylist.specialty}
-          location={stylist.location}
-          rating={stylist.rating}
-          price={stylist.price}
-          image={stylist.image}
-          topRated={stylist.topRated}
+          stylist={{
+            id: String(stylist.id),
+            name: stylist.business_name || `${stylist.first_name || ''} ${stylist.last_name || ''}`.trim() || 'Unknown Stylist',
+            image: stylist.cover_image 
+              ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${stylist.cover_image}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
+              : undefined,
+            rating: stylist.ratings || 0,
+            location: stylist.location_city || '',
+            specialties: stylist.specialities || [],
+            isFavorite: true // It's in favorites tab
+          }}
+          showFavoriteButton={true}
+          className="w-full"
         />
       ))}
     </div>
@@ -582,7 +584,16 @@ export default function EditClientProfile() {
             <ClientSidebar />
           </aside>
           <main className="w-full lg:w-2/3">
-            <Tabs defaultValue="favorites" className="w-full">
+            <Tabs 
+              defaultValue="favorites" 
+              value={new URLSearchParams(window.location.search).get('tab') || "favorites"}
+              onValueChange={(val) => {
+                const url = new URL(window.location.href);
+                url.searchParams.set('tab', val);
+                window.history.pushState({}, '', url);
+              }}
+              className="w-full"
+            >
               <TabsList className="bg-transparent p-0 h-auto border-b border-strandly-brown/20 mb-6 w-full justify-start">
                 <TabsTrigger value="appointments" className="text-lg font-display pb-2 rounded-none data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-foreground mr-6">Appointments</TabsTrigger>
                 <TabsTrigger value="favorites" className="text-lg font-display pb-2 rounded-none data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-foreground mr-6">Favorites</TabsTrigger>

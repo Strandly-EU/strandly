@@ -42,10 +42,7 @@ export const UnifiedStylistGrid = ({
     navigate(`/stylists/${stylist.id}`);
   };
 
-  const handleToggleFavorite = (stylistId: string) => {
-    logger.debug("Toggling favorite for stylist:", stylistId);
-    // TODO: Implement favorite toggle logic
-  };
+
 
   // Fetch stylists using unified API
   useEffect(() => {
@@ -327,7 +324,6 @@ export const UnifiedStylistGrid = ({
             key={stylist.id}
             stylist={transformedStylist}
             onBookNow={handleBookNow}
-            onToggleFavorite={handleToggleFavorite}
             showFavoriteButton={true}
             showTopRatedBadge={originalStylist.stylist.is_featured || false}
             className="w-full"

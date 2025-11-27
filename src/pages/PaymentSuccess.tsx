@@ -131,18 +131,10 @@ export const PaymentSuccess: React.FC = () => {
               className="flex-1"
               size="lg"
               onClick={() => {
-                if (!bookingId) {
-                  toast({
-                    variant: 'destructive',
-                    title: 'Missing booking',
-                    description: 'We could not determine which booking to open.',
-                  });
-                  return;
-                }
-                navigate(`/bookings/${bookingId}`);
+                navigate('/client/edit-profile?tab=appointments');
               }}
             >
-              View Booking Details
+              View Appointments
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
 

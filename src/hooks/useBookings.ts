@@ -121,8 +121,38 @@ export function useBookings() {
         throw new Error(result.error || 'Failed to fetch bookings');
       }
 
-      setBookings(result.bookings || []);
-      return result;
+      const fetchedBookings = result.bookings || [];
+      
+      // Enrich bookings with stylist names if missing
+      const enrichedBookings = await Promise.all(fetchedBookings.map(async (booking) => {
+        if ((!booking.stylist?.name || booking.stylist.name === 'Stylist') && booking.stylist?.id) {
+          try {
+            // Dynamically import to avoid circular dependencies if any
+            const { simpleDirectusApi } = await import('@/lib/simple-directus-api');
+            const stylistProfile = await simpleDirectusApi.getStylistById(booking.stylist.id.toString());
+            
+            if (stylistProfile?.stylist) {
+              const name = stylistProfile.stylist.business_name || 
+                          stylistProfile.stylist.stylist_name || 
+                          (stylistProfile.profile?.first_name ? `${stylistProfile.profile.first_name} ${stylistProfile.profile.last_name}` : 'Stylist');
+              
+              return {
+                ...booking,
+                stylist: {
+                  ...booking.stylist,
+                  name
+                }
+              };
+            }
+          } catch (e) {
+            logger.warn(`Failed to fetch stylist details for booking ${booking.id}`, e);
+          }
+        }
+        return booking;
+      }));
+
+      setBookings(enrichedBookings);
+      return { ...result, bookings: enrichedBookings };
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch bookings';
       setError(errorMessage);
