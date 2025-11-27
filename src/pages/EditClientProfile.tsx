@@ -435,7 +435,7 @@ const AppointmentsTab = () => {
                         })} at {appointment.appointment_time}
                       </p>
                       <p className="text-foreground/80 text-sm">
-                        €{appointment.total_amount} • {appointment.services?.length || 0} service(s)
+                        €{Number(appointment.total_amount).toFixed(2)} • {appointment.services?.length || 0} service(s)
                       </p>
                       <div className="flex gap-2 mt-2">
                         <Button 
@@ -505,7 +505,7 @@ const AppointmentsTab = () => {
                         })} at {appointment.appointment_time}
                       </p>
                       <p className="text-foreground/80 text-sm">
-                        €{appointment.total_amount} • {appointment.services?.length || 0} service(s)
+                        €{Number(appointment.total_amount).toFixed(2)} • {appointment.services?.length || 0} service(s)
                       </p>
                       <Button 
                         variant="outline" 
@@ -554,9 +554,7 @@ const AppointmentsTab = () => {
   );
 };
 
-const OrdersTab = () => (
-    <Card className="bg-white/60"><CardContent className="p-6">Product Orders content goes here.</CardContent></Card>
-);
+
 
 const SettingsTab = () => (
     <Card className="bg-white/60"><CardContent className="p-6">Settings content goes here.</CardContent></Card>
@@ -588,7 +586,7 @@ export default function EditClientProfile() {
               <TabsList className="bg-transparent p-0 h-auto border-b border-strandly-brown/20 mb-6 w-full justify-start">
                 <TabsTrigger value="appointments" className="text-lg font-display pb-2 rounded-none data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-foreground mr-6">Appointments</TabsTrigger>
                 <TabsTrigger value="favorites" className="text-lg font-display pb-2 rounded-none data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-foreground mr-6">Favorites</TabsTrigger>
-                <TabsTrigger value="orders" className="text-lg font-display pb-2 rounded-none data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-foreground mr-6">Product Orders</TabsTrigger>
+
                 <TabsTrigger value="settings" className="text-lg font-display pb-2 rounded-none data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-foreground">Settings</TabsTrigger>
               </TabsList>
 
@@ -598,9 +596,7 @@ export default function EditClientProfile() {
               <TabsContent value="favorites">
                 <FavoritesTab />
               </TabsContent>
-              <TabsContent value="orders">
-                <OrdersTab />
-              </TabsContent>
+
               <TabsContent value="settings">
                 <SettingsTab />
               </TabsContent>

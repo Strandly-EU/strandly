@@ -212,8 +212,8 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
                   className={cn(
                     "w-4 h-4 transition-colors duration-200",
                     isFavoritedState 
-                      ? "fill-red-500 text-red-500" 
-                      : "text-gray-600 hover:text-red-500"
+                      ? "fill-pink-500 text-pink-500" 
+                      : "text-gray-600 hover:text-pink-500"
                   )}
                 />
               )}
