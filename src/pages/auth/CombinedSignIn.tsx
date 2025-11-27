@@ -72,7 +72,7 @@ const CombinedSignIn: React.FC = () => {
   useEffect(() => {
     if (isSignedIn && userType) {
       const redirectUrl =
-        userType === "client" ? "/discovery" : "/stylist/dashboard";
+        userType === "client" ? "/" : "/stylist/dashboard";
       
       // Check if navigation is allowed
       if (canNavigate(redirectUrl)) {
@@ -97,7 +97,7 @@ const CombinedSignIn: React.FC = () => {
   const getSignInConfig = () => {
     if (userType === "client") {
       return {
-        fallbackRedirectUrl: "/discovery",
+        fallbackRedirectUrl: "/",
         title: "Sign in as Client",
         description: "Access your favorite stylists and book appointments",
         alternativeText: "Are you a stylist?",
