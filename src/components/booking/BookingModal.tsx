@@ -540,7 +540,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
                       className={cn(
                         "w-full px-3 py-2 text-sm font-body rounded-lg border transition-colors",
                         !slot.available 
-                          ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
+                          ? "bg-[#F3EFEA] text-cocoa-brown/40 border-strandly-brown/20 cursor-not-allowed"
                           : selectedTime === slot.time
                             ? "bg-cocoa-brown text-warm-beige border-cocoa-brown"
                             : "bg-warm-white text-cocoa-brown border-cocoa-brown/30 hover:border-cocoa-brown hover:bg-cocoa-brown/5"

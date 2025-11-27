@@ -168,7 +168,7 @@ const AppointmentsTab = () => {
                         <Button 
                           variant="outline" 
                           size="sm"
-                          className="bg-white/50 hover:bg-white/80 border-strandly-brown/20"
+                          className="bg-transparent hover:bg-strandly-brown/5 border-strandly-brown/20 text-strandly-brown"
                           onClick={() => {
                             setSelectedBooking(appointment);
                             setIsRescheduleModalOpen(true);
@@ -179,7 +179,7 @@ const AppointmentsTab = () => {
                         <Button 
                           variant="outline" 
                           size="sm" 
-                          className="text-red-600 bg-white/50 hover:bg-white/80 border-strandly-brown/20"
+                          className="text-red-600 bg-transparent hover:bg-red-50 border-strandly-brown/20"
                           onClick={() => handleCancel(appointment.id)}
                           disabled={isCancelling === appointment.id}
                         >
@@ -243,7 +243,7 @@ const AppointmentsTab = () => {
                       <Button 
                         variant="outline" 
                         size="sm" 
-                        className="mt-2 bg-white/50 hover:bg-white/80 border-strandly-brown/20"
+                        className="mt-2 bg-transparent hover:bg-strandly-brown/5 border-strandly-brown/20 text-strandly-brown"
                         onClick={() => {
                           if (appointment.stylist?.id) {
                             navigate(`/stylist/${appointment.stylist.id}`);
@@ -288,11 +288,13 @@ const AppointmentsTab = () => {
 };
 
 export default function ClientAppointments() {
+  const [activeTab, setActiveTab] = useState("appointments");
+
   return (
     <div className="bg-warm-beige min-h-screen text-cocoa-brown font-body">
       <main className="container mx-auto py-8 px-4">
         <Link to="/">
-          <Button variant="ghost" className="mb-4 text-sm hover:bg-black/5">
+          <Button variant="ghost" className="mb-4 text-sm hover:bg-strandly-brown/5 text-strandly-brown">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back
           </Button>
@@ -304,13 +306,8 @@ export default function ClientAppointments() {
         </div>
 
         <Tabs 
-          defaultValue="appointments" 
-          value={new URLSearchParams(window.location.search).get('tab') || "appointments"}
-          onValueChange={(val) => {
-            const url = new URL(window.location.href);
-            url.searchParams.set('tab', val);
-            window.history.pushState({}, '', url);
-          }}
+          value={activeTab}
+          onValueChange={setActiveTab}
           className="w-full"
         >
           <TabsList className="bg-transparent p-0 h-auto border-b border-strandly-brown/20 mb-6 w-full justify-start">

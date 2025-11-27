@@ -132,9 +132,13 @@ export function useBookings() {
             const stylistProfile = await simpleDirectusApi.getStylistById(booking.stylist.id.toString());
             
             if (stylistProfile?.stylist) {
-              const name = stylistProfile.stylist.business_name || 
-                          stylistProfile.stylist.stylist_name || 
-                          (stylistProfile.profile?.first_name ? `${stylistProfile.profile.first_name} ${stylistProfile.profile.last_name}` : 'Stylist');
+              const businessName = stylistProfile.stylist.business_name;
+              const stylistName = stylistProfile.stylist.stylist_name;
+              const profileName = stylistProfile.profile?.first_name 
+                ? `${stylistProfile.profile.first_name} ${stylistProfile.profile.last_name || ''}`.trim() 
+                : null;
+              
+              const name = businessName || stylistName || profileName || 'Stylist';
               
               return {
                 ...booking,

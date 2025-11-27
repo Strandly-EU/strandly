@@ -48,11 +48,12 @@ import { EnhancedServiceManagementV2 } from "@/components/dashboard/EnhancedServ
 import BookingManagement from "@/components/dashboard/BookingManagement";
 // import ReviewsManagement from "@/components/dashboard/ReviewsManagement";
 import AccountSettings from "@/components/dashboard/AccountSettings";
+import { BillingSetup } from "@/components/billing/BillingSetup";
 import { ProfilePhotoUpload } from "@/components/dashboard/ProfilePhotoUpload";
 import { ProfileCompletionBanner } from "@/components/dashboard/ProfileCompletionBanner";
 import { PortfolioImageUpload } from "@/components/dashboard/PortfolioImageUpload";
 import { ImageUpload } from "@/components/dashboard/ImageUpload";
-import { BillingSetup } from "@/components/billing/BillingSetup";
+
 import { AvailabilityCalendar } from "@/components/dashboard/AvailabilityCalendar";
 
 const StylistDashboard: React.FC = () => {

@@ -286,7 +286,23 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
             </div>
           )}
 
-          {/* Services Section */}
+          {/* Headline and Bio - Always show if available */}
+          {(stylist.headline || stylist.bio) && (
+            <div className="space-y-1">
+              {stylist.headline && (
+                <p className="text-sm font-body font-semibold text-strandly-brown line-clamp-1">
+                  {stylist.headline}
+                </p>
+              )}
+              {stylist.bio && (
+                <p className="text-sm font-body text-muted-foreground line-clamp-2">
+                  {stylist.bio}
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Services/Specialties Badges */}
           {(() => {
             // Debug logging for services in StylistCard
             logger.debug('🏷️ StylistCard rendering:', {
@@ -299,42 +315,30 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
             });
             
             return (stylist.services && stylist.services.length > 0) || (stylist.specialties && stylist.specialties.length > 0);
-          })() ? (
-            <div >
-              {stylist.headline && (
-                <p className="text-sm font-body font-semibold text-strandly-brown line-clamp-1">
-                  {stylist.headline}
-                </p>
-              )}
-              {stylist.bio && (
-                <p className="text-sm font-body text-muted-foreground line-clamp-2 mt-0.5">
-                  {stylist.bio}
-                </p>
-              )}
-              <div className="flex flex-wrap gap-2">
-                {((stylist.specialties && stylist.specialties.length > 0) ? stylist.specialties : stylist.services || []).slice(0, 6).map((item, index) => {
-                  const serviceName = typeof item === 'string' ? item : (item?.name || 'Service');
-                  return (
-                    <Badge 
-                      key={index} 
-                      variant="outline" 
-                      className="font-body text-xs bg-strandly-brown text-white border-strandly-brown hover:bg-strandly-brown/90 transition-colors duration-200 px-3 py-1.5 rounded-full"
-                    >
-                      {serviceName}
-                    </Badge>
-                  );
-                })}
-                {((stylist.specialties && stylist.specialties.length > 0) ? stylist.specialties : stylist.services || []).length > 6 && (
+          })() && (
+            <div className="flex flex-wrap gap-2">
+              {((stylist.specialties && stylist.specialties.length > 0) ? stylist.specialties : stylist.services || []).slice(0, 6).map((item, index) => {
+                const serviceName = typeof item === 'string' ? item : (item?.name || 'Service');
+                return (
                   <Badge 
+                    key={index} 
                     variant="outline" 
-                    className="font-body text-xs bg-warm-beige/50 text-cocoa-brown border-cocoa-brown/30 hover:bg-warm-beige/70 transition-colors duration-200 px-3 py-1.5 rounded-full"
+                    className="font-body text-xs bg-strandly-brown text-white border-strandly-brown hover:bg-strandly-brown/90 transition-colors duration-200 px-3 py-1.5 rounded-full"
                   >
-                    +{((stylist.specialties && stylist.specialties.length > 0) ? stylist.specialties : stylist.services || []).length - 6} more
+                    {serviceName}
                   </Badge>
-                )}
-              </div>
+                );
+              })}
+              {((stylist.specialties && stylist.specialties.length > 0) ? stylist.specialties : stylist.services || []).length > 6 && (
+                <Badge 
+                  variant="outline" 
+                  className="font-body text-xs bg-warm-beige/50 text-cocoa-brown border-cocoa-brown/30 hover:bg-warm-beige/70 transition-colors duration-200 px-3 py-1.5 rounded-full"
+                >
+                  +{((stylist.specialties && stylist.specialties.length > 0) ? stylist.specialties : stylist.services || []).length - 6} more
+                </Badge>
+              )}
             </div>
-          ) : null}
+          )}
 
 
           {/* Book Now Button */}
