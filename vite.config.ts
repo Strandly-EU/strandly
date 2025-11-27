@@ -52,8 +52,8 @@ export default defineConfig(({ mode }) => {
 
     server: {
       host: "::",
-      port: 8083,
-      hmr: { port: 8083 },
+      port: 5173,
+      hmr: { port: 5173 },
       allowedHosts: [
         "strandly-app.onrender.com",
         "app.strandlyeu.com",

@@ -91,7 +91,11 @@ export class SimpleSignupService {
         badges: onboardingData.specialties || [], // Using specialties as badges for now
         social_instagram: onboardingData.social_instagram || '',
         social_website: onboardingData.social_website || '',
-        social_links: onboardingData.social_links || {},
+        social_links: {
+          ...(onboardingData.social_links || {}),
+          phone: onboardingData.phone_number || '',
+          email: clerkUser.emailAddresses[0]?.emailAddress || ''
+        },
         ratings: 5, // Start with 5 stars for new stylists
         total_reviews: 0,
         total_bookings: 0,
