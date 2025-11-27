@@ -19,7 +19,7 @@ import { RescheduleBookingModal } from '@/components/booking/RescheduleBookingMo
 import { useToastSimple } from '@/hooks/use-toast-simple';
 import type { Booking } from '@/hooks/useBookings';
 import { useFavorites } from '@/hooks/useFavorites';
-import { StylistCard } from '@/components/ui/stylist-card';
+import { StylistCard as StylistCardComponent } from '@/components/ui/stylist-card';
 
 const ClientSidebar = () => {
   const { user: clientUser, isLoading, refetch: refetchClientUser } = useClientAuth();
@@ -260,41 +260,7 @@ const ClientSidebar = () => {
   );
 };
 
-const StylistCard = ({ name, specialty, location, rating, price, image, topRated }: { name: string, specialty: string, location: string, rating: number, price: number, image: string, topRated?: boolean }) => (
-  <Card className="bg-white/60 rounded-2xl overflow-hidden shadow-soft hover:shadow-elegant transition-shadow duration-300 group">
-    <div className="relative">
-      <img src={image} alt={name} className="w-full h-48 object-cover" />
-      <div className="absolute top-3 right-3 bg-white/80 backdrop-blur-sm rounded-full p-2 cursor-pointer">
-        <Heart className="h-5 w-5 text-destructive/70 group-hover:text-destructive group-hover:fill-destructive transition-colors" />
-      </div>
-      {topRated && (
-        <div className="absolute top-3 left-3 bg-primary text-primary-foreground text-xs font-semibold px-3 py-1 rounded-full">
-          Top Rated
-        </div>
-      )}
-    </div>
-    <CardContent className="p-4">
-      <div className="flex justify-between items-start">
-        <div>
-          <h3 className="font-display text-xl text-foreground">{name}</h3>
-          <p className="text-sm text-foreground/80">{specialty}</p>
-        </div>
-        <div className="flex items-center gap-1 text-sm text-foreground">
-          <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
-          <span>{rating.toFixed(1)}</span>
-        </div>
-      </div>
-      <div className="flex items-center gap-2 text-sm text-foreground/80 mt-2">
-        <MapPin className="h-4 w-4" />
-        <span>{location}</span>
-      </div>
-      <div className="flex justify-between items-center mt-4">
-        <p className="text-sm text-foreground/80">From <span className="font-bold text-foreground">€{price}</span></p>
-        <Button variant="default" size="sm" className="rounded-full">Book Now</Button>
-      </div>
-    </CardContent>
-  </Card>
-);
+
 
 const FavoritesTab = () => {
   const { favorites, loading, refetch } = useFavorites();
@@ -330,7 +296,7 @@ const FavoritesTab = () => {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
       {favorites.map((stylist) => (
-        <StylistCard
+        <StylistCardComponent
           key={stylist.id}
           stylist={{
             id: String(stylist.id),
@@ -339,9 +305,9 @@ const FavoritesTab = () => {
               ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${stylist.cover_image}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
               : undefined,
             rating: stylist.ratings || 0,
-            location: stylist.location_city || '',
+            location: stylist.bio || '',
             specialties: stylist.specialities || [],
-            isFavorite: true // It's in favorites tab
+            isFavorite: true
           }}
           showFavoriteButton={true}
           className="w-full"
