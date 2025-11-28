@@ -34,6 +34,9 @@ export interface StylistWithUser {
   location_city?: string;
   location_address?: string;
   location_country?: string;
+  location_postal_code?: string;
+  service_postal_codes?: string[];
+  service_radius_km?: number;
   profile?: {
     avatar?: string;
   };

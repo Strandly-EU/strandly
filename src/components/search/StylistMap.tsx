@@ -6,13 +6,18 @@ import { GoogleMap, useJsApiLoader, Marker } from "@react-google-maps/api";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Star, MapPin, X, User, ChevronDown, ChevronUp, Clock, Phone, Instagram, Globe } from "lucide-react";
+import { Star, MapPin, X, User, ChevronDown, ChevronUp, Clock, Phone, Instagram, Globe, Target } from "lucide-react";
 import { usePwaStylistsWithProfiles } from "@/hooks/use-directus";
 import { getDirectusAssetUrl } from "@/lib/directus-blog";
 import { MapThemeToggle } from "@/components/map/MapThemeToggle";
 import { MapTheme, getDefaultTheme, getMapTypeId } from "@/lib/mapThemes";
 import { useLocation } from "@/hooks/use-location";
 import { type StylistWithDistance, calculateDistances } from "@/lib/geolocation";
+import { FilterPanel } from "@/components/search/FilterPanel";
+import { useStylistFilter } from "@/hooks/useStylistFilter";
+import { ServiceAreaOverlay, generateServiceAreas } from "@/components/map/ServiceAreaOverlay";
+import { formatPostalCode } from "@/lib/geocoding";
+import { cn } from "@/lib/utils";
 
 const containerStyle = {
   width: '100%',
@@ -34,9 +39,24 @@ export const StylistMap = () => {
   const [expandedCard, setExpandedCard] = useState<number | null>(null);
   const [map, setMap] = useState<google.maps.Map | null>(null);
   const [currentTheme, setCurrentTheme] = useState<MapTheme>(getDefaultTheme());
+  const [showServiceAreas, setShowServiceAreas] = useState(false);
   const { data: stylists, isLoading, isError } = usePwaStylistsWithProfiles();
   const { userLocation } = useLocation();
   const [stylistsWithDistance, setStylistsWithDistance] = useState<StylistWithDistance[]>([]);
+  
+  // Postal code filtering
+  // Advanced filtering
+  const {
+    filters,
+    filteredStylists,
+    updateFilter,
+    resetFilters,
+    isGeocoding,
+    filterCenter,
+    searchHistory,
+    clearSearchHistory,
+    hasActiveFilters
+  } = useStylistFilter(stylists || []);
 
   useEffect(() => {
     if (stylists) {
@@ -71,6 +91,15 @@ export const StylistMap = () => {
       logger.debug("📍 Stylists with distances:", stylistsWithDistances);
     }
   }, [stylists, userLocation, calculateDistances]);
+
+  // Auto-zoom to filter location when location filter is applied
+  useEffect(() => {
+    if (map && filterCenter && hasActiveFilters) {
+      map.panTo(filterCenter);
+      map.setZoom(12);
+      logger.debug('🗺️ Zoomed to filter location:', filterCenter);
+    }
+  }, [map, filterCenter, hasActiveFilters]);
 
   const { isLoaded, loadError } = useJsApiLoader({
     id: 'google-map-script',
@@ -265,12 +294,51 @@ export const StylistMap = () => {
 
   return isLoaded ? (
     <div className="h-[600px] relative rounded-lg overflow-hidden">
+      {/* Advanced Filter Panel */}
+      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10 w-full max-w-md px-4">
+        <FilterPanel
+          filters={filters}
+          onUpdateFilter={updateFilter}
+          onResetFilters={resetFilters}
+          searchHistory={searchHistory}
+          onClearHistory={clearSearchHistory}
+          isLoading={isGeocoding}
+        />
+      </div>
+
+      {/* Map Theme Toggle */}
       <div className="absolute top-4 left-4 z-10">
         <MapThemeToggle 
           currentTheme={currentTheme}
           onThemeChange={handleThemeChange}
         />
       </div>
+
+      {/* Service Area Toggle */}
+      <div className="absolute top-4 right-4 z-10">
+        <Button
+          variant={showServiceAreas ? "default" : "secondary"}
+          size="sm"
+          onClick={() => setShowServiceAreas(!showServiceAreas)}
+          className={cn(
+            "bg-[#F5E6D3]/80 backdrop-blur-sm border-[#4B2E2B]/20",
+            showServiceAreas && "bg-[#4B2E2B] text-[#F5E6D3] hover:bg-[#4B2E2B]/90"
+          )}
+        >
+          <Target className="h-4 w-4 mr-2" />
+          {showServiceAreas ? 'Hide' : 'Show'} Service Areas
+        </Button>
+      </div>
+
+      {/* Results Count */}
+      {hasActiveFilters && (
+        <div className="absolute top-20 left-1/2 -translate-x-1/2 z-10">
+          <Badge className="bg-[#4B2E2B]/90 text-[#F5E6D3] px-3 py-1">
+            Showing {filteredStylists.length} stylist{filteredStylists.length !== 1 ? 's' : ''}
+          </Badge>
+        </div>
+      )}
+
       <div className="relative">
         <GoogleMap
           mapContainerStyle={containerStyle}
@@ -309,7 +377,15 @@ export const StylistMap = () => {
             gestureHandling: 'greedy'
           }}
         >
-        {stylists && stylists.map((stylist: any) => {
+          {/* Service Area Overlay */}
+          <ServiceAreaOverlay
+            serviceAreas={generateServiceAreas(filteredStylists)}
+            visible={showServiceAreas}
+            onAreaClick={(stylistId) => setSelectedStylist(Number(stylistId))}
+          />
+
+          {/* Stylist Markers */}
+         {filteredStylists && filteredStylists.map((stylist: any) => {
           // Use stylist coordinates if available, otherwise use default London coordinates
           const lat = parseFloat(stylist.location_latitude) || 51.5074;
           const lng = parseFloat(stylist.location_longitude) || -0.1278;
@@ -431,19 +507,37 @@ export const StylistMap = () => {
                       </p>
                       
                       {/* Location and Distance */}
-                      <div className="flex items-center gap-1 mb-4">
-                        <MapPin className="w-4 h-4 text-[#4B2E2B]" />
-                        <span className="text-sm text-[#4B2E2B]/70 font-medium">
-                          {location}
-                        </span>
-                        {(() => {
-                          const stylistWithDistance = stylistsWithDistance.find(s => s.id === parseInt(stylist.id));
-                          return stylistWithDistance ? (
-                            <span className="text-xs bg-[#4B2E2B]/10 text-[#4B2E2B] px-2 py-1 rounded-full ml-2">
-                              {stylistWithDistance.distanceText} away
-                            </span>
-                          ) : null;
-                        })()}
+                      <div className="flex flex-col gap-2 mb-4">
+                        <div className="flex items-center gap-1">
+                          <MapPin className="w-4 h-4 text-[#4B2E2B]" />
+                          <span className="text-sm text-[#4B2E2B]/70 font-medium">
+                            {stylist.location_postal_code && (
+                              <span className="font-semibold text-[#4B2E2B]">
+                                {formatPostalCode(stylist.location_postal_code, stylist.location_country)}{' '}
+                              </span>
+                            )}
+                            {location}
+                          </span>
+                          {(() => {
+                            const stylistWithDistance = stylistsWithDistance.find(s => s.id === parseInt(stylist.id));
+                            return stylistWithDistance ? (
+                              <span className="text-xs bg-[#4B2E2B]/10 text-[#4B2E2B] px-2 py-1 rounded-full ml-2">
+                                {stylistWithDistance.distanceText} away
+                              </span>
+                            ) : null;
+                          })()}
+                        </div>
+                        {/* Service Area Info */}
+                        {((stylist.service_postal_codes && stylist.service_postal_codes.length > 0) || stylist.service_radius_km) && (
+                          <div className="flex items-center gap-1 text-xs text-[#4B2E2B]/60">
+                            <Target className="w-3 h-3" />
+                            {stylist.service_radius_km ? (
+                              <span>Serves within {stylist.service_radius_km}km</span>
+                            ) : (
+                              <span>Serves {stylist.service_postal_codes?.length || 0} area{(stylist.service_postal_codes?.length || 0) > 1 ? 's' : ''}</span>
+                            )}
+                          </div>
+                        )}
                       </div>
                       
                       {/* Action Buttons */}

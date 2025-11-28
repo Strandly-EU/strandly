@@ -55,6 +55,10 @@ export interface SimpleStylist {
   stylist_profile_picture_url?: string;
   location_city?: string;
   location_country?: string;
+  location_postal_code?: string;
+  location_address?: string;
+  service_postal_codes?: string[];
+  service_radius_km?: number;
 }
 
 export interface SimpleProfile {
