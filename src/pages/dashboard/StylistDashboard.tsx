@@ -1362,7 +1362,7 @@ const StylistDashboard: React.FC = () => {
                                   Coordinates
                                 </p>
                                 <p className="text-xs font-mono text-foreground/70">
-                                  {displayStylistData.stylist.location_latitude.toFixed(6)}, {displayStylistData.stylist.location_longitude.toFixed(6)}
+                                  {Number(displayStylistData.stylist.location_latitude).toFixed(6)}, {Number(displayStylistData.stylist.location_longitude).toFixed(6)}
                                 </p>
                               </div>
                             )}

@@ -49,7 +49,7 @@ export const EnhancedLocationSelector: React.FC<EnhancedLocationSelectorProps> =
   const [map, setMap] = useState<google.maps.Map | null>(null);
   const [markerPosition, setMarkerPosition] = useState<google.maps.LatLngLiteral | null>(
     initialLatitude && initialLongitude 
-      ? { lat: initialLatitude, lng: initialLongitude }
+      ? { lat: Number(initialLatitude), lng: Number(initialLongitude) }
       : null
   );
   const [address, setAddress] = useState(initialAddress);
