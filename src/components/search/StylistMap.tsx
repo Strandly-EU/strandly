@@ -675,12 +675,7 @@ export const StylistMap = () => {
           })()}
         </GoogleMap>
         {/* Error overlay for billing issues */}
-        <div className="absolute top-4 right-4 z-10">
-          <div className="bg-yellow-100 border border-yellow-400 text-yellow-700 px-3 py-2 rounded-md text-sm">
-            <p className="font-medium">Google Maps Billing Notice</p>
-            <p className="text-xs">Map functionality may be limited due to billing configuration.</p>
-          </div>
-        </div>
+
       </div>
     </div>
   ) : (

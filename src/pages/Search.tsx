@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { HeaderSimple } from "@/components/layout/HeaderSimple";
 import Footer from "@/components/layout/Footer";
-import { SearchFilters } from "@/components/search/SearchFilters";
+import { FilterPanel } from "@/components/search/FilterPanel";
 import { UnifiedStylistGrid } from "@/components/search/UnifiedStylistGrid";
 import { Button } from "@/components/ui/button";
 import { Filter, Search as SearchIcon } from "lucide-react";
@@ -16,6 +16,8 @@ export default function Search() {
   const [filterLocation, setFilterLocation] = useState("");
   const [priceRange, setPriceRange] = useState<[number, number]>([20, 300]);
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
+  const [minRating, setMinRating] = useState(0);
+  const [availability, setAvailability] = useState<'any' | 'today' | 'tomorrow' | 'this-week'>('any');
   
   // Sort state
   const [sortBy] = useState<string>("relevance");
@@ -91,24 +93,31 @@ export default function Search() {
           {/* Filters Sidebar */}
           {showFilters && (
             <div className="w-full lg:w-80 flex-shrink-0 mb-6 lg:mb-0">
-              <SearchFilters
-                location={filterLocation}
-                setLocation={setFilterLocation}
-                priceRange={priceRange}
-                setPriceRange={setPriceRange}
-                selectedServices={selectedServices}
-                setSelectedServices={setSelectedServices}
-                onApplyFilters={() => {
-                  // Apply filters by updating search location and triggering re-render
-                  setSearchLocation(filterLocation);
+              <FilterPanel
+                filters={{
+                  location: filterLocation,
+                  priceRange: priceRange,
+                  minRating: minRating,
+                  availability: availability,
+                  specialties: selectedServices
                 }}
-                onClearFilters={() => {
-                  // Clear all filters including search location
+                onUpdateFilter={(newFilters) => {
+                  if (newFilters.location !== undefined) setFilterLocation(newFilters.location);
+                  if (newFilters.priceRange !== undefined) setPriceRange(newFilters.priceRange);
+                  if (newFilters.minRating !== undefined) setMinRating(newFilters.minRating);
+                  if (newFilters.availability !== undefined) setAvailability(newFilters.availability);
+                  if (newFilters.specialties !== undefined) setSelectedServices(newFilters.specialties);
+                }}
+                onResetFilters={() => {
                   setFilterLocation("");
                   setPriceRange([20, 300]);
+                  setMinRating(0);
+                  setAvailability("any");
                   setSelectedServices([]);
                   setSearchLocation("");
                 }}
+                searchHistory={[]} // TODO: Implement search history
+                onClearHistory={() => {}}
               />
             </div>
           )}
@@ -124,6 +133,8 @@ export default function Search() {
                   location={searchLocation}
                   selectedServices={selectedServices}
                   priceRange={priceRange}
+                  minRating={minRating}
+                  availability={availability}
                   sortBy={sortBy}
                   // onSortChange={setSortBy}
                 />

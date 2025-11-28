@@ -29,7 +29,9 @@ export const getBookingApiBaseUrl = (): string => {
 export const getDirectusApiBaseUrl = (): string => {
   if (isDevelopment) {
     // In dev, use proxy to avoid CORS
-    return '/directus';
+    // In dev, use proxy to avoid CORS, but return absolute URL for Directus SDK
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173';
+    return `${origin}/directus`;
   }
   
   // In production, use the full Directus URL

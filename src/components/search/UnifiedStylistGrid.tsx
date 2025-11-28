@@ -10,7 +10,7 @@ import { useLocation } from "@/hooks/use-location";
 import { type StylistWithDistance, calculateDistances } from "@/lib/geolocation";
 import { simpleDirectusApi, type StylistWithProfileData } from "@/lib/simple-directus-api";
 import { StylistMap } from "@/components/search/StylistMap";
-import { Map as MapIcon, LayoutGrid, Filter } from "lucide-react";
+import { Map as MapIcon, LayoutGrid } from "lucide-react";
 
 interface UnifiedStylistGridProps {
   columns?: 3 | 4;
@@ -18,6 +18,8 @@ interface UnifiedStylistGridProps {
   location?: string;
   selectedServices?: string[];
   priceRange?: [number, number];
+  minRating?: number;
+  availability?: 'any' | 'today' | 'tomorrow' | 'this-week';
   sortBy?: string;
   // onSortChange?: (sortBy: string) => void;
 }
@@ -27,7 +29,10 @@ export const UnifiedStylistGrid = ({
   query, 
   location, 
   selectedServices = [],
+
   priceRange = [20, 300],
+  minRating = 0,
+  availability = 'any',
   sortBy = "relevance",
   // onSortChange
 }: UnifiedStylistGridProps) => {
@@ -39,7 +44,7 @@ export const UnifiedStylistGrid = ({
   const [error, setError] = useState<Error | null>(null);
   const [stylists, setStylists] = useState<StylistWithProfileData[]>([]);
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
-  const [showFilters, setShowFilters] = useState(false);
+
   
   const handleBookNow = (stylist: Stylist) => {
     logger.debug("Booking stylist:", stylist.name);
@@ -240,6 +245,31 @@ export const UnifiedStylistGrid = ({
 
 
 
+    // Filter by price range
+    if (priceRange) {
+      const services = originalStylist.stylist.services || [];
+      if (services.length > 0) {
+        const hasServiceInPriceRange = services.some((service: any) => {
+          const price = parseFloat(service.price);
+          return price >= priceRange[0] && price <= priceRange[1];
+        });
+        if (!hasServiceInPriceRange) return false;
+      }
+    }
+
+    // Filter by rating
+    if (minRating > 0) {
+      const rating = originalStylist.stylist.ratings || 0;
+      if (rating < minRating) return false;
+    }
+
+    // Filter by availability
+    if (availability !== 'any') {
+      // TODO: Implement actual availability checking logic
+      // For now, assume true if they have availability data
+      if (!originalStylist.stylist.availability) return false;
+    }
+
     return true;
   });
 
@@ -312,15 +342,6 @@ export const UnifiedStylistGrid = ({
       {/* View Toggle & Filter Bar */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-[#F5E6D3]/30 p-4 rounded-xl border border-[#4B2E2B]/10">
         <div className="flex items-center gap-2">
-          <Button 
-            variant="outline" 
-            size="sm"
-            onClick={() => setShowFilters(!showFilters)}
-            className="bg-[#F5E6D3] border-[#4B2E2B]/20 text-[#4B2E2B] hover:bg-[#E8D5B7]"
-          >
-            <Filter className="w-4 h-4 mr-2" />
-            {showFilters ? 'Hide Filters' : 'Show Filters'}
-          </Button>
           <span className="text-sm text-[#4B2E2B]/60 hidden sm:inline-block">
             {sortedStylists.length} stylist{sortedStylists.length !== 1 ? 's' : ''} found
           </span>
