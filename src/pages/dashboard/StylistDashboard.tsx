@@ -13,31 +13,22 @@ import type { Value as E164Number } from "react-phone-number-input";
 import "react-phone-number-input/style.css";
 import {
   User,
-  Mail,
   Phone,
   MapPin,
   Globe,
-  Camera,
-  Briefcase,
   Clock,
   Calendar,
   DollarSign,
   Star,
   Settings,
   LogOut,
-  Plus,
-  Trash2,
-  Edit2,
   Save,
   X,
-  ChevronRight,
-  ChevronDown,
-  ChevronUp,
-  Image as ImageIcon,
-  CheckCircle2,
-  AlertCircle,
   Loader2,
-  Navigation
+  Navigation,
+  Eye,
+  UserCircle,
+  Edit
 } from "lucide-react";
 import { useStylistData } from "@/hooks/useStylistData";
 import { useToastSimple } from "@/hooks/use-toast-simple";
