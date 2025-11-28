@@ -376,7 +376,11 @@ export const UnifiedStylistGrid = ({
       {/* Content Area */}
       {viewMode === 'map' ? (
         <div className="h-[600px] w-full rounded-xl overflow-hidden border border-[#4B2E2B]/10 shadow-lg">
-          <StylistMap />
+          <StylistMap 
+            stylists={sortedStylists.map(s => stylists.find(original => original.stylist.id === s.id)).filter(Boolean) as StylistWithProfileData[]}
+            isLoading={isLoading}
+            isError={isError}
+          />
         </div>
       ) : (
         <div className={`grid ${gridCols} gap-6 justify-items-center`}>

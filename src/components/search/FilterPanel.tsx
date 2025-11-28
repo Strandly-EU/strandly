@@ -10,7 +10,16 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import { FilterOptions } from '@/hooks/useStylistFilter';
+
+export interface FilterOptions {
+  location: string;
+  country?: string;
+  radius?: number; // in km
+  priceRange: [number, number];
+  minRating: number;
+  availability: 'any' | 'today' | 'tomorrow' | 'this-week';
+  specialties: string[];
+}
 
 export interface FilterPanelProps {
   filters: FilterOptions;
