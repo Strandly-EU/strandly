@@ -46,9 +46,11 @@ const OnboardingStylistPage = () => {
   const [, setMap] = useState<google.maps.Map | null>(null);
   const [markerPosition, setMarkerPosition] = useState<{ lat: number; lng: number } | null>(null);
 
+  const LIBRARIES: ("places" | "geocoding")[] = ['places', 'geocoding'];
   const { isLoaded } = useJsApiLoader({
     id: 'google-map-script',
-    googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY
+    googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY,
+    libraries: LIBRARIES
   });
 
   const onLoad = useCallback(function callback(mapInstance: google.maps.Map) {

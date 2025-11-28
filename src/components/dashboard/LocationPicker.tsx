@@ -27,7 +27,7 @@ interface LocationPickerProps {
 
 const containerStyle = { width: '100%', height: '300px' } as const;
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-const LIBRARIES: ("places")[] = ['places'];
+const LIBRARIES: ("places" | "geocoding")[] = ['places', 'geocoding'];
 
 export const LocationPicker: React.FC<LocationPickerProps> = ({
   value,

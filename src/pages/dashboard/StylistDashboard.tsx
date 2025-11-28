@@ -1299,71 +1299,80 @@ const StylistDashboard: React.FC = () => {
                     ) : (
                       <div className="space-y-3">
                         <div className="p-4 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <div>
-                              <p className="text-xs text-muted-foreground mb-1">
-                                Address
-                              </p>
-                              <p className="text-sm font-medium text-foreground">
-                                {hasData(displayStylistData.stylist.location_address) ? (
-                                  displayStylistData.stylist.location_address
-                                ) : (
-                                  <span className="text-muted-foreground italic opacity-75">
-                                    Not set
-                                  </span>
-                                )}
-                              </p>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="sm:col-span-2">
+                              <div className="flex items-start gap-2">
+                                <MapPin className="w-4 h-4 text-strandly-brown/70 mt-0.5 shrink-0" />
+                                <div>
+                                  <p className="text-xs text-muted-foreground mb-0.5">Address</p>
+                                  <p className="text-sm font-medium text-foreground break-words">
+                                    {hasData(displayStylistData.stylist.location_address) ? (
+                                      displayStylistData.stylist.location_address
+                                    ) : (
+                                      <span className="text-muted-foreground italic opacity-75">Not set</span>
+                                    )}
+                                  </p>
+                                </div>
+                              </div>
                             </div>
-                            <div>
-                              <p className="text-xs text-muted-foreground mb-1">
-                                City
-                              </p>
-                              <p className="text-sm font-medium text-foreground">
-                                {hasData(displayStylistData.stylist.location_city) ? (
-                                  displayStylistData.stylist.location_city
-                                ) : (
-                                  <span className="text-muted-foreground italic opacity-75">
-                                    Not set
-                                  </span>
-                                )}
-                              </p>
+                            
+                            <div className="flex items-start gap-2">
+                              <div className="w-4 h-4 flex items-center justify-center shrink-0">
+                                <span className="text-xs font-bold text-strandly-brown/70">C</span>
+                              </div>
+                              <div>
+                                <p className="text-xs text-muted-foreground mb-0.5">City</p>
+                                <p className="text-sm font-medium text-foreground">
+                                  {hasData(displayStylistData.stylist.location_city) ? (
+                                    displayStylistData.stylist.location_city
+                                  ) : (
+                                    <span className="text-muted-foreground italic opacity-75">Not set</span>
+                                  )}
+                                </p>
+                              </div>
                             </div>
-                            <div>
-                              <p className="text-xs text-muted-foreground mb-1">
-                                Postal Code
-                              </p>
-                              <p className="text-sm font-medium text-foreground">
-                                {hasData(displayStylistData.stylist.location_postal_code) ? (
-                                  displayStylistData.stylist.location_postal_code
-                                ) : (
-                                  <span className="text-muted-foreground italic opacity-75">
-                                    Not set
-                                  </span>
-                                )}
-                              </p>
+
+                            <div className="flex items-start gap-2">
+                              <div className="w-4 h-4 flex items-center justify-center shrink-0">
+                                <span className="text-xs font-bold text-strandly-brown/70">#</span>
+                              </div>
+                              <div>
+                                <p className="text-xs text-muted-foreground mb-0.5">Postal Code</p>
+                                <p className="text-sm font-medium text-foreground">
+                                  {hasData(displayStylistData.stylist.location_postal_code) ? (
+                                    displayStylistData.stylist.location_postal_code
+                                  ) : (
+                                    <span className="text-muted-foreground italic opacity-75">Not set</span>
+                                  )}
+                                </p>
+                              </div>
                             </div>
-                            <div>
-                              <p className="text-xs text-muted-foreground mb-1">
-                                Country
-                              </p>
-                              <p className="text-sm font-medium text-foreground">
-                                {hasData(displayStylistData.stylist.location_country) ? (
-                                  displayStylistData.stylist.location_country
-                                ) : (
-                                  <span className="text-muted-foreground italic opacity-75">
-                                    Not set
-                                  </span>
-                                )}
-                              </p>
+
+                            <div className="flex items-start gap-2">
+                              <Globe className="w-4 h-4 text-strandly-brown/70 mt-0.5 shrink-0" />
+                              <div>
+                                <p className="text-xs text-muted-foreground mb-0.5">Country</p>
+                                <p className="text-sm font-medium text-foreground">
+                                  {hasData(displayStylistData.stylist.location_country) ? (
+                                    displayStylistData.stylist.location_country
+                                  ) : (
+                                    <span className="text-muted-foreground italic opacity-75">Not set</span>
+                                  )}
+                                </p>
+                              </div>
                             </div>
+
                             {(displayStylistData.stylist.location_latitude && displayStylistData.stylist.location_longitude) && (
-                              <div className="col-span-2">
-                                <p className="text-xs text-muted-foreground mb-1">
-                                  Coordinates
-                                </p>
-                                <p className="text-xs font-mono text-foreground/70">
-                                  {Number(displayStylistData.stylist.location_latitude).toFixed(6)}, {Number(displayStylistData.stylist.location_longitude).toFixed(6)}
-                                </p>
+                              <div className="sm:col-span-2 pt-2 border-t border-strandly-brown/10 mt-1">
+                                <div className="flex items-start gap-2">
+                                  <Navigation className="w-4 h-4 text-strandly-brown/70 mt-0.5 shrink-0" />
+                                  <div>
+                                    <p className="text-xs text-muted-foreground mb-0.5">Coordinates</p>
+                                    <p className="text-xs font-mono text-foreground/70 break-all">
+                                      {Number(displayStylistData.stylist.location_latitude).toFixed(6)}, {Number(displayStylistData.stylist.location_longitude).toFixed(6)}
+                                    </p>
+                                  </div>
+                                </div>
                               </div>
                             )}
                           </div>

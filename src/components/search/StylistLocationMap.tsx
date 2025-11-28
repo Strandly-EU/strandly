@@ -2,7 +2,7 @@ import { logger } from '@/utils/logger';
 
 import React, { useCallback, useState, useEffect } from 'react';
 import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
-import type { Library } from '@googlemaps/js-api-loader';
+
 import { MapPin } from 'lucide-react';
 
 interface StylistLocationMapProps {
@@ -23,7 +23,7 @@ const containerStyle = {
 };
 
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-const LIBRARIES: Library[] = ['places'];
+const LIBRARIES: ("places" | "geocoding")[] = ['places', 'geocoding'];
 
 if (!API_KEY) {
   logger.error("❌ Google Maps API key not found. Please set VITE_GOOGLE_MAPS_API_KEY environment variable.");

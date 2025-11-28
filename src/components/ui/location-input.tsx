@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { useLocation } from '@/hooks/use-location';
 import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
-import type { Library } from '@googlemaps/js-api-loader';
+
 
 interface LocationInputProps {
   value: string;
@@ -23,7 +23,7 @@ interface LocationInputProps {
 }
 
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-const LIBRARIES: Library[] = ['places'];
+const LIBRARIES: ("places" | "geocoding")[] = ['places', 'geocoding'];
 
 export const LocationInput = ({
   value,
