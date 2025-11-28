@@ -53,6 +53,7 @@ import { ProfilePhotoUpload } from "@/components/dashboard/ProfilePhotoUpload";
 import { ProfileCompletionBanner } from "@/components/dashboard/ProfileCompletionBanner";
 import { PortfolioImageUpload } from "@/components/dashboard/PortfolioImageUpload";
 import { ImageUpload } from "@/components/dashboard/ImageUpload";
+import { EnhancedLocationSelector, type LocationData } from "@/components/dashboard/EnhancedLocationSelector";
 
 import { AvailabilityCalendar } from "@/components/dashboard/AvailabilityCalendar";
 
@@ -81,6 +82,8 @@ const StylistDashboard: React.FC = () => {
     location_city: "",
     location_postal_code: "",
     location_country: "",
+    location_latitude: undefined as number | undefined,
+    location_longitude: undefined as number | undefined,
     business_hours: {
       monday: { open: "08:00", close: "17:00", closed: false },
       tuesday: { open: "08:00", close: "17:00", closed: false },
@@ -350,6 +353,8 @@ const StylistDashboard: React.FC = () => {
         location_city: displayStylistData.stylist.location_city || "",
         location_postal_code: displayStylistData.stylist.location_postal_code || "",
         location_country: displayStylistData.stylist.location_country || "",
+        location_latitude: displayStylistData.stylist.location_latitude,
+        location_longitude: displayStylistData.stylist.location_longitude,
         business_hours: businessHours,
       });
 
@@ -393,6 +398,8 @@ const StylistDashboard: React.FC = () => {
           social_instagram: editData.social_instagram,
           social_website: editData.social_website,
           location_address: editData.location_address,
+          location_latitude: editData.location_latitude,
+          location_longitude: editData.location_longitude,
           location_city: editData.location_city,
           location_postal_code: editData.location_postal_code,
           location_country: editData.location_country,
@@ -1272,131 +1279,97 @@ const StylistDashboard: React.FC = () => {
                   <div className="space-y-4 pt-4 border-t border-strandly-brown/20">
                     <h3 className="text-lg font-medium text-foreground">Location</h3>
                     
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <label className="text-sm font-medium text-foreground">
-                          Address
-                        </label>
-                        {isEditing ? (
-                          <Input
-                            value={editData.location_address}
-                            onChange={(e) =>
-                              setEditData({
-                                ...editData,
-                                location_address: e.target.value,
-                              })
-                            }
-                            placeholder="Street Address"
-                            className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
-                          />
-                        ) : (
-                          <div className="p-3 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
-                            <p className="text-foreground font-medium">
-                              {hasData(displayStylistData.stylist.location_address) ? (
-                                displayStylistData.stylist.location_address
-                              ) : (
-                                <span className="text-muted-foreground italic opacity-75">
-                                  Not set
-                                </span>
-                              )}
-                            </p>
+                    {isEditing ? (
+                      <EnhancedLocationSelector
+                        initialAddress={editData.location_address}
+                        initialLatitude={editData.location_latitude}
+                        initialLongitude={editData.location_longitude}
+                        onLocationChange={(location: LocationData) => {
+                          setEditData({
+                            ...editData,
+                            location_address: location.address,
+                            location_city: location.city,
+                            location_postal_code: location.postalCode,
+                            location_country: location.country,
+                            location_latitude: location.latitude,
+                            location_longitude: location.longitude
+                          });
+                        }}
+                      />
+                    ) : (
+                      <div className="space-y-3">
+                        <div className="p-4 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                              <p className="text-xs text-muted-foreground mb-1">
+                                Address
+                              </p>
+                              <p className="text-sm font-medium text-foreground">
+                                {hasData(displayStylistData.stylist.location_address) ? (
+                                  displayStylistData.stylist.location_address
+                                ) : (
+                                  <span className="text-muted-foreground italic opacity-75">
+                                    Not set
+                                  </span>
+                                )}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-xs text-muted-foreground mb-1">
+                                City
+                              </p>
+                              <p className="text-sm font-medium text-foreground">
+                                {hasData(displayStylistData.stylist.location_city) ? (
+                                  displayStylistData.stylist.location_city
+                                ) : (
+                                  <span className="text-muted-foreground italic opacity-75">
+                                    Not set
+                                  </span>
+                                )}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-xs text-muted-foreground mb-1">
+                                Postal Code
+                              </p>
+                              <p className="text-sm font-medium text-foreground">
+                                {hasData(displayStylistData.stylist.location_postal_code) ? (
+                                  displayStylistData.stylist.location_postal_code
+                                ) : (
+                                  <span className="text-muted-foreground italic opacity-75">
+                                    Not set
+                                  </span>
+                                )}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-xs text-muted-foreground mb-1">
+                                Country
+                              </p>
+                              <p className="text-sm font-medium text-foreground">
+                                {hasData(displayStylistData.stylist.location_country) ? (
+                                  displayStylistData.stylist.location_country
+                                ) : (
+                                  <span className="text-muted-foreground italic opacity-75">
+                                    Not set
+                                  </span>
+                                )}
+                              </p>
+                            </div>
+                            {(displayStylistData.stylist.location_latitude && displayStylistData.stylist.location_longitude) && (
+                              <div className="col-span-2">
+                                <p className="text-xs text-muted-foreground mb-1">
+                                  Coordinates
+                                </p>
+                                <p className="text-xs font-mono text-foreground/70">
+                                  {displayStylistData.stylist.location_latitude.toFixed(6)}, {displayStylistData.stylist.location_longitude.toFixed(6)}
+                                </p>
+                              </div>
+                            )}
                           </div>
-                        )}
+                        </div>
                       </div>
-
-                      <div className="space-y-2">
-                        <label className="text-sm font-medium text-foreground">
-                          City
-                        </label>
-                        {isEditing ? (
-                          <Input
-                            value={editData.location_city}
-                            onChange={(e) =>
-                              setEditData({
-                                ...editData,
-                                location_city: e.target.value,
-                              })
-                            }
-                            placeholder="City"
-                            className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
-                          />
-                        ) : (
-                          <div className="p-3 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
-                            <p className="text-foreground font-medium">
-                              {hasData(displayStylistData.stylist.location_city) ? (
-                                displayStylistData.stylist.location_city
-                              ) : (
-                                <span className="text-muted-foreground italic opacity-75">
-                                  Not set
-                                </span>
-                              )}
-                            </p>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="space-y-2">
-                        <label className="text-sm font-medium text-foreground">
-                          Postal Code (Postleitzahl)
-                        </label>
-                        {isEditing ? (
-                          <Input
-                            value={editData.location_postal_code}
-                            onChange={(e) =>
-                              setEditData({
-                                ...editData,
-                                location_postal_code: e.target.value,
-                              })
-                            }
-                            placeholder="Postal Code"
-                            className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
-                          />
-                        ) : (
-                          <div className="p-3 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
-                            <p className="text-foreground font-medium">
-                              {hasData(displayStylistData.stylist.location_postal_code) ? (
-                                displayStylistData.stylist.location_postal_code
-                              ) : (
-                                <span className="text-muted-foreground italic opacity-75">
-                                  Not set
-                                </span>
-                              )}
-                            </p>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="space-y-2">
-                        <label className="text-sm font-medium text-foreground">
-                          Country
-                        </label>
-                        {isEditing ? (
-                          <Input
-                            value={editData.location_country}
-                            onChange={(e) =>
-                              setEditData({
-                                ...editData,
-                                location_country: e.target.value,
-                              })
-                            }
-                            placeholder="Country"
-                            className="bg-warm-beige border-strandly-brown/30 focus:border-strandly-brown focus:ring-strandly-brown"
-                          />
-                        ) : (
-                          <div className="p-3 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
-                            <p className="text-foreground font-medium">
-                              {hasData(displayStylistData.stylist.location_country) ? (
-                                displayStylistData.stylist.location_country
-                              ) : (
-                                <span className="text-muted-foreground italic opacity-75">
-                                  Not set
-                                </span>
-                              )}
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    </div>
+                    )}
                   </div>
 
                   <div className="space-y-2">
