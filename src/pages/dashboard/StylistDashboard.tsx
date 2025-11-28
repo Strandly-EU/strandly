@@ -1337,7 +1337,7 @@ const StylistDashboard: React.FC = () => {
                                 <span className="text-xs font-bold text-strandly-brown/70">#</span>
                               </div>
                               <div>
-                                <p className="text-xs text-muted-foreground mb-0.5">Postal Code</p>
+                                <p className="text-xs text-muted-foreground mb-0.5">Postleitzahl</p>
                                 <p className="text-sm font-medium text-foreground">
                                   {hasData(displayStylistData.stylist.location_postal_code) ? (
                                     displayStylistData.stylist.location_postal_code

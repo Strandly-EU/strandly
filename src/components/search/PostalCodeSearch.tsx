@@ -24,7 +24,7 @@ export const PostalCodeSearch: React.FC<PostalCodeSearchProps> = ({
   suggestions = [],
   searchHistory = [],
   onClearHistory,
-  placeholder = 'Search by postal code...',
+  placeholder = 'Search by Postleitzahl...',
   isLoading = false,
   className
 }) => {
@@ -170,14 +170,14 @@ export const PostalCodeSearch: React.FC<PostalCodeSearchProps> = ({
             </ul>
           ) : (
             <div className="px-3 py-4 text-center text-sm text-[#4B2E2B]/50">
-              No postal codes found
+              No Postleitzahlen found
             </div>
           )}
 
           {/* Suggestions count */}
           {value && filteredSuggestions.length > 0 && (
             <div className="px-3 py-2 border-t border-[#4B2E2B]/10 text-xs text-[#4B2E2B]/50 text-center">
-              {filteredSuggestions.length} postal code{filteredSuggestions.length !== 1 ? 's' : ''} available
+              {filteredSuggestions.length} Postleitzahl{filteredSuggestions.length !== 1 ? 'en' : ''} available
             </div>
           )}
         </div>

@@ -53,6 +53,7 @@ export const EnhancedLocationSelector: React.FC<EnhancedLocationSelectorProps> =
       : null
   );
   const [address, setAddress] = useState(initialAddress);
+  const [postalCode, setPostalCode] = useState<string>('');
   const [isGeocoding, setIsGeocoding] = useState(false);
   const [autocomplete, setAutocomplete] = useState<google.maps.places.Autocomplete | null>(null);
   const geocoderRef = useRef<google.maps.Geocoder | null>(null);
@@ -110,6 +111,7 @@ export const EnhancedLocationSelector: React.FC<EnhancedLocationSelectorProps> =
         const components = parseAddressComponents(place.address_components || []);
         
         setAddress(formattedAddress);
+        setPostalCode(components.postalCode || '');
         
         const locationData: LocationData = {
           address: formattedAddress,
@@ -143,14 +145,17 @@ export const EnhancedLocationSelector: React.FC<EnhancedLocationSelectorProps> =
         setMarkerPosition(newPosition);
         setAddress(place.formatted_address || '');
         
+        // Extract address components
+        const components = parseAddressComponents(place.address_components || []);
+        setPostalCode(components.postalCode || '');
+        
         // Pan map to new location
         if (map) {
           map.panTo(newPosition);
           map.setZoom(15);
         }
         
-        // Extract address components
-        const components = parseAddressComponents(place.address_components || []);
+
         
         const locationData: LocationData = {
           address: place.formatted_address || '',
@@ -336,6 +341,11 @@ export const EnhancedLocationSelector: React.FC<EnhancedLocationSelectorProps> =
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-[#4B2E2B] mb-1">Selected Location</p>
                 <p className="text-xs text-[#4B2E2B]/70 break-words">{address || 'Loading address...'}</p>
+                {postalCode && (
+                  <p className="text-xs text-[#4B2E2B]/70 mt-1">
+                    <span className="font-medium">Postleitzahl:</span> {postalCode}
+                  </p>
+                )}
                 <p className="text-xs text-[#4B2E2B]/50 mt-1">
                   Coordinates: {markerPosition.lat.toFixed(6)}, {markerPosition.lng.toFixed(6)}
                 </p>
