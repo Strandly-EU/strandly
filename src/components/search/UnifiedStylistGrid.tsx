@@ -9,6 +9,8 @@ import { useNavigate } from "react-router-dom";
 import { useLocation } from "@/hooks/use-location";
 import { type StylistWithDistance, calculateDistances } from "@/lib/geolocation";
 import { simpleDirectusApi, type StylistWithProfileData } from "@/lib/simple-directus-api";
+import { StylistMap } from "@/components/search/StylistMap";
+import { Map as MapIcon, LayoutGrid, Filter } from "lucide-react";
 
 interface UnifiedStylistGridProps {
   columns?: 3 | 4;
@@ -36,6 +38,8 @@ export const UnifiedStylistGrid = ({
   const [isError, setIsError] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [stylists, setStylists] = useState<StylistWithProfileData[]>([]);
+  const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
+  const [showFilters, setShowFilters] = useState(false);
   
   const handleBookNow = (stylist: Stylist) => {
     logger.debug("Booking stylist:", stylist.name);
@@ -299,37 +303,82 @@ export const UnifiedStylistGrid = ({
     );
   }
 
+
+
   const gridCols = columns === 3 ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3" : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 
   return (
-    <div className={`grid ${gridCols} gap-6 justify-items-center`}>
-      {sortedStylists.map((stylist) => {
-        // Find original stylist data for StylistCard
-        const originalStylist = stylists.find(s => s.stylist.id === stylist.id);
-        if (!originalStylist) return null;
-        
-        const transformedStylist = transformStylistData(originalStylist);
-        
-        // Debug logging for services
-        logger.debug('🔍 UnifiedStylistGrid rendering StylistCard:', {
-          stylistId: stylist.id,
-          stylistName: transformedStylist.name,
-          services: transformedStylist.services,
-          servicesLength: transformedStylist.services?.length || 0,
-          originalServices: originalStylist.stylist.services
-        });
-        
-        return (
-          <StylistCard
-            key={stylist.id}
-            stylist={transformedStylist}
-            onBookNow={handleBookNow}
-            showFavoriteButton={true}
-            showTopRatedBadge={originalStylist.stylist.is_featured || false}
-            className="w-full"
-          />
-        );
-      })}
+    <div className="space-y-6">
+      {/* View Toggle & Filter Bar */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-[#F5E6D3]/30 p-4 rounded-xl border border-[#4B2E2B]/10">
+        <div className="flex items-center gap-2">
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => setShowFilters(!showFilters)}
+            className="bg-[#F5E6D3] border-[#4B2E2B]/20 text-[#4B2E2B] hover:bg-[#E8D5B7]"
+          >
+            <Filter className="w-4 h-4 mr-2" />
+            {showFilters ? 'Hide Filters' : 'Show Filters'}
+          </Button>
+          <span className="text-sm text-[#4B2E2B]/60 hidden sm:inline-block">
+            {sortedStylists.length} stylist{sortedStylists.length !== 1 ? 's' : ''} found
+          </span>
+        </div>
+
+        <div className="flex bg-[#F5E6D3] p-1 rounded-lg border border-[#4B2E2B]/20">
+          <button
+            onClick={() => setViewMode('grid')}
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+              viewMode === 'grid' 
+                ? 'bg-[#4B2E2B] text-[#F5E6D3] shadow-sm' 
+                : 'text-[#4B2E2B]/70 hover:text-[#4B2E2B] hover:bg-[#4B2E2B]/5'
+            }`}
+          >
+            <LayoutGrid className="w-4 h-4" />
+            <span className="hidden sm:inline">Grid</span>
+          </button>
+          <button
+            onClick={() => setViewMode('map')}
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+              viewMode === 'map' 
+                ? 'bg-[#4B2E2B] text-[#F5E6D3] shadow-sm' 
+                : 'text-[#4B2E2B]/70 hover:text-[#4B2E2B] hover:bg-[#4B2E2B]/5'
+            }`}
+          >
+            <MapIcon className="w-4 h-4" />
+            <span className="hidden sm:inline">Map</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Content Area */}
+      {viewMode === 'map' ? (
+        <div className="h-[600px] w-full rounded-xl overflow-hidden border border-[#4B2E2B]/10 shadow-lg">
+          <StylistMap />
+        </div>
+      ) : (
+        <div className={`grid ${gridCols} gap-6 justify-items-center`}>
+          {sortedStylists.map((stylist) => {
+            // Find original stylist data for StylistCard
+            const originalStylist = stylists.find(s => s.stylist.id === stylist.id);
+            if (!originalStylist) return null;
+            
+            const transformedStylist = transformStylistData(originalStylist);
+            
+            return (
+              <StylistCard
+                key={stylist.id}
+                stylist={transformedStylist}
+                onBookNow={handleBookNow}
+                showFavoriteButton={true}
+                showTopRatedBadge={originalStylist.stylist.is_featured || false}
+                className="w-full"
+              />
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };
