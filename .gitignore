@@ -103,3 +103,4 @@ orchestration-screenshots/
 
 
 .DS_Store
+vite.config.ts
