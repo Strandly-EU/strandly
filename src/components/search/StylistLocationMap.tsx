@@ -2,7 +2,6 @@ import { logger } from '@/utils/logger';
 
 import React, { useCallback, useState, useEffect } from 'react';
 import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
-import { getDirectusAssetUrl } from '@/lib/directus-blog';
 import { getDefaultTheme, getMapTypeId } from '@/lib/mapThemes';
 
 import { MapPin } from 'lucide-react';
