@@ -309,6 +309,8 @@ export const UnifiedStylistGrid = ({
     return true;
   });
 
+  logger.debug('📊 filteredStylists length:', filteredStylists.length);
+
   // Sort stylists
   const sortedStylists = [...filteredStylists].sort((a, b) => {
     // If closestStylist is enabled, prioritize distance sorting
