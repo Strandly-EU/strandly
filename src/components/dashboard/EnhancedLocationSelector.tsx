@@ -327,6 +327,7 @@ export const EnhancedLocationSelector: React.FC<EnhancedLocationSelectorProps> =
           onLoad={onLoad}
           onUnmount={onUnmount}
           options={{
+            mapTypeId: window.google.maps.MapTypeId.TERRAIN,
             disableDefaultUI: false,
             zoomControl: true,
             mapTypeControl: false,

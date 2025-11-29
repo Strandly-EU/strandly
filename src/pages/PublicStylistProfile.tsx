@@ -311,6 +311,7 @@ const PublicStylistProfile = () => {
                       }}
                       zoom={14}
                       options={{
+                        mapTypeId: window.google.maps.MapTypeId.TERRAIN,
                         disableDefaultUI: false,
                         zoomControl: true,
                         mapTypeControl: false,

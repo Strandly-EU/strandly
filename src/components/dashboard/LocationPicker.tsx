@@ -177,7 +177,12 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
               center={center}
               zoom={marker ? 15 : 10}
               onClick={handleMapClick}
-              options={{ streetViewControl: false, mapTypeControl: false, fullscreenControl: false }}
+              options={{ 
+                mapTypeId: window.google.maps.MapTypeId.TERRAIN,
+                streetViewControl: false, 
+                mapTypeControl: false, 
+                fullscreenControl: false 
+              }}
             >
               {marker && (
                 <Marker 

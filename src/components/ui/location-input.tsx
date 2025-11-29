@@ -298,6 +298,7 @@ export const LocationInput = ({
               onUnmount={onUnmount}
               onClick={handleMapClick}
               options={{
+                mapTypeId: window.google.maps.MapTypeId.TERRAIN,
                 streetViewControl: false,
                 mapTypeControl: false,
                 fullscreenControl: false,

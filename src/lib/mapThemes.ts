@@ -580,7 +580,7 @@ export const mapThemes: MapTheme[] = [
   }
 ];
 
-export const getDefaultTheme = (): MapTheme => mapThemes[0];
+export const getDefaultTheme = (): MapTheme => mapThemes[3]; // Terrain
 export const getThemeById = (id: string): MapTheme | undefined => 
   mapThemes.find(theme => theme.id === id);
 

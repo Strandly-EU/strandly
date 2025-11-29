@@ -201,6 +201,7 @@ export const StylistLocationMap: React.FC<StylistLocationMapProps> = ({ stylist 
         onLoad={onLoad}
         onUnmount={onUnmount}
         options={{
+          mapTypeId: google.maps.MapTypeId.TERRAIN,
           styles: [
             {
               featureType: "poi",
