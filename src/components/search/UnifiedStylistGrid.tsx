@@ -275,14 +275,21 @@ export const UnifiedStylistGrid = ({
 
 
     // Filter by price range
+    // Filter by price range
     if (priceRange) {
       const services = originalStylist.stylist.services || [];
       if (services.length > 0) {
-        const hasServiceInPriceRange = services.some((service: any) => {
-          const price = parseFloat(service.price);
-          return price >= priceRange[0] && price <= priceRange[1];
-        });
-        if (!hasServiceInPriceRange) return false;
+        // Check if services are objects with price (not just IDs)
+        const hasPriceData = services.some((s: any) => s && typeof s === 'object' && 'price' in s);
+        
+        if (hasPriceData) {
+          const hasServiceInPriceRange = services.some((service: any) => {
+            const price = parseFloat(service.price);
+            return !isNaN(price) && price >= priceRange[0] && price <= priceRange[1];
+          });
+          if (!hasServiceInPriceRange) return false;
+        }
+        // If services are just IDs or don't have price, we skip filtering to avoid hiding results
       }
     }
 
