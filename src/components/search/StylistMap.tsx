@@ -305,7 +305,7 @@ export const StylistMap = ({ stylists = [], isLoading = false, isError = false }
         </div>
       )}
 
-      <div className="relative">
+      <div className="relative h-full">
         <GoogleMap
           mapContainerStyle={containerStyle}
           center={{ lat: 50.0, lng: 5.0 }}
