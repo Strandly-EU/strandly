@@ -1,6 +1,6 @@
 import { logger } from '@/utils/logger';
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { simpleDirectusApi } from "@/lib/simple-directus-api";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,6 +14,16 @@ import {
 } from "lucide-react";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { StylistWithUser, Review, ReviewSummary } from '@/types/stylist';
+import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
+
+const LIBRARIES: ("places" | "geocoding")[] = ['places', 'geocoding'];
+const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+
+const mapContainerStyle = {
+  width: '100%',
+  height: '400px',
+  borderRadius: '12px'
+};
 
 const PublicStylistProfile = () => {
   const { id } = useParams<{ id: string }>();
@@ -27,6 +37,21 @@ const PublicStylistProfile = () => {
     count: 0,
     distribution: {}
   });
+  const [map, setMap] = useState<google.maps.Map | null>(null);
+
+  const { isLoaded: isMapLoaded } = useJsApiLoader({
+    id: 'google-map-script',
+    googleMapsApiKey: API_KEY,
+    libraries: LIBRARIES
+  });
+
+  const onMapLoad = useCallback((map: google.maps.Map) => {
+    setMap(map);
+  }, []);
+
+  const onMapUnmount = useCallback(() => {
+    setMap(null);
+  }, []);
 
   useEffect(() => {
     const fetchStylist = async () => {
@@ -234,6 +259,96 @@ const PublicStylistProfile = () => {
                 <p className="text-muted-foreground whitespace-pre-wrap">{stylist.bio}</p>
               </CardContent>
             </Card>
+
+            {/* Location Details */}
+            <Card className="bg-background border-strandly-brown/30 shadow-warm">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <MapPin className="h-5 w-5" />
+                  Contact Details
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {stylist.location_address && (
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-0.5">Address</p>
+                    <p className="text-sm font-medium">{stylist.location_address}</p>
+                  </div>
+                )}
+                <div className="grid grid-cols-2 gap-4">
+                  {stylist.location_city && (
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-0.5">City</p>
+                      <p className="text-sm font-medium">{stylist.location_city}</p>
+                    </div>
+                  )}
+                  {stylist.location_postal_code && (
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-0.5">Postleitzahl</p>
+                      <p className="text-sm font-medium">{stylist.location_postal_code}</p>
+                    </div>
+                  )}
+                </div>
+                {stylist.location_country && (
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-0.5">Country</p>
+                    <p className="text-sm font-medium">{stylist.location_country}</p>
+                  </div>
+                )}
+                {stylist.location_latitude && stylist.location_longitude && (
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-0.5">Coordinates</p>
+                    <p className="text-sm font-mono">{stylist.location_latitude.toFixed(6)}, {stylist.location_longitude.toFixed(6)}</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Map */}
+            {stylist.location_latitude && stylist.location_longitude && (
+              <Card className="bg-background border-strandly-brown/30 shadow-warm overflow-hidden">
+                <CardHeader>
+                  <CardTitle>Location</CardTitle>
+                </CardHeader>
+                <CardContent className="p-0">
+                  {isMapLoaded ? (
+                    <GoogleMap
+                      mapContainerStyle={mapContainerStyle}
+                      center={{
+                        lat: stylist.location_latitude,
+                        lng: stylist.location_longitude
+                      }}
+                      zoom={14}
+                      onLoad={onMapLoad}
+                      onUnmount={onMapUnmount}
+                      options={{
+                        disableDefaultUI: false,
+                        zoomControl: true,
+                        mapTypeControl: false,
+                        streetViewControl: false,
+                        fullscreenControl: true,
+                      }}
+                    >
+                      <Marker
+                        position={{
+                          lat: stylist.location_latitude,
+                          lng: stylist.location_longitude
+                        }}
+                        icon={{
+                          url: '/new-strandly-marker.svg',
+                          scaledSize: new window.google.maps.Size(90, 90),
+                          anchor: new window.google.maps.Point(45, 90)
+                        }}
+                      />
+                    </GoogleMap>
+                  ) : (
+                    <div className="h-[400px] flex items-center justify-center bg-strandly-brown/5">
+                      <LoadingSpinner size="lg" text="Loading map..." centered={false} />
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )}
 
             {/* Specialties */}
             {stylist.specialties && stylist.specialties.length > 0 && (
