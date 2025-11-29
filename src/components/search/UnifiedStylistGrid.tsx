@@ -43,7 +43,7 @@ export const UnifiedStylistGrid = ({
   const [isError, setIsError] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [stylists, setStylists] = useState<StylistWithProfileData[]>([]);
-  const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
+  const [viewMode, setViewMode] = useState<'grid' | 'map'>('map');
 
   
   const handleBookNow = (stylist: Stylist) => {
