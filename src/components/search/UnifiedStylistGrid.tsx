@@ -298,6 +298,15 @@ export const UnifiedStylistGrid = ({
 
   // Sort stylists
   const sortedStylists = [...filteredStylists].sort((a, b) => {
+    // If closestStylist is enabled, prioritize distance sorting
+    if (closestStylist) {
+      // Sort by distance ascending (closest first)
+      // Treat null/undefined distances as infinity (put them last)
+      const distA = (a.distance !== null && a.distance !== undefined) ? a.distance : Infinity;
+      const distB = (b.distance !== null && b.distance !== undefined) ? b.distance : Infinity;
+      return distA - distB;
+    }
+
     // Find original stylist data for sorting
     const originalA = stylists.find(s => s.stylist.id === a.id);
     const originalB = stylists.find(s => s.stylist.id === b.id);
