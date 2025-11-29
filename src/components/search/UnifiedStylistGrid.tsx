@@ -10,7 +10,7 @@ import { useLocation } from "@/hooks/use-location";
 import { type StylistWithDistance, calculateDistances } from "@/lib/geolocation";
 import { simpleDirectusApi, type StylistWithProfileData } from "@/lib/simple-directus-api";
 import { StylistMap } from "@/components/search/StylistMap";
-import { Map as MapIcon, LayoutGrid } from "lucide-react";
+import { Map as MapIcon, LayoutGrid, Search as SearchIcon } from "lucide-react";
 
 interface UnifiedStylistGridProps {
   columns?: 3 | 4;
@@ -356,16 +356,25 @@ export const UnifiedStylistGrid = ({
 
   if (sortedStylists.length === 0) {
     return (
-      <div className="text-center py-12">
-        <div className="text-muted-foreground text-lg mb-4">
-          No stylists found matching your criteria
+      <div className="flex flex-col items-center justify-center min-h-[400px] text-center p-8 bg-[#F5E6D3]/30 rounded-xl border border-[#4B2E2B]/10">
+        <div className="bg-[#F5E6D3] p-4 rounded-full mb-4">
+          <SearchIcon className="h-8 w-8 text-[#4B2E2B]/60" />
         </div>
+        <h3 className="text-xl font-display font-bold text-[#4B2E2B] mb-2">
+          No Stylists Found
+        </h3>
+        <p className="text-[#4B2E2B]/70 max-w-md mb-6">
+          We couldn't find any stylists matching your specific criteria. Try adjusting your filters or search for a different location.
+        </p>
         <Button 
           variant="outline" 
-          onClick={() => window.location.reload()}
-          className="bg-background"
+          onClick={() => {
+            navigate('/search');
+            window.location.reload();
+          }}
+          className="bg-[#F5E6D3] border-[#4B2E2B]/20 text-[#4B2E2B] hover:bg-[#4B2E2B]/10"
         >
-          Try Again
+          Clear Filters & Try Again
         </Button>
       </div>
     );

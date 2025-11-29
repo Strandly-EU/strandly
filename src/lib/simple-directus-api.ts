@@ -915,7 +915,9 @@ export const simpleDirectusApi = {
       logger.debug('⭐ Fetching featured stylists...');
 
       // First try to get stylists with high ratings or is_featured (only published)
-      let response = await directus.request(readItems('stylist_profiles', {
+    let response;
+    try {
+      response = await directus.request(readItems('stylist_profiles', {
         filter: {
           _and: [
             { status: { _eq: 'published' } },
@@ -924,18 +926,27 @@ export const simpleDirectusApi = {
         },
         limit
       }));
-      let stylists = response || [];
+    } catch (err) {
+      logger.warn('⚠️ Failed to fetch high-rated stylists, trying fallback...', err);
+    }
+    
+    let stylists = response || [];
 
-      // If no high-rated stylists, get any published stylists as fallback
-      if (stylists.length === 0) {
-        logger.debug('📭 No high-rated stylists found, fetching any published stylists...');
+    // If no high-rated stylists (or request failed), get any published stylists as fallback
+    if (stylists.length === 0) {
+      logger.debug('📭 No high-rated stylists found (or fetch failed), fetching any published stylists...');
+      try {
         response = await directus.request(readItems('stylist_profiles', {
           filter: { status: { _eq: 'published' } },
           limit,
           sort: ['-date_created']
         }));
         stylists = response || [];
+      } catch (fallbackErr) {
+        logger.error('❌ Fallback fetch also failed:', fallbackErr);
+        stylists = [];
       }
+    }
 
       if (stylists.length === 0) {
         logger.debug('📭 No stylists found in database');
