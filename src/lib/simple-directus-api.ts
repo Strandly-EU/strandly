@@ -920,7 +920,7 @@ export const simpleDirectusApi = {
       response = await directus.request(readItems('stylist_profiles', {
         filter: {
           _and: [
-            { status: { _eq: 'published' } },
+            { status: { _in: ['published', 'archived'] } },
             { ratings: { _gte: 4 } }
           ]
         },
@@ -937,7 +937,7 @@ export const simpleDirectusApi = {
       logger.debug('📭 No high-rated stylists found (or fetch failed), fetching any published stylists...');
       try {
         response = await directus.request(readItems('stylist_profiles', {
-          filter: { status: { _eq: 'published' } },
+          filter: { status: { _in: ['published', 'archived'] } },
           limit,
           sort: ['-date_created']
         }));
@@ -1003,10 +1003,10 @@ export const simpleDirectusApi = {
       logger.debug('🔍 Searching stylists with filters:', filters);
 
       // Build filter conditions
-      const conditions: any[] = [
-        // Only show published stylists in search results
-        { status: { _eq: 'published' } }
-      ];
+    const conditions: any[] = [
+      // Show published and archived stylists (for dev/testing)
+      { status: { _in: ['published', 'archived'] } }
+    ];
       
       if (filters.query) {
         conditions.push({
@@ -1026,6 +1026,7 @@ export const simpleDirectusApi = {
 
 
 
+      /*
       if (filters.priceRange) {
         conditions.push({
           services: {
@@ -1038,6 +1039,7 @@ export const simpleDirectusApi = {
           }
         });
       }
+      */
 
       // Combine all conditions with _and
       const filter: any = conditions.length > 1 
