@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { GoogleMap, useJsApiLoader, Marker, Autocomplete } from '@react-google-maps/api';
+import { getDefaultTheme, getMapTypeId } from '@/lib/mapThemes';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
@@ -326,8 +327,9 @@ export const EnhancedLocationSelector: React.FC<EnhancedLocationSelectorProps> =
           onClick={onMapClick}
           onLoad={onLoad}
           onUnmount={onUnmount}
+          mapTypeId={getMapTypeId(getDefaultTheme().mapTypeId)}
           options={{
-            mapTypeId: window.google.maps.MapTypeId.TERRAIN,
+            styles: getDefaultTheme().styles,
             disableDefaultUI: false,
             zoomControl: true,
             mapTypeControl: false,

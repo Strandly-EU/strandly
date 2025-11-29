@@ -2,6 +2,8 @@ import { logger } from '@/utils/logger';
 
 import React, { useCallback, useState, useEffect } from 'react';
 import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
+import { getDirectusAssetUrl } from '@/lib/directus-blog';
+import { getDefaultTheme, getMapTypeId } from '@/lib/mapThemes';
 
 import { MapPin } from 'lucide-react';
 
@@ -200,9 +202,9 @@ export const StylistLocationMap: React.FC<StylistLocationMapProps> = ({ stylist 
         zoom={15}
         onLoad={onLoad}
         onUnmount={onUnmount}
+        mapTypeId={getMapTypeId(getDefaultTheme().mapTypeId)}
         options={{
-          mapTypeId: google.maps.MapTypeId.TERRAIN,
-          styles: [
+          styles: getDefaultTheme().styles || [
             {
               featureType: "poi",
               elementType: "labels",

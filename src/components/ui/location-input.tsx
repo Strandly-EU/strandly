@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { useLocation } from '@/hooks/use-location';
 import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
+import { getDefaultTheme, getMapTypeId } from '@/lib/mapThemes';
 
 
 interface LocationInputProps {
@@ -297,19 +298,19 @@ export const LocationInput = ({
               onLoad={onLoad}
               onUnmount={onUnmount}
               onClick={handleMapClick}
+              mapTypeId={getMapTypeId(getDefaultTheme().mapTypeId)}
               options={{
-                mapTypeId: window.google.maps.MapTypeId.TERRAIN,
-                streetViewControl: false,
-                mapTypeControl: false,
-                fullscreenControl: false,
-                zoomControl: true,
-                styles: [
+                styles: getDefaultTheme().styles || [
                   {
                     featureType: "poi",
                     elementType: "labels",
                     stylers: [{ visibility: "off" }]
                   }
-                ]
+                ],
+                streetViewControl: false,
+                mapTypeControl: false,
+                fullscreenControl: false,
+                zoomControl: true,
               }}
             >
               {markerPosition && <Marker position={markerPosition} />}

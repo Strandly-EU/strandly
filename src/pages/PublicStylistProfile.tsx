@@ -15,6 +15,7 @@ import {
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { StylistWithUser, Review, ReviewSummary } from '@/types/stylist';
 import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
+import { getDefaultTheme, getMapTypeId } from '@/lib/mapThemes';
 
 const LIBRARIES: ("places" | "geocoding")[] = ['places', 'geocoding'];
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
@@ -310,8 +311,9 @@ const PublicStylistProfile = () => {
                         lng: stylist.location_longitude
                       }}
                       zoom={14}
+                      mapTypeId={getMapTypeId(getDefaultTheme().mapTypeId)}
                       options={{
-                        mapTypeId: window.google.maps.MapTypeId.TERRAIN,
+                        styles: getDefaultTheme().styles,
                         disableDefaultUI: false,
                         zoomControl: true,
                         mapTypeControl: false,

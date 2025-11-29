@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Map, MapPin, Navigation, Loader2 } from 'lucide-react';
 import { useLocation } from '@/hooks/use-location';
 import useGoogleMaps from '@/hooks/useGoogleMaps';
+import { getDefaultTheme, getMapTypeId } from '@/lib/mapThemes';
 
 export interface PickedLocation {
   address: string;
@@ -177,8 +178,9 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
               center={center}
               zoom={marker ? 15 : 10}
               onClick={handleMapClick}
+              mapTypeId={getMapTypeId(getDefaultTheme().mapTypeId)}
               options={{ 
-                mapTypeId: window.google.maps.MapTypeId.TERRAIN,
+                styles: getDefaultTheme().styles,
                 streetViewControl: false, 
                 mapTypeControl: false, 
                 fullscreenControl: false 
