@@ -1,6 +1,6 @@
 import { logger } from '@/utils/logger';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { createDirectus, rest, readItems, updateItem, uploadFiles } from '@directus/sdk';
 import { User, Briefcase, Wrench, Clock, Camera, Check, MapPin } from 'lucide-react';

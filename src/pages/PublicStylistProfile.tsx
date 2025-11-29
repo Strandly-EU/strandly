@@ -1,6 +1,6 @@
 import { logger } from '@/utils/logger';
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { simpleDirectusApi } from "@/lib/simple-directus-api";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,21 +37,12 @@ const PublicStylistProfile = () => {
     count: 0,
     distribution: {}
   });
-  const [map, setMap] = useState<google.maps.Map | null>(null);
 
   const { isLoaded: isMapLoaded } = useJsApiLoader({
     id: 'google-map-script',
     googleMapsApiKey: API_KEY,
     libraries: LIBRARIES
   });
-
-  const onMapLoad = useCallback((map: google.maps.Map) => {
-    setMap(map);
-  }, []);
-
-  const onMapUnmount = useCallback(() => {
-    setMap(null);
-  }, []);
 
   useEffect(() => {
     const fetchStylist = async () => {
@@ -319,8 +310,6 @@ const PublicStylistProfile = () => {
                         lng: stylist.location_longitude
                       }}
                       zoom={14}
-                      onLoad={onMapLoad}
-                      onUnmount={onMapUnmount}
                       options={{
                         disableDefaultUI: false,
                         zoomControl: true,
@@ -376,14 +365,28 @@ const PublicStylistProfile = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {Object.entries(stylist.availability).map(([day, hours]) => (
-                      <div key={day} className="flex items-center justify-between p-2 rounded-lg border border-strandly-brown/10">
-                        <span className="font-medium capitalize">{day}</span>
-                        <span className="text-muted-foreground">
-                          {hours.closed ? 'Closed' : `${hours.open} - ${hours.close}`}
-                        </span>
-                      </div>
-                    ))}
+                    {Object.entries(stylist.availability).map(([day, hours]) => {
+                      // Type assertion: hours can be 'closed' string or object with time properties
+                      const hoursValue = hours as any;
+                      const isClosed = hoursValue === 'closed' || (typeof hoursValue === 'object' && hoursValue.closed);
+                      let displayHours = 'Closed';
+                      
+                      if (typeof hoursValue === 'object' && !isClosed) {
+                        // Handle both {open, close} and {start, end} formats
+                        const startTime = hoursValue.open || hoursValue.start || '';
+                        const endTime = hoursValue.close || hoursValue.end || '';
+                        displayHours = `${startTime} - ${endTime}`;
+                      }
+                      
+                      return (
+                        <div key={day} className="flex items-center justify-between p-2 rounded-lg border border-strandly-brown/10">
+                          <span className="font-medium capitalize">{day}</span>
+                          <span className="text-muted-foreground">
+                            {displayHours}
+                          </span>
+                        </div>
+                      );
+                    })}
                       </div>
                   </CardContent>
                 </Card>
