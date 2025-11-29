@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { X, MapPin, Star, Calendar, ChevronDown, Check } from 'lucide-react';
+import { X, MapPin, Calendar, ChevronDown, Check, Scissors, Navigation } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 import {
   Popover,
   PopoverContent,
@@ -16,9 +18,10 @@ export interface FilterOptions {
   country?: string;
   radius?: number; // in km
   priceRange: [number, number];
-  minRating: number;
+  minRating: number; // Deprecated but kept for compatibility
   availability: 'any' | 'today' | 'tomorrow' | 'this-week';
   specialties: string[];
+  closestStylist?: boolean;
 }
 
 export interface FilterPanelProps {
@@ -31,12 +34,16 @@ export interface FilterPanelProps {
   className?: string;
 }
 
+const COMMON_SERVICES = [
+  "Braids", "Twists", "Locs", "Cornrows", "Weave", 
+  "Natural Hair", "Treatment", "Cut", "Color", "Wigs"
+];
+
 export const FilterPanel: React.FC<FilterPanelProps> = ({
   filters,
   onUpdateFilter,
   onResetFilters,
   searchHistory,
-  // onClearHistory, // Kept in interface but unused in component for now
   isLoading,
   className
 }) => {
@@ -55,12 +62,20 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
     onUpdateFilter({ priceRange: [value[0], value[1]] });
   };
 
+  const toggleService = (service: string) => {
+    const current = filters.specialties || [];
+    const updated = current.includes(service)
+      ? current.filter(s => s !== service)
+      : [...current, service];
+    onUpdateFilter({ specialties: updated });
+  };
+
   const activeFilterCount = [
     filters.location,
-    filters.minRating > 0,
+    filters.closestStylist,
     filters.availability !== 'any',
     filters.priceRange[0] > 0 || filters.priceRange[1] < 300,
-    filters.specialties.length > 0
+    (filters.specialties || []).length > 0
   ].filter(Boolean).length;
 
   return (
@@ -101,6 +116,24 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             )}
           </div>
           
+          {/* Closest Stylist Toggle */}
+          <div className="flex items-center justify-between pt-2">
+            <div className="flex items-center gap-2">
+              <Navigation className="h-4 w-4 text-[#4B2E2B]" />
+              <Label htmlFor="closest-stylist" className="text-sm font-medium text-[#4B2E2B]">Closest Stylist</Label>
+            </div>
+            <Switch
+              id="closest-stylist"
+              checked={filters.closestStylist || false}
+              onCheckedChange={(checked) => onUpdateFilter({ closestStylist: checked })}
+              disabled={!filters.location}
+              className="data-[state=checked]:bg-[#4B2E2B]"
+            />
+          </div>
+          {!filters.location && (
+            <p className="text-xs text-[#4B2E2B]/50">Enter location to enable closest stylist filter</p>
+          )}
+
           {/* Search History Dropdown (Conditional) */}
           {!filters.location && searchHistory.length > 0 && (
             <div className="mt-2">
@@ -146,37 +179,39 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
         </div>
 
         {/* Additional Filters Grid */}
-        <div className="grid grid-cols-2 gap-3">
-          {/* Rating Filter */}
+        <div className="grid grid-cols-1 gap-3">
+          {/* Services Filter */}
           <Popover>
             <PopoverTrigger asChild>
               <Button 
                 variant="outline" 
                 className={cn(
                   "w-full justify-between bg-white/50 border-[#4B2E2B]/20 text-[#4B2E2B] hover:bg-[#4B2E2B]/5",
-                  filters.minRating > 0 && "bg-[#4B2E2B]/10 border-[#4B2E2B]"
+                  (filters.specialties || []).length > 0 && "bg-[#4B2E2B]/10 border-[#4B2E2B]"
                 )}
               >
-                <span className="flex items-center gap-2">
-                  <Star className="h-4 w-4" />
-                  {filters.minRating > 0 ? `${filters.minRating}+ Stars` : 'Rating'}
+                <span className="flex items-center gap-2 truncate">
+                  <Scissors className="h-4 w-4" />
+                  {(filters.specialties || []).length > 0 
+                    ? `${(filters.specialties || []).length} Selected` 
+                    : 'Services'}
                 </span>
                 <ChevronDown className="h-3 w-3 opacity-50" />
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-48 p-2 bg-[#F5E6D3] border-[#4B2E2B]/20">
-              <div className="space-y-1">
-                {[4.5, 4.0, 3.5, 0].map((rating) => (
+            <PopoverContent className="w-64 p-2 bg-[#F5E6D3] border-[#4B2E2B]/20">
+              <div className="space-y-1 max-h-60 overflow-y-auto">
+                {COMMON_SERVICES.map((service) => (
                   <button
-                    key={rating}
-                    onClick={() => onUpdateFilter({ minRating: rating })}
+                    key={service}
+                    onClick={() => toggleService(service)}
                     className={cn(
                       "w-full flex items-center justify-between px-2 py-1.5 text-sm rounded-md hover:bg-[#4B2E2B]/10 text-[#4B2E2B]",
-                      filters.minRating === rating && "bg-[#4B2E2B]/10 font-medium"
+                      (filters.specialties || []).includes(service) && "bg-[#4B2E2B]/10 font-medium"
                     )}
                   >
-                    <span>{rating === 0 ? 'Any Rating' : `${rating}+ Stars`}</span>
-                    {filters.minRating === rating && <Check className="h-3 w-3" />}
+                    <span>{service}</span>
+                    {(filters.specialties || []).includes(service) && <Check className="h-3 w-3" />}
                   </button>
                 ))}
               </div>
@@ -230,7 +265,6 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
         {/* Apply Button */}
         <Button 
           className="w-full bg-[#3E2723] hover:bg-[#2D1B18] text-[#F5E6D3] font-medium py-6"
-          // onClick={() => setIsOpen(false)} // Panel is currently always visible
         >
           {isLoading ? 'Updating...' : `Show ${activeFilterCount > 0 ? 'Filtered' : 'All'} Stylists`}
         </Button>

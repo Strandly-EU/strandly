@@ -18,6 +18,7 @@ export default function Search() {
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [minRating, setMinRating] = useState(0);
   const [availability, setAvailability] = useState<'any' | 'today' | 'tomorrow' | 'this-week'>('any');
+  const [closestStylist, setClosestStylist] = useState(false);
   
   // Sort state
   const [sortBy] = useState<string>("relevance");
@@ -99,7 +100,8 @@ export default function Search() {
                   priceRange: priceRange,
                   minRating: minRating,
                   availability: availability,
-                  specialties: selectedServices
+                  specialties: selectedServices,
+                  closestStylist: closestStylist
                 }}
                 onUpdateFilter={(newFilters) => {
                   if (newFilters.location !== undefined) setFilterLocation(newFilters.location);
@@ -107,6 +109,7 @@ export default function Search() {
                   if (newFilters.minRating !== undefined) setMinRating(newFilters.minRating);
                   if (newFilters.availability !== undefined) setAvailability(newFilters.availability);
                   if (newFilters.specialties !== undefined) setSelectedServices(newFilters.specialties);
+                  if (newFilters.closestStylist !== undefined) setClosestStylist(newFilters.closestStylist);
                 }}
                 onResetFilters={() => {
                   setFilterLocation("");
@@ -115,6 +118,7 @@ export default function Search() {
                   setAvailability("any");
                   setSelectedServices([]);
                   setSearchLocation("");
+                  setClosestStylist(false);
                 }}
                 searchHistory={[]} // TODO: Implement search history
                 onClearHistory={() => {}}
@@ -136,6 +140,7 @@ export default function Search() {
                   minRating={minRating}
                   availability={availability}
                   sortBy={sortBy}
+                  closestStylist={closestStylist}
                   // onSortChange={setSortBy}
                 />
               </div>

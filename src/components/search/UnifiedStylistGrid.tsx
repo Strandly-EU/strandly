@@ -21,6 +21,7 @@ interface UnifiedStylistGridProps {
   minRating?: number;
   availability?: 'any' | 'today' | 'tomorrow' | 'this-week';
   sortBy?: string;
+  closestStylist?: boolean;
   // onSortChange?: (sortBy: string) => void;
 }
 
@@ -34,6 +35,7 @@ export const UnifiedStylistGrid = ({
   minRating = 0,
   availability = 'any',
   sortBy = "relevance",
+  closestStylist = false,
   // onSortChange
 }: UnifiedStylistGridProps) => {
   const navigate = useNavigate();
@@ -123,17 +125,23 @@ export const UnifiedStylistGrid = ({
         });
         
         setStylists(combinedStylists);
+        
+        // Initial state without distance (will be updated by the other useEffect)
+        // We need to map to the expected type initially to avoid empty state flash if possible, 
+        // but the other effect will run almost immediately.
+        // For now, we can just let the other effect handle it since it depends on 'stylists'.
+        
       } catch (err) {
-        logger.error("❌ Failed to fetch stylists:", err);
+        logger.error("❌ Error fetching stylists:", err);
+        setError(err instanceof Error ? err : new Error('Failed to fetch stylists'));
         setIsError(true);
-        setError(err as Error);
       } finally {
         setIsLoading(false);
       }
     };
 
     fetchStylists();
-  }, [query, location, selectedServices, priceRange]);
+  }, [query, location, selectedServices, priceRange, userLocation]);
 
   // Transform simple data to legacy format for StylistCard compatibility
   const transformStylistData = (stylistWithProfile: StylistWithProfileData): Stylist => {
@@ -141,9 +149,7 @@ export const UnifiedStylistGrid = ({
     
     return {
       id: String(stylist.id),
-        name: (stylist.business_name || `${profile.first_name || ''} ${profile.last_name || ''}`.trim() || 'Unknown Stylist') as string,
-      // first_name: profile.first_name, // These properties don't exist in Stylist interface
-      // last_name: profile.last_name,
+      name: (stylist.business_name || `${profile.first_name || ''} ${profile.last_name || ''}`.trim() || 'Unknown Stylist') as string,
       profile: {
         first_name: profile.first_name || '',
         last_name: profile.last_name || '',
@@ -184,39 +190,56 @@ export const UnifiedStylistGrid = ({
 
   // Calculate distances when stylists and location are available
   useEffect(() => {
-    if (stylists.length > 0 && userLocation) {
-      logger.debug("📍 Calculating distances for stylists...");
-      
-      const stylistLocations = stylists
-        .filter(s => s.stylist.location_latitude && s.stylist.location_longitude)
-        .map(s => ({
-          id: parseInt(String(s.stylist.id)) || 0,
-          latitude: s.stylist.location_latitude || 0,
-          longitude: s.stylist.location_longitude || 0,
-          name: (s.stylist.business_name || `${s.profile.first_name || ''} ${s.profile.last_name || ''}`.trim() || 'Unknown Stylist') as string,
-          city: '',
-          country: '',
-        }));
+    if (stylists.length === 0) return;
 
-      const stylistsWithDistances = calculateDistances(stylistLocations, userLocation);
-      setStylistsWithDistance(stylistsWithDistances);
-      logger.debug("✅ Distances calculated:", stylistsWithDistances.length, "stylists");
-    } else {
-      // Transform stylists without distance calculation
-      const transformedStylists = stylists.map(stylist => {
-        const transformed = transformStylistData(stylist);
+    const processStylists = async () => {
+      logger.debug("📍 Processing stylists for display...");
+      
+      // First transform all stylists to the display format
+      const transformedStylists = stylists.map(s => {
+        const transformed = transformStylistData(s);
         return {
           ...transformed,
-          id: parseInt(String(stylist.stylist.id)) || 0,
-          latitude: stylist.stylist.location_latitude || 0,
-          longitude: stylist.stylist.location_longitude || 0,
-          distance: 0,
-          distanceText: "Location not available",
-          name: transformed.name || 'Unknown Stylist'
+          // Add temporary distance fields
+          distance: null as number | null,
+          distanceText: '',
+          latitude: s.stylist.location_latitude,
+          longitude: s.stylist.location_longitude
         };
       });
-      setStylistsWithDistance(transformedStylists);
-    }
+
+      if (userLocation) {
+        logger.debug("📍 Calculating distances for stylists...");
+        
+        const locationsForCalc = stylists.map(s => ({
+          id: s.stylist.id,
+          latitude: s.stylist.location_latitude || 0,
+          longitude: s.stylist.location_longitude || 0,
+          name: s.stylist.business_name || 'Unknown',
+          city: s.stylist.location_city,
+          country: s.stylist.location_country
+        }));
+
+        const distances = calculateDistances(locationsForCalc, userLocation);
+        
+        // Merge distances
+        const withDistances = transformedStylists.map(s => {
+          const distInfo = distances.find(d => d.id === parseInt(s.id));
+          return {
+            ...s,
+            distance: distInfo?.distance || null,
+            distanceText: distInfo?.distanceText || ''
+          };
+        });
+        
+        setStylistsWithDistance(withDistances as any);
+        logger.debug("✅ Distances calculated and merged");
+      } else {
+        setStylistsWithDistance(transformedStylists as any);
+      }
+    };
+
+    processStylists();
   }, [stylists, userLocation]);
 
   // Apply filters and sorting
