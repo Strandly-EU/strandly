@@ -966,10 +966,16 @@ export const simpleDirectusApi = {
         }
       }
 
-      logger.debug('✅ Featured stylists with profiles:', featuredStylists.length);
+    logger.debug('✅ Featured stylists with profiles:', featuredStylists.length);
       return featuredStylists;
-    } catch (error) {
-      logger.error('❌ Failed to fetch featured stylists:', error);
+    } catch (error: any) {
+      logger.error('❌ Failed to fetch featured stylists:', {
+        message: error?.message || 'Unknown error',
+        code: error?.code,
+        errors: error?.errors,
+        stack: error?.stack,
+        raw: error
+      });
       return [];
     }
   },

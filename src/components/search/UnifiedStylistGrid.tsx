@@ -131,8 +131,14 @@ export const UnifiedStylistGrid = ({
         // but the other effect will run almost immediately.
         // For now, we can just let the other effect handle it since it depends on 'stylists'.
         
-      } catch (err) {
-        logger.error("❌ Error fetching stylists:", err);
+      } catch (err: any) {
+        logger.error("❌ Error fetching stylists:", {
+          message: err?.message || 'Unknown error',
+          code: err?.code,
+          errors: err?.errors,
+          stack: err?.stack,
+          raw: err
+        });
         setError(err instanceof Error ? err : new Error('Failed to fetch stylists'));
         setIsError(true);
       } finally {
