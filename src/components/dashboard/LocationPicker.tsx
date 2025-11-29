@@ -179,7 +179,16 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
               onClick={handleMapClick}
               options={{ streetViewControl: false, mapTypeControl: false, fullscreenControl: false }}
             >
-              {marker && <Marker position={marker} />}
+              {marker && (
+                <Marker 
+                  position={marker}
+                  icon={{
+                    url: '/strandly-marker.svg',
+                    scaledSize: new window.google.maps.Size(60, 60),
+                    anchor: new window.google.maps.Point(30, 60)
+                  }}
+                />
+              )}
             </GoogleMap>
           </CardContent>
         </Card>

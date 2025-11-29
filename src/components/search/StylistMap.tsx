@@ -366,8 +366,8 @@ export const StylistMap = ({ stylists = [], isLoading = false, isError = false }
           // Create marker icon only when Google Maps is loaded
           const markerIcon = window.google?.maps ? {
             url: '/strandly-marker.svg',
-            scaledSize: new window.google.maps.Size(60, 60),
-            anchor: new window.google.maps.Point(30, 60)
+            scaledSize: new window.google.maps.Size(90, 90),
+            anchor: new window.google.maps.Point(45, 90)
           } : undefined;
           
           return (
