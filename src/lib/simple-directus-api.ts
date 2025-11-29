@@ -926,6 +926,7 @@ export const simpleDirectusApi = {
         },
         limit
       }));
+      logger.debug('🔥 RAW FEATURED RESPONSE (Initial):', JSON.stringify(response, null, 2));
     } catch (err) {
       logger.warn('⚠️ Failed to fetch high-rated stylists, trying fallback...', err);
     }
@@ -941,6 +942,7 @@ export const simpleDirectusApi = {
           limit,
           sort: ['-date_created']
         }));
+        logger.debug('🔥 RAW FEATURED RESPONSE (Fallback):', JSON.stringify(response, null, 2));
         stylists = response || [];
       } catch (fallbackErr) {
         logger.error('❌ Fallback fetch also failed:', fallbackErr);
@@ -1065,6 +1067,7 @@ export const simpleDirectusApi = {
       let response;
       try {
         response = await directus.request(readItems('stylist_profiles', queryParams));
+        logger.debug('🔥 RAW API RESPONSE:', JSON.stringify(response, null, 2));
         logger.debug('✅ Directus query successful, response type:', typeof response);
         logger.debug('✅ Directus response is array:', Array.isArray(response));
       } catch (queryError: any) {
