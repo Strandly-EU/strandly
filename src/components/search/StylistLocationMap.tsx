@@ -227,7 +227,7 @@ export const StylistLocationMap: React.FC<StylistLocationMapProps> = ({ stylist 
             position={{ lat, lng }}
             title={stylist?.name || 'Stylist Location'}
             icon={{
-              url: '/strandly-marker.svg',
+              url: '/new-strandly-marker.svg',
               scaledSize: new google.maps.Size(90, 90),
               anchor: new google.maps.Point(45, 90)
             }}
