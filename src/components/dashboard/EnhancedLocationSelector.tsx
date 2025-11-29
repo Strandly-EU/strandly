@@ -75,20 +75,39 @@ export const EnhancedLocationSelector: React.FC<EnhancedLocationSelectorProps> =
   const parseAddressComponents = (components: google.maps.GeocoderAddressComponent[]): Partial<LocationData> => {
     const result: Partial<LocationData> = {};
     
-    components.forEach(component => {
-      const types = component.types;
-      
-      if (types.includes('locality')) {
-        result.city = component.long_name;
-      } else if (types.includes('administrative_area_level_1') && !result.city) {
-        result.city = component.long_name;
-      } else if (types.includes('postal_code')) {
-        result.postalCode = component.long_name;
-      } else if (types.includes('country')) {
-        result.country = component.long_name;
-      }
-    });
+    // Helper to find component by type
+    const findComponent = (type: string) => components.find(c => c.types.includes(type));
     
+    // Country
+    const countryComp = findComponent('country');
+    if (countryComp) result.country = countryComp.long_name;
+    
+    // Postal Code
+    const postalComp = findComponent('postal_code');
+    if (postalComp) result.postalCode = postalComp.long_name;
+    
+    // City - try multiple field types in order of preference
+    const localityComp = findComponent('locality');
+    const postalTownComp = findComponent('postal_town');
+    const sublocalityComp = findComponent('sublocality');
+    const sublocalityLevel1Comp = findComponent('sublocality_level_1');
+    const adminAreaLevel1Comp = findComponent('administrative_area_level_1'); // Fallback for city-states like Berlin/Hamburg
+    
+    if (localityComp) {
+      result.city = localityComp.long_name;
+    } else if (postalTownComp) {
+      result.city = postalTownComp.long_name;
+    } else if (sublocalityComp) {
+      result.city = sublocalityComp.long_name;
+    } else if (sublocalityLevel1Comp) {
+      result.city = sublocalityLevel1Comp.long_name;
+    } else if (adminAreaLevel1Comp && !result.city) {
+      // Only use admin area if we haven't found a city yet and it might be a city-state
+      // This is risky but sometimes necessary. For now, let's log if we fallback.
+      // result.city = adminAreaLevel1Comp.long_name; 
+    }
+    
+    logger.debug('Parsed address components:', { components, result });
     return result;
   };
 

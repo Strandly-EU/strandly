@@ -376,6 +376,11 @@ export const simpleDirectusApi = {
     last_active?: string;
     account_type?: 'individual' | 'business';
     business_license?: string;
+    service_radius_km?: number;
+    service_postal_codes?: string[];
+    location_postal_code?: string;
+    location_city?: string;
+    location_country?: string;
   }): Promise<any> {
     try {
       logger.debug('🔄 Creating stylist profile:', stylistData);
