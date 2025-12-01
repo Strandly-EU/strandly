@@ -285,9 +285,16 @@ export const UnifiedStylistGrid = ({
         if (hasPriceData) {
           const hasServiceInPriceRange = services.some((service: any) => {
             const price = parseFloat(service.price);
-            return !isNaN(price) && price >= priceRange[0] && price <= priceRange[1];
+            const isInRange = !isNaN(price) && price >= priceRange[0] && price <= priceRange[1];
+            return isInRange;
           });
-          if (!hasServiceInPriceRange) return false;
+          
+          if (!hasServiceInPriceRange) {
+            logger.debug(`🚫 Filtering out ${stylist.name} due to price range. Range: [${priceRange[0]}, ${priceRange[1]}]. Services:`, 
+              services.map((s: any) => `${s.name}: ${s.price}`).join(', ')
+            );
+            return false;
+          }
         }
         // If services are just IDs or don't have price, we skip filtering to avoid hiding results
       }

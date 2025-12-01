@@ -14,7 +14,7 @@ export default function Search() {
   
   // Filter state
   const [filterLocation, setFilterLocation] = useState("");
-  const [priceRange, setPriceRange] = useState<[number, number]>([20, 300]);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 1000]);
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [minRating, setMinRating] = useState(0);
   const [availability, setAvailability] = useState<'any' | 'today' | 'tomorrow' | 'this-week'>('any');
@@ -113,7 +113,7 @@ export default function Search() {
                 }}
                 onResetFilters={() => {
                   setFilterLocation("");
-                  setPriceRange([20, 300]);
+                  setPriceRange([0, 1000]);
                   setMinRating(0);
                   setAvailability("any");
                   setSelectedServices([]);
