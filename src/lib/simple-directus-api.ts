@@ -927,6 +927,11 @@ export const simpleDirectusApi = {
         limit
       }));
       logger.debug('🔥 RAW FEATURED RESPONSE (Initial):', JSON.stringify(response, null, 2));
+      if (response && response.length > 0) {
+        logger.debug('✅ Featured stylists found:', response.length);
+      } else {
+        logger.warn('⚠️ No featured stylists found in initial fetch');
+      }
     } catch (err) {
       logger.warn('⚠️ Failed to fetch high-rated stylists, trying fallback...', err);
     }
@@ -1059,7 +1064,7 @@ export const simpleDirectusApi = {
       const queryParams = {
         filter,
         limit,
-        fields: ['*', 'services.services_id.name', 'services.services_id.price']
+        fields: ['*']
       };
       
       logger.debug('🔍 Full Directus query:', JSON.stringify(queryParams, null, 2));
@@ -1126,6 +1131,9 @@ export const simpleDirectusApi = {
 
       // Debug: Check all stylists and their statuses
       logger.debug(`📊 Found ${stylists.length} stylists in database`);
+      if (stylists.length > 0) {
+        logger.debug('🔍 First stylist sample:', JSON.stringify(stylists[0], null, 2));
+      }
       stylists.forEach((stylist: any, index: number) => {
         logger.debug(`   Stylist ${index + 1}: ${stylist.business_name || stylist.stylist_name || 'Unnamed'} (ID: ${stylist.id}, Status: ${stylist.status})`);
       });
