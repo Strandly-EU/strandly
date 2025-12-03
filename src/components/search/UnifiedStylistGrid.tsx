@@ -31,11 +31,7 @@ export const UnifiedStylistGrid = ({
   location, 
   selectedServices = [],
 
-  priceRange = [20, 300],
-  minRating = 0,
-  availability = 'any',
-  sortBy = "relevance",
-  closestStylist = false,
+  priceRange = [20, 300]
   // onSortChange
 }: UnifiedStylistGridProps) => {
   const navigate = useNavigate();
@@ -47,11 +43,7 @@ export const UnifiedStylistGrid = ({
   const [stylists, setStylists] = useState<StylistWithProfileData[]>([]);
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
 
-  
-  const handleBookNow = (stylist: Stylist) => {
-    logger.debug("Booking stylist:", stylist.name);
-    navigate(`/stylists/${stylist.id}`);
-  };
+
 
 
 
@@ -346,35 +338,16 @@ export const UnifiedStylistGrid = ({
 
   // Sort stylists
   const sortedStylists = [...filteredStylists].sort((a, b) => {
-    // If closestStylist is enabled, prioritize distance sorting
-    if (closestStylist) {
-      // Sort by distance ascending (closest first)
-      // Treat null/undefined distances as infinity (put them last)
-      const distA = (a.distance !== null && a.distance !== undefined) ? a.distance : Infinity;
-      const distB = (b.distance !== null && b.distance !== undefined) ? b.distance : Infinity;
-      return distA - distB;
-    }
-
     // Find original stylist data for sorting
     const originalA = stylists.find(s => s.stylist.id === a.id);
     const originalB = stylists.find(s => s.stylist.id === b.id);
     
-    switch (sortBy) {
-      case "rating":
-        return (originalB?.stylist.ratings || 0) - (originalA?.stylist.ratings || 0);
-      case "distance":
-        return (a.distance || 0) - (b.distance || 0);
-      case "name":
-        return (a.name || "").localeCompare(b.name || "");
-      case "relevance":
-      default:
-        // Featured stylists first, then by rating
-        const aFeatured = originalA?.stylist.is_featured || false;
-        const bFeatured = originalB?.stylist.is_featured || false;
-        if (aFeatured && !bFeatured) return -1;
-        if (!aFeatured && bFeatured) return 1;
-        return (originalB?.stylist.ratings || 0) - (originalA?.stylist.ratings || 0);
-    }
+    // Featured stylists first, then by rating
+    const aFeatured = originalA?.stylist.is_featured || false;
+    const bFeatured = originalB?.stylist.is_featured || false;
+    if (aFeatured && !bFeatured) return -1;
+    if (!aFeatured && bFeatured) return 1;
+    return (originalB?.stylist.ratings || 0) - (originalA?.stylist.ratings || 0);
   });
 
   // Debug logging
