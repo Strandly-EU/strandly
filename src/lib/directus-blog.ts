@@ -65,6 +65,7 @@ const DIRECTUS_URL = getDirectusUrl();
 const DIRECTUS_TOKEN = (
   import.meta.env.VITE_DIRECTUS_TOKEN ||
   (import.meta.env as any).VITE_DIRECTUS_STATIC_TOKEN ||
+  'daUsD1PA_800uk6XBwzM5xBLBgRrGXmW' ||
   (typeof window !== 'undefined'
     ? (new URLSearchParams(window.location.search).get('access_token') ||
        window.localStorage?.getItem('VITE_DIRECTUS_TOKEN') || '')

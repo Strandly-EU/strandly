@@ -4,7 +4,7 @@ import { logger } from '@/utils/logger';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
 
 const DIRECTUS_URL = import.meta.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com';
-const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_STATIC_TOKEN || import.meta.env.VITE_DIRECTUS_TOKEN || '';
+const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_STATIC_TOKEN || import.meta.env.VITE_DIRECTUS_TOKEN || 'daUsD1PA_800uk6XBwzM5xBLBgRrGXmW';
 
 const directus = createDirectus(DIRECTUS_URL)
     .with(rest())

@@ -130,7 +130,7 @@ const getDirectusUrl = () => {
 };
 
 const DIRECTUS_URL = getDirectusUrl();
-const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN;
+const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN || 'daUsD1PA_800uk6XBwzM5xBLBgRrGXmW';
 
 if (!DIRECTUS_URL) {
   logger.error('❌ Missing required environment variable: VITE_DIRECTUS_URL');

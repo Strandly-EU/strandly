@@ -925,7 +925,8 @@ export const simpleDirectusApi = {
             { ratings: { _gte: 4 } }
           ]
         },
-        limit
+        limit,
+        fields: ['*', 'services.services_id.*']
       }));
       logger.debug('🔥 RAW FEATURED RESPONSE (Initial):', JSON.stringify(response, null, 2));
       if (response && response.length > 0) {
@@ -946,7 +947,8 @@ export const simpleDirectusApi = {
         response = await directus.request(readItems('stylist_profiles', {
           filter: { status: { _in: ['published', 'archived'] } },
           limit,
-          sort: ['-date_created']
+          sort: ['-date_created'],
+          fields: ['*', 'services.services_id.*']
         }));
         logger.debug('🔥 RAW FEATURED RESPONSE (Fallback):', JSON.stringify(response, null, 2));
         stylists = response || [];
@@ -1065,7 +1067,7 @@ export const simpleDirectusApi = {
       const queryParams = {
         filter,
         limit,
-        fields: ['*']
+        fields: ['*', 'services.services_id.*']
       };
       
       logger.debug('🔍 Full Directus query:', JSON.stringify(queryParams, null, 2));
