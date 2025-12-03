@@ -35,7 +35,7 @@ export const getDirectusApiBaseUrl = (): string => {
   }
   
   // In production, use the full Directus URL
-  return import.meta.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com';
+  return import.meta.env.VITE_DIRECTUS_URL || 'https://mcp.strandlyeu.com';
 };
 
 /**
