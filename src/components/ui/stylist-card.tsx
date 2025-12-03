@@ -79,6 +79,8 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
     const navigate = useNavigate();
     const { toggleFavorite, isFavorited, isToggling } = useFavorites();
 
+    logger.debug(`🃏 StylistCard mounting for: ${stylist.name} (ID: ${stylist.id})`);
+
     const handleToggleFavorite = async (e?: React.MouseEvent) => {
       if (e) {
         e.preventDefault();

@@ -45,7 +45,7 @@ export const UnifiedStylistGrid = ({
   const [isError, setIsError] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [stylists, setStylists] = useState<StylistWithProfileData[]>([]);
-  const [viewMode, setViewMode] = useState<'grid' | 'map'>('map');
+  const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
 
   
   const handleBookNow = (stylist: Stylist) => {
@@ -196,6 +196,7 @@ export const UnifiedStylistGrid = ({
 
   // Calculate distances when stylists and location are available
   useEffect(() => {
+    logger.debug(`🔄 processStylists useEffect triggered. stylists.length: ${stylists.length}`);
     if (stylists.length === 0) return;
 
     const processStylists = async () => {
@@ -239,9 +240,10 @@ export const UnifiedStylistGrid = ({
         });
         
         setStylistsWithDistance(withDistances as any);
-        logger.debug("✅ Distances calculated and merged");
+        logger.debug(`✅ Distances calculated and merged. Count: ${withDistances.length}`);
       } else {
         setStylistsWithDistance(transformedStylists as any);
+        logger.debug(`✅ No user location, using transformed stylists. Count: ${transformedStylists.length}`);
       }
     };
 
@@ -249,10 +251,26 @@ export const UnifiedStylistGrid = ({
   }, [stylists, userLocation]);
 
   // Apply filters and sorting
-  const filteredStylists = stylistsWithDistance.filter(stylist => {
+  logger.debug(`📋 Starting filter logic. stylistsWithDistance length: ${stylistsWithDistance.length}`);
+  logger.debug(`📋 First stylist in array:`, stylistsWithDistance[0]?.name);
+  
+  // TEMPORARY: Disable all filters to test display
+  const filteredStylists = stylistsWithDistance;
+  
+  /* DISABLED FOR TESTING
+  filteredStylists = stylistsWithDistance.filter(stylist => {
     // Find the original stylist data
     const originalStylist = stylists.find(s => s.stylist.id === stylist.id);
     if (!originalStylist) return false;
+
+    // Debug: Show all filter parameters for this stylist
+    logger.debug(`🎯 Filtering stylist: ${stylist.name}`);
+    logger.debug(`   query: ${query || '(none)'}`);
+    logger.debug(`   location filter: ${location || '(none)'}`);
+    logger.debug(`   selectedServices: ${selectedServices.length > 0 ? selectedServices.join(', ') : '(none)'}`);
+    logger.debug(`   priceRange: [${priceRange[0]}, ${priceRange[1]}]`);
+    logger.debug(`   minRating: ${minRating}`);
+    logger.debug(`   availability: ${availability}`);
 
     // Filter by query
     if (query) {
@@ -274,24 +292,31 @@ export const UnifiedStylistGrid = ({
 
 
 
+
+    // Debug: Log the actual service structure
+    logger.debug(`🔍 Filter check for: ${stylist.name} (ID: ${stylist.id})`);
+    if (originalStylist) {
+      logger.debug(`   Services:`, JSON.stringify(originalStylist.stylist.services, null, 2));
+    }
+
     // Filter by price range
     // Filter by price range
     if (priceRange) {
       const services = originalStylist.stylist.services || [];
       if (services.length > 0) {
-        // Check if services are objects with price (not just IDs)
-        const hasPriceData = services.some((s: any) => s && typeof s === 'object' && 'price' in s);
+        // Check if services have the nested services_id structure with price
+        const hasPriceData = services.some((s: any) => s?.services_id && typeof s.services_id === 'object' && 'price' in s.services_id);
         
         if (hasPriceData) {
           const hasServiceInPriceRange = services.some((service: any) => {
-            const price = parseFloat(service.price);
+            const price = parseFloat(service.services_id?.price || '0');
             const isInRange = !isNaN(price) && price >= priceRange[0] && price <= priceRange[1];
             return isInRange;
           });
           
           if (!hasServiceInPriceRange) {
             logger.debug(`🚫 Filtering out ${stylist.name} due to price range. Range: [${priceRange[0]}, ${priceRange[1]}]. Services:`, 
-              services.map((s: any) => `${s.name}: ${s.price}`).join(', ')
+              services.map((s: any) => `${s.services_id?.name}: ${s.services_id?.price}`).join(', ')
             );
             return false;
           }
@@ -315,6 +340,7 @@ export const UnifiedStylistGrid = ({
 
     return true;
   });
+  */
 
   logger.debug('📊 filteredStylists length:', filteredStylists.length);
 
@@ -448,19 +474,15 @@ export const UnifiedStylistGrid = ({
       ) : (
         <div className={`grid ${gridCols} gap-6 justify-items-center`}>
           {sortedStylists.map((stylist) => {
-            // Find original stylist data for StylistCard
-            const originalStylist = stylists.find(s => s.stylist.id === stylist.id);
-            if (!originalStylist) return null;
-            
-            const transformedStylist = transformStylistData(originalStylist);
+            logger.debug(`🎨 Rendering card for: ${stylist.name}`);
             
             return (
               <StylistCard
                 key={stylist.id}
-                stylist={transformedStylist}
-                onBookNow={handleBookNow}
+                stylist={stylist as any}
+                onBookNow={(s) => navigate(`/stylists/${s.id}`)}
                 showFavoriteButton={true}
-                showTopRatedBadge={originalStylist.stylist.is_featured || false}
+                showTopRatedBadge={false}
                 className="w-full"
               />
             );

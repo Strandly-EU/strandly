@@ -123,14 +123,14 @@ const getDirectusUrl = () => {
   logger.debug('🔍 getDirectusUrl - baseUrl length:', baseUrl?.length);
   logger.debug('🔍 getDirectusUrl - window.location:', typeof window !== 'undefined' ? window.location?.origin : 'undefined');
   
-  // If in development and baseUrl is a relative path (e.g., /api), prepend the origin
-  if (import.meta.env.DEV && baseUrl.startsWith('/')) {
-    const fullUrl = `${window.location.origin}${baseUrl}`;
-    logger.debug('🔍 getDirectusUrl - Development mode, constructing full proxy URL:', fullUrl);
-    return fullUrl;
+  // In development, ALWAYS use the proxy to avoid CORS issues
+  if (import.meta.env.DEV) {
+    const proxyUrl = `${window.location.origin}/api`;
+    logger.debug('🔍 getDirectusUrl - Development mode, using proxy:', proxyUrl);
+    return proxyUrl;
   }
   
-  // Otherwise, use the provided baseUrl (which should be absolute for production or direct API calls)
+  // In production, use the full absolute URL
   return baseUrl;
 };
 
@@ -1013,17 +1013,19 @@ export const simpleDirectusApi = {
       logger.debug('🔍 Searching stylists with filters:', filters);
 
       // Build filter conditions
-    const conditions: any[] = [
-      // Show published and archived stylists (for dev/testing)
-      { status: { _in: ['published', 'archived'] } }
-    ];
+      const conditions: any[] = [
+        { status: { _eq: 'published' } }
+      ];
       
       if (filters.query) {
         conditions.push({
           _or: [
             { business_name: { _icontains: filters.query } },
             { stylist_name: { _icontains: filters.query } },
-            { bio: { _icontains: filters.query } }
+            { bio: { _icontains: filters.query } },
+            { name: { _icontains: filters.query } }, // Added from instruction
+            { headline: { _icontains: filters.query } }, // Added from instruction
+            { specialties: { _icontains: filters.query } } // Added from instruction
           ]
         });
       }
