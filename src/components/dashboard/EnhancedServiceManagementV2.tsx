@@ -58,6 +58,9 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
   const [showLinkDialog, setShowLinkDialog] = useState(false);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [editingService, setEditingService] = useState<ServiceWithStylist | null>(null);
+  
+  // Refresh key to force service reload after mutations
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const { showSuccess, showError } = useToastSimple();
 
@@ -115,10 +118,11 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
     }
   }, [stylistData.stylist.id]);
 
-  // Load services on component mount and when stylist ID changes
+  // Load services on component mount, when stylist ID changes, or when refreshKey changes
   useEffect(() => {
+    logger.debug('🔄 Services useEffect triggered, refreshKey:', refreshKey);
     loadServices();
-  }, [loadServices]);
+  }, [loadServices, refreshKey]);
 
   const loadAvailableServices = async () => {
     try {
@@ -146,8 +150,10 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
         // Close dialog immediately
         setShowLinkDialog(false);
 
-        // Immediately reload services
-        await loadServices();
+        // Force refresh by incrementing key
+        setRefreshKey(prev => prev + 1);
+        
+        // Also call onUpdate to sync parent
         onUpdate?.();
       } else {
         showError(result.error || 'Failed to link service');
@@ -183,8 +189,10 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
       if (result.success) {
         showSuccess('Service created and linked successfully!');
 
-        // Immediately reload services
-        await loadServices();
+        // Force refresh by incrementing key
+        setRefreshKey(prev => prev + 1);
+        
+        // Also call onUpdate to sync parent
         onUpdate?.();
       } else {
         showError(result.error || 'Failed to create service');
@@ -221,8 +229,10 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
       if (result.success) {
         showSuccess('Service updated successfully!');
 
-        // Reload to ensure consistency
-        await loadServices();
+        // Force refresh by incrementing key
+        setRefreshKey(prev => prev + 1);
+        
+        // Also call onUpdate to sync parent  
         onUpdate?.();
       } else {
         // Revert optimistic update on error
@@ -262,8 +272,10 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
         // Optimistically update the UI
         setServices(prevServices => prevServices.filter(s => s.id !== serviceId));
 
-        // Reload to ensure consistency
-        await loadServices();
+        // Force refresh by incrementing key
+        setRefreshKey(prev => prev + 1);
+        
+        // Also call onUpdate to sync parent
         onUpdate?.();
       } else {
         showError(result.error || 'Failed to delete service');
