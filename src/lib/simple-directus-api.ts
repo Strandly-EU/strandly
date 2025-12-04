@@ -1032,7 +1032,12 @@ export const simpleDirectusApi = {
 
       if (filters.location) {
         conditions.push({
-          business_address: { _icontains: filters.location }
+          _or: [
+            { business_address: { _icontains: filters.location } },
+            { location_city: { _icontains: filters.location } },
+            { location_country: { _icontains: filters.location } },
+            { location_postal_code: { _icontains: filters.location } }
+          ]
         });
       }
 

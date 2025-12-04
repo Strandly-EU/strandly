@@ -17,7 +17,6 @@ interface UnifiedStylistGridProps {
   query?: string;
   location?: string;
   selectedServices?: string[];
-  priceRange?: [number, number];
   minRating?: number;
   availability?: 'any' | 'today' | 'tomorrow' | 'this-week';
   sortBy?: string;
@@ -29,9 +28,7 @@ export const UnifiedStylistGrid = ({
   columns = 4, 
   query, 
   location, 
-  selectedServices = [],
-
-  priceRange = [20, 300]
+  selectedServices = []
   // onSortChange
 }: UnifiedStylistGridProps) => {
   const navigate = useNavigate();
@@ -59,14 +56,12 @@ export const UnifiedStylistGrid = ({
         logger.debug("   Search query:", query || '(empty)');
         logger.debug("   Location filter:", location || '(none)');
         logger.debug("   Services filter:", selectedServices.length > 0 ? selectedServices : '(none)');
-        logger.debug("   Price range:", priceRange || '(none)');
         logger.debug("   Timestamp:", new Date().toISOString());
         
         const searchParams = { 
           query: query || undefined,
           location: location || undefined,
           services: selectedServices.length > 0 ? selectedServices : undefined,
-          priceRange,
           limit: 50
         };
         
@@ -139,7 +134,7 @@ export const UnifiedStylistGrid = ({
     };
 
     fetchStylists();
-  }, [query, location, selectedServices, priceRange, userLocation]);
+  }, [query, location, selectedServices, userLocation]);
 
   // Transform simple data to legacy format for StylistCard compatibility
   const transformStylistData = (stylistWithProfile: StylistWithProfileData): Stylist => {
@@ -244,103 +239,57 @@ export const UnifiedStylistGrid = ({
 
   // Apply filters and sorting
   logger.debug(`📋 Starting filter logic. stylistsWithDistance length: ${stylistsWithDistance.length}`);
-  logger.debug(`📋 First stylist in array:`, stylistsWithDistance[0]?.name);
+  logger.debug(`📋 Selected services:`, selectedServices);
   
-  // TEMPORARY: Disable all filters to test display
-  const filteredStylists = stylistsWithDistance;
-  
-  /* DISABLED FOR TESTING
-  filteredStylists = stylistsWithDistance.filter(stylist => {
-    // Find the original stylist data
-    const originalStylist = stylists.find(s => s.stylist.id === stylist.id);
+  const filteredStylists = stylistsWithDistance.filter(stylist => {
+    // Find the original stylist data - convert both to string for comparison
+    const originalStylist = stylists.find(s => String(s.stylist.id) === String(stylist.id));
     if (!originalStylist) return false;
 
-    // Debug: Show all filter parameters for this stylist
-    logger.debug(`🎯 Filtering stylist: ${stylist.name}`);
-    logger.debug(`   query: ${query || '(none)'}`);
-    logger.debug(`   location filter: ${location || '(none)'}`);
-    logger.debug(`   selectedServices: ${selectedServices.length > 0 ? selectedServices.join(', ') : '(none)'}`);
-    logger.debug(`   priceRange: [${priceRange[0]}, ${priceRange[1]}]`);
-    logger.debug(`   minRating: ${minRating}`);
-    logger.debug(`   availability: ${availability}`);
-
-    // Filter by query
+    // Filter by query (name/specialties search)
     if (query) {
       const searchTerm = query.toLowerCase();
       const matchesName = stylist.name?.toLowerCase().includes(searchTerm);
-      const matchesSpecialties = originalStylist.stylist.badges?.some((badge: string) => 
-        badge.toLowerCase().includes(searchTerm)
-      );
-      if (!matchesName && !matchesSpecialties) return false;
+      const matchesBio = originalStylist.stylist.bio?.toLowerCase().includes(searchTerm);
+      const matchesBusinessName = originalStylist.stylist.business_name?.toLowerCase().includes(searchTerm);
+      if (!matchesName && !matchesBio && !matchesBusinessName) return false;
     }
 
-    // Filter by location
+    // Filter by location (if you have location data)
     if (location) {
-      const locationMatch = stylist.name?.toLowerCase().includes(location.toLowerCase()) ||
-                           stylist.city?.toLowerCase().includes(location.toLowerCase()) ||
-                           stylist.country?.toLowerCase().includes(location.toLowerCase());
+      const locationMatch = stylist.city?.toLowerCase().includes(location.toLowerCase()) ||
+                           stylist.country?.toLowerCase().includes(location.toLowerCase()) ||
+                           originalStylist.stylist.location_city?.toLowerCase().includes(location.toLowerCase());
       if (!locationMatch) return false;
     }
 
-
-
-
-    // Debug: Log the actual service structure
-    logger.debug(`🔍 Filter check for: ${stylist.name} (ID: ${stylist.id})`);
-    if (originalStylist) {
-      logger.debug(`   Services:`, JSON.stringify(originalStylist.stylist.services, null, 2));
-    }
-
-    // Filter by price range
-    // Filter by price range
-    if (priceRange) {
+    // Filter by selected services (service IDs)
+    if (selectedServices && selectedServices.length > 0) {
       const services = originalStylist.stylist.services || [];
-      if (services.length > 0) {
-        // Check if services have the nested services_id structure with price
-        const hasPriceData = services.some((s: any) => s?.services_id && typeof s.services_id === 'object' && 'price' in s.services_id);
-        
-        if (hasPriceData) {
-          const hasServiceInPriceRange = services.some((service: any) => {
-            const price = parseFloat(service.services_id?.price || '0');
-            const isInRange = !isNaN(price) && price >= priceRange[0] && price <= priceRange[1];
-            return isInRange;
-          });
-          
-          if (!hasServiceInPriceRange) {
-            logger.debug(`🚫 Filtering out ${stylist.name} due to price range. Range: [${priceRange[0]}, ${priceRange[1]}]. Services:`, 
-              services.map((s: any) => `${s.services_id?.name}: ${s.services_id?.price}`).join(', ')
-            );
-            return false;
-          }
-        }
-        // If services are just IDs or don't have price, we skip filtering to avoid hiding results
+      
+      // Check if stylist offers at least one of the selected services
+      const hasMatchingService = services.some((service: any) => {
+        // Handle nested service structure: services_id.id
+        const serviceId = service?.services_id?.id || service?.id;
+        return selectedServices.includes(String(serviceId));
+      });
+      
+      if (!hasMatchingService) {
+        logger.debug(`🚫 Filtering out ${stylist.name} - doesn't offer selected services`);
+        return false;
       }
-    }
-
-    // Filter by rating
-    if (minRating > 0) {
-      const rating = originalStylist.stylist.ratings || 0;
-      if (rating < minRating) return false;
-    }
-
-    // Filter by availability
-    if (availability !== 'any') {
-      // TODO: Implement actual availability checking logic
-      // For now, assume true if they have availability data
-      if (!originalStylist.stylist.availability) return false;
     }
 
     return true;
   });
-  */
 
   logger.debug('📊 filteredStylists length:', filteredStylists.length);
 
   // Sort stylists
   const sortedStylists = [...filteredStylists].sort((a, b) => {
-    // Find original stylist data for sorting
-    const originalA = stylists.find(s => s.stylist.id === a.id);
-    const originalB = stylists.find(s => s.stylist.id === b.id);
+    // Find original stylist data for sorting - convert both to string for comparison
+    const originalA = stylists.find(s => String(s.stylist.id) === String(a.id));
+    const originalB = stylists.find(s => String(s.stylist.id) === String(b.id));
     
     // Featured stylists first, then by rating
     const aFeatured = originalA?.stylist.is_featured || false;
@@ -439,7 +388,7 @@ export const UnifiedStylistGrid = ({
       {viewMode === 'map' ? (
         <div className="h-[600px] w-full rounded-xl overflow-hidden border border-[#4B2E2B]/10 shadow-lg">
           <StylistMap 
-            stylists={sortedStylists.map(s => stylists.find(original => original.stylist.id === s.id)).filter(Boolean) as StylistWithProfileData[]}
+            stylists={sortedStylists.map(s => stylists.find(original => String(original.stylist.id) === String(s.id))).filter(Boolean) as StylistWithProfileData[]}
             isLoading={isLoading}
             isError={isError}
           />

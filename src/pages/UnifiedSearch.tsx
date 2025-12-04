@@ -1,81 +1,69 @@
-import { logger } from '@/utils/logger';
-
 import React, { useState, useEffect } from 'react';
 import { HeaderSimple } from '@/components/layout/HeaderSimple';
 import Footer from '@/components/layout/Footer';
-import { SearchFilters } from '@/components/search/SearchFilters';
+import { FilterPanel } from '@/components/search/FilterPanel';
 import { UnifiedStylistGrid } from '@/components/search/UnifiedStylistGrid';
 import { Button } from '@/components/ui/button';
 import { Filter, Search as SearchIcon } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-
-type PriceRange = [number, number];
+import { simpleDirectusApi } from '@/lib/simple-directus-api';
 
 const UnifiedSearch: React.FC = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchLocation, setSearchLocation] = useState('');
-  const [location, setLocation] = useState('');
-  const [priceRange, setPriceRange] = useState<PriceRange | undefined>(undefined);
+  const [filterLocation, setFilterLocation] = useState('');
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
-  const [sortBy, setSortBy] = useState('rating');
+  const [closestStylist, setClosestStylist] = useState(false);
+  
+  // Services state
+  const [services, setServices] = useState<{ id: number; name: string }[]>([]);
+  const [loadingServices, setLoadingServices] = useState(true);
+
+  // Fetch services on mount
+  useEffect(() => {
+    const fetchServices = async () => {
+      try {
+        setLoadingServices(true);
+        const serviceData = await simpleDirectusApi.getAllServices();
+        setServices(serviceData.map(s => ({ id: s.id, name: s.name })));
+      } catch (error) {
+        console.error('Failed to fetch services:', error);
+      } finally {
+        setLoadingServices(false);
+      }
+    };
+    fetchServices();
+  }, []);
 
   // Load search parameters from URL
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const query = urlParams.get('q') || '';
     const location = urlParams.get('location') || '';
-    const minPrice = urlParams.get('minPrice');
-    const maxPrice = urlParams.get('maxPrice');
     
     setSearchQuery(query);
     setSearchLocation(location);
-    
-    if (minPrice && maxPrice) {
-      setPriceRange([parseInt(minPrice), parseInt(maxPrice)]);
-    }
   }, []);
 
   // Update URL when search parameters change
   useEffect(() => {
     const url = new URL(window.location.href);
     url.searchParams.set('q', searchQuery);
-    url.searchParams.set('location', searchLocation);
-    
-    if (priceRange) {
-      url.searchParams.set('minPrice', priceRange[0].toString());
-      url.searchParams.set('maxPrice', priceRange[1].toString());
-    } else {
-      url.searchParams.delete('minPrice');
-      url.searchParams.delete('maxPrice');
-    }
+    url.searchParams.set('location', searchLocation || filterLocation);
     
     window.history.replaceState({}, '', url.toString());
-  }, [searchQuery, searchLocation, priceRange]);
-
-  // Removed unused functions
-
-  // const handleSortChange = (newSortBy: string) => {
-  //   setSortBy(newSortBy);
-  // };
+  }, [searchQuery, searchLocation, filterLocation]);
 
   const clearFilters = () => {
     setSearchQuery('');
     setSearchLocation('');
-    setLocation('');
-    setPriceRange(undefined);
+    setFilterLocation('');
     setSelectedServices([]);
-    setSortBy('rating');
+    setClosestStylist(false);
   };
 
-  const handleApplyFilters = () => {
-    // Apply filters logic here
-    logger.debug('Applying filters...');
-  };
-
-  const handleClearFilters = () => {
-    clearFilters();
-  };
+  const hasActiveFilters = filterLocation || selectedServices.length > 0 || closestStylist;
 
   return (
     <div className="min-h-screen bg-background">
@@ -130,7 +118,7 @@ const UnifiedSearch: React.FC = () => {
                 Filters
               </Button>
               
-              {priceRange && (
+              {hasActiveFilters && (
                 <Button
                   variant="outline"
                   onClick={clearFilters}
@@ -142,38 +130,30 @@ const UnifiedSearch: React.FC = () => {
             </div>
 
             <div className="flex gap-2">
-              {/* <Button
-                variant={viewMode === 'grid' ? "default" : "outline"}
-                onClick={() => setViewMode('grid')}
-                className="flex items-center gap-2"
-              >
-                <Grid className="h-4 w-4" />
-                Grid
-              </Button>
-              <Button
-                variant={viewMode === 'map' ? "default" : "outline"}
-                onClick={() => setViewMode('map')}
-                className="flex items-center gap-2"
-              >
-                <Map className="h-4 w-4" />
-                Map
-              </Button> */}
+              {/* View toggle can be added here if needed */}
             </div>
           </div>
         </div>
 
         {/* Filters Panel */}
         {showFilters && (
-          <div className="mb-8 p-6 bg-card rounded-lg border">
-            <SearchFilters
-              location={location}
-              setLocation={setLocation}
-              priceRange={priceRange || [0, 1000]}
-              setPriceRange={setPriceRange}
-              selectedServices={selectedServices}
-              setSelectedServices={setSelectedServices}
-              onApplyFilters={handleApplyFilters}
-              onClearFilters={handleClearFilters}
+          <div className="mb-8">
+            <FilterPanel
+              filters={{
+                location: filterLocation,
+                specialties: selectedServices,
+                closestStylist: closestStylist
+              }}
+              services={services}
+              onUpdateFilter={(newFilters) => {
+                if (newFilters.location !== undefined) setFilterLocation(newFilters.location);
+                if (newFilters.specialties !== undefined) setSelectedServices(newFilters.specialties);
+                if (newFilters.closestStylist !== undefined) setClosestStylist(newFilters.closestStylist);
+              }}
+              onResetFilters={clearFilters}
+              searchHistory={[]}
+              onClearHistory={() => {}}
+              isLoading={loadingServices}
             />
           </div>
         )}
@@ -185,32 +165,10 @@ const UnifiedSearch: React.FC = () => {
             <UnifiedStylistGrid 
               columns={showFilters ? 3 : 4} 
               query={searchQuery} 
-              location={searchLocation}
+              location={filterLocation || searchLocation}
               selectedServices={selectedServices}
-              priceRange={priceRange || [0, 1000]}
-              sortBy={sortBy}
-              // onSortChange={handleSortChange}
             />
           </div>
-
-          {/* Map View - Hidden since toggle is commented out */}
-          {/* <div className={`
-            transition-all duration-300 ease-in-out
-            ${viewMode === "map" 
-              ? "opacity-100 transform translate-x-0" 
-              : "opacity-0 transform translate-x-4 pointer-events-none absolute inset-0"
-            }
-          `}>
-            <div className="h-[600px] bg-gray-100 rounded-lg flex items-center justify-center">
-              <div className="text-center">
-                <Map className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Map View</h3>
-                <p className="text-gray-600">
-                  Interactive map showing stylist locations will be available soon.
-                </p>
-              </div>
-            </div>
-          </div> */}
         </div>
       </main>
 

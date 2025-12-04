@@ -6,6 +6,7 @@ import { UnifiedStylistGrid } from "@/components/search/UnifiedStylistGrid";
 import { Button } from "@/components/ui/button";
 import { Filter, Search as SearchIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { simpleDirectusApi } from "@/lib/simple-directus-api";
 
 export default function Search() {
   const [showFilters, setShowFilters] = useState(false);
@@ -14,14 +15,30 @@ export default function Search() {
   
   // Filter state
   const [filterLocation, setFilterLocation] = useState("");
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 1000]);
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
-  const [minRating, setMinRating] = useState(0);
-  const [availability, setAvailability] = useState<'any' | 'today' | 'tomorrow' | 'this-week'>('any');
   const [closestStylist, setClosestStylist] = useState(false);
   
-  // Sort state
-  const [sortBy] = useState<string>("relevance");
+  // Services state
+  const [services, setServices] = useState<{ id: number; name: string }[]>([]);
+  const [loadingServices, setLoadingServices] = useState(true);
+
+  
+  // Fetch services on mount
+  useEffect(() => {
+    const fetchServices = async () => {
+      try {
+        setLoadingServices(true);
+        const serviceData = await simpleDirectusApi.getAllServices();
+        // Map to simple format needed by FilterPanel
+        setServices(serviceData.map(s => ({ id: s.id, name: s.name })));
+      } catch (error) {
+        console.error('Failed to fetch services:', error);
+      } finally {
+        setLoadingServices(false);
+      }
+    };
+    fetchServices();
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -97,31 +114,24 @@ export default function Search() {
               <FilterPanel
                 filters={{
                   location: filterLocation,
-                  priceRange: priceRange,
-                  minRating: minRating,
-                  availability: availability,
                   specialties: selectedServices,
                   closestStylist: closestStylist
                 }}
+                services={services}
                 onUpdateFilter={(newFilters) => {
                   if (newFilters.location !== undefined) setFilterLocation(newFilters.location);
-                  if (newFilters.priceRange !== undefined) setPriceRange(newFilters.priceRange);
-                  if (newFilters.minRating !== undefined) setMinRating(newFilters.minRating);
-                  if (newFilters.availability !== undefined) setAvailability(newFilters.availability);
                   if (newFilters.specialties !== undefined) setSelectedServices(newFilters.specialties);
                   if (newFilters.closestStylist !== undefined) setClosestStylist(newFilters.closestStylist);
                 }}
                 onResetFilters={() => {
                   setFilterLocation("");
-                  setPriceRange([0, 1000]);
-                  setMinRating(0);
-                  setAvailability("any");
                   setSelectedServices([]);
                   setSearchLocation("");
                   setClosestStylist(false);
                 }}
-                searchHistory={[]} // TODO: Implement search history
+                searchHistory={[]}
                 onClearHistory={() => {}}
+                isLoading={loadingServices}
               />
             </div>
           )}
@@ -134,14 +144,8 @@ export default function Search() {
                 <UnifiedStylistGrid 
                   columns={showFilters ? 3 : 4} 
                   query={searchQuery} 
-                  location={searchLocation}
+                  location={filterLocation || searchLocation}
                   selectedServices={selectedServices}
-                  priceRange={priceRange}
-                  minRating={minRating}
-                  availability={availability}
-                  sortBy={sortBy}
-                  closestStylist={closestStylist}
-                  // onSortChange={setSortBy}
                 />
               </div>
 
