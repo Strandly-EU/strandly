@@ -556,10 +556,10 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
 
             <div className="flex-1 overflow-hidden flex flex-col min-h-0">
               <div className="grid grid-cols-1 sm:[grid-template-columns:repeat(auto-fill,minmax(260px,1fr))] md:[grid-template-columns:repeat(auto-fill,minmax(280px,1fr))] xl:[grid-template-columns:repeat(auto-fill,minmax(320px,1fr))] gap-4 sm:gap-5 overflow-y-auto px-1 py-2 pr-2">
-                {availableServicesToLink.map(service => (
+              {availableServicesToLink.map(service => (
                   <Card
                     key={service.id}
-                    className="cursor-pointer hover:shadow-md transition-all duration-200 border-[#6B3F1D]/30 bg-background hover:border-[#6B3F1D]/50 overflow-hidden flex flex-col"
+                    className="cursor-pointer hover:shadow-md transition-all duration-200 border-[#6B3F1D]/30 bg-card hover:border-[#6B3F1D]/50 overflow-hidden flex flex-col"
                     onClick={() => {
                       handleLinkService(service.id);
                       setShowLinkDialog(false);
@@ -576,23 +576,23 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
                     aria-label={`Link ${service.name} service`}
                   >
                     <CardContent className="p-4 sm:p-5 flex flex-col gap-3 flex-1 min-h-[180px]">
-                      <h3 className="font-semibold text-foreground text-base sm:text-lg font-display line-clamp-2 break-words">
-                        {service.name}
+                      <h3 className="font-semibold text-[#4B2E2B] text-base sm:text-lg font-display line-clamp-2 break-words">
+                        {service.name || 'Unnamed Service'}
                       </h3>
-                      <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground line-clamp-3 break-words font-body flex-1">
+                      <p className="text-sm leading-relaxed text-[#6B3F1D]/80 line-clamp-3 break-words font-body flex-1">
                         {service.description || 'No description available'}
                       </p>
-                      <div className="flex items-center justify-between text-xs sm:text-sm pt-2 border-t border-[#6B3F1D]/10 flex-shrink-0">
-                        <div className="flex items-center gap-1 text-[#6B3F1D]">
-                          <Euro className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" aria-hidden="true" />
-                          <span className="font-medium">
+                      <div className="flex items-center justify-between text-sm pt-2 border-t border-[#6B3F1D]/10 flex-shrink-0">
+                        <div className="flex items-center gap-1 text-[#6B3F1D] font-medium">
+                          <Euro className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                          <span>
                             {typeof service.price === 'number'
                               ? `€${service.price.toFixed(2)}`
                               : service.price || '€0.00'}
                           </span>
                         </div>
-                        <div className="flex items-center gap-1 text-muted-foreground">
-                          <Clock className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" aria-hidden="true" />
+                        <div className="flex items-center gap-1 text-[#6B3F1D]/70 font-medium">
+                          <Clock className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
                           <span>{service.duration_minutes || service.duration || 0}m</span>
                         </div>
                       </div>
