@@ -543,74 +543,75 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
       {/* Link Service Dialog */}
       {showLinkDialog && (
         <Dialog open onOpenChange={setShowLinkDialog}>
-          <DialogContent className="w-[calc(100vw-2rem)] sm:w-11/12 lg:w-4/5 xl:w-[1100px] max-w-screen-xl max-h-[90vh] p-3 sm:p-5 md:p-6 flex flex-col">
-            <DialogHeader className="flex-shrink-0 sticky top-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/75 border-b border-[#6B3F1D]/10 pb-3 sm:pb-4">
-              <DialogTitle className="flex items-center gap-2 text-xl sm:text-2xl font-display">
-                <Link className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />
+          <DialogContent className="w-[95vw] max-w-4xl max-h-[85vh] p-4 sm:p-6 overflow-hidden flex flex-col">
+            <DialogHeader className="flex-shrink-0 pb-4 border-b border-[#6B3F1D]/10">
+              <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl font-display">
+                <Link className="w-5 h-5" aria-hidden="true" />
                 Link Existing Service
               </DialogTitle>
-              <DialogDescription className="text-sm sm:text-base font-body">
+              <DialogDescription className="text-sm font-body mt-1">
                 Choose from available services to link to your profile
               </DialogDescription>
             </DialogHeader>
 
-            <div className="flex-1 overflow-hidden flex flex-col min-h-0">
-              <div className="grid grid-cols-1 sm:[grid-template-columns:repeat(auto-fill,minmax(260px,1fr))] md:[grid-template-columns:repeat(auto-fill,minmax(280px,1fr))] xl:[grid-template-columns:repeat(auto-fill,minmax(320px,1fr))] gap-4 sm:gap-5 overflow-y-auto px-1 py-2 pr-2">
-              {availableServicesToLink.map(service => (
-                  <Card
-                    key={service.id}
-                    className="cursor-pointer hover:shadow-md transition-all duration-200 border-[#6B3F1D]/30 bg-card hover:border-[#6B3F1D]/50 overflow-hidden flex flex-col"
-                    onClick={() => {
-                      handleLinkService(service.id);
-                      setShowLinkDialog(false);
-                    }}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
+            <div className="flex-1 overflow-y-auto mt-4 -mx-4 px-4">
+              {availableServicesToLink.length === 0 ? (
+                <div className="text-center py-12">
+                  <p className="text-base text-muted-foreground font-body mb-2">
+                    No available services to link.
+                  </p>
+                  <p className="text-sm text-muted-foreground/75">
+                    All services may already be linked to your profile.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-4 sm:space-y-0">
+                  {availableServicesToLink.map(service => (
+                    <div
+                      key={service.id}
+                      className="bg-white rounded-xl border border-[#6B3F1D]/20 p-4 cursor-pointer hover:shadow-md hover:border-[#6B3F1D]/40 transition-all duration-200 active:scale-[0.98]"
+                      onClick={() => {
                         handleLinkService(service.id);
                         setShowLinkDialog(false);
-                      }
-                    }}
-                    aria-label={`Link ${service.name} service`}
-                  >
-                    <CardContent className="p-4 sm:p-5 flex flex-col gap-3 flex-1 min-h-[180px]">
-                      <h3 className="font-semibold text-[#4B2E2B] text-base sm:text-lg font-display line-clamp-2 break-words">
+                      }}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleLinkService(service.id);
+                          setShowLinkDialog(false);
+                        }
+                      }}
+                      aria-label={`Link ${service.name || 'service'}`}
+                    >
+                      {/* Service Name */}
+                      <h3 className="font-semibold text-[#3D2314] text-base sm:text-lg mb-2">
                         {service.name || 'Unnamed Service'}
                       </h3>
-                      <p className="text-sm leading-relaxed text-[#6B3F1D]/80 line-clamp-3 break-words font-body flex-1">
+                      
+                      {/* Description */}
+                      <p className="text-sm text-[#6B3F1D] mb-3 line-clamp-2">
                         {service.description || 'No description available'}
                       </p>
-                      <div className="flex items-center justify-between text-sm pt-2 border-t border-[#6B3F1D]/10 flex-shrink-0">
-                        <div className="flex items-center gap-1 text-[#6B3F1D] font-medium">
-                          <Euro className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                      
+                      {/* Price and Duration */}
+                      <div className="flex items-center justify-between text-sm border-t border-[#6B3F1D]/10 pt-3">
+                        <div className="flex items-center gap-1.5 text-[#6B3F1D] font-semibold">
+                          <Euro className="w-4 h-4" aria-hidden="true" />
                           <span>
                             {typeof service.price === 'number'
                               ? `€${service.price.toFixed(2)}`
                               : service.price || '€0.00'}
                           </span>
                         </div>
-                        <div className="flex items-center gap-1 text-[#6B3F1D]/70 font-medium">
-                          <Clock className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
-                          <span>{service.duration_minutes || service.duration || 0}m</span>
+                        <div className="flex items-center gap-1.5 text-[#8B5E3C]">
+                          <Clock className="w-4 h-4" aria-hidden="true" />
+                          <span>{service.duration_minutes || service.duration || 0} min</span>
                         </div>
                       </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-
-              {availableServicesToLink.length === 0 && (
-                <div className="text-center py-8 sm:py-12 flex-1 flex items-center justify-center">
-                  <div>
-                    <p className="text-sm sm:text-base text-muted-foreground font-body mb-2">
-                      No available services to link.
-                    </p>
-                    <p className="text-xs sm:text-sm text-muted-foreground/75">
-                      All services may already be linked to your profile.
-                    </p>
-                  </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
