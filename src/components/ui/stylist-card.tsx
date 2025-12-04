@@ -81,6 +81,11 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
     const { toggleFavorite, isFavorited, isToggling } = useFavorites();
 
     logger.debug(`🃏 StylistCard mounting for: ${stylist.name} (ID: ${stylist.id})`);
+    logger.debug(`📍 Stylist location data:`, {
+      city: stylist.location_city,
+      postal_code: stylist.location_postal_code,
+      location: stylist.location
+    });
 
     const handleToggleFavorite = async (e?: React.MouseEvent) => {
       if (e) {
@@ -224,19 +229,19 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
           )}
 
           {/* Location Badge - Bottom Right */}
-          {(stylist.location_postal_code || stylist.location_city) && (
-            <div className="absolute bottom-3 right-3 z-10">
-              <Badge 
-                variant="default" 
-                className="bg-white/95 backdrop-blur-sm text-[#3D2314] font-semibold text-xs px-2.5 py-1.5 shadow-md flex items-center gap-1.5 border border-[#6B3F1D]/10"
-              >
-                <MapPin className="w-3.5 h-3.5 text-[#6B3F1D]" />
-                <span>
-                  {stylist.location_postal_code || stylist.location_city}
-                </span>
-              </Badge>
-            </div>
-          )}
+          <div className="absolute bottom-3 right-3 z-10">
+            <Badge 
+              variant="default" 
+              className="bg-white/95 backdrop-blur-sm text-[#3D2314] font-semibold text-xs px-2.5 py-1.5 shadow-md flex items-center gap-1.5 border border-[#6B3F1D]/10"
+            >
+              <MapPin className="w-3.5 h-3.5 text-[#6B3F1D]" />
+              <span>
+                {stylist.location_postal_code 
+                  ? `${stylist.location_postal_code} ${stylist.location_city || ''}`
+                  : stylist.location_city || 'No Location'}
+              </span>
+            </Badge>
+          </div>
 
           {/* Dark Overlay on Hover */}
           <div className="absolute inset-0 bg-cocoa-brown/40 opacity-0 group-hover:opacity-100 transition-smooth rounded-t-3xl pointer-events-none" />
