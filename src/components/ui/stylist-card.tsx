@@ -2,7 +2,7 @@ import { logger } from '@/utils/logger';
 
 import * as React from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, Euro, Award, Users, CheckCircle } from "lucide-react";
+import { Heart, Euro, Award, Users, CheckCircle, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import type { Service } from "@/components/booking/BookingModal";
@@ -53,6 +53,7 @@ export interface Stylist {
   stylist_profile_picture_url?: string;
   location_city?: string;
   location_country?: string;
+  location_postal_code?: string;
   availability?: any;
   is_featured?: boolean;
 }
@@ -220,6 +221,21 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
                 />
               )}
             </button>
+          )}
+
+          {/* Location Badge - Bottom Right */}
+          {(stylist.location_postal_code || stylist.location_city) && (
+            <div className="absolute bottom-3 right-3 z-10">
+              <Badge 
+                variant="default" 
+                className="bg-white/95 backdrop-blur-sm text-[#3D2314] font-semibold text-xs px-2.5 py-1.5 shadow-md flex items-center gap-1.5 border border-[#6B3F1D]/10"
+              >
+                <MapPin className="w-3.5 h-3.5 text-[#6B3F1D]" />
+                <span>
+                  {stylist.location_postal_code || stylist.location_city}
+                </span>
+              </Badge>
+            </div>
           )}
 
           {/* Dark Overlay on Hover */}
