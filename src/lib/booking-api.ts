@@ -49,7 +49,7 @@ interface DirectusBooking {
 }
 
 // Booking represents the booking data in our application
-interface Booking {
+export interface Booking {
   id: number;
   stylist: {
     id: number;

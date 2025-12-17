@@ -2,56 +2,14 @@ import { logger } from '@/utils/logger';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useUser, useAuth } from '@clerk/clerk-react';
-import { createBookingDirectus, fetchBookingsDirectus } from '@/lib/booking-api';
+import { createBookingDirectus, fetchBookingsDirectus, type Booking } from '@/lib/booking-api';
 import { format, addMinutes } from 'date-fns';
 import { createPaymentIntent } from '@/lib/stripe-server-client';
 import { buildBookingApiUrl } from '@/lib/api-config';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
-export interface Booking {
-  id: number;
-  stylist: {
-    id: number;
-    name: string;
-    location_city?: string;
-    cover_image?: string;
-  };
-  appointment_date: string;
-  appointment_time: string;
-  end_time?: string;
-  services: Array<{
-    id: string;
-    name: string;
-    price: number;
-    duration: number;
-    description?: string;
-  }>;
-  total_amount: number;
-  discount_amount?: number;
-  promo_code?: string;
-  status: 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'pending_payment';
-  notes?: string;
-  payment_method?: string;
-  payment_status?: 'pending' | 'paid' | 'refunded' | 'failed';
-  payment_intent_id?: string;
-  created_at: string;
-  updated_at: string;
-  google_calendar_event_id?: string;
-  calendar_integration_status?: 'pending' | 'created' | 'failed';
-  cancellation_reason?: string;
-  // Additional fields for BookingManagement component
-  client_name?: string;
-  service_name?: string;
-  booking_date?: string;
-  booking_time?: string;
-  service_duration?: number;
-  duration?: number;
-  service_price?: number;
-  price?: number;
-  receipt_url?: string;
-  stylist_email?: string;
-}
+export type { Booking }; // Re-export for consumers
 
 export interface CreateBookingData {
   stylistId: number;
