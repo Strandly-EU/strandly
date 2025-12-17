@@ -339,6 +339,63 @@ export async function fetchBookingsDirectus(
        }
     }
 
+    // If role is client, we should try to get stylist names/details if they weren't expanded
+    if (role === 'client') {
+      const missingStylistIds = [...new Set(
+        bookings
+          .filter(b => b.stylist.name === 'Stylist' || b.stylist.name === 'Unknown Stylist')
+          .map(b => b.stylist.id)
+      )];
+
+      if (missingStylistIds.length > 0) {
+        try {
+          // Define StylistProfile type for this request
+          interface StylistProfile {
+            id: number;
+            business_name: string;
+            stylist_name: string;
+            location_city?: string;
+            cover_image?: { id: string; filename_disk: string } | string;
+          }
+
+          const stylistProfiles = await directus.request(
+             readItems('stylist_profiles', {
+               filter: { id: { _in: missingStylistIds } },
+               fields: ['id', 'business_name', 'stylist_name', 'location_city', 'cover_image.*']
+             })
+          ) as unknown as StylistProfile[];
+
+          const stylistMap = new Map(stylistProfiles.map((s) => [s.id, s]));
+
+          bookings.forEach(b => {
+             // TS Guard: id matches key of map which is number
+             const sId = Number(b.stylist.id); 
+             if (stylistMap.has(sId)) {
+               const s = stylistMap.get(sId)!;
+               
+               // Safely handle cover_image which could be object or string or undefined
+               let coverImageId: string | undefined;
+               if (typeof s.cover_image === 'object' && s.cover_image !== null) {
+                   coverImageId = s.cover_image.filename_disk || s.cover_image.id;
+               } else if (typeof s.cover_image === 'string') {
+                   coverImageId = s.cover_image;
+               }
+
+               b.stylist = {
+                 ...b.stylist,
+                 name: s.business_name || s.stylist_name || 'Stylist',
+                 location_city: s.location_city,
+                 cover_image: coverImageId
+               };
+             }
+          });
+        } catch (err) {
+           logger.error('Failed to fetch missing stylist profiles:', err);
+           // Continue with existing data if this fails
+        }
+      }
+    }
+
     return { bookings, total: bookings.length };
   } catch (error) {
     logger.error('Error fetching bookings from Directus:', error);
