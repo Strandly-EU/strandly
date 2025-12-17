@@ -88,6 +88,8 @@ export interface Booking {
   duration?: number;
   service_price?: number;
   price?: number;
+  receipt_url?: string;
+  stylist_email?: string;
 }
 
 // Create a type for your Directus schema
