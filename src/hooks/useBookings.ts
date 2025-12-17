@@ -2,7 +2,7 @@ import { logger } from '@/utils/logger';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useUser, useAuth } from '@clerk/clerk-react';
-import { createBookingDirectus } from '@/lib/booking-api';
+import { createBookingDirectus, fetchBookingsDirectus } from '@/lib/booking-api';
 import { format, addMinutes } from 'date-fns';
 import { createPaymentIntent } from '@/lib/stripe-server-client';
 import { buildBookingApiUrl } from '@/lib/api-config';
@@ -84,7 +84,7 @@ export interface BookingResponse {
   code?: string;
 }
 
-export function useBookings() {
+export function useBookings(role: 'client' | 'stylist' = 'client') {
   const { user, isLoaded } = useUser();
   const { getToken } = useAuth();
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -99,64 +99,9 @@ export function useBookings() {
     setError(null);
 
     try {
-      const token = await getToken();
-      const params = new URLSearchParams({
-        limit: limit.toString(),
-        offset: offset.toString()
-      });
-
-      if (status) {
-        params.append('status', status);
-      }
-
-      const response = await fetch(buildBookingApiUrl(`/bookings?${params}`), {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      const result: BookingResponse = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || 'Failed to fetch bookings');
-      }
-
-      const fetchedBookings = result.bookings || [];
-      
-      // Enrich bookings with stylist names if missing
-      const enrichedBookings = await Promise.all(fetchedBookings.map(async (booking) => {
-        if ((!booking.stylist?.name || booking.stylist.name === 'Stylist') && booking.stylist?.id) {
-          try {
-            // Dynamically import to avoid circular dependencies if any
-            const { simpleDirectusApi } = await import('@/lib/simple-directus-api');
-            const stylistProfile = await simpleDirectusApi.getStylistById(booking.stylist.id.toString());
-            
-            if (stylistProfile?.stylist) {
-              const businessName = stylistProfile.stylist.business_name;
-              const stylistName = stylistProfile.stylist.stylist_name;
-              const profileName = stylistProfile.profile?.first_name 
-                ? `${stylistProfile.profile.first_name} ${stylistProfile.profile.last_name || ''}`.trim() 
-                : null;
-              
-              const name = businessName || stylistName || profileName || 'Stylist';
-              
-              return {
-                ...booking,
-                stylist: {
-                  ...booking.stylist,
-                  name
-                }
-              };
-            }
-          } catch (e) {
-            logger.warn(`Failed to fetch stylist details for booking ${booking.id}`, e);
-          }
-        }
-        return booking;
-      }));
-
-      setBookings(enrichedBookings);
-      return { ...result, bookings: enrichedBookings };
+      const result = await fetchBookingsDirectus(user.id, role, status, limit, offset);
+      setBookings(result.bookings);
+      return result;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch bookings';
       setError(errorMessage);
@@ -165,7 +110,7 @@ export function useBookings() {
     } finally {
       setLoading(false);
     }
-  }, [user, isLoaded]);
+  }, [user, isLoaded, role]);
 
   // Create a new booking
   const createBooking = useCallback(async (bookingData: CreateBookingData): Promise<Booking> => {

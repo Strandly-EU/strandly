@@ -43,7 +43,7 @@ const BookingManagement: React.FC = () => {
     updateBookingStatus,
     stats,
     // isUpdating
-  } = useBookings();
+  } = useBookings('stylist');
 
   const filteredBookings = bookings.filter(booking => {
     const matchesFilter = filter === 'all' || booking.status === filter;

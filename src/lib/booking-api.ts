@@ -13,7 +13,9 @@ import type { CreateBookingData } from '@/hooks/useBookings';
 interface UserProfile {
   id: number;
   clerk_user_id: string;
-  // Add other fields as needed
+  email?: string;
+  first_name?: string;
+  last_name?: string;
 }
 
 // DirectusBooking represents the booking data as it comes from Directus
@@ -118,7 +120,7 @@ export async function createBookingDirectus(
       readItems('user_profiles', {
         filter: { clerk_user_id: { _eq: clerkUserId } },
         limit: 1,
-        fields: ['id', 'clerk_user_id']
+        fields: ['id', 'clerk_user_id', 'email', 'first_name', 'last_name']
       })
     ) as UserProfile[];
 
@@ -155,6 +157,10 @@ export async function createBookingDirectus(
     )) as unknown as DirectusBooking;
     
     logger.debug('✅ Booking created successfully:', booking);
+
+    // Send email notifications (Placeholder)
+    // In a real app, this would trigger a backend function or Directus Flow
+    sendBookingEmails(booking, userProfile[0]).catch((err: Error) => logger.error('Failed to send emails:', err));
 
     // Parse services if it's a string
     const services = typeof booking.services === 'string' 
@@ -201,6 +207,163 @@ export async function createBookingDirectus(
     logger.error('Error creating booking in Directus:', error);
     throw error;
   }
+}
+
+/**
+ * Fetch bookings from Directus with role-based filtering
+ */
+export async function fetchBookingsDirectus(
+  clerkUserId: string,
+  role: 'client' | 'stylist' = 'client',
+  status?: string,
+  limit: number = 50,
+  offset: number = 0
+): Promise<{ bookings: Booking[], total: number }> {
+  try {
+    logger.debug(`Fetching bookings for ${role} (User: ${clerkUserId})`);
+
+    const filter: any = {};
+
+    if (role === 'client') {
+      // Filter by user_id (clerk_user_id)
+      filter.user_id = { _eq: clerkUserId };
+    } else {
+      // Filter by stylist_id
+      // First, we need to find the stylist profile for this user
+      const stylistProfiles = await directus.request(
+        readItems('stylist_profiles', {
+          filter: { clerk_user_id: { _eq: clerkUserId } },
+          fields: ['id'],
+          limit: 1
+        })
+      );
+
+      if (!stylistProfiles || stylistProfiles.length === 0) {
+        logger.warn(`No stylist profile found for user ${clerkUserId}`);
+        return { bookings: [], total: 0 };
+      }
+
+      const stylistId = stylistProfiles[0].id;
+      filter.stylist_id = { _eq: stylistId };
+    }
+
+    if (status) {
+      filter.status = { _eq: status };
+    }
+
+    // Fetch bookings
+    const result = await directus.request(
+      readItems('bookings', {
+        filter,
+        limit,
+        offset,
+        sort: ['-appointment_date', '-appointment_time'],
+        fields: ['*', 'stylist_id.*', 'stylist_id.cover_image.*'] // Fetch stylist details
+      })
+    );
+    
+    // Map to Booking interface
+    const bookings = result.map((b: any) => {
+      // Parse services if string
+      const services = typeof b.services === 'string' 
+        ? JSON.parse(b.services) 
+        : Array.isArray(b.services)
+          ? b.services
+          : [];
+
+      return {
+        id: b.id,
+        stylist: {
+          id: b.stylist_id?.id || b.stylist_id,
+          name: b.stylist_id?.business_name || b.stylist_id?.stylist_name || 'Stylist',
+          location_city: b.stylist_id?.location_city,
+          cover_image: b.stylist_id?.cover_image?.filename_disk || b.stylist_id?.cover_image?.id
+        },
+        appointment_date: b.appointment_date,
+        appointment_time: b.appointment_time,
+        end_time: b.end_time,
+        services: services.map((s: any) => ({
+          id: s.id,
+          name: s.name,
+          price: s.price,
+          duration: s.duration,
+          description: s.description
+        })),
+        total_amount: b.total_amount,
+        discount_amount: b.discount_amount,
+        promo_code: b.promo_code,
+        status: b.status,
+        payment_status: b.payment_status,
+        payment_method: b.payment_method,
+        notes: b.notes,
+        created_at: b.date_created,
+        updated_at: b.date_updated,
+        payment_intent_id: b.payment_intent_id,
+        google_calendar_event_id: b.google_calendar_event_id,
+        calendar_integration_status: b.calendar_integration_status,
+        cancellation_reason: b.cancellation_reason,
+        // Additional fields for UI
+        client_name: 'Client', // We might need to fetch client name if role is stylist
+        service_name: services[0]?.name,
+        booking_date: b.appointment_date,
+        booking_time: b.appointment_time,
+        service_duration: services.reduce((acc: number, s: any) => acc + (s.duration || 0), 0),
+        duration: services.reduce((acc: number, s: any) => acc + (s.duration || 0), 0),
+        service_price: b.total_amount,
+        price: b.total_amount
+      } as Booking;
+    });
+
+    // If role is stylist, we should try to get client names
+    if (role === 'stylist') {
+       // We need to fetch user profiles for these bookings
+       const userIds = [...new Set(result.map((b: any) => b.user_id))];
+       if (userIds.length > 0) {
+         const userProfiles = await directus.request(
+           readItems('user_profiles', {
+             filter: { clerk_user_id: { _in: userIds } },
+             fields: ['clerk_user_id', 'first_name', 'last_name']
+           })
+         ) as UserProfile[];
+
+         const userMap = new Map(userProfiles.map((u: any) => [u.clerk_user_id, u]));
+         
+         bookings.forEach(b => {
+            const originalBooking = result.find((rb: any) => rb.id === b.id);
+            if (originalBooking && userMap.has(originalBooking.user_id)) {
+              const u = userMap.get(originalBooking.user_id);
+              b.client_name = `${u.first_name || ''} ${u.last_name || ''}`.trim() || 'Client';
+            }
+         });
+       }
+    }
+
+    return { bookings, total: bookings.length };
+  } catch (error) {
+    logger.error('Error fetching bookings from Directus:', error);
+    throw error;
+  }
+}
+
+/**
+ * Send booking emails (Placeholder)
+ */
+async function sendBookingEmails(booking: DirectusBooking, user: UserProfile) {
+  // In production, use a real email service
+  logger.info(`📧 [MOCK] Sending booking confirmation to client: ${user.email || user.clerk_user_id}`);
+  logger.info(`📧 [MOCK] Sending new booking notification to stylist ID: ${booking.stylist_id}`);
+  
+  // Example of how you might call a backend endpoint:
+  /*
+  await fetch('/api/send-email', {
+    method: 'POST',
+    body: JSON.stringify({
+      to: user.email,
+      template: 'booking_confirmation',
+      data: { booking }
+    })
+  });
+  */
 }
 
 

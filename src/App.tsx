@@ -28,6 +28,7 @@ import { StripeProvider } from "./providers/StripeProvider";
 // New simplified auth pages
 import CombinedSignIn from "./pages/auth/CombinedSignIn";
 import AuthLanding from "./pages/auth/AuthLanding";
+import SSOCallback from "./pages/SSOCallback";
 import ClientDiscovery from "./pages/ClientDiscovery";
 import StylistDashboard from "./pages/dashboard/StylistDashboard";
 import ConnectOnboarding from "./pages/dashboard/ConnectOnboarding";
@@ -125,12 +126,14 @@ function App() {
                   {/* Debug routes removed for production */}
 
                   {/* Authentication Routes */}
-                  <Route path="/sign-in" element={<CombinedSignIn />} />
+                  <Route path="/sign-in/*" element={<CombinedSignIn />} />
                   <Route path="/login" element={<Navigate to="/sign-in" replace />} />
+                  <Route path="/sso-callback" element={<SSOCallback />} />
+                  <Route path="/signup/client/sso-callback" element={<SSOCallback />} />
 
                   {/* Signup Routes */}
                   <Route path="/signup" element={<SignUpChooserPage />} />
-                  <Route path="/signup/client" element={<SignUpClientPage />} />
+                  <Route path="/signup/client/*" element={<SignUpClientPage />} />
                   <Route path="/signup/stylist" element={<PersonalPage />} />
                   <Route path="/discovery" element={<Search />} />
                   {/* Client dashboard removed - clients use root discovery page */}
@@ -203,7 +206,7 @@ function App() {
                     element={<ImagesPage />}
                   />
                   <Route
-                    path="/onboarding/stylist/signup"
+                    path="/onboarding/stylist/signup/*"
                     element={<SignupPage />}
                   />
                   <Route

@@ -95,6 +95,8 @@ const SignupPage = () => {
           >
             {isMounted && !isSignupComplete && (
               <SignUp
+                path="/onboarding/stylist/signup"
+                routing="path"
                 forceRedirectUrl="/stylist/dashboard"
                 appearance={{
                   variables: {

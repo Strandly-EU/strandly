@@ -76,7 +76,7 @@ const FavoritesTab = () => {
 
 const AppointmentsTab = () => {
   const navigate = useNavigate();
-  const { bookings, loading, rescheduleBooking, cancelBooking, fetchBookings } = useBookings();
+  const { bookings, loading, rescheduleBooking, cancelBooking, fetchBookings } = useBookings('client');
   const toastNotifications = useToastSimple();
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
   const [isRescheduleModalOpen, setIsRescheduleModalOpen] = useState(false);
