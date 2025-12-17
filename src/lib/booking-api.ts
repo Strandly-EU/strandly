@@ -94,6 +94,7 @@ interface Booking {
 type MyCollections = {
   user_profiles: UserProfile[];
   bookings: Booking[];
+  stylist_profiles: any[]; // Add this to fix the type check
 };
 
 // Use environment-aware URL configuration
@@ -258,7 +259,7 @@ export async function fetchBookingsDirectus(
         limit,
         offset,
         sort: ['-appointment_date', '-appointment_time'],
-        fields: ['*', 'stylist_id.*', 'stylist_id.cover_image.*'] // Fetch stylist details
+        fields: ['*', 'stylist_id' as any, 'stylist_id.*' as any, 'stylist_id.cover_image.*' as any, 'user_id' as any] // Fetch stylist details and user_id explicitly
       })
     );
     
@@ -317,7 +318,7 @@ export async function fetchBookingsDirectus(
     // If role is stylist, we should try to get client names
     if (role === 'stylist') {
        // We need to fetch user profiles for these bookings
-       const userIds = [...new Set(result.map((b: any) => b.user_id))];
+       const userIds = [...new Set(result.map((b: any) => b.user_id as string))];
        if (userIds.length > 0) {
          const userProfiles = await directus.request(
            readItems('user_profiles', {
@@ -330,8 +331,8 @@ export async function fetchBookingsDirectus(
          
          bookings.forEach(b => {
             const originalBooking = result.find((rb: any) => rb.id === b.id);
-            if (originalBooking && userMap.has(originalBooking.user_id)) {
-              const u = userMap.get(originalBooking.user_id);
+            if (originalBooking && userMap.has(originalBooking.user_id as string)) {
+              const u = userMap.get(originalBooking.user_id as string);
               b.client_name = `${u.first_name || ''} ${u.last_name || ''}`.trim() || 'Client';
             }
          });
