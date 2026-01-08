@@ -57,18 +57,50 @@ export function useBookings(role: 'client' | 'stylist' = 'client') {
     setError(null);
 
     try {
-      const result = await fetchBookingsDirectus(user.id, role, status, limit, offset);
-      setBookings(result.bookings);
-      return result;
+      const token = await getToken();
+      
+      const queryParams = new URLSearchParams();
+      if (status) queryParams.append('status', status);
+      queryParams.append('limit', limit.toString());
+      queryParams.append('offset', offset.toString());
+      // Pass role to filter appropriately on backend
+      queryParams.append('role', role);
+
+      const response = await fetch(buildBookingApiUrl(`/bookings?${queryParams.toString()}`), {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (!response.ok) {
+        // Try to get error message from response
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || `Failed to fetch bookings: ${response.statusText}`);
+      }
+
+      const result: BookingResponse = await response.json();
+      
+      const fetchedBookings = result.bookings || [];
+      setBookings(fetchedBookings);
+      
+      return { 
+        bookings: fetchedBookings, 
+        total: result.pagination?.total || fetchedBookings.length 
+      };
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch bookings';
       setError(errorMessage);
       logger.error('Error fetching bookings:', err);
+      // Don't rethrow, just let the error state handle UI
+      // throw err; 
+      // Original code threw error, let's keep consistency if needed, 
+      // but usually hooks shouldn't crash. 
+      // The original code: throw err;
       throw err;
     } finally {
       setLoading(false);
     }
-  }, [user, isLoaded, role]);
+  }, [user, isLoaded, role, getToken]);
 
   // Create a new booking
   const createBooking = useCallback(async (bookingData: CreateBookingData): Promise<Booking> => {

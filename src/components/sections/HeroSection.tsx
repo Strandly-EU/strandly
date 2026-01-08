@@ -27,13 +27,13 @@ export const HeroSection = () => {
         <div className="rounded-2xl p-5 md:p-6 border shadow-soft bg-background/40 backdrop-blur supports-[backdrop-filter]:bg-background/25 border-border/50 max-w-3xl mx-auto lg:mx-0 animate-slide-up delay-100" style={{ backgroundColor: "rgba(101, 67, 33, 0.07)" }}>
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-4 items-center">
             <Input
-              placeholder="Select by service"
+              placeholder="Search by service"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="h-12 bg-background/70 border border-border/40 text-foreground placeholder:text-muted-foreground rounded-xl font-body"
             />
             <Input
-              placeholder="Select by location"
+              placeholder="Search by location"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               className="h-12 bg-background/70 border border-border/40 text-foreground placeholder:text-muted-foreground rounded-xl font-body"

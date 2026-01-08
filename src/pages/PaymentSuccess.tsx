@@ -63,7 +63,10 @@ export const PaymentSuccess: React.FC = () => {
         }
       });
 
-      if (!res.ok) throw new Error('Failed to get receipt');
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || `Failed to get receipt: ${res.statusText}`);
+      }
 
       const data = await res.json();
       if (data.url) {
@@ -73,10 +76,11 @@ export const PaymentSuccess: React.FC = () => {
       }
     } catch (error) {
       console.error('Receipt download error:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Could not download receipt';
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Could not download receipt. Please try again later.',
+        description: errorMessage,
       });
     }
   };

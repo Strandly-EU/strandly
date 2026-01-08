@@ -214,6 +214,8 @@ export async function createBookingDirectus(
 
 /**
  * Fetch bookings from Directus with role-based filtering
+ * @deprecated Use useBookings hook which uses the Authenticated Server API instead.
+ * This function uses a static token which may have insufficient permissions.
  */
 export async function fetchBookingsDirectus(
   clerkUserId: string,
@@ -223,6 +225,7 @@ export async function fetchBookingsDirectus(
   offset: number = 0
 ): Promise<{ bookings: Booking[], total: number }> {
   try {
+    logger.warn('⚠️ fetchBookingsDirectus is deprecated. Please use useBookings hook.');
     logger.debug(`Fetching bookings for ${role} (User: ${clerkUserId})`);
 
     const filter: any = {};
@@ -261,7 +264,7 @@ export async function fetchBookingsDirectus(
         limit,
         offset,
         sort: ['-appointment_date', '-appointment_time'],
-        fields: ['*', 'stylist_id' as any, 'stylist_id.*' as any, 'stylist_id.cover_image.*' as any, 'user_id' as any] // Fetch stylist details and user_id explicitly
+        fields: ['*', 'stylist_id' as any, 'user_id' as any] // Fetch basic details, expand later if needed
       })
     );
     
@@ -363,7 +366,7 @@ export async function fetchBookingsDirectus(
           const stylistProfiles = await directus.request(
              readItems('stylist_profiles', {
                filter: { id: { _in: missingStylistIds } },
-               fields: ['id', 'business_name', 'stylist_name', 'location_city', 'cover_image.*']
+               fields: ['id', 'business_name', 'stylist_name', 'location_city', 'cover_image']
              })
           ) as unknown as StylistProfile[];
 
