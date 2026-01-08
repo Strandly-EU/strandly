@@ -2,7 +2,7 @@ import { logger } from '@/utils/logger';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useUser, useAuth } from '@clerk/clerk-react';
-import { createBookingDirectus, fetchBookingsDirectus, type Booking } from '@/lib/booking-api';
+import { createBookingDirectus, type Booking } from '@/lib/booking-api';
 import { format, addMinutes } from 'date-fns';
 import { createPaymentIntent } from '@/lib/stripe-server-client';
 import { buildBookingApiUrl } from '@/lib/api-config';
