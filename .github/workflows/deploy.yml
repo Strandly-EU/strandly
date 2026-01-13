@@ -15,8 +15,14 @@ jobs:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_PASSPHRASE }}
           script: |
-            cd ~/apps/strandly
+            mkdir -p ~/apps
+            cd ~/apps
+            if [ ! -d "strandly" ]; then
+              git clone git@github.com:Strandly-EU/strandly.git strandly
+            fi
+            cd strandly
             git pull
             npm install
             npm run build
