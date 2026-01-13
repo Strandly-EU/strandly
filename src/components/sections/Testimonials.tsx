@@ -7,8 +7,11 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { useTestimonials } from "@/hooks/useCMSContent";
+import { getAssetUrl } from "@/lib/cms-api";
 
-const testimonials = [
+// Fallback testimonials
+const FALLBACK_TESTIMONIALS = [
   {
     name: "Sarah Adebayo",
     location: "Berlin",
@@ -36,6 +39,20 @@ const testimonials = [
 ];
 
 export const Testimonials = () => {
+  const { data: cmsTestimonials } = useTestimonials();
+  
+  // Use CMS data or fallback
+  const testimonials = cmsTestimonials && cmsTestimonials.length > 0 
+    ? cmsTestimonials.map(t => ({
+        name: t.name,
+        location: t.location,
+        rating: t.rating,
+        text: t.text,
+        image: getAssetUrl(t.image) || "/placeholder.svg",
+        service: t.service
+      }))
+    : FALLBACK_TESTIMONIALS;
+
   return (
     <section className="py-16 sm:py-20 bg-secondary/30">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">

@@ -1,25 +1,40 @@
-import { Search, Smartphone, Scissors } from "lucide-react";
-// Use public asset via absolute path to avoid Rollup resolution issues
+import { Search, Smartphone, Scissors, LucideIcon } from "lucide-react";
+import { useHowItWorksSteps } from "@/hooks/useCMSContent";
 
-const steps = [
+// Icon mapping
+const iconMap: Record<string, LucideIcon> = {
+  Search,
+  Smartphone,
+  Scissors,
+};
+
+// Fallback steps
+const FALLBACK_STEPS = [
   {
-    icon: Search,
+    icon: "Search",
     title: "Find Your Style",
     description: "Browse skilled Afro hairstylists and discover your perfect match."
   },
   {
-    icon: Smartphone,
+    icon: "Smartphone",
     title: "Book in Seconds",
     description: "Select a service and confirm your appointment instantly."
   },
   {
-    icon: Scissors,
+    icon: "Scissors",
     title: "Look and Feel Your Best",
     description: "Enjoy premium Afro hair care that celebrates your natural beauty."
   }
 ];
 
 export const HowItWorks = () => {
+  const { data: cmsSteps } = useHowItWorksSteps();
+  
+  // Use CMS data or fallback
+  const steps = cmsSteps && cmsSteps.length > 0 
+    ? cmsSteps.map(step => ({ icon: step.icon, title: step.title, description: step.description }))
+    : FALLBACK_STEPS;
+
   return (
     <section className="bg-cocoa-brown lg:grid lg:grid-cols-2 lg:items-stretch">
       {/* Image */}
@@ -41,7 +56,7 @@ export const HowItWorks = () => {
             </div>
             <div className="space-y-8">
               {steps.map((step, index) => {
-                const Icon = step.icon;
+                const Icon = iconMap[step.icon] || Search;
                 return (
                   <div key={index} className="flex items-start space-x-6">
                     <div className="flex-shrink-0">

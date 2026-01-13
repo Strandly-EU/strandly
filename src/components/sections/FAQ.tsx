@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useFAQs } from "@/hooks/useCMSContent";
 
-const faqs = [
+// Fallback FAQs
+const FALLBACK_FAQS = [
   {
     question: "How does the app actually work?",
     answer: "Strandly connects you with verified Afro hair specialists in your area. Browse stylist profiles, view their portfolios, read reviews, and book appointments directly through the app. All payments are securely processed, and you can communicate with your stylist before your appointment."
@@ -19,6 +21,12 @@ const faqs = [
 
 export const FAQ = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const { data: cmsFaqs } = useFAQs();
+
+  // Use CMS data or fallback
+  const faqs = cmsFaqs && cmsFaqs.length > 0 
+    ? cmsFaqs.map(f => ({ question: f.question, answer: f.answer }))
+    : FALLBACK_FAQS;
 
   const toggleFAQ = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);
