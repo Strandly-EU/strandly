@@ -6,11 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { 
-  Plus, 
-  Search, 
-  Filter, 
-  Link, 
+import {
+  Plus,
+  Search,
+  Filter,
+  Link,
   Euro,
   Clock,
   Scissors,
@@ -45,9 +45,9 @@ interface EnhancedServiceManagementV2Props {
   onUpdate?: () => void;
 }
 
-export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Props> = ({ 
-  stylistData, 
-  onUpdate 
+export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Props> = ({
+  stylistData,
+  onUpdate
 }) => {
   const [services, setServices] = useState<ServiceWithStylist[]>([]);
   const [availableServices, setAvailableServices] = useState<any[]>([]);
@@ -59,15 +59,18 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [editingService, setEditingService] = useState<ServiceWithStylist | null>(null);
   
+  // Refresh key to force service reload after mutations
+  const [refreshKey, setRefreshKey] = useState(0);
+
   const { showSuccess, showError } = useToastSimple();
 
   const loadServices = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      
+
       const stylistId = stylistData.stylist.id;
-      
+
       // Validate stylist ID
       const numericId = typeof stylistId === 'string' ? parseInt(stylistId, 10) : stylistId;
       if (!numericId || numericId === 0 || isNaN(numericId)) {
@@ -77,7 +80,7 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
         setLoading(false);
         return;
       }
-      
+
       // Check if stylist has a fallback ID (incomplete profile)
       if (typeof stylistId === 'string' && String(stylistId).startsWith('fallback_stylist_')) {
         logger.warn('⚠️ Stylist profile is incomplete, cannot load services');
@@ -86,16 +89,16 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
         setLoading(false);
         return;
       }
-      
+
       logger.debug('📋 Loading services for stylist:', stylistId);
-      
+
       const servicesWithDetails = await ServiceLinkingManager.getStylistServicesWithDetails(
         stylistId
       );
-      
+
       logger.debug('📋 Loaded services:', servicesWithDetails);
       logger.debug('📋 Services count:', servicesWithDetails.length);
-      
+
       // Ensure we always set an array, even if empty
       setServices(Array.isArray(servicesWithDetails) ? servicesWithDetails : []);
     } catch (err: any) {
@@ -115,10 +118,11 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
     }
   }, [stylistData.stylist.id]);
 
-  // Load services on component mount and when stylist ID changes
+  // Load services on component mount, when stylist ID changes, or when refreshKey changes
   useEffect(() => {
+    logger.debug('🔄 Services useEffect triggered, refreshKey:', refreshKey);
     loadServices();
-  }, [loadServices]);
+  }, [loadServices, refreshKey]);
 
   const loadAvailableServices = async () => {
     try {
@@ -132,33 +136,25 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
   const handleLinkService = async (serviceId: number) => {
     try {
       logger.debug('🔗 Linking service:', { serviceId, stylistId: stylistData.stylist.id });
-      
+
       const result = await ServiceLinkingManager.linkServiceToStylist(
-        stylistData.stylist.id, 
+        stylistData.stylist.id,
         serviceId
       );
-      
+
       logger.debug('🔗 Link result:', result);
-      
+
       if (result.success) {
         showSuccess('Service linked successfully!');
-        
-        // Close dialog first
+
+        // Close dialog immediately
         setShowLinkDialog(false);
+
+        // Force refresh by incrementing key
+        setRefreshKey(prev => prev + 1);
         
-        // Wait a bit for the database to sync, then reload services
-        // Use a longer delay to ensure database replication
-        setTimeout(async () => {
-          await loadServices();
-          onUpdate?.();
-          
-          // Retry once more after 1.5 seconds if needed (database might need more time)
-          setTimeout(async () => {
-            logger.debug('🔄 Final service reload check...');
-            await loadServices();
-            onUpdate?.();
-          }, 1500);
-        }, 1000);
+        // Also call onUpdate to sync parent
+        onUpdate?.();
       } else {
         showError(result.error || 'Failed to link service');
         logger.error('❌ Failed to link service:', result.error);
@@ -179,33 +175,25 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
   const handleCreateService = async (serviceData: any) => {
     try {
       logger.debug('🆕 Creating service:', { serviceData, stylistId: stylistData.stylist.id });
-      
+
+      // Close dialog immediately for better UX
+      setShowCreateDialog(false);
+
       const result = await ServiceLinkingManager.createAndLinkService(
         stylistData.stylist.id,
         serviceData
       );
-      
+
       logger.debug('🆕 Create result:', result);
-      
+
       if (result.success) {
         showSuccess('Service created and linked successfully!');
+
+        // Force refresh by incrementing key
+        setRefreshKey(prev => prev + 1);
         
-        // Close dialog first
-        setShowCreateDialog(false);
-        
-        // Wait a bit for the database to sync, then reload services
-        // Use a longer delay to ensure database replication
-        setTimeout(async () => {
-          await loadServices();
-          onUpdate?.();
-          
-          // Retry once more after 1.5 seconds if needed (database might need more time)
-          setTimeout(async () => {
-            logger.debug('🔄 Final service reload check...');
-            await loadServices();
-            onUpdate?.();
-          }, 1500);
-        }, 1000);
+        // Also call onUpdate to sync parent
+        onUpdate?.();
       } else {
         showError(result.error || 'Failed to create service');
         logger.error('❌ Failed to create service:', result.error);
@@ -225,27 +213,36 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
   const handleUpdateService = async (serviceId: number, updates: any) => {
     try {
       logger.debug('🔄 Updating service:', { serviceId, updates });
-      
+
+      // Optimistic update
+      setServices(prev => prev.map(s =>
+        s.id === serviceId ? { ...s, ...updates } : s
+      ));
+
+      // Close dialog immediately
+      setEditingService(null);
+
       const result = await ServiceLinkingManager.updateLinkedService(serviceId, updates);
-      
+
       logger.debug('🔄 Update result:', result);
-      
+
       if (result.success) {
         showSuccess('Service updated successfully!');
+
+        // Force refresh by incrementing key
+        setRefreshKey(prev => prev + 1);
         
-        // Close dialog first
-        setEditingService(null);
-        
-        // Wait a bit for the database to sync, then reload services
-        setTimeout(async () => {
-          await loadServices();
-          onUpdate?.();
-        }, 500);
+        // Also call onUpdate to sync parent  
+        onUpdate?.();
       } else {
+        // Revert optimistic update on error
+        await loadServices();
         showError(result.error || 'Failed to update service');
         logger.error('❌ Failed to update service:', result.error);
       }
     } catch (err: any) {
+      // Revert optimistic update on error
+      await loadServices();
       logger.error('❌ Error updating service:', err);
       logger.error('❌ Error details:', {
         message: err.message,
@@ -261,25 +258,25 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
     if (!confirm('Are you sure you want to delete this service? This action cannot be undone.')) {
       return;
     }
-    
+
     try {
       logger.debug('🗑️ Deleting service:', serviceId);
-      
+
       const result = await ServiceLinkingManager.deleteServiceAndUnlink(serviceId);
-      
+
       logger.debug('🗑️ Delete result:', result);
-      
+
       if (result.success) {
         showSuccess('Service deleted successfully!');
-        
+
         // Optimistically update the UI
         setServices(prevServices => prevServices.filter(s => s.id !== serviceId));
+
+        // Force refresh by incrementing key
+        setRefreshKey(prev => prev + 1);
         
-        // Reload to ensure consistency
-        setTimeout(async () => {
-          await loadServices();
-          onUpdate?.();
-        }, 300);
+        // Also call onUpdate to sync parent
+        onUpdate?.();
       } else {
         showError(result.error || 'Failed to delete service');
         logger.error('❌ Failed to delete service:', result.error);
@@ -301,11 +298,11 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
   };
 
   const categories = [
-    'all', 
-    'Braids', 
-    'Twists', 
-    'Locs', 
-    'Natural Hair', 
+    'all',
+    'Braids',
+    'Twists',
+    'Locs',
+    'Natural Hair',
     'Protective Styles',
     'Hair Care',
     'Consultation',
@@ -314,12 +311,12 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
 
   const filteredServices = services.filter(service => {
     const matchesSearch = service.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         service.description?.toLowerCase().includes(searchQuery.toLowerCase());
+      service.description?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = selectedCategory === 'all' || service.service_category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
-  const availableServicesToLink = availableServices.filter(service => 
+  const availableServicesToLink = availableServices.filter(service =>
     !services.some(linkedService => linkedService.id === service.id)
   );
 
@@ -345,7 +342,7 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
 
   if (error) {
     const isIncompleteProfile = error.includes('complete your stylist profile');
-    
+
     return (
       <Card className="bg-background border-red-200 shadow-warm">
         <CardContent className="p-4 sm:p-6 md:p-8">
@@ -356,8 +353,8 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
                 <p className="text-xs sm:text-sm text-muted-foreground">
                   Complete your profile setup to start managing services
                 </p>
-                <Button 
-                  onClick={() => window.location.reload()} 
+                <Button
+                  onClick={() => window.location.reload()}
                   className="bg-strandly-brown hover:bg-strandly-brown/90 text-white px-4 py-3 sm:px-6 sm:py-3"
                   size="lg"
                 >
@@ -365,8 +362,8 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
                 </Button>
               </div>
             ) : (
-              <Button 
-                onClick={loadServices} 
+              <Button
+                onClick={loadServices}
                 className="bg-strandly-brown hover:bg-strandly-brown/90 text-white px-4 py-3 sm:px-6 sm:py-3"
                 size="lg"
               >
@@ -438,9 +435,8 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
       <div className="space-y-4 sm:space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 sm:gap-6">
           <div className="flex-1">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-display text-foreground mb-2 sm:mb-3">
-              Service Management
-            </h1>
+            <h2 className="text-2xl font-display font-bold text-foreground">    Service Management
+            </h2>
             <p className="text-sm sm:text-base md:text-lg text-muted-foreground font-body">
               Manage your hair styling services and offerings.
               {services.length > 0 && (
@@ -450,25 +446,25 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
               )}
             </p>
           </div>
-          
+
           {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row flex-wrap sm:flex-nowrap gap-2 sm:gap-3 w-full sm:w-auto">
             <Button
               onClick={handleOpenLinkDialog}
               variant="outline"
-              className="w-full sm:w-auto border-[#6B3F1D]/30 hover:bg-[#6B3F1D]/10 text-foreground px-4 py-3 sm:px-6 sm:py-3 min-h-[44px]"
+              className="w-full sm:w-auto md:flex-1 min-w-0 border-[#6B3F1D]/30 hover:bg-[#6B3F1D]/10 text-foreground px-4 py-3 sm:px-6 sm:py-3 min-h-[44px]"
               size="lg"
             >
-              <Link className="mr-2 h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
-              <span className="text-sm sm:text-base">Link Existing Service</span>
+              <Link className="mr-2 h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" aria-hidden="true" />
+              <span className="text-sm sm:text-base truncate max-w-full">Link Existing Service</span>
             </Button>
             <Button
               onClick={() => setShowCreateDialog(true)}
-              className="w-full sm:w-auto bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white px-4 py-3 sm:px-6 sm:py-3 min-h-[44px]"
+              className="w-full sm:w-auto md:flex-1 min-w-0 bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white px-4 py-3 sm:px-6 sm:py-3 min-h-[44px]"
               size="lg"
             >
-              <Plus className="mr-2 h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
-              <span className="text-sm sm:text-base">Create New Service</span>
+              <Plus className="mr-2 h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" aria-hidden="true" />
+              <span className="text-sm sm:text-base truncate max-w-full">Create New Service</span>
             </Button>
           </div>
         </div>
@@ -514,8 +510,8 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
                   No Services Found
                 </h2>
                 <p className="text-sm sm:text-base md:text-lg text-muted-foreground font-body max-w-md mx-auto">
-                  {searchQuery || selectedCategory !== 'all' 
-                    ? 'No services match your current filters. Try adjusting your search or filter criteria.' 
+                  {searchQuery || selectedCategory !== 'all'
+                    ? 'No services match your current filters. Try adjusting your search or filter criteria.'
                     : 'You haven\'t added any services yet. Start by creating or linking a service.'}
                 </p>
               </div>
@@ -559,74 +555,75 @@ export const EnhancedServiceManagementV2: React.FC<EnhancedServiceManagementV2Pr
       {/* Link Service Dialog */}
       {showLinkDialog && (
         <Dialog open onOpenChange={setShowLinkDialog}>
-          <DialogContent className="w-full sm:w-11/12 md:w-3/4 lg:w-2/3 xl:max-w-5xl max-h-[90vh] p-4 sm:p-6 flex flex-col">
-            <DialogHeader className="flex-shrink-0">
-              <DialogTitle className="flex items-center gap-2 text-xl sm:text-2xl font-display">
-                <Link className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />
+          <DialogContent className="w-[95vw] max-w-4xl max-h-[85vh] p-4 sm:p-6 overflow-hidden flex flex-col">
+            <DialogHeader className="flex-shrink-0 pb-4 border-b border-[#6B3F1D]/10">
+              <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl font-display">
+                <Link className="w-5 h-5" aria-hidden="true" />
                 Link Existing Service
               </DialogTitle>
-              <DialogDescription className="text-sm sm:text-base font-body">
+              <DialogDescription className="text-sm font-body mt-1">
                 Choose from available services to link to your profile
               </DialogDescription>
             </DialogHeader>
 
-            <div className="flex-1 overflow-hidden flex flex-col min-h-0">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-5 overflow-y-auto px-1 py-2">
-                {availableServicesToLink.map(service => (
-                  <Card 
-                    key={service.id} 
-                    className="cursor-pointer hover:shadow-md transition-all duration-200 border-[#6B3F1D]/30 bg-background hover:border-[#6B3F1D]/50 min-h-[44px] flex flex-col"
-                    onClick={() => {
-                      handleLinkService(service.id);
-                      setShowLinkDialog(false);
-                    }}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
+            <div className="flex-1 overflow-y-auto mt-4 -mx-4 px-4">
+              {availableServicesToLink.length === 0 ? (
+                <div className="text-center py-12">
+                  <p className="text-base text-muted-foreground font-body mb-2">
+                    No available services to link.
+                  </p>
+                  <p className="text-sm text-muted-foreground/75">
+                    All services may already be linked to your profile.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-4 sm:space-y-0">
+                  {availableServicesToLink.map(service => (
+                    <div
+                      key={service.id}
+                      className="bg-white rounded-xl border border-[#6B3F1D]/20 p-4 cursor-pointer hover:shadow-md hover:border-[#6B3F1D]/40 transition-all duration-200 active:scale-[0.98]"
+                      onClick={() => {
                         handleLinkService(service.id);
                         setShowLinkDialog(false);
-                      }
-                    }}
-                    aria-label={`Link ${service.name} service`}
-                  >
-                    <CardContent className="p-4 sm:p-5 flex flex-col flex-1">
-                      <h3 className="font-semibold text-foreground mb-2 text-base sm:text-lg font-display line-clamp-2">
-                        {service.name}
+                      }}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleLinkService(service.id);
+                          setShowLinkDialog(false);
+                        }
+                      }}
+                      aria-label={`Link ${service.name || 'service'}`}
+                    >
+                      {/* Service Name */}
+                      <h3 className="font-semibold text-[#3D2314] text-base sm:text-lg mb-2">
+                        {service.name || 'Unnamed Service'}
                       </h3>
-                      <p className="text-xs sm:text-sm text-muted-foreground mb-3 line-clamp-2 font-body flex-1">
+                      
+                      {/* Description */}
+                      <p className="text-sm text-[#6B3F1D] mb-3 line-clamp-2">
                         {service.description || 'No description available'}
                       </p>
-                      <div className="flex items-center justify-between text-xs sm:text-sm mt-auto pt-2 border-t border-[#6B3F1D]/10">
-                        <div className="flex items-center gap-1 text-[#6B3F1D]">
-                          <Euro className="w-3 h-3 sm:w-4 sm:h-4" aria-hidden="true" />
-                          <span className="font-medium">
-                            {typeof service.price === 'number' 
-                              ? `€${service.price.toFixed(2)}` 
+                      
+                      {/* Price and Duration */}
+                      <div className="flex items-center justify-between text-sm border-t border-[#6B3F1D]/10 pt-3">
+                        <div className="flex items-center gap-1.5 text-[#6B3F1D] font-semibold">
+                          <Euro className="w-4 h-4" aria-hidden="true" />
+                          <span>
+                            {typeof service.price === 'number'
+                              ? `€${service.price.toFixed(2)}`
                               : service.price || '€0.00'}
                           </span>
                         </div>
-                        <div className="flex items-center gap-1 text-muted-foreground">
-                          <Clock className="w-3 h-3 sm:w-4 sm:h-4" aria-hidden="true" />
-                          <span>{service.duration_minutes || service.duration || 0}m</span>
+                        <div className="flex items-center gap-1.5 text-[#8B5E3C]">
+                          <Clock className="w-4 h-4" aria-hidden="true" />
+                          <span>{service.duration_minutes || service.duration || 0} min</span>
                         </div>
                       </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-
-              {availableServicesToLink.length === 0 && (
-                <div className="text-center py-8 sm:py-12 flex-1 flex items-center justify-center">
-                  <div>
-                    <p className="text-sm sm:text-base text-muted-foreground font-body mb-2">
-                      No available services to link.
-                    </p>
-                    <p className="text-xs sm:text-sm text-muted-foreground/75">
-                      All services may already be linked to your profile.
-                    </p>
-                  </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
@@ -672,7 +669,7 @@ const CreateServiceDialog: React.FC<{
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     const serviceData = {
       ...formData,
       price: parseFloat(formData.price),
@@ -680,7 +677,7 @@ const CreateServiceDialog: React.FC<{
       tags: formData.tags ? formData.tags.split(',').map(tag => tag.trim()) : [],
       is_active: true
     };
-    
+
     onSave(serviceData);
   };
 
@@ -806,17 +803,17 @@ const CreateServiceDialog: React.FC<{
           </div>
 
           <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 sm:gap-4 pt-4 sm:pt-6">
-            <Button 
-              type="button" 
-              variant="outline" 
+            <Button
+              type="button"
+              variant="outline"
               onClick={onClose}
               className="w-full sm:w-auto border-[#6B3F1D]/30 hover:bg-[#6B3F1D]/10 text-foreground px-6 py-3 min-h-[44px]"
               size="lg"
             >
               Cancel
             </Button>
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               className="w-full sm:w-auto bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white px-6 py-3 min-h-[44px]"
               size="lg"
             >
@@ -848,14 +845,14 @@ const EditServiceDialog: React.FC<{
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     const updates = {
       ...formData,
       price: parseFloat(formData.price),
       duration_minutes: parseInt(formData.duration_minutes),
       tags: formData.tags ? formData.tags.split(',').map(tag => tag.trim()) : []
     };
-    
+
     onSave(updates);
   };
 
@@ -981,17 +978,17 @@ const EditServiceDialog: React.FC<{
           </div>
 
           <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 sm:gap-4 pt-4 sm:pt-6">
-            <Button 
-              type="button" 
-              variant="outline" 
+            <Button
+              type="button"
+              variant="outline"
               onClick={onClose}
               className="w-full sm:w-auto border-[#6B3F1D]/30 hover:bg-[#6B3F1D]/10 text-foreground px-6 py-3 min-h-[44px]"
               size="lg"
             >
               Cancel
             </Button>
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               className="w-full sm:w-auto bg-[#6B3F1D] hover:bg-[#6B3F1D]/90 text-white px-6 py-3 min-h-[44px]"
               size="lg"
             >

@@ -34,6 +34,9 @@ export interface StylistWithUser {
   location_city?: string;
   location_address?: string;
   location_country?: string;
+  location_postal_code?: string;
+  service_postal_codes?: string[];
+  service_radius_km?: number;
   profile?: {
     avatar?: string;
   };
@@ -105,21 +108,29 @@ export interface ClientProfile {
 // Directus configuration
 // Create proper URL for Directus SDK
 const getDirectusUrl = () => {
-  // In development, construct full URL from relative path
+  // In development, use the full URL directly
   if (import.meta.env.DEV) {
-    const baseUrl = import.meta.env.VITE_DIRECTUS_URL || '/api';
-    // If it's a relative path, construct full URL
-    if (baseUrl.startsWith('/')) {
-      return `${window.location.origin}${baseUrl}`;
+    // First try to get the URL from environment, fallback to local development URL
+    const devUrl = import.meta.env.VITE_DIRECTUS_URL || 'http://localhost:8055';
+    
+    // Ensure the URL has a protocol
+    if (devUrl.startsWith('http')) {
+      return devUrl.endsWith('/') ? devUrl.slice(0, -1) : devUrl;
     }
-    return baseUrl;
+    
+    // If it's a relative path, construct full URL
+    if (devUrl.startsWith('/')) {
+      return `${window.location.origin}${devUrl}`;
+    }
+    
+    return devUrl;
   }
   // In production, use the full URL
   return import.meta.env.VITE_DIRECTUS_URL || 'https://api.strandlyeu.com';
 };
 
 const DIRECTUS_URL = getDirectusUrl();
-const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN;
+const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_TOKEN || import.meta.env.VITE_DIRECTUS_STATIC_TOKEN || 'daUsD1PA_800uk6XBwzM5xBLBgRrGXmW';
 
 if (!DIRECTUS_URL) {
   logger.error('❌ Missing required environment variable: VITE_DIRECTUS_URL');

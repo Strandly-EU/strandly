@@ -5,7 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { useLocation } from '@/hooks/use-location';
 import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
-import type { Library } from '@googlemaps/js-api-loader';
+import { getDefaultTheme, getMapTypeId } from '@/lib/mapThemes';
+
 
 interface LocationInputProps {
   value: string;
@@ -23,7 +24,7 @@ interface LocationInputProps {
 }
 
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-const LIBRARIES: Library[] = ['places'];
+const LIBRARIES: ("places" | "geocoding")[] = ['places', 'geocoding'];
 
 export const LocationInput = ({
   value,
@@ -297,18 +298,19 @@ export const LocationInput = ({
               onLoad={onLoad}
               onUnmount={onUnmount}
               onClick={handleMapClick}
+              mapTypeId={getMapTypeId(getDefaultTheme().mapTypeId)}
               options={{
-                streetViewControl: false,
-                mapTypeControl: false,
-                fullscreenControl: false,
-                zoomControl: true,
-                styles: [
+                styles: getDefaultTheme().styles || [
                   {
                     featureType: "poi",
                     elementType: "labels",
                     stylers: [{ visibility: "off" }]
                   }
-                ]
+                ],
+                streetViewControl: false,
+                mapTypeControl: false,
+                fullscreenControl: false,
+                zoomControl: true,
               }}
             >
               {markerPosition && <Marker position={markerPosition} />}

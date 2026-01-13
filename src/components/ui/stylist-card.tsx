@@ -2,7 +2,7 @@ import { logger } from '@/utils/logger';
 
 import * as React from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, Euro, Award, Users, CheckCircle } from "lucide-react";
+import { Heart, Euro, Award, Users, CheckCircle, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import type { Service } from "@/components/booking/BookingModal";
@@ -53,6 +53,7 @@ export interface Stylist {
   stylist_profile_picture_url?: string;
   location_city?: string;
   location_country?: string;
+  location_postal_code?: string;
   availability?: any;
   is_featured?: boolean;
 }
@@ -78,6 +79,13 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
   }, ref) => {
     const navigate = useNavigate();
     const { toggleFavorite, isFavorited, isToggling } = useFavorites();
+
+    logger.debug(`🃏 StylistCard mounting for: ${stylist.name} (ID: ${stylist.id})`);
+    logger.debug(`📍 Stylist location data:`, {
+      city: stylist.location_city,
+      postal_code: stylist.location_postal_code,
+      location: stylist.location
+    });
 
     const handleToggleFavorite = async (e?: React.MouseEvent) => {
       if (e) {
@@ -212,13 +220,28 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
                   className={cn(
                     "w-4 h-4 transition-colors duration-200",
                     isFavoritedState 
-                      ? "fill-red-500 text-red-500" 
-                      : "text-gray-600 hover:text-red-500"
+                      ? "fill-pink-500 text-pink-500" 
+                      : "text-gray-600 hover:text-pink-500"
                   )}
                 />
               )}
             </button>
           )}
+
+          {/* Location Badge - Bottom Right */}
+          <div className="absolute bottom-3 right-3 z-10">
+            <Badge 
+              variant="default" 
+              className="bg-white/95 backdrop-blur-sm text-[#3D2314] font-semibold text-xs px-2.5 py-1.5 shadow-md flex items-center gap-1.5 border border-[#6B3F1D]/10"
+            >
+              <MapPin className="w-3.5 h-3.5 text-[#6B3F1D]" />
+              <span>
+                {stylist.location_postal_code 
+                  ? `${stylist.location_postal_code} ${stylist.location_city || ''}`
+                  : stylist.location_city || 'No Location'}
+              </span>
+            </Badge>
+          </div>
 
           {/* Dark Overlay on Hover */}
           <div className="absolute inset-0 bg-cocoa-brown/40 opacity-0 group-hover:opacity-100 transition-smooth rounded-t-3xl pointer-events-none" />
@@ -286,7 +309,23 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
             </div>
           )}
 
-          {/* Services Section */}
+          {/* Headline and Bio - Always show if available */}
+          {(stylist.headline || stylist.bio) && (
+            <div className="space-y-1">
+              {stylist.headline && (
+                <p className="text-sm font-body font-semibold text-strandly-brown line-clamp-1">
+                  {stylist.headline}
+                </p>
+              )}
+              {stylist.bio && (
+                <p className="text-sm font-body text-muted-foreground line-clamp-2">
+                  {stylist.bio}
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Services/Specialties Badges */}
           {(() => {
             // Debug logging for services in StylistCard
             logger.debug('🏷️ StylistCard rendering:', {
@@ -299,42 +338,30 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
             });
             
             return (stylist.services && stylist.services.length > 0) || (stylist.specialties && stylist.specialties.length > 0);
-          })() ? (
-            <div >
-              {stylist.headline && (
-                <p className="text-sm font-body font-semibold text-strandly-brown line-clamp-1">
-                  {stylist.headline}
-                </p>
-              )}
-              {stylist.bio && (
-                <p className="text-sm font-body text-muted-foreground line-clamp-2 mt-0.5">
-                  {stylist.bio}
-                </p>
-              )}
-              <div className="flex flex-wrap gap-2">
-                {((stylist.specialties && stylist.specialties.length > 0) ? stylist.specialties : stylist.services || []).slice(0, 6).map((item, index) => {
-                  const serviceName = typeof item === 'string' ? item : (item?.name || 'Service');
-                  return (
-                    <Badge 
-                      key={index} 
-                      variant="outline" 
-                      className="font-body text-xs bg-strandly-brown text-white border-strandly-brown hover:bg-strandly-brown/90 transition-colors duration-200 px-3 py-1.5 rounded-full"
-                    >
-                      {serviceName}
-                    </Badge>
-                  );
-                })}
-                {((stylist.specialties && stylist.specialties.length > 0) ? stylist.specialties : stylist.services || []).length > 6 && (
+          })() && (
+            <div className="flex flex-wrap gap-2">
+              {((stylist.specialties && stylist.specialties.length > 0) ? stylist.specialties : stylist.services || []).slice(0, 2).map((item, index) => {
+                const serviceName = typeof item === 'string' ? item : (item?.name || 'Service');
+                return (
                   <Badge 
+                    key={index} 
                     variant="outline" 
-                    className="font-body text-xs bg-warm-beige/50 text-cocoa-brown border-cocoa-brown/30 hover:bg-warm-beige/70 transition-colors duration-200 px-3 py-1.5 rounded-full"
+                    className="font-body text-xs bg-strandly-brown text-white border-strandly-brown hover:bg-strandly-brown/90 transition-colors duration-200 px-3 py-1.5 rounded-full"
                   >
-                    +{((stylist.specialties && stylist.specialties.length > 0) ? stylist.specialties : stylist.services || []).length - 6} more
+                    {serviceName}
                   </Badge>
-                )}
-              </div>
+                );
+              })}
+              {((stylist.specialties && stylist.specialties.length > 0) ? stylist.specialties : stylist.services || []).length > 2 && (
+                <Badge 
+                  variant="outline" 
+                  className="font-body text-xs bg-warm-beige/50 text-cocoa-brown border-cocoa-brown/30 hover:bg-warm-beige/70 transition-colors duration-200 px-3 py-1.5 rounded-full"
+                >
+                  +{((stylist.specialties && stylist.specialties.length > 0) ? stylist.specialties : stylist.services || []).length - 2} more
+                </Badge>
+              )}
             </div>
-          ) : null}
+          )}
 
 
           {/* Book Now Button */}

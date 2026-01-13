@@ -123,11 +123,31 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
           // Update the stylist profile with new portfolio images
           await updateStylistPortfolio([...(currentImages || []), ...newImages]);
           
-          // Refresh portfolio data from the server to ensure persistence
-          const { images: refreshedImages, error: refreshError } = await robustDirectusApi.getStylistPortfolio(user?.id || '');
+          // Wait a bit for Directus to process the relationship updates
+          await new Promise(resolve => setTimeout(resolve, 500));
           
-          if (refreshError) {
-            logger.warn('⚠️ Failed to refresh portfolio data:', refreshError);
+          // Refresh portfolio data from the server to ensure persistence
+          // Retry up to 3 times in case of timing issues
+          let refreshedImages = null;
+          let refreshError = null;
+          for (let attempt = 0; attempt < 3; attempt++) {
+            const result = await robustDirectusApi.getStylistPortfolio(user?.id || '');
+            if (result.error) {
+              refreshError = result.error;
+              logger.warn(`⚠️ Failed to refresh portfolio data (attempt ${attempt + 1}):`, refreshError);
+              if (attempt < 2) {
+                // Wait before retry
+                await new Promise(resolve => setTimeout(resolve, 1000));
+              }
+            } else {
+              refreshedImages = result.images;
+              logger.debug('✅ Portfolio data refreshed from server:', refreshedImages.length);
+              break;
+            }
+          }
+          
+          if (refreshError || !refreshedImages) {
+            logger.warn('⚠️ Failed to refresh portfolio data after retries, using local state');
             // Fallback to local state update
             onImagesUpdate([...(currentImages || []), ...newImages]);
           } else {

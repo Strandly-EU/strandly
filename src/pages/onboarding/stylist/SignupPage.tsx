@@ -10,15 +10,12 @@ const SignupPage = () => {
   const signupContainerRef = useRef<HTMLDivElement>(null);
   const turnstileCleanupInterval = useRef<NodeJS.Timeout | null>(null);
 
-  // NEW: Onboarding name to prefill Clerk
-  const [onboardingName, setOnboardingName] = useState<{first_name?: string; last_name?: string}>({});
+  // NEW: Onboarding data to prefill Clerk
+  const [onboardingName, setOnboardingName] = useState<any>({});
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
-      setOnboardingName({
-        first_name: saved.first_name || '',
-        last_name: saved.last_name || '',
-      });
+      setOnboardingName(saved);
     } catch {
       setOnboardingName({});
     }
@@ -27,7 +24,7 @@ const SignupPage = () => {
   // Prevent multiple Turnstile rendering
   useEffect(() => {
     setIsMounted(true);
-    
+
     // Clean up any existing Turnstile widgets on mount
     cleanupTurnstile();
 
@@ -57,7 +54,7 @@ const SignupPage = () => {
   useEffect(() => {
     // Set user type in localStorage when component mounts (as backup)
     localStorage.setItem('user_type', 'stylist');
-    
+
     // Set up a listener for signup completion
     const handleSignupComplete = () => {
       setIsSignupComplete(true);
@@ -66,7 +63,7 @@ const SignupPage = () => {
 
     // Listen for Clerk signup completion events
     window.addEventListener('clerk:signup:complete', handleSignupComplete);
-    
+
     // Also listen for navigation changes that might indicate signup completion
     const handleNavigation = () => {
       const currentPath = window.location.pathname;
@@ -78,7 +75,7 @@ const SignupPage = () => {
 
     // Listen for popstate events (back/forward navigation)
     window.addEventListener('popstate', handleNavigation);
-    
+
     return () => {
       window.removeEventListener('clerk:signup:complete', handleSignupComplete);
       window.removeEventListener('popstate', handleNavigation);
@@ -90,14 +87,16 @@ const SignupPage = () => {
       <div className="w-full max-w-md">
         <h1 className="font-display text-3xl sm:text-4xl text-center mb-4 sm:mb-6 text-foreground">Strandly Account Setup</h1>
         <div className="p-4 sm:p-6 bg-background">
-          
-          <div 
+
+          <div
             ref={signupContainerRef}
             className="clerk-signup-wrapper"
             key={`signup-container-${isMounted ? 'mounted' : 'unmounted'}`}
           >
             {isMounted && !isSignupComplete && (
-              <SignUp 
+              <SignUp
+                path="/onboarding/stylist/signup"
+                routing="path"
                 forceRedirectUrl="/stylist/dashboard"
                 appearance={{
                   variables: {
@@ -106,7 +105,22 @@ const SignupPage = () => {
                     colorText: '#1a0f0a',
                   }
                 }}
-                unsafeMetadata={{ userType: 'stylist' }}
+                unsafeMetadata={{
+                  userType: 'stylist',
+                  // Pass all onboarding data to metadata for webhook to pick up
+                  bio: onboardingName.bio,
+                  experience: onboardingName.experience,
+                  location: onboardingName.location,
+                  headline: onboardingName.headline,
+                  business_name: onboardingName.business_name,
+                  business_license: onboardingName.business_license,
+                  account_type: onboardingName.account_type,
+                  social_instagram: onboardingName.social_instagram,
+                  social_website: onboardingName.social_website,
+                  social_tiktok: onboardingName.social_tiktok,
+                  specialties: onboardingName.specialties,
+                  location_details: onboardingName.location_details
+                }}
                 // Prefill names from onboarding
                 initialValues={{
                   firstName: onboardingName.first_name || undefined,
@@ -121,7 +135,7 @@ const SignupPage = () => {
               </div>
             )}
           </div>
-          
+
         </div>
       </div>
     </div>

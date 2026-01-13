@@ -52,41 +52,50 @@ export const UnifiedFeaturedStylists = () => {
   }, []);
 
   // Transform simple data to legacy format for StylistCard compatibility
+  // This matches the transformation used in UnifiedStylistGrid for consistency
   const transformStylistData = (stylistWithProfile: StylistWithProfileData): Stylist => {
     const { stylist, profile } = stylistWithProfile;
     
     return {
       id: String(stylist.id),
-      name: stylist.business_name || `${profile.first_name || ''} ${profile.last_name || ''}`.trim(),
-      // first_name: profile.first_name, // These properties don't exist in Stylist interface
-      // last_name: profile.last_name,
+      name: (stylist.business_name || `${profile.first_name || ''} ${profile.last_name || ''}`.trim() || 'Unknown Stylist') as string,
       profile: {
         first_name: profile.first_name || '',
         last_name: profile.last_name || '',
-        avatar: profile.avatar
+        avatar: profile.avatar 
+          ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${typeof profile.avatar === 'string' ? profile.avatar : (profile.avatar as any)?.directus_files_id || (profile.avatar as any)?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
+          : undefined
       },
       location: stylist.business_description || '',
+      location_city: stylist.location_city || '',
+      location_postal_code: stylist.location_postal_code || '',
       rating: stylist.ratings || 0,
-      image: stylist.cover_image || profile.avatar,
+      image: stylist.cover_image 
+        ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${typeof stylist.cover_image === 'string' ? stylist.cover_image : (stylist.cover_image as any)?.directus_files_id || (stylist.cover_image as any)?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
+        : profile.avatar 
+          ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${typeof profile.avatar === 'string' ? profile.avatar : (profile.avatar as any)?.directus_files_id || (profile.avatar as any)?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`
+          : undefined,
       bio: profile.bio,
       specialties: stylist.badges || [],
+      services: stylist.services?.map((s: any) => ({
+        id: String(s.id),
+        name: s.name,
+        description: '',
+        price: parseFloat(s.price),
+        duration: s.duration_minutes || 60,
+        currency: s.currency || 'EUR',
+        is_active: true,
+        requires_confirmation: false,
+        cover_image: '',
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      })) || [],
       social_whatsapp: '',
       social_instagram: stylist.social_instagram,
       social_facebook: stylist.social_links?.facebook || '',
       social_website: stylist.social_website,
       availability: stylist.availability,
-      isBusiness: stylist.account_type === 'business',
-      is_featured: stylist.is_featured || false,
-      // Map skills for compatibility
-      // skills: stylist.badges?.map((badge, index) => ({
-      //   id: index,
-      //   stylists_id: stylist.id,
-      //   services_id: {
-      //     name: badge,
-      //     description: '',
-      //     price: '0'
-      //   }
-      // })) || []
+      is_featured: stylist.is_featured || false
     };
   };
 

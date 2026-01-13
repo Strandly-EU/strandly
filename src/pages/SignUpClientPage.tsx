@@ -7,7 +7,7 @@ const SignUpClientPage = () => {
         path="/signup/client"
         routing="path"
         signInUrl="/sign-in"
-        redirectUrl="/onboarding/client"
+        forceRedirectUrl="/onboarding/client"
         unsafeMetadata={{
           userType: 'client'
         }}

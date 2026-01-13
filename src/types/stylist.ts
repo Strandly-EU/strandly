@@ -19,6 +19,11 @@ export interface StylistProfile {
   location_address: string;
   location_latitude?: number;
   location_longitude?: number;
+  location_postal_code?: string;
+  location_city?: string;
+  location_country?: string;
+  service_postal_codes?: string[];
+  service_radius_km?: number;
   stylist_profile_picture_url?: string;
   cover_image?: string;
   portfolio?: any[];

@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => {
         getEnv("VITE_DIRECTUS_URL", "https://api.strandlyeu.com")
       ),
       "import.meta.env.VITE_DIRECTUS_TOKEN": JSON.stringify(
-        getEnv("VITE_DIRECTUS_TOKEN", "")
+        getEnv("VITE_DIRECTUS_TOKEN", "daUsD1PA_800uk6XBwzM5xBLBgRrGXmW")
       ),
       "import.meta.env.VITE_DIRECTUS_STATIC_TOKEN": JSON.stringify(
         getEnv("VITE_DIRECTUS_STATIC_TOKEN", getEnv("VITE_DIRECTUS_TOKEN", ""))

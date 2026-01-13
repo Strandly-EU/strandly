@@ -30,28 +30,39 @@ export default defineConfig(({ mode }) => {
 
       // Directus
       "import.meta.env.VITE_DIRECTUS_URL": JSON.stringify(
-        isDevelopment ? "/api" : getEnv("VITE_DIRECTUS_URL", "https://api.strandlyeu.com")
+        getEnv("VITE_DIRECTUS_URL", "https://api.strandlyeu.com")
       ),
-      "import.meta.env.VITE_DIRECTUS_TOKEN": JSON.stringify(getEnv("VITE_DIRECTUS_TOKEN", "")),
+      "import.meta.env.VITE_DIRECTUS_TOKEN": JSON.stringify(getEnv("VITE_DIRECTUS_TOKEN", "daUsD1PA_800uk6XBwzM5xBLBgRrGXmW")),
       "import.meta.env.VITE_DIRECTUS_STATIC_TOKEN": JSON.stringify(
-        getEnv("VITE_DIRECTUS_STATIC_TOKEN", getEnv("VITE_DIRECTUS_TOKEN", ""))
+        getEnv("VITE_DIRECTUS_STATIC_TOKEN", getEnv("VITE_DIRECTUS_TOKEN", "daUsD1PA_800uk6XBwzM5xBLBgRrGXmW"))
       ),
 
       // Google
-      "import.meta.env.VITE_GOOGLE_MAPS_API_KEY": JSON.stringify(getEnv("VITE_GOOGLE_MAPS_API_KEY", "")),
+      "import.meta.env.VITE_GOOGLE_MAPS_API_KEY": JSON.stringify(getEnv("VITE_GOOGLE_MAPS_API_KEY", "AIzaSyAT0BmTbyYKgEV1Vlvs6y3rB10-bkAa4Go")),
       "import.meta.env.VITE_GOOGLE_CLIENT_ID": JSON.stringify(getEnv("VITE_GOOGLE_CLIENT_ID", "")),
+
+      // Stripe
+      "import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY": JSON.stringify(
+        getEnv("VITE_STRIPE_PUBLISHABLE_KEY", "")
+      ),
+      "import.meta.env.VITE_STRIPE_SERVER_URL": JSON.stringify(
+        getEnv("VITE_STRIPE_SERVER_URL", "https://stripe.strandlyeu.com")
+      ),
     },
 
     server: {
       host: "::",
-      port: 8083,
-      hmr: { port: 8083 },
+      port: 5173,
+      hmr: { port: 5173 },
       allowedHosts: [
         "strandly-app.onrender.com",
         "app.strandlyeu.com",
         "strandly.sliplane.app",
         "paginal-semipsychologically-ciara.ngrok-free.dev",
       ],
+      headers: {
+        'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://clerk.strandlyeu.com https://*.clerk.strandlyeu.com https://clerk-telemetry.com https://maps.googleapis.com https://js.stripe.com https://connect-js.stripe.com https://apis.google.com https://*.googleapis.com https://js.clerk.dev https://*.clerk.accounts.dev; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.stripe.com https://*.googleapis.com https://*.gstatic.com; connect-src 'self' https://stripe.strandlyeu.com https://api.strandlyeu.com https://*.sliplane.app https://stripe-server.sliplane.app https://strandly.onrender.com https://api.clerk.dev https://*.clerk.accounts.dev https://clerk.strandlyeu.com https://*.clerk.strandlyeu.com https://clerk-telemetry.com https://maps.googleapis.com https://maps.gstatic.com https://apis.google.com https://*.googleapis.com https://webhooks.strandlyeu.com https://api.stripe.com https://*.stripe.com https://connect-js.stripe.com https://m.stripe.network; frame-src 'self' https://connect-js.stripe.com https://js.stripe.com https://hooks.stripe.com https://*.clerk.strandlyeu.com https://*.stripe.com https://accounts.google.com; worker-src 'self' blob:;"
+      },
       proxy: {
         "/api": {
           target: "https://api.strandlyeu.com",

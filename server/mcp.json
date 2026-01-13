@@ -1,0 +1,74 @@
+{
+    "mcpServers": {
+      "hubspot": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@hubspot/mcp-server"
+        ],
+        "env": {
+          "PRIVATE_APP_ACCESS_TOKEN": "pat-na1-5650f4f6-fe8a-458b-8fbb-e7679441d290"
+        }
+      },
+      "browsermcp": {
+        "command": "npx",
+        "args": [
+          "@browsermcp/mcp@latest"
+        ]
+      },
+      "dart": {
+        "command": "dart",
+        "args": [
+          "mcp-server"
+        ]
+      },
+      "puppeteer": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@modelcontextprotocol/server-puppeteer"
+        ]
+      },
+      "playwright": {
+        "command": "npx",
+        "args": [
+          "@playwright/mcp@latest"
+        ]
+      },
+      "mobile-mcp": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@mobilenext/mobile-mcp@latest"
+        ]
+      },
+      "context7": {
+        "url": "https://mcp.context7.com/mcp",
+        "headers": {
+          "CONTEXT7_API_KEY": "ctx7sk-f34ddf06-2786-487c-9281-91299d49f69c"
+        }
+      },
+      "chrome-devtools": {
+        "command": "npx -y chrome-devtools-mcp@latest",
+        "env": {},
+        "args": []
+      },
+      "directus": {
+        "url": "https://api.strandlyeu.com/mcp",
+        "headers": {
+          "Authorization": "Bearer daUsD1PA_800uk6XBwzM5xBLBgRrGXmW"
+        }
+      },
+      "clerk-mcp-server": {
+        "url": "https://strandly-app.onrender.com/mcp"
+      },
+      "@21st-dev/magic": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@21st-dev/magic@latest",
+          "API_KEY=\"daf11ec8169eb9f32ad7a347af8d5bc158fbd2f5195930c172ccd03700947031\""
+        ]
+      }
+    }
+  }

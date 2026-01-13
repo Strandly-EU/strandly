@@ -1,19 +1,16 @@
 import { logger } from '@/utils/logger';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useUser } from '@clerk/clerk-react';
 import { createDirectus, rest, readItems, updateItem, uploadFiles } from '@directus/sdk';
-import { User, Briefcase, Wrench, Clock, Camera, Check } from 'lucide-react';
+import { User, Briefcase, Wrench, Clock, Camera, Check, MapPin } from 'lucide-react';
 import PhoneInput from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
-import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
+import { EnhancedLocationSelector, LocationData } from '@/components/dashboard/EnhancedLocationSelector';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 const directus = createDirectus(import.meta.env.VITE_DIRECTUS_URL).with(rest());
-
-const containerStyle = {
-  width: '100%',
-  height: '400px'
-};
 
 const OnboardingStylistPage = () => {
   const { user } = useUser();
@@ -30,6 +27,16 @@ const OnboardingStylistPage = () => {
     skills: [] as number[],
     cover_image: null as File | null,
     portfolio: [] as File[],
+    // Location fields
+    location_address: '',
+    location_city: '',
+    location_country: '',
+    location_postal_code: '',
+    location_latitude: null as number | null,
+    location_longitude: null as number | null,
+    // Service area fields
+    service_radius_km: '',
+    service_postal_codes: '',
   });
   const [phone, setPhone] = useState<string | undefined>();
   const [availability, setAvailability] = useState({
@@ -43,35 +50,6 @@ const OnboardingStylistPage = () => {
   });
   const [services, setServices] = useState<any[]>([]);
   const [servicesLoading, setServicesLoading] = useState(true);
-  const [, setMap] = useState<google.maps.Map | null>(null);
-  const [markerPosition, setMarkerPosition] = useState<{ lat: number; lng: number } | null>(null);
-
-  const { isLoaded } = useJsApiLoader({
-    id: 'google-map-script',
-    googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY
-  });
-
-  const onLoad = useCallback(function callback(mapInstance: google.maps.Map) {
-    setMap(mapInstance)
-  }, [])
-
-  const onUnmount = useCallback(function callback() {
-    setMap(null)
-  }, [])
-
-  const handleMapClick = (e: google.maps.MapMouseEvent) => {
-    if (e.latLng) {
-      setMarkerPosition({ lat: e.latLng.lat(), lng: e.latLng.lng() });
-    }
-  };
-
-  const handleGetCurrentLocation = () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition((position) => {
-        setMarkerPosition({ lat: position.coords.latitude, lng: position.coords.longitude });
-      });
-    }
-  };
 
   useEffect(() => {
     const fetchServices = async () => {
@@ -89,6 +67,18 @@ const OnboardingStylistPage = () => {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleLocationChange = (location: LocationData) => {
+    setFormData(prev => ({
+      ...prev,
+      location_address: location.address,
+      location_city: location.city,
+      location_country: location.country,
+      location_postal_code: location.postalCode,
+      location_latitude: location.latitude,
+      location_longitude: location.longitude
+    }));
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -162,7 +152,22 @@ const OnboardingStylistPage = () => {
       // 4. Update the stylist profile
       await directus.request(updateItem('stylists', stylistId, {
         bio: formData.bio,
-        location: markerPosition ? { type: 'Point', coordinates: [markerPosition.lng, markerPosition.lat] } : undefined,
+        location: formData.location_latitude && formData.location_longitude ? { 
+          type: 'Point', 
+          coordinates: [formData.location_longitude, formData.location_latitude] 
+        } : undefined,
+        location_address: formData.location_address,
+        location_city: formData.location_city,
+        location_country: formData.location_country,
+        location_postal_code: formData.location_postal_code,
+        location_latitude: formData.location_latitude,
+        location_longitude: formData.location_longitude,
+        
+        service_radius_km: formData.service_radius_km ? parseInt(formData.service_radius_km) : null,
+        service_postal_codes: formData.service_postal_codes 
+          ? formData.service_postal_codes.split(',').map(s => s.trim()).filter(Boolean)
+          : null,
+          
         head_line: formData.head_line,
         social_instagram: formData.social_instagram,
         social_tiktok: formData.social_tiktok,
@@ -181,7 +186,7 @@ const OnboardingStylistPage = () => {
       window.location.href = '/profile';
 
     } catch (err: any) {
-      // logger.error(err);
+      logger.error('Error submitting profile:', err);
     }
   };
 
@@ -227,22 +232,55 @@ const OnboardingStylistPage = () => {
                   <label>Bio</label>
                   <textarea name="bio" value={formData.bio} onChange={handleChange} className="w-full p-3 bg-background border border-border/30 rounded-md focus:border-primary focus:ring-primary" />
                 </div>
-                <div>
-                  <label>Location</label>
-                  <button type="button" onClick={handleGetCurrentLocation} className="w-full p-3 bg-secondary text-white rounded-md mb-4">Use Current Location</button>
-                  {isLoaded && (
-                    <GoogleMap
-                      mapContainerStyle={containerStyle}
-                      center={markerPosition || { lat: 52.52, lng: 13.405 } }
-                      zoom={10}
-                      onLoad={onLoad}
-                      onUnmount={onUnmount}
-                      onClick={handleMapClick}
-                    >
-                      {markerPosition && <Marker position={markerPosition} />}
-                    </GoogleMap>
-                  )}
+                
+                <div className="space-y-4 border-t border-border/20 pt-4 mt-4">
+                  <h3 className="font-semibold text-lg flex items-center gap-2">
+                    <MapPin className="w-5 h-5" />
+                    Location & Service Area
+                  </h3>
+                  
+                  <div>
+                    <label className="block mb-2">Business Location</label>
+                    <EnhancedLocationSelector
+                      initialAddress={formData.location_address}
+                      initialLatitude={formData.location_latitude || undefined}
+                      initialLongitude={formData.location_longitude || undefined}
+                      onLocationChange={handleLocationChange}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label>Service Radius (km)</Label>
+                      <Input
+                        type="number"
+                        name="service_radius_km"
+                        value={formData.service_radius_km}
+                        onChange={handleChange}
+                        placeholder="e.g. 20"
+                        className="mt-1"
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        How far do you travel for clients? Leave empty if you only work at your salon.
+                      </p>
+                    </div>
+                    <div>
+                      <Label>Service Postal Codes</Label>
+                      <Input
+                        type="text"
+                        name="service_postal_codes"
+                        value={formData.service_postal_codes}
+                        onChange={handleChange}
+                        placeholder="e.g. 10115, 10117"
+                        className="mt-1"
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Comma-separated list of postal codes you serve (optional).
+                      </p>
+                    </div>
+                  </div>
                 </div>
+
                 <div>
                   <label>Phone Number</label>
                   <PhoneInput

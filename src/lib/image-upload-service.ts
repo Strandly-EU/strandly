@@ -43,49 +43,78 @@ export class ImageUploadService {
     });
 
     try {
-      // Step 1: Optimize image based on type
+      // Step 1: Optimize image based on type (with error handling)
       let optimizedResult: OptimizedImageResult;
+      let fileToUpload: File = file;
       
-      if (options.type === 'profile') {
-        optimizedResult = await optimizeProfileImage(file);
-      } else {
-        optimizedResult = await optimizePortfolioImage(file);
+      try {
+        if (options.type === 'profile') {
+          optimizedResult = await optimizeProfileImage(file);
+        } else {
+          optimizedResult = await optimizePortfolioImage(file);
+        }
+        
+        fileToUpload = optimizedResult.file;
+        
+        logger.debug('✅ Image optimized:', {
+          originalSize: optimizedResult.originalSize,
+          optimizedSize: optimizedResult.optimizedSize,
+          reduction: `${((optimizedResult.originalSize - optimizedResult.optimizedSize) / optimizedResult.originalSize * 100).toFixed(1)}%`
+        });
+      } catch (optimizationError) {
+        // If optimization fails, log warning and use original file
+        logger.warn('⚠️ Image optimization failed, using original file:', optimizationError);
+        fileToUpload = file;
+        // Create a mock optimized result for logging
+        optimizedResult = {
+          file: file,
+          originalSize: file.size,
+          optimizedSize: file.size,
+          dimensions: { width: 0, height: 0 },
+          format: file.type.split('/')[1] || 'unknown'
+        };
       }
-
-      logger.debug('✅ Image optimized:', {
-        originalSize: optimizedResult.originalSize,
-        optimizedSize: optimizedResult.optimizedSize,
-        reduction: `${((optimizedResult.originalSize - optimizedResult.optimizedSize) / optimizedResult.originalSize * 100).toFixed(1)}%`
-      });
 
       // Step 2: Upload to Directus with retry logic
       const uploadResult = await this.uploadWithRetry(
-        optimizedResult.file,
+        fileToUpload,
         options.type === 'profile' ? 'profile' : 'portfolio',
         options.retryAttempts || this.DEFAULT_RETRY_ATTEMPTS,
         options.retryDelay || this.DEFAULT_RETRY_DELAY
       );
 
       if (!uploadResult.image?.id) {
-        throw new Error(uploadResult.error || 'Failed to upload image');
+        const errorMsg = uploadResult.error || 'Failed to upload image';
+        logger.error('❌ Upload failed:', errorMsg);
+        throw new Error(errorMsg);
       }
 
       // Step 3: Construct image URL
       const directusUrl = import.meta.env.VITE_DIRECTUS_URL || '';
-      const imageUrl = `${directusUrl}/assets/${uploadResult.image.id}`;
+      // Remove trailing slash if present
+      const baseUrl = directusUrl.replace(/\/$/, '');
+      const imageUrl = `${baseUrl}/assets/${uploadResult.image.id}`;
 
       const uploadTime = performance.now() - startTime;
+      
+      // Get dimensions from optimized result or try to get from image metadata
+      const dimensions = optimizedResult.dimensions.width > 0 && optimizedResult.dimensions.height > 0
+        ? optimizedResult.dimensions
+        : { width: 0, height: 0 };
+      
       logger.debug('✅ Image upload complete:', {
         imageId: uploadResult.image.id,
         url: imageUrl,
-        dimensions: optimizedResult.dimensions,
+        dimensions,
+        size: optimizedResult.optimizedSize,
+        format: optimizedResult.format,
         totalTime: `${uploadTime.toFixed(0)}ms`
       });
 
       return {
         id: uploadResult.image.id,
         url: imageUrl,
-        dimensions: optimizedResult.dimensions,
+        dimensions,
         size: optimizedResult.optimizedSize,
         format: optimizedResult.format
       };
@@ -151,32 +180,60 @@ export class ImageUploadService {
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
         logger.debug(`🔄 Upload attempt ${attempt}/${maxAttempts}:`, {
-          fileName: file.name
+          fileName: file.name,
+          fileSize: file.size,
+          fileType: file.type
         });
 
         const result = await robustDirectusApi.uploadImage(file, imageType);
 
         if (result.error || !result.image) {
-          throw new Error(result.error || 'Upload failed');
+          const errorMsg = result.error || 'Upload failed - no image returned';
+          logger.error(`❌ Upload attempt ${attempt} failed:`, errorMsg);
+          throw new Error(errorMsg);
         }
+
+        // Validate that we have an ID
+        if (!result.image.id) {
+          logger.error(`❌ Upload attempt ${attempt} failed: Image uploaded but no ID returned`, result.image);
+          throw new Error('Upload succeeded but no image ID was returned');
+        }
+
+        logger.debug(`✅ Upload attempt ${attempt} succeeded:`, {
+          imageId: result.image.id,
+          fileName: result.image.filename_download || result.image.title
+        });
 
         return { image: result.image, error: null };
       } catch (error) {
         lastError = error instanceof Error ? error : new Error(String(error));
-        logger.warn(`⚠️ Upload attempt ${attempt} failed:`, lastError.message);
+        logger.warn(`⚠️ Upload attempt ${attempt}/${maxAttempts} failed:`, {
+          error: lastError.message,
+          fileName: file.name,
+          attempt
+        });
 
         // Don't retry on the last attempt
         if (attempt < maxAttempts) {
           const delay = baseDelay * Math.pow(2, attempt - 1); // Exponential backoff
           logger.debug(`⏳ Retrying in ${delay}ms...`);
           await new Promise(resolve => setTimeout(resolve, delay));
+        } else {
+          logger.error(`❌ All ${maxAttempts} upload attempts failed for file:`, file.name);
         }
       }
     }
 
+    const finalError = lastError?.message || 'Upload failed after all retry attempts';
+    logger.error('❌ Upload failed after all retries:', {
+      fileName: file.name,
+      error: finalError,
+      attempts: maxAttempts
+    });
+
     return {
       image: null,
-      error: lastError?.message || 'Upload failed after all retry attempts'
+      error: finalError
     };
   }
 }

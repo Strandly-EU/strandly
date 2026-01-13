@@ -150,10 +150,35 @@ export const StylistGrid = ({
     }
     
     // Use profile picture from profile relationship, then cover_image, then first portfolio image as fallback
+    // Handle cover_image - it can be a string ID, an object with id, or an object with directus_files_id
+    let coverImageId: string | null = null;
+    if (s?.cover_image) {
+      if (typeof s.cover_image === 'string') {
+        coverImageId = s.cover_image;
+      } else if (s.cover_image?.id) {
+        coverImageId = s.cover_image.id;
+      } else if (s.cover_image?.directus_files_id) {
+        coverImageId = typeof s.cover_image.directus_files_id === 'string' 
+          ? s.cover_image.directus_files_id 
+          : s.cover_image.directus_files_id?.id;
+      }
+    }
+    
+    // Handle portfolio images - extract file ID properly
+    let firstPortfolioImageId: string | null = null;
+    if (s?.portfolio && s.portfolio.length > 0) {
+      const firstPortfolio = s.portfolio[0];
+      if (firstPortfolio.directus_files_id) {
+        firstPortfolioImageId = typeof firstPortfolio.directus_files_id === 'string'
+          ? firstPortfolio.directus_files_id
+          : firstPortfolio.directus_files_id?.id;
+      }
+    }
+    
     const profilePicture = s?.profile?.avatar ? getDirectusAssetUrl(s.profile.avatar) : null;
-    const coverImage = s?.cover_image ? getDirectusAssetUrl(s.cover_image) : null;
-    const firstPortfolioImage = s?.portfolio && s.portfolio.length > 0 
-      ? getDirectusAssetUrl(s.portfolio[0].directus_files_id)
+    const coverImage = coverImageId ? getDirectusAssetUrl(coverImageId, { width: 400, quality: 80 }, { autoFormat: true, responsive: true }) : null;
+    const firstPortfolioImage = firstPortfolioImageId 
+      ? getDirectusAssetUrl(firstPortfolioImageId, { width: 400, quality: 80 }, { autoFormat: true, responsive: true })
       : null;
     const services = mapSkillsToServices(s.skills);
     

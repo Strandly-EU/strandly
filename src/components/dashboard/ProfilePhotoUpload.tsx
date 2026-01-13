@@ -104,8 +104,18 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
       // Update the stylist profile with the new cover image
       await updateStylistCoverImage(result.id);
       
-      // Use the URL from the upload result
-      onImageUpdate(result.url);
+      // Wait a bit for Directus to process the update
+      await new Promise(resolve => setTimeout(resolve, 300));
+      
+      // Clear preview URL so we use the actual image from server after refetch
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        setPreviewUrl(null);
+      }
+      
+      // Pass the image ID (not URL) so the dashboard can refetch properly
+      // The URL will be generated from the ID after refetch
+      onImageUpdate(result.id);
       showSuccess('Profile photo updated successfully!');
     } catch (error) {
       logger.error('❌ Failed to upload image:', error);
@@ -135,10 +145,19 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
       }
 
       // Use robust API to update stylist cover image
+      logger.debug('📤 Calling robustDirectusApi.updateStylistCoverImage...', { userId: user.id!, imageId });
       const result = await robustDirectusApi.updateStylistCoverImage(user.id!, imageId);
 
-      if (result.error) {
-        throw new Error(result.error);
+      logger.debug('📥 updateStylistCoverImage result:', {
+        success: result.success,
+        error: result.error,
+        hasError: !!result.error
+      });
+
+      if (result.error || !result.success) {
+        const errorMessage = result.error || 'Failed to update cover image';
+        logger.error('❌ updateStylistCoverImage failed:', errorMessage);
+        throw new Error(errorMessage);
       }
 
       logger.debug('✅ Stylist cover image updated successfully');
@@ -186,10 +205,28 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
     }
   };
 
-  const displayImage = previewUrl || currentImage;
-  const imageUrl = displayImage 
-    ? (previewUrl || getDirectusAssetUrl(displayImage, { width: 200, quality: 90 }, { autoFormat: true, responsive: true }))
-    : null;
+  // Handle image display: preview URL takes priority, then currentImage (which could be ID or URL)
+  let imageUrl: string | null = null;
+  
+  if (previewUrl) {
+    // Use preview URL directly if available (blob URL from file selection)
+    imageUrl = previewUrl;
+  } else if (currentImage) {
+    // Check if currentImage is already a URL (http, https, or blob)
+    if (typeof currentImage === 'string' && (
+      currentImage.startsWith('http://') || 
+      currentImage.startsWith('https://') || 
+      currentImage.startsWith('blob:')
+    )) {
+      // Use currentImage directly if it's already a URL
+      imageUrl = currentImage;
+    } else {
+      // Otherwise treat currentImage as an ID and generate URL
+      imageUrl = getDirectusAssetUrl(currentImage, { width: 200, quality: 90 }, { autoFormat: true, responsive: true });
+    }
+  }
+
+  const hasImage = !!imageUrl;
 
   return (
     <Card className="bg-background border-strandly-brown/30 shadow-warm">
@@ -274,7 +311,7 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
                   {isUploading ? 'Uploading...' : 'Change Photo'}
                 </Button>
 
-                {displayImage && (
+                {hasImage && (
                   <Button
                     onClick={handleRemoveImage}
                     disabled={isUploading || isUpdating}

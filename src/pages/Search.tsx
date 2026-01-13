@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import { HeaderSimple } from "@/components/layout/HeaderSimple";
 import Footer from "@/components/layout/Footer";
-import { SearchFilters } from "@/components/search/SearchFilters";
+import { FilterPanel } from "@/components/search/FilterPanel";
 import { UnifiedStylistGrid } from "@/components/search/UnifiedStylistGrid";
 import { Button } from "@/components/ui/button";
 import { Filter, Search as SearchIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { simpleDirectusApi } from "@/lib/simple-directus-api";
 
 export default function Search() {
   const [showFilters, setShowFilters] = useState(false);
@@ -14,11 +15,30 @@ export default function Search() {
   
   // Filter state
   const [filterLocation, setFilterLocation] = useState("");
-  const [priceRange, setPriceRange] = useState<[number, number]>([20, 300]);
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
+  const [closestStylist, setClosestStylist] = useState(false);
   
-  // Sort state
-  const [sortBy] = useState<string>("relevance");
+  // Services state
+  const [services, setServices] = useState<{ id: number; name: string }[]>([]);
+  const [loadingServices, setLoadingServices] = useState(true);
+
+  
+  // Fetch services on mount
+  useEffect(() => {
+    const fetchServices = async () => {
+      try {
+        setLoadingServices(true);
+        const serviceData = await simpleDirectusApi.getAllServices();
+        // Map to simple format needed by FilterPanel
+        setServices(serviceData.map(s => ({ id: s.id, name: s.name })));
+      } catch (error) {
+        console.error('Failed to fetch services:', error);
+      } finally {
+        setLoadingServices(false);
+      }
+    };
+    fetchServices();
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -91,24 +111,27 @@ export default function Search() {
           {/* Filters Sidebar */}
           {showFilters && (
             <div className="w-full lg:w-80 flex-shrink-0 mb-6 lg:mb-0">
-              <SearchFilters
-                location={filterLocation}
-                setLocation={setFilterLocation}
-                priceRange={priceRange}
-                setPriceRange={setPriceRange}
-                selectedServices={selectedServices}
-                setSelectedServices={setSelectedServices}
-                onApplyFilters={() => {
-                  // Apply filters by updating search location and triggering re-render
-                  setSearchLocation(filterLocation);
+              <FilterPanel
+                filters={{
+                  location: filterLocation,
+                  specialties: selectedServices,
+                  closestStylist: closestStylist
                 }}
-                onClearFilters={() => {
-                  // Clear all filters including search location
+                services={services}
+                onUpdateFilter={(newFilters) => {
+                  if (newFilters.location !== undefined) setFilterLocation(newFilters.location);
+                  if (newFilters.specialties !== undefined) setSelectedServices(newFilters.specialties);
+                  if (newFilters.closestStylist !== undefined) setClosestStylist(newFilters.closestStylist);
+                }}
+                onResetFilters={() => {
                   setFilterLocation("");
-                  setPriceRange([20, 300]);
                   setSelectedServices([]);
                   setSearchLocation("");
+                  setClosestStylist(false);
                 }}
+                searchHistory={[]}
+                onClearHistory={() => {}}
+                isLoading={loadingServices}
               />
             </div>
           )}
@@ -121,11 +144,8 @@ export default function Search() {
                 <UnifiedStylistGrid 
                   columns={showFilters ? 3 : 4} 
                   query={searchQuery} 
-                  location={searchLocation}
+                  location={filterLocation || searchLocation}
                   selectedServices={selectedServices}
-                  priceRange={priceRange}
-                  sortBy={sortBy}
-                  // onSortChange={setSortBy}
                 />
               </div>
 

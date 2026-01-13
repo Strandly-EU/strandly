@@ -140,7 +140,7 @@ export const EnhancedServiceManagement: React.FC<ServiceManagementProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-display text-foreground">Service Management</h2>
+              <h2 className="text-2xl font-display font-bold text-foreground">Service Management</h2>
           <p className="text-muted-foreground">Manage your hair styling services and offerings</p>
         </div>
         

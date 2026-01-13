@@ -2,7 +2,8 @@ import { logger } from '@/utils/logger';
 
 import React, { useCallback, useState, useEffect } from 'react';
 import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
-import type { Library } from '@googlemaps/js-api-loader';
+import { getDefaultTheme, getMapTypeId } from '@/lib/mapThemes';
+
 import { MapPin } from 'lucide-react';
 
 interface StylistLocationMapProps {
@@ -23,7 +24,7 @@ const containerStyle = {
 };
 
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-const LIBRARIES: Library[] = ['places'];
+const LIBRARIES: ("places" | "geocoding")[] = ['places', 'geocoding'];
 
 if (!API_KEY) {
   logger.error("❌ Google Maps API key not found. Please set VITE_GOOGLE_MAPS_API_KEY environment variable.");
@@ -200,8 +201,9 @@ export const StylistLocationMap: React.FC<StylistLocationMapProps> = ({ stylist 
         zoom={15}
         onLoad={onLoad}
         onUnmount={onUnmount}
+        mapTypeId={getMapTypeId(getDefaultTheme().mapTypeId)}
         options={{
-          styles: [
+          styles: getDefaultTheme().styles || [
             {
               featureType: "poi",
               elementType: "labels",
@@ -227,9 +229,9 @@ export const StylistLocationMap: React.FC<StylistLocationMapProps> = ({ stylist 
             position={{ lat, lng }}
             title={stylist?.name || 'Stylist Location'}
             icon={{
-              url: '/strandly-marker.svg',
-              scaledSize: new google.maps.Size(60, 60),
-              anchor: new google.maps.Point(30, 60)
+              url: '/new-strandly-marker.svg',
+              scaledSize: new google.maps.Size(90, 90),
+              anchor: new google.maps.Point(45, 90)
             }}
           />
         )}

@@ -106,7 +106,11 @@ export const OnboardingRedirect: React.FC<OnboardingRedirectProps> = ({ children
             });
 
             if (!isOnboardingComplete && !allowIncompleteOnboarding) {
-              navigate('/onboarding/client', { replace: true });
+              // CHANGE: Allow access to discovery even if onboarding is incomplete
+              // This fixes the issue where users are stuck in a loop or forced to onboarding immediately
+              logger.warn('⚠️ Client onboarding incomplete, but allowing access to discovery');
+              // navigate('/onboarding/client', { replace: true });
+              setIsChecking(false);
               return;
             }
           } catch (apiError) {

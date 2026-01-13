@@ -21,7 +21,7 @@ import 'dotenv/config';
 
 import express from 'express';
 import cors from 'cors';
-import { createExpressWebhookHandler, getWebhookDebugRecent, getWebhookDebugLast, debugInspectByClerkId } from './api/webhooks/clerk';
+import { createExpressWebhookHandler, getWebhookDebugRecent, getWebhookDebugLast, debugInspectByClerkId } from './api/webhooks/clerk.js';
 import fs from 'fs';
 import path from 'path';
 
@@ -52,7 +52,7 @@ app.use(
 app.use(express.json());
 
 // Health check endpoints
-app.get('/health', (req, res) => {
+app.get('/health', (_req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.json({ 
     status: 'ok', 
@@ -61,7 +61,7 @@ app.get('/health', (req, res) => {
   });
 });
 
-app.get('/', (req, res) => {
+app.get('/', (_req, res) => {
   res.json({ 
     status: 'ok', 
     service: 'clerk-webhook-handler',
@@ -73,12 +73,12 @@ app.get('/', (req, res) => {
 // ===== Debug endpoints =====
 // CAUTION: Do not expose in public environments unless needed.
 // They are GET-only and contain minimal/redacted info by design.
-app.get('/debug/webhooks/last', (req, res) => {
+app.get('/debug/webhooks/last', (_req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.json({ last: getWebhookDebugLast() });
 });
 
-app.get('/debug/webhooks/recent', (req, res) => {
+app.get('/debug/webhooks/recent', (_req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.json({ recent: getWebhookDebugRecent() });
 });
@@ -115,7 +115,7 @@ app.get('/debug/webhooks/inspect', async (req, res) => {
 });
 
 // Error handling middleware
-app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error('Server error:', err);
   res.status(500).json({ error: 'Internal server error' });
 });

@@ -55,6 +55,10 @@ export interface SimpleStylist {
   stylist_profile_picture_url?: string;
   location_city?: string;
   location_country?: string;
+  location_postal_code?: string;
+  location_address?: string;
+  service_postal_codes?: string[];
+  service_radius_km?: number;
 }
 
 export interface SimpleProfile {
@@ -119,14 +123,14 @@ const getDirectusUrl = () => {
   logger.debug('🔍 getDirectusUrl - baseUrl length:', baseUrl?.length);
   logger.debug('🔍 getDirectusUrl - window.location:', typeof window !== 'undefined' ? window.location?.origin : 'undefined');
   
-  // If in development and baseUrl is a relative path (e.g., /api), prepend the origin
-  if (import.meta.env.DEV && baseUrl.startsWith('/')) {
-    const fullUrl = `${window.location.origin}${baseUrl}`;
-    logger.debug('🔍 getDirectusUrl - Development mode, constructing full proxy URL:', fullUrl);
-    return fullUrl;
+  // In development, ALWAYS use the proxy to avoid CORS issues
+  if (import.meta.env.DEV) {
+    const proxyUrl = `${window.location.origin}/api`;
+    logger.debug('🔍 getDirectusUrl - Development mode, using proxy:', proxyUrl);
+    return proxyUrl;
   }
   
-  // Otherwise, use the provided baseUrl (which should be absolute for production or direct API calls)
+  // In production, use the full absolute URL
   return baseUrl;
 };
 
@@ -134,6 +138,7 @@ const DIRECTUS_URL = getDirectusUrl();
 const DIRECTUS_TOKEN = (
   import.meta.env.VITE_DIRECTUS_TOKEN ||
   import.meta.env.VITE_DIRECTUS_STATIC_TOKEN ||
+  'daUsD1PA_800uk6XBwzM5xBLBgRrGXmW' ||
   (typeof window !== 'undefined'
     ? (new URLSearchParams(window.location.search).get('access_token') ||
        window.localStorage?.getItem('VITE_DIRECTUS_TOKEN') || '')
@@ -372,6 +377,11 @@ export const simpleDirectusApi = {
     last_active?: string;
     account_type?: 'individual' | 'business';
     business_license?: string;
+    service_radius_km?: number;
+    service_postal_codes?: string[];
+    location_postal_code?: string;
+    location_city?: string;
+    location_country?: string;
   }): Promise<any> {
     try {
       logger.debug('🔄 Creating stylist profile:', stylistData);
@@ -595,6 +605,10 @@ export const simpleDirectusApi = {
 
   async updateStylistCoverImageById(stylistId: number, imageId: string): Promise<void> {
     try {
+      if (!imageId || imageId.trim() === '') {
+        throw new Error('Invalid image ID: imageId is empty or null');
+      }
+      
       logger.debug('📤 Updating stylist cover image with ID:', { stylistId, imageId });
       
       // Update stylist profile with cover image ID
@@ -603,37 +617,104 @@ export const simpleDirectusApi = {
       }));
       
       logger.debug('✅ Cover image updated successfully:', imageId);
-    } catch (error) {
-      logger.error('❌ Failed to update cover image:', error);
+    } catch (error: any) {
+      logger.error('❌ Failed to update cover image:', {
+        stylistId,
+        imageId,
+        error: error?.message || error,
+        errorDetails: error
+      });
       throw error;
     }
   },
 
   async linkPortfolioImagesByIds(stylistId: number, imageIds: string[]): Promise<void> {
     try {
-      logger.debug('📤 Linking portfolio images with IDs:', { stylistId, imageIds });
+      if (!imageIds || imageIds.length === 0) {
+        logger.warn('⚠️ No portfolio image IDs provided, skipping linking');
+        return;
+      }
+      
+      // Filter out invalid IDs
+      const validImageIds = imageIds.filter(id => id && id.trim() !== '');
+      if (validImageIds.length === 0) {
+        logger.warn('⚠️ No valid portfolio image IDs provided, skipping linking');
+        return;
+      }
+      
+      if (validImageIds.length < imageIds.length) {
+        logger.warn('⚠️ Some invalid portfolio image IDs were filtered out:', {
+          provided: imageIds.length,
+          valid: validImageIds.length
+        });
+      }
+      
+      logger.debug('📤 Linking portfolio images with IDs:', { stylistId, imageIds: validImageIds });
+      
+      let successCount = 0;
+      let skipCount = 0;
+      let errorCount = 0;
       
       // Link portfolio images through junction table
-      for (const fileId of imageIds) {
+      for (const fileId of validImageIds) {
         try {
+          if (!fileId || fileId.trim() === '') {
+            logger.warn('⚠️ Skipping empty or invalid file ID');
+            skipCount++;
+            continue;
+          }
+          
           await directus.request(createItem('stylist_profiles_files', {
             stylist_profiles_id: parseInt(stylistId.toString()),
             directus_files_id: fileId
           }));
           logger.debug('✅ Portfolio image linked to stylist:', fileId, 'with stylist ID:', parseInt(stylistId.toString()));
+          successCount++;
         } catch (error: any) {
           // If the record already exists, that's okay - just log and continue
-          if (error?.message?.includes('already exists') || error?.errors?.[0]?.extensions?.code === 'RECORD_NOT_UNIQUE') {
+          if (error?.message?.includes('already exists') || 
+              error?.errors?.[0]?.extensions?.code === 'RECORD_NOT_UNIQUE' ||
+              error?.extensions?.code === 'RECORD_NOT_UNIQUE') {
             logger.debug('⚠️ Portfolio image already linked, skipping:', fileId);
+            skipCount++;
           } else {
-            throw error;
+            logger.error('❌ Failed to link portfolio image:', {
+              fileId,
+              stylistId,
+              error: error?.message || error,
+              errorDetails: error
+            });
+            errorCount++;
+            // Continue with other images even if one fails
           }
         }
       }
       
-      logger.debug('✅ Portfolio images linked successfully');
+      logger.debug('✅ Portfolio images linking complete:', {
+        total: validImageIds.length,
+        success: successCount,
+        skipped: skipCount,
+        errors: errorCount
+      });
+      
+      // If all images failed to link, throw an error
+      if (successCount === 0 && errorCount > 0) {
+        throw new Error(`Failed to link any portfolio images: ${errorCount} error(s)`);
+      }
+      
+      // If some images failed, log a warning but don't throw
+      if (errorCount > 0) {
+        logger.warn('⚠️ Some portfolio images failed to link:', {
+          failed: errorCount,
+          succeeded: successCount
+        });
+      }
     } catch (error) {
-      logger.error('❌ Failed to link portfolio images:', error);
+      logger.error('❌ Failed to link portfolio images:', {
+        stylistId,
+        imageIds,
+        error: error instanceof Error ? error.message : error
+      });
       throw error;
     }
   },
@@ -643,33 +724,87 @@ export const simpleDirectusApi = {
       logger.debug('🔍 Fetching stylists...');
       const response = await directus.request(readItems('stylist_profiles', {
         filter: { status: { _eq: 'published' } }, // Only fetch published stylists
-        fields: ['*', 'portfolio.*', 'portfolio.directus_files_id.*', 'services.services_id.*']
+        fields: ['*', 'cover_image.id', 'cover_image.filename_download', 'cover_image.type', 'portfolio.id', 'portfolio.directus_files_id.id', 'portfolio.directus_files_id.filename_download', 'portfolio.directus_files_id.type', 'services.services_id.*']
       }));
       const stylists = response || [];
       if (stylists.length === 0) return [];
 
-      const result = stylists.map((stylist: any) => ({
-        stylist: {
-          ...stylist,
-          portfolio: stylist.portfolio?.map((img: any) => ({
-            id: img.id,
-            directus_files_id: img.directus_files_id?.id || img.directus_files_id,
-            url: img.directus_files_id?.id 
-              ? `${getDirectusUrl()}/assets/${img.directus_files_id.id}?access_token=${DIRECTUS_TOKEN}`
-              : `${getDirectusUrl()}/assets/${img.directus_files_id}?access_token=${DIRECTUS_TOKEN}`
-          })) || [],
-          services: stylist.services?.map((s: any) => s.services_id).filter((s: any) => s !== null && s !== undefined) || []
-        },
-        profile: {
-          id: stylist.clerk_user_id,
-          first_name: stylist.first_name || '',
-          last_name: stylist.last_name || '',
-          phone_number: stylist.phone_number || '',
-          bio: stylist.bio || '',
-          email: stylist.clerk_user_id, // We'll use clerk_user_id as email fallback
-          date_created: stylist.date_created || new Date().toISOString(),
-          date_updated: stylist.date_updated || new Date().toISOString()
+      // Helper function to fetch portfolio from junction table when portfolio is just IDs
+      const fetchPortfolioFromJunction = async (stylistId: number): Promise<any[]> => {
+        try {
+          const junctionResponse = await directus.request(readItems('stylist_profiles_files', {
+            filter: { stylist_profiles_id: { _eq: stylistId } },
+            fields: ['id', 'directus_files_id.id', 'directus_files_id.filename_download', 'directus_files_id.type']
+          }));
+          
+          if (!junctionResponse || !Array.isArray(junctionResponse)) {
+            return [];
+          }
+          
+          return junctionResponse.map((item: any) => {
+            const fileId = item.directus_files_id?.id || item.directus_files_id;
+            if (!fileId) return null;
+            return {
+              id: item.id,
+              directus_files_id: fileId,
+              url: `${getDirectusUrl()}/assets/${fileId}?access_token=${DIRECTUS_TOKEN}`
+            };
+          }).filter(Boolean);
+        } catch (error) {
+          logger.error('❌ Failed to fetch portfolio from junction table:', error);
+          return [];
         }
+      };
+      
+      const result = await Promise.all(stylists.map(async (stylist: any) => {
+        // Handle portfolio - it might be IDs, objects, or expanded relationships
+        let portfolio: any[] = [];
+        if (stylist.portfolio && Array.isArray(stylist.portfolio)) {
+          const firstItem = stylist.portfolio[0];
+          // Check if portfolio is just IDs (numbers) - need to query junction table
+          if (stylist.portfolio.length > 0 && typeof firstItem === 'number') {
+            logger.debug('🔍 Portfolio is junction record IDs, fetching from junction table...', {
+              stylistId: stylist.id,
+              portfolioIds: stylist.portfolio
+            });
+            portfolio = await fetchPortfolioFromJunction(stylist.id);
+          } else {
+            // Portfolio items are objects - extract file IDs
+            portfolio = stylist.portfolio.map((img: any) => {
+              // Extract the file ID
+              const fileId = img.directus_files_id?.id || img.directus_files_id;
+              if (!fileId) {
+                logger.warn('⚠️ Portfolio item has no file ID:', img);
+                return null;
+              }
+              return {
+                id: img.id,
+                directus_files_id: fileId,
+                url: `${getDirectusUrl()}/assets/${fileId}?access_token=${DIRECTUS_TOKEN}`
+              };
+            }).filter(Boolean);
+          }
+        }
+        
+        return {
+          stylist: {
+            ...stylist,
+            portfolio,
+            services: stylist.services
+              ?.map((s: any) => s.services_id)
+              .filter((s: any) => s !== null && s !== undefined) || [],
+          },
+          profile: {
+            id: stylist.clerk_user_id,
+            first_name: stylist.first_name || '',
+            last_name: stylist.last_name || '',
+            phone_number: stylist.phone_number || '',
+            bio: stylist.bio || '',
+            email: stylist.clerk_user_id, // We'll use clerk_user_id as email fallback
+            date_created: stylist.date_created || new Date().toISOString(),
+            date_updated: stylist.date_updated || new Date().toISOString(),
+          },
+        };
       }));
 
       logger.debug('✅ Fetched stylists with profiles, portfolio, and services:', result.length);
@@ -686,7 +821,7 @@ export const simpleDirectusApi = {
 
       const response = await directus.request(readItems('stylist_profiles', {
         filter: { id: { _eq: stylistId } },
-        fields: ['*', 'cover_image.*', 'portfolio.*', 'services.services_id.*']
+        fields: ['*', 'cover_image.id', 'cover_image.filename_download', 'cover_image.type', 'portfolio.id', 'portfolio.directus_files_id.id', 'portfolio.directus_files_id.filename_download', 'portfolio.directus_files_id.type', 'services.services_id.*']
       }));
 
       const stylistProfile = response[0];
@@ -699,7 +834,37 @@ export const simpleDirectusApi = {
       logger.debug('🔍 getStylistById: Cover image data:', {
         cover_image: stylistProfile.cover_image,
         cover_image_type: typeof stylistProfile.cover_image,
-        cover_image_keys: stylistProfile.cover_image ? Object.keys(stylistProfile.cover_image) : 'N/A'
+        cover_image_keys: stylistProfile.cover_image ? Object.keys(stylistProfile.cover_image) : 'N/A',
+        cover_image_id: stylistProfile.cover_image?.id || stylistProfile.cover_image
+      });
+      
+      // Handle portfolio - it might be IDs, objects, or expanded relationships
+      let portfolio: any[] = [];
+      if (stylistProfile.portfolio && Array.isArray(stylistProfile.portfolio)) {
+        portfolio = stylistProfile.portfolio.map((img: any) => {
+          // Check if it's just an ID (number) or an object
+          if (typeof img === 'number') {
+            // It's a junction record ID - return null for now
+            logger.warn('⚠️ Portfolio item is just an ID (number), not expanded:', img);
+            return null;
+          }
+          // It's an object - extract the file ID
+          const fileId = img.directus_files_id?.id || img.directus_files_id;
+          if (!fileId) {
+            logger.warn('⚠️ Portfolio item has no file ID:', img);
+            return null;
+          }
+          return {
+            id: img.id,
+            directus_files_id: fileId,
+            url: `${getDirectusUrl()}/assets/${fileId}?access_token=${DIRECTUS_TOKEN}`
+          };
+        }).filter(Boolean);
+      }
+      
+      logger.debug('🔍 getStylistById: Portfolio data:', {
+        portfolio_length: portfolio.length,
+        portfolio_items: portfolio
       });
       
       // Debug availability and social media data
@@ -732,6 +897,7 @@ export const simpleDirectusApi = {
       const result: StylistWithProfileData = {
         stylist: {
           ...stylistProfile,
+          portfolio, // Use the processed portfolio array
           services: stylistProfile.services?.map((s: any) => s.services_id).filter((s: any) => s !== null) || []
         } as unknown as SimpleStylist,
         profile: user as SimpleProfile,
@@ -750,27 +916,47 @@ export const simpleDirectusApi = {
       logger.debug('⭐ Fetching featured stylists...');
 
       // First try to get stylists with high ratings or is_featured (only published)
-      let response = await directus.request(readItems('stylist_profiles', {
+    let response;
+    try {
+      response = await directus.request(readItems('stylist_profiles', {
         filter: {
           _and: [
-            { status: { _eq: 'published' } },
+            { status: { _in: ['published', 'archived'] } },
             { ratings: { _gte: 4 } }
           ]
         },
-        limit
+        limit,
+        fields: ['*', 'services.services_id.*']
       }));
-      let stylists = response || [];
-
-      // If no high-rated stylists, get any published stylists as fallback
-      if (stylists.length === 0) {
-        logger.debug('📭 No high-rated stylists found, fetching any published stylists...');
-        response = await directus.request(readItems('stylist_profiles', {
-          filter: { status: { _eq: 'published' } },
-          limit,
-          sort: ['-date_created']
-        }));
-        stylists = response || [];
+      logger.debug('🔥 RAW FEATURED RESPONSE (Initial):', JSON.stringify(response, null, 2));
+      if (response && response.length > 0) {
+        logger.debug('✅ Featured stylists found:', response.length);
+      } else {
+        logger.warn('⚠️ No featured stylists found in initial fetch');
       }
+    } catch (err) {
+      logger.warn('⚠️ Failed to fetch high-rated stylists, trying fallback...', err);
+    }
+    
+    let stylists = response || [];
+
+    // If no high-rated stylists (or request failed), get any published stylists as fallback
+    if (stylists.length === 0) {
+      logger.debug('📭 No high-rated stylists found (or fetch failed), fetching any published stylists...');
+      try {
+        response = await directus.request(readItems('stylist_profiles', {
+          filter: { status: { _in: ['published', 'archived'] } },
+          limit,
+          sort: ['-date_created'],
+          fields: ['*', 'services.services_id.*']
+        }));
+        logger.debug('🔥 RAW FEATURED RESPONSE (Fallback):', JSON.stringify(response, null, 2));
+        stylists = response || [];
+      } catch (fallbackErr) {
+        logger.error('❌ Fallback fetch also failed:', fallbackErr);
+        stylists = [];
+      }
+    }
 
       if (stylists.length === 0) {
         logger.debug('📭 No stylists found in database');
@@ -801,10 +987,16 @@ export const simpleDirectusApi = {
         }
       }
 
-      logger.debug('✅ Featured stylists with profiles:', featuredStylists.length);
+    logger.debug('✅ Featured stylists with profiles:', featuredStylists.length);
       return featuredStylists;
-    } catch (error) {
-      logger.error('❌ Failed to fetch featured stylists:', error);
+    } catch (error: any) {
+      logger.error('❌ Failed to fetch featured stylists:', {
+        message: error?.message || 'Unknown error',
+        code: error?.code,
+        errors: error?.errors,
+        stack: error?.stack,
+        raw: error
+      });
       return [];
     }
   },
@@ -822,7 +1014,6 @@ export const simpleDirectusApi = {
 
       // Build filter conditions
       const conditions: any[] = [
-        // Only show published stylists in search results
         { status: { _eq: 'published' } }
       ];
       
@@ -831,19 +1022,28 @@ export const simpleDirectusApi = {
           _or: [
             { business_name: { _icontains: filters.query } },
             { stylist_name: { _icontains: filters.query } },
-            { bio: { _icontains: filters.query } }
+            { bio: { _icontains: filters.query } },
+            { name: { _icontains: filters.query } }, // Added from instruction
+            { headline: { _icontains: filters.query } }, // Added from instruction
+            { specialties: { _icontains: filters.query } } // Added from instruction
           ]
         });
       }
 
       if (filters.location) {
         conditions.push({
-          business_address: { _icontains: filters.location }
+          _or: [
+            { business_address: { _icontains: filters.location } },
+            { location_city: { _icontains: filters.location } },
+            { location_country: { _icontains: filters.location } },
+            { location_postal_code: { _icontains: filters.location } }
+          ]
         });
       }
 
 
 
+      /*
       if (filters.priceRange) {
         conditions.push({
           services: {
@@ -856,6 +1056,7 @@ export const simpleDirectusApi = {
           }
         });
       }
+      */
 
       // Combine all conditions with _and
       const filter: any = conditions.length > 1 
@@ -873,7 +1074,7 @@ export const simpleDirectusApi = {
       const queryParams = {
         filter,
         limit,
-        fields: ['*', 'services.services_id.name', 'services.services_id.price']
+        fields: ['*', 'services.services_id.*']
       };
       
       logger.debug('🔍 Full Directus query:', JSON.stringify(queryParams, null, 2));
@@ -881,6 +1082,7 @@ export const simpleDirectusApi = {
       let response;
       try {
         response = await directus.request(readItems('stylist_profiles', queryParams));
+        logger.debug('🔥 RAW API RESPONSE:', JSON.stringify(response, null, 2));
         logger.debug('✅ Directus query successful, response type:', typeof response);
         logger.debug('✅ Directus response is array:', Array.isArray(response));
       } catch (queryError: any) {
@@ -939,6 +1141,9 @@ export const simpleDirectusApi = {
 
       // Debug: Check all stylists and their statuses
       logger.debug(`📊 Found ${stylists.length} stylists in database`);
+      if (stylists.length > 0) {
+        logger.debug('🔍 First stylist sample:', JSON.stringify(stylists[0], null, 2));
+      }
       stylists.forEach((stylist: any, index: number) => {
         logger.debug(`   Stylist ${index + 1}: ${stylist.business_name || stylist.stylist_name || 'Unnamed'} (ID: ${stylist.id}, Status: ${stylist.status})`);
       });
@@ -1246,7 +1451,7 @@ export const simpleDirectusApi = {
   async updateUserProfile(profileId: string, profileData: any): Promise<any> {
     try {
       logger.debug('👤 Updating user profile...', { profileId, profileData });
-      const result = await directus.request(updateItem('profiles', profileId, profileData));
+      const result = await directus.request(updateItem('user_profiles', profileId, profileData));
       logger.debug('✅ User profile updated');
       return result;
     } catch (error) {

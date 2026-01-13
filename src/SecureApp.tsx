@@ -29,7 +29,7 @@ import CompletePage from "./pages/onboarding/stylist/CompletePage";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { AuthProvider } from "./contexts/FinalAuthContext";
 import EditStylistProfile from "./pages/EditStylistProfile";
-import EditClientProfile from "./pages/EditClientProfile";
+import ClientAppointments from "./pages/ClientAppointments";
 import PublicStylistProfile from "./pages/PublicStylistProfile";
 import SSOCallback from "./pages/SSOCallback";
 // import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
@@ -227,7 +227,7 @@ function SecureApp() {
                       <Route path="/client/:id/edit" element={
                         <ProtectedRoute>
                           <SecureRoute requiredRole="client" requiredPermission="profile:update">
-                            <EditClientProfile />
+                            <ClientAppointments />
                           </SecureRoute>
                         </ProtectedRoute>
                       } />

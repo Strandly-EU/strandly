@@ -6,12 +6,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { 
-  Plus, 
-  Edit, 
-  Trash2, 
-  Clock, 
-  Euro, 
+import {
+  Plus,
+  Edit,
+  Trash2,
+  Clock,
+  Euro,
   X,
   Save
 } from 'lucide-react';
@@ -114,7 +114,7 @@ const ServicesPage = () => {
     }
 
     setServices(updatedServices);
-    
+
     // Save to localStorage
     const savedData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
     localStorage.setItem('stylistOnboardingData', JSON.stringify({
@@ -131,14 +131,14 @@ const ServicesPage = () => {
     if (window.confirm('Are you sure you want to delete this service?')) {
       const updatedServices = services.filter(s => s.id !== serviceId);
       setServices(updatedServices);
-      
+
       // Save to localStorage
       const savedData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
       localStorage.setItem('stylistOnboardingData', JSON.stringify({
         ...savedData,
         services: updatedServices
       }));
-      
+
       showSuccess('Service deleted successfully!');
     }
   };
@@ -161,12 +161,12 @@ const ServicesPage = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Save services to localStorage
     const savedData = JSON.parse(localStorage.getItem('stylistOnboardingData') || '{}');
     localStorage.setItem('stylistOnboardingData', JSON.stringify({ ...savedData, services }));
-    
-    navigate('/onboarding/stylist/specialties');
+
+    navigate('/onboarding/stylist/availability');
   };
 
   const formatDuration = (minutes: number | null) => {
@@ -190,7 +190,7 @@ const ServicesPage = () => {
         <h1 className="font-display text-4xl text-center mb-8 text-brown-700">Strandly Account Setup</h1>
         <div className="p-8 border border-brown-200 rounded-lg bg-cream-100 shadow-lg">
           <h2 className="font-display text-2xl mb-4 text-center">Services</h2>
-          
+
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Services List */}
             <div className="space-y-4">

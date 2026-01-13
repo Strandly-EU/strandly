@@ -176,6 +176,27 @@ export default function Settings() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
+                {/* Google Calendar Integration */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-display font-semibold text-foreground">Calendar Integration</h3>
+                  <p className="text-sm text-foreground/70 font-body mb-2">Sync your bookings automatically to Google Calendar.</p>
+                  <Button
+                    variant="secondary"
+                    onClick={async () => {
+                      try {
+                        const res = await fetch(`/api/google/oauth/url?profileId=${user?.id}&returnTo=/settings`);
+                        const { url } = await res.json();
+                        window.open(url, '_blank', 'width=500,height=700');
+                      } catch (err) {
+                        toast.error('Failed to start Google OAuth');
+                      }
+                    }}
+                    className="font-body"
+                  >
+                    Connect Google Calendar
+                  </Button>
+                </div>
+
                 {/* Profile Picture */}
                 <div className="flex items-center gap-6">
                   <Avatar className="h-20 w-20 ring-2 ring-[#6B3F1D]/20">

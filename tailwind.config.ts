@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import animate from "tailwindcss-animate";
 
 export default {
 	darkMode: ["class"],
@@ -72,7 +73,9 @@ export default {
 				'strandly-brown': '#6B3F1D',
 				'reddish-brown': '#8B4513',
 				'brown-custom': '#8B4513',
-				'beige-custom': '#F5F5DC'
+				'beige-custom': '#F5F5DC',
+				'timetable-brown': '#3E2723',
+				'timetable-beige': '#E8DCC6'
 			},
 			fontFamily: {
 				'display': ['var(--font-display)'],
@@ -124,5 +127,5 @@ export default {
 			}
 		}
 	},
-	plugins: [import("tailwindcss-animate")],
+	plugins: [animate],
 } satisfies Config;
