@@ -110,7 +110,7 @@ const FALLBACK_CONTENT = `
 `;
 
 const Terms = () => {
-  const { data: document, isLoading, error } = useLegalDocument('terms', 'en');
+  const { data: document, isLoading } = useLegalDocument('terms', 'en');
   
   // Use CMS content if available, otherwise use fallback
   const title = document?.title || 'Terms of Service';

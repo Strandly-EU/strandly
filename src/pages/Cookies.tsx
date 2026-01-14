@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+
 import { HeaderSimple } from "@/components/layout/HeaderSimple";
 import Footer from "@/components/layout/Footer";
 import BackButton from "@/components/BackButton";
