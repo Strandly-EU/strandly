@@ -14,9 +14,19 @@ import {
   type FAQ,
 } from '@/lib/cms-api';
 
-// Cache settings - CMS content doesn't change frequently
-const CMS_STALE_TIME = 1000 * 60 * 30; // 30 minutes
+// Cache settings - Enable auto-refresh for CMS content
+const CMS_STALE_TIME = 1000 * 60 * 5; // 5 minutes - data considered fresh
 const CMS_GC_TIME = 1000 * 60 * 60 * 24; // 24 hours
+const CMS_REFETCH_INTERVAL = 1000 * 60; // Poll every 60 seconds
+
+// Common query options for CMS data
+const CMS_QUERY_OPTIONS = {
+  staleTime: CMS_STALE_TIME,
+  gcTime: CMS_GC_TIME,
+  refetchOnWindowFocus: true,    // Refetch when user returns to tab
+  refetchInterval: CMS_REFETCH_INTERVAL, // Auto-poll for updates
+  refetchIntervalInBackground: false, // Don't poll when tab is hidden
+};
 
 /**
  * Hook to fetch site settings (hero content)
@@ -25,8 +35,7 @@ export function useSiteSettings() {
   return useQuery<SiteSettings | null>({
     queryKey: ['cms', 'site-settings'],
     queryFn: fetchSiteSettings,
-    staleTime: CMS_STALE_TIME,
-    gcTime: CMS_GC_TIME,
+    ...CMS_QUERY_OPTIONS,
   });
 }
 
@@ -37,8 +46,7 @@ export function useHowItWorksSteps() {
   return useQuery<HowItWorksStep[]>({
     queryKey: ['cms', 'how-it-works-steps'],
     queryFn: fetchHowItWorksSteps,
-    staleTime: CMS_STALE_TIME,
-    gcTime: CMS_GC_TIME,
+    ...CMS_QUERY_OPTIONS,
   });
 }
 
@@ -49,8 +57,7 @@ export function useTestimonials() {
   return useQuery<Testimonial[]>({
     queryKey: ['cms', 'testimonials'],
     queryFn: fetchTestimonials,
-    staleTime: CMS_STALE_TIME,
-    gcTime: CMS_GC_TIME,
+    ...CMS_QUERY_OPTIONS,
   });
 }
 
@@ -61,7 +68,6 @@ export function useFAQs() {
   return useQuery<FAQ[]>({
     queryKey: ['cms', 'faqs'],
     queryFn: fetchFAQs,
-    staleTime: CMS_STALE_TIME,
-    gcTime: CMS_GC_TIME,
+    ...CMS_QUERY_OPTIONS,
   });
 }
