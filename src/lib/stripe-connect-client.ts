@@ -8,7 +8,7 @@ import { logger } from '@/utils/logger';
 
 // Ensure URL doesn't have trailing slash
 const getStripeServerUrl = () => {
-  const url = import.meta.env.VITE_STRIPE_SERVER_URL || 'https://stripe-server.sliplane.app';
+  const url = import.meta.env.VITE_STRIPE_SERVER_URL || 'https://stripe.strandlyeu.com';
   return url.replace(/\/+$/, ''); // Remove trailing slashes
 };
 
