@@ -4,12 +4,20 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { simpleDirectusApi, SimpleService } from '@/lib/simple-directus-api';
 import { robustDirectusApi } from '@/lib/robust-directus-api';
 import { useToastSimple } from '@/hooks/use-toast-simple';
-import { useOptimisticServices } from '@/hooks/useOptimisticServices';
+
+// Context types for mutations
+interface AddServiceContext {
+  previousServices: SimpleService[] | undefined;
+  tempId: number;
+}
+
+interface MutationContext {
+  previousServices: SimpleService[] | undefined;
+}
 
 export function useServices(stylistId: number) {
   const queryClient = useQueryClient();
   const { showSuccess, showError } = useToastSimple();
-  const { optimisticAddService, optimisticUpdateService, optimisticDeleteService, revertOptimisticUpdate } = useOptimisticServices(stylistId);
 
   // Query for fetching services
   const {
@@ -49,7 +57,7 @@ export function useServices(stylistId: number) {
       }
     },
     enabled: !!stylistId,
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 0, // Always refetch for immediate updates
     gcTime: 10 * 60 * 1000, // 10 minutes
     retry: 3,
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
@@ -65,11 +73,11 @@ export function useServices(stylistId: number) {
       return junctionsData;
     },
     enabled: !!stylistId,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0, // Always refetch for immediate updates
   });
 
   // Mutation for adding a service
-  const addServiceMutation = useMutation<any, Error, Omit<SimpleService, 'id'>>({
+  const addServiceMutation = useMutation<any, Error, Omit<SimpleService, 'id'>, AddServiceContext>({
     mutationFn: async (serviceData) => {
       logger.debug('🔧 Creating service with data:', serviceData);
       
@@ -118,41 +126,56 @@ export function useServices(stylistId: number) {
       }
     },
     onMutate: async (serviceData) => {
-      // Optimistic update
+      // Cancel any outgoing refetches
+      await queryClient.cancelQueries({ queryKey: ['stylistServices', stylistId] });
+      
+      // Snapshot the previous value
+      const previousServices = queryClient.getQueryData<SimpleService[]>(['stylistServices', stylistId]);
+      
+      // Create temp service with a stable temp ID
+      const tempId = -Date.now();
       const tempService: SimpleService = {
-        id: Date.now(), // Temporary ID
+        id: tempId,
         ...serviceData,
         date_created: new Date().toISOString(),
         date_updated: new Date().toISOString(),
       };
-      optimisticAddService(tempService);
+      
+      // Optimistically update
+      queryClient.setQueryData<SimpleService[]>(['stylistServices', stylistId], (old = []) => [
+        ...old,
+        tempService,
+      ]);
+      
+      return { previousServices, tempId };
     },
-    onSuccess: (newService) => {
+    onSuccess: (newService, _variables, context) => {
       // Replace optimistic update with real data
       queryClient.setQueryData(['stylistServices', stylistId], (old: SimpleService[] = []) =>
         old
-          .filter(service => service != null) // Filter out null/undefined services
-          .map(service => 
-            service.id === newService.id || service.id === Date.now() 
-              ? newService 
-              : service
-          )
+          .filter(service => service != null && service.id !== context?.tempId)
+          .concat(newService ? [newService] : [])
       );
       queryClient.invalidateQueries({ queryKey: ['stylistServiceJunctions', stylistId] });
       // Invalidate stylist data to refresh client-side views
       queryClient.invalidateQueries({ queryKey: ['stylistData'] });
       queryClient.invalidateQueries({ queryKey: ['stylists'] });
+      // Force refetch to ensure consistency
+      refetch();
       showSuccess('Service created successfully');
     },
-    onError: (error) => {
+    onError: (error, _variables, context) => {
       logger.error('Failed to add service:', error);
-      revertOptimisticUpdate();
+      // Rollback to previous state
+      if (context?.previousServices) {
+        queryClient.setQueryData(['stylistServices', stylistId], context.previousServices);
+      }
       showError('Failed to create service');
     },
   });
 
   // Mutation for updating a service
-  const updateServiceMutation = useMutation<any, Error, { serviceId: number; serviceData: Partial<SimpleService> }>({
+  const updateServiceMutation = useMutation<any, Error, { serviceId: number; serviceData: Partial<SimpleService> }, MutationContext>({
     mutationFn: async ({ serviceId, serviceData }) => {
       logger.debug('🔧 Updating service:', serviceId, serviceData);
       
@@ -175,25 +198,44 @@ export function useServices(stylistId: number) {
       }
     },
     onMutate: async ({ serviceId, serviceData }) => {
-      // Optimistic update
-      optimisticUpdateService(serviceId, serviceData);
+      // Cancel any outgoing refetches
+      await queryClient.cancelQueries({ queryKey: ['stylistServices', stylistId] });
+      
+      // Snapshot the previous value
+      const previousServices = queryClient.getQueryData<SimpleService[]>(['stylistServices', stylistId]);
+      
+      // Optimistically update
+      queryClient.setQueryData<SimpleService[]>(['stylistServices', stylistId], (old = []) =>
+        old.map(service => 
+          service.id === serviceId 
+            ? { ...service, ...serviceData, date_updated: new Date().toISOString() }
+            : service
+        )
+      );
+      
+      return { previousServices };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['stylistServices', stylistId] });
       // Invalidate stylist data to refresh client-side views
       queryClient.invalidateQueries({ queryKey: ['stylistData'] });
       queryClient.invalidateQueries({ queryKey: ['stylists'] });
+      // Force refetch to ensure consistency
+      refetch();
       showSuccess('Service updated successfully');
     },
-    onError: (error) => {
+    onError: (error, _variables, context) => {
       logger.error('Failed to update service:', error);
-      revertOptimisticUpdate();
+      // Rollback to previous state
+      if (context?.previousServices) {
+        queryClient.setQueryData(['stylistServices', stylistId], context.previousServices);
+      }
       showError('Failed to update service');
     },
   });
 
   // Mutation for deleting a service
-  const deleteServiceMutation = useMutation<void, Error, number>({
+  const deleteServiceMutation = useMutation<void, Error, number, MutationContext>({
     mutationFn: async (serviceId) => {
       logger.debug('🗑️ Deleting service:', serviceId);
       
@@ -225,8 +267,18 @@ export function useServices(stylistId: number) {
       }
     },
     onMutate: async (serviceId) => {
-      // Optimistic update
-      optimisticDeleteService(serviceId);
+      // Cancel any outgoing refetches
+      await queryClient.cancelQueries({ queryKey: ['stylistServices', stylistId] });
+      
+      // Snapshot the previous value
+      const previousServices = queryClient.getQueryData<SimpleService[]>(['stylistServices', stylistId]);
+      
+      // Optimistically remove
+      queryClient.setQueryData<SimpleService[]>(['stylistServices', stylistId], (old = []) =>
+        old.filter(service => service.id !== serviceId)
+      );
+      
+      return { previousServices };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['stylistServices', stylistId] });
@@ -234,17 +286,22 @@ export function useServices(stylistId: number) {
       // Invalidate stylist data to refresh client-side views
       queryClient.invalidateQueries({ queryKey: ['stylistData'] });
       queryClient.invalidateQueries({ queryKey: ['stylists'] });
+      // Force refetch to ensure consistency
+      refetch();
       showSuccess('Service deleted successfully');
     },
-    onError: (error) => {
+    onError: (error, _variables, context) => {
       logger.error('Failed to delete service:', error);
-      revertOptimisticUpdate();
+      // Rollback to previous state
+      if (context?.previousServices) {
+        queryClient.setQueryData(['stylistServices', stylistId], context.previousServices);
+      }
       showError('Failed to delete service');
     },
   });
 
   // Mutation for toggling active status
-  const toggleActiveMutation = useMutation<any, Error, { serviceId: number; isActive: boolean }>({
+  const toggleActiveMutation = useMutation<any, Error, { serviceId: number; isActive: boolean }, MutationContext>({
     mutationFn: async ({ serviceId, isActive }) => {
       logger.debug('🔄 Toggling service status:', serviceId, isActive);
       const updatedService = await simpleDirectusApi.updateService(serviceId, { is_active: isActive });
@@ -252,19 +309,38 @@ export function useServices(stylistId: number) {
       return updatedService;
     },
     onMutate: async ({ serviceId, isActive }) => {
-      // Optimistic update
-      optimisticUpdateService(serviceId, { is_active: isActive });
+      // Cancel any outgoing refetches
+      await queryClient.cancelQueries({ queryKey: ['stylistServices', stylistId] });
+      
+      // Snapshot the previous value
+      const previousServices = queryClient.getQueryData<SimpleService[]>(['stylistServices', stylistId]);
+      
+      // Optimistically update
+      queryClient.setQueryData<SimpleService[]>(['stylistServices', stylistId], (old = []) =>
+        old.map(service => 
+          service.id === serviceId 
+            ? { ...service, is_active: isActive }
+            : service
+        )
+      );
+      
+      return { previousServices };
     },
     onSuccess: (_, { isActive }) => {
       queryClient.invalidateQueries({ queryKey: ['stylistServices', stylistId] });
       // Invalidate stylist data to refresh client-side views
       queryClient.invalidateQueries({ queryKey: ['stylistData'] });
       queryClient.invalidateQueries({ queryKey: ['stylists'] });
+      // Force refetch to ensure consistency
+      refetch();
       showSuccess(`Service ${isActive ? 'activated' : 'deactivated'} successfully`);
     },
-    onError: (error) => {
+    onError: (error, _variables, context) => {
       logger.error('Failed to toggle service status:', error);
-      revertOptimisticUpdate();
+      // Rollback to previous state
+      if (context?.previousServices) {
+        queryClient.setQueryData(['stylistServices', stylistId], context.previousServices);
+      }
       showError('Failed to update service status');
     },
   });

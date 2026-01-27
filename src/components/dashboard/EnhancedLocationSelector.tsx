@@ -73,7 +73,7 @@ export const EnhancedLocationSelector: React.FC<EnhancedLocationSelectorProps> =
   }, [isLoaded]);
 
   // Parse address components from Google geocoding result
-  const parseAddressComponents = (components: google.maps.GeocoderAddressComponent[]): Partial<LocationData> => {
+  const parseAddressComponents = (components: google.maps.GeocoderAddressComponent[], formattedAddress?: string): Partial<LocationData> => {
     const result: Partial<LocationData> = {};
     
     // Helper to find component by type
@@ -92,7 +92,8 @@ export const EnhancedLocationSelector: React.FC<EnhancedLocationSelectorProps> =
     const postalTownComp = findComponent('postal_town');
     const sublocalityComp = findComponent('sublocality');
     const sublocalityLevel1Comp = findComponent('sublocality_level_1');
-    const adminAreaLevel1Comp = findComponent('administrative_area_level_1'); // Fallback for city-states like Berlin/Hamburg
+    const adminAreaLevel2Comp = findComponent('administrative_area_level_2'); // County/district level
+    const adminAreaLevel1Comp = findComponent('administrative_area_level_1'); // State/province level
     
     if (localityComp) {
       result.city = localityComp.long_name;
@@ -102,15 +103,40 @@ export const EnhancedLocationSelector: React.FC<EnhancedLocationSelectorProps> =
       result.city = sublocalityComp.long_name;
     } else if (sublocalityLevel1Comp) {
       result.city = sublocalityLevel1Comp.long_name;
-    } else if (adminAreaLevel1Comp && !result.city) {
-      // Only use admin area if we haven't found a city yet and it might be a city-state
-      // This is risky but sometimes necessary. For now, let's log if we fallback.
-      // result.city = adminAreaLevel1Comp.long_name; 
+    } else if (adminAreaLevel2Comp) {
+      result.city = adminAreaLevel2Comp.long_name;
+    } else if (adminAreaLevel1Comp) {
+      // Use admin area level 1 as last resort for city
+      result.city = adminAreaLevel1Comp.long_name;
     }
     
-    logger.debug('Parsed address components:', { components, result });
+    // Fallback: Extract city and country from formatted address if not found
+    // For addresses like "JP6H+MR3, Nairobi, Kenya"
+    if (formattedAddress && (!result.city || !result.country)) {
+      const parts = formattedAddress.split(',').map(p => p.trim());
+      if (parts.length >= 2) {
+        // Last part is usually the country
+        if (!result.country) {
+          result.country = parts[parts.length - 1];
+        }
+        // Second to last is usually the city (or city + postal code)
+        if (!result.city && parts.length >= 2) {
+          const cityPart = parts[parts.length - 2];
+          // Remove any postal code from the city part (e.g., "Nairobi 00100" -> "Nairobi")
+          const cityMatch = cityPart.match(/^([A-Za-z\s]+)/);
+          if (cityMatch) {
+            result.city = cityMatch[1].trim();
+          } else {
+            result.city = cityPart;
+          }
+        }
+      }
+    }
+    
+    logger.debug('Parsed address components:', { components, formattedAddress, result });
     return result;
   };
+
 
   // Reverse geocode coordinates to get address
   const reverseGeocode = useCallback(async (lat: number, lng: number) => {
@@ -128,7 +154,7 @@ export const EnhancedLocationSelector: React.FC<EnhancedLocationSelectorProps> =
       if (result.results && result.results[0]) {
         const place = result.results[0];
         const formattedAddress = place.formatted_address || '';
-        const components = parseAddressComponents(place.address_components || []);
+        const components = parseAddressComponents(place.address_components || [], formattedAddress);
         
         setAddress(formattedAddress);
         setPostalCode(components.postalCode || '');
@@ -166,7 +192,7 @@ export const EnhancedLocationSelector: React.FC<EnhancedLocationSelectorProps> =
         setAddress(place.formatted_address || '');
         
         // Extract address components
-        const components = parseAddressComponents(place.address_components || []);
+        const components = parseAddressComponents(place.address_components || [], place.formatted_address);
         setPostalCode(components.postalCode || '');
         
         // Pan map to new location
