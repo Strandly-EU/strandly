@@ -31,7 +31,7 @@ export default defineConfig(({ mode }) => {
 
       // Google APIs
       "import.meta.env.VITE_GOOGLE_MAPS_API_KEY": JSON.stringify(
-        getEnv("VITE_GOOGLE_MAPS_API_KEY", "")
+        getEnv("VITE_GOOGLE_MAPS_API_KEY", "AIzaSyDOvK43B_tUOzVNhPNKKuWiMiIaJSd8Gjk")
       ),
       "import.meta.env.VITE_GOOGLE_CLIENT_ID": JSON.stringify(
         getEnv("VITE_GOOGLE_CLIENT_ID", "")

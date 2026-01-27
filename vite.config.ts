@@ -38,7 +38,7 @@ export default defineConfig(({ mode }) => {
       ),
 
       // Google
-      "import.meta.env.VITE_GOOGLE_MAPS_API_KEY": JSON.stringify(getEnv("VITE_GOOGLE_MAPS_API_KEY", "AIzaSyAT0BmTbyYKgEV1Vlvs6y3rB10-bkAa4Go")),
+      "import.meta.env.VITE_GOOGLE_MAPS_API_KEY": JSON.stringify(getEnv("VITE_GOOGLE_MAPS_API_KEY", "AIzaSyDOvK43B_tUOzVNhPNKKuWiMiIaJSd8Gjk")),
       "import.meta.env.VITE_GOOGLE_CLIENT_ID": JSON.stringify(getEnv("VITE_GOOGLE_CLIENT_ID", "")),
 
       // Stripe
