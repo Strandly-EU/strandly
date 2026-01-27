@@ -289,7 +289,7 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
                     disabled={isUpdating}
                     variant="destructive"
                     size="sm"
-                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 p-0"
+                    className="absolute top-2 right-2 bg-background/80 hover:bg-destructive hover:text-destructive-foreground transition-colors w-8 h-8 p-0 border border-border/50 shadow-sm rounded-full flex items-center justify-center"
                   >
                     <Trash2 className="w-4 h-4" />
                   </Button>
