@@ -17,6 +17,8 @@ jobs:
           username: ${{ secrets.USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
+            export VITE_CLERK_PUBLISHABLE_KEY="${{ secrets.VITE_CLERK_PUBLISHABLE_KEY }}"
+            export VITE_GOOGLE_MAPS_API_KEY="${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}"
             mkdir -p ~/apps
             cd ~/apps
             if [ ! -d "strandly" ]; then
@@ -26,4 +28,5 @@ jobs:
             git pull
             npm install
             npm run build
-            pm2 restart strandly
+            npm install -g pm2 typescript
+            pm2 restart strandly || pm2 start npm --name "strandly" -- start
