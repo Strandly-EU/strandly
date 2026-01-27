@@ -201,11 +201,7 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
       const updatedImages = (currentImages || []).filter(img => img.id !== imageToRemove.id);
       logger.debug('🗑️ Updated images after removal:', updatedImages.length);
       
-      // Extract file IDs for the API call
-      const imageIds = updatedImages.map(img => img.directus_files_id || img.id);
-      logger.debug('🗑️ Image IDs to keep:', imageIds);
-      
-      await updateStylistPortfolio(imageIds as unknown as PortfolioImage[]);
+      await updateStylistPortfolio(updatedImages);
       
       // Refresh portfolio data from the server to ensure persistence
       const { images: refreshedImages, error: refreshError } = await robustDirectusApi.getStylistPortfolio(user?.id || '');
