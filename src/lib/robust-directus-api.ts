@@ -384,7 +384,7 @@ export const robustDirectusApi = {
       try {
         const userData = {
           clerk_user_id: clerkUser.id,
-          email: clerkUser.emailAddresses[0]?.emailAddress,
+          email: clerkUser.emailAddresses?.[0]?.emailAddress || '',
           first_name: clerkUser.firstName || '',
           last_name: clerkUser.lastName || '',
           status: 'published',
@@ -399,31 +399,33 @@ export const robustDirectusApi = {
         logger.debug('✅ User created successfully in Directus');
         return { user: response.data, error: null };
       } catch (error) {
-        if (error instanceof Error && (error.message === 'PERMISSION_DENIED' || error.message === 'BAD_REQUEST')) {
-          logger.warn('⚠️ Directus API failed when creating user, checking for existing profile...', { clerkUserId: clerkUser.id });
+        // If it already exists or we have permission issues, try to fetch it
+        logger.warn('⚠️ Directus user creation failed, checking if already exists...', { 
+          clerkUserId: clerkUser.id,
+          error: error instanceof Error ? error.message : String(error)
+        });
 
-          try {
-            const existingResponse = await robustDirectusRequest(`/items/user_profiles?filter[clerk_user_id][_eq]=${clerkUser.id}`);
-            const existingUsers = existingResponse.data || [];
-            if (existingUsers.length > 0) {
-              logger.warn('⚠️ Directus reported BAD_REQUEST but user already exists, returning existing profile');
-              return { user: existingUsers[0], error: null };
-            }
-          } catch (existingError) {
-            logger.warn('⚠️ Failed to fetch existing user profile after Directus error:', existingError);
+        try {
+          const existingResponse = await robustDirectusRequest(`/items/user_profiles?filter[clerk_user_id][_eq]=${clerkUser.id}`);
+          const existingUsers = existingResponse.data || [];
+          if (existingUsers.length > 0) {
+            logger.debug('✅ Found existing user profile, returning it');
+            return { user: existingUsers[0], error: null };
           }
+        } catch (existingError) {
+          logger.warn('⚠️ Failed to fetch existing user profile after Directus error:', existingError);
+        }
 
-          logger.warn('⚠️ Directus API failed, creating fallback user');
-
-          // Create fallback user
+        // Only use fallback if we're absolutely blocked and can't even reach Directus or get a search result
+        if (error instanceof Error && (error.message.includes('403') || error.message.includes('401'))) {
+          logger.warn('⚠️ Directus API failed with permission error, creating fallback user');
           const fallbackUser = createFallbackUser(clerkUser);
           const fallbackData = getFallbackData();
           fallbackData.users[clerkUser.id] = fallbackUser;
           saveFallbackData(fallbackData);
-
-          logger.debug('✅ User created successfully in fallback storage');
           return { user: fallbackUser, error: null };
         }
+        
         throw error;
       }
     } catch (error) {
@@ -505,24 +507,70 @@ export const robustDirectusApi = {
   },
 
   async createStylistProfile(clerkUserId: string, data: any) {
-    logger.debug('🔄 WEBHOOK MODE: Skipping direct stylist profile creation');
-    logger.debug('📋 Profile data will be handled by webhook:', { clerkUserId, data });
+    try {
+      logger.debug('🎨 Proactively creating stylist profile (JIT Provisioning)...', { clerkUserId, data });
 
-    // Instead of creating directly, wait for webhook to create the profile
-    // Return a mock response to allow the flow to continue
-    return {
-      profile: {
+      const stylistData = {
         clerk_user_id: clerkUserId,
+        first_name: data.first_name || '',
+        last_name: data.last_name || '',
         business_name: data.business_name || `${data.first_name} ${data.last_name}`,
-        first_name: data.first_name,
-        last_name: data.last_name,
+        email: data.email || '',
+        phone_number: data.phone_number || '',
         headline: data.headline || '',
         bio: data.bio || '',
-        created_via_webhook: true,
-        message: 'Profile will be created by webhook with headline and availability'
-      },
-      error: null
-    };
+        status: 'published',
+        ratings: 5,
+        total_reviews: 0,
+        total_bookings: 0,
+        is_featured: false,
+        is_verified: false,
+        is_online: true
+      };
+
+      try {
+        const response = await robustDirectusRequest('/items/stylist_profiles', {
+          method: 'POST',
+          body: JSON.stringify(stylistData)
+        });
+
+        logger.debug('✅ Stylist profile created successfully in Directus');
+        return { profile: response.data, error: null };
+      } catch (error) {
+        // If it already exists, fetch it
+        logger.warn('⚠️ Stylist profile creation failed, checking if already exists...', { clerkUserId });
+
+        try {
+          const existingResponse = await robustDirectusRequest(`/items/stylist_profiles?filter[clerk_user_id][_eq]=${clerkUserId}`);
+          const existingProfiles = existingResponse.data || [];
+          if (existingProfiles.length > 0) {
+            logger.debug('✅ Found existing stylist profile, returning it');
+            return { profile: existingProfiles[0], error: null };
+          }
+        } catch (fetchError) {
+          logger.warn('⚠️ Failed to fetch existing stylist profile:', fetchError);
+        }
+
+        throw error;
+      }
+    } catch (error) {
+      logger.error('❌ Failed to create stylist profile:', error);
+      
+      // Fallback for UI continuity
+      return {
+        profile: {
+          clerk_user_id: clerkUserId,
+          business_name: data.business_name || `${data.first_name} ${data.last_name}`,
+          first_name: data.first_name,
+          last_name: data.last_name,
+          headline: data.headline || '',
+          bio: data.bio || '',
+          status: 'published',
+          created_via_fallback: true
+        },
+        error: error instanceof Error ? error.message : 'Unknown error'
+      };
+    }
   },
 
   async updateStylistProfile(clerkUserId: string, updateData: any) {

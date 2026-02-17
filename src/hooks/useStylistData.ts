@@ -183,7 +183,10 @@ export const useStylistData = () => {
 
         setStylistData(stylistData);
       } else {
-        // Check if there's signup data in localStorage first
+        // --- PROACTIVE SELF-HEALING (JIT PROVISIONING) ---
+        // Profile not found in Directus, we need to create it proactively.
+        
+        // 1. Check if there's signup data in localStorage (from the onboarding flow)
         const stylistOnboardingData = localStorage.getItem('stylistOnboardingData');
         let signupData = null;
 
@@ -196,8 +199,12 @@ export const useStylistData = () => {
           }
         }
 
-        // Create new stylist profile using robust API with signup data if available
-        logger.debug('🔄 useStylistData: Creating new stylist profile');
+        // 2. Proactively create the User Profile first (source of truth)
+        logger.debug('🔄 useStylistData: Ensuring User Profile exists...');
+        await robustDirectusApi.createUserFromClerk(user);
+
+        // 3. Create the Stylist Profile
+        logger.debug('🔄 useStylistData: Creating missing stylist profile');
         const { profile: newStylistProfile, error: stylistError } = await robustDirectusApi.createStylistProfile(user.id, {
           first_name: signupData?.first_name || user.firstName,
           last_name: signupData?.last_name || user.lastName,
@@ -208,169 +215,37 @@ export const useStylistData = () => {
           phone_number: signupData?.phone_number || user.phoneNumbers[0]?.phoneNumber || ''
         });
 
-        // Sync metadata to Clerk for webhook to pick up
-        try {
-          const metadataUpdates: any = {};
-          if (signupData?.headline) metadataUpdates.headline = signupData.headline;
-          if (signupData?.phone_number) metadataUpdates.phone_number = signupData.phone_number;
-
-          if (Object.keys(metadataUpdates).length > 0) {
-            logger.debug('🔄 useStylistData: Syncing signup data to Clerk metadata for webhook...', metadataUpdates);
-            await user.update({
-              unsafeMetadata: {
-                ...user.unsafeMetadata,
-                ...metadataUpdates
-              }
-            });
-            logger.debug('✅ Clerk metadata updated with signup data');
-          }
-        } catch (metaError) {
-          logger.warn('⚠️ Failed to sync metadata to Clerk:', metaError);
-        }
-
         if (stylistError || !newStylistProfile) {
           logger.error('❌ useStylistData: Stylist profile creation error:', stylistError);
-
-          // If it's a duplicate key error, try to update the existing profile
-          if (stylistError && typeof stylistError === 'string' && (stylistError as string).includes('duplicate')) {
-            logger.debug('🔄 useStylistData: Duplicate profile detected, trying to update existing profile...');
-
-            // Try to fetch the existing profile and update it
-            try {
-              const { profile: existingProfile, error: fetchError } = await robustDirectusApi.getStylistProfile(user.id);
-
-              if (existingProfile && !fetchError) {
-                logger.debug('✅ useStylistData: Found existing profile, updating with signup data...');
-
-                // Update the existing profile with signup data
-                const updateData = {
-                  bio: signupData?.bio || existingProfile.bio || '',
-                  headline: signupData?.headline || existingProfile.headline || '',
-                  first_name: signupData?.first_name || existingProfile.first_name || user.firstName,
-                  last_name: signupData?.last_name || existingProfile.last_name || user.lastName,
-                  phone_number: signupData?.phone_number || existingProfile.phone_number || user.phoneNumbers[0]?.phoneNumber || ''
-                };
-
-                const { profile: updatedProfile, error: updateError } = await robustDirectusApi.updateStylistProfile(user.id, updateData);
-
-                if (updatedProfile && !updateError) {
-                  logger.debug('✅ useStylistData: Profile updated successfully with signup data');
-                  // Continue with the updated profile
-                  const stylistData = {
-                    stylist: updatedProfile,
-                    profile: {
-                      first_name: updatedProfile.first_name || '',
-                      last_name: updatedProfile.last_name || '',
-                      email: user.emailAddresses[0]?.emailAddress || '',
-                      bio: updatedProfile.bio || '',
-                      headline: updatedProfile.headline || '',
-                      phone_number: updatedProfile.phone_number || ''
-                    }
-                  };
-
-                  setStylistData(stylistData);
-
-                  // Clear the signup data from localStorage since it's now in the database
-                  localStorage.removeItem('stylistOnboardingData');
-                  logger.debug('🧹 useStylistData: Cleared signup data from localStorage');
-
-                  return;
-                }
-              }
-            } catch (updateError) {
-              logger.warn('⚠️ useStylistData: Failed to update existing profile:', updateError);
-            }
-          }
-
           throw new Error(`Failed to create stylist profile: ${stylistError}`);
         }
 
-        logger.debug('✅ useStylistData: Stylist profile created:', newStylistProfile);
+        logger.debug('✅ useStylistData: Stylist profile active:', newStylistProfile);
 
-        // Check if this is webhook mode
-        if (newStylistProfile && 'created_via_webhook' in newStylistProfile) {
-          logger.debug('🔄 useStylistData: Webhook mode detected, using mock data structure');
-
-          // Create a proper mock stylist object for webhook mode
-          const mockStylist = {
-            id: 0, // Temporary ID for webhook mode
-            user_id: 0, // Temporary ID for webhook mode
-            clerk_user_id: newStylistProfile.clerk_user_id,
-            first_name: newStylistProfile.first_name || '',
-            last_name: newStylistProfile.last_name || '',
-            business_name: newStylistProfile.business_name || '',
-            phone_number: '', // Will be filled by webhook
-            headline: newStylistProfile.headline || '',
-            bio: newStylistProfile.bio || '',
-            ratings: 5.0,
-            total_reviews: 0,
-            total_bookings: 0,
-            total_revenue: 0,
-            years_experience: 0,
-            specialities: [],
-            badges: [],
-            services: [],
-            availability: null,
-            cover_image: '',
-            portfolio: [],
-            social_instagram: '',
-            social_website: '',
-            social_links: null,
-            location_latitude: 0,
-            location_longitude: 0,
-            is_featured: false,
-            is_verified: false,
-            is_online: false,
-            status: 'published' as const,
-            metadata: null,
-            date_created: new Date().toISOString(),
-            date_updated: new Date().toISOString(),
-            account_type: 'individual' as const,
-            business_license: '',
-            business_website: '',
-            created_via_webhook: true
-          };
-
-          // Create the stylist data structure for webhook mode
-          const stylistData = {
-            stylist: mockStylist,
-            profile: {
-              first_name: newStylistProfile.first_name || '',
-              last_name: newStylistProfile.last_name || '',
-              email: user.emailAddresses[0]?.emailAddress || '',
-              bio: newStylistProfile.bio || '',
-              phone_number: '' // Will be filled by webhook
-            }
-          };
-
-          setStylistData(stylistData);
-        } else {
-          // Normal mode - fetch portfolio images for the new stylist
-          logger.debug('🔍 useStylistData: Fetching portfolio images for new stylist...');
-          const { images: portfolioImages, error: portfolioError } = await robustDirectusApi.getStylistPortfolio(user.id);
-
-          if (portfolioError) {
-            logger.warn('⚠️ useStylistData: Portfolio fetch error for new stylist:', portfolioError);
-          } else {
-            logger.debug('✅ useStylistData: Portfolio images loaded for new stylist:', portfolioImages.length);
-            if (newStylistProfile && 'portfolio' in newStylistProfile) {
-              (newStylistProfile as any).portfolio = portfolioImages;
-            }
+        // 4. Fetch the full structure (including portfolio images if any were just uploaded)
+        const { images: portfolioImages } = await robustDirectusApi.getStylistPortfolio(user.id);
+        
+        // Finalize the data structure
+        const stylistData = {
+          stylist: {
+            ...newStylistProfile,
+            portfolio: portfolioImages || []
+          },
+          profile: {
+            first_name: (newStylistProfile as any)?.first_name || user.firstName || '',
+            last_name: (newStylistProfile as any)?.last_name || user.lastName || '',
+            email: user.emailAddresses[0]?.emailAddress || '',
+            bio: (newStylistProfile as any)?.bio || '',
+            phone_number: (newStylistProfile as any)?.phone_number || ''
           }
+        };
 
-          // Create the stylist data structure
-          const stylistData = {
-            stylist: newStylistProfile,
-            profile: {
-              first_name: (newStylistProfile as any)?.first_name || '',
-              last_name: (newStylistProfile as any)?.last_name || '',
-              email: user.emailAddresses[0]?.emailAddress || '',
-              bio: (newStylistProfile as any)?.bio || '',
-              phone_number: (newStylistProfile as any)?.phone_number || ''
-            }
-          };
+        setStylistData(stylistData);
 
-          setStylistData(stylistData);
+        // 5. Clean up localStorage after successful provisioning
+        if (stylistOnboardingData) {
+          logger.debug('🧹 useStylistData: Cleaning up onboarding data from localStorage');
+          localStorage.removeItem('stylistOnboardingData');
         }
       }
 
