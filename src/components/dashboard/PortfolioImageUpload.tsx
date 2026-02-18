@@ -14,7 +14,6 @@ import { useUser } from '@clerk/clerk-react';
 import { robustDirectusApi } from '@/lib/robust-directus-api';
 import { ImageUploadService } from '@/lib/image-upload-service';
 import { useImageValidation } from '@/hooks/useImageValidation';
-import { OptimizedImage } from '@/components/ui/OptimizedImage';
 import { getDirectusAssetUrl } from '@/lib/directus-blog';
 import { useUpdateStatus } from '@/hooks/useUpdateStatus';
 import { UpdateStatusIndicator } from './UpdateStatusIndicator';
@@ -238,15 +237,29 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
             <ImageIcon className="w-5 h-5" />
             <span>Portfolio Images</span>
           </div>
-          <UpdateStatusIndicator 
-            status={updateStatus.status} 
-            message={updateStatus.error?.message}
-            size="sm"
-          />
+          <div className="flex items-center gap-3">
+            {(currentImages || []).length > 0 && (
+              <Button 
+                onClick={handleUploadClick} 
+                variant="outline" 
+                size="sm" 
+                className="hidden sm:flex items-center gap-2 border-strandly-brown/30 text-strandly-brown hover:bg-strandly-brown/5"
+                disabled={isUploading || isUpdating}
+              >
+                <Upload className="w-4 h-4" />
+                Add Photos
+              </Button>
+            )}
+            <UpdateStatusIndicator 
+              status={updateStatus.status} 
+              message={updateStatus.error?.message}
+              size="sm"
+            />
+          </div>
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="space-y-4">
+        <div className="space-y-6">
           {/* Upload Description */}
           <div className="flex justify-between items-center">
             <p className="text-sm text-muted-foreground">
@@ -264,82 +277,101 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
             className="hidden"
           />
 
-          {/* Images Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {(currentImages || []).map((image, index) => {
-              const imageUrl = image.url || getDirectusAssetUrl(image.directus_files_id, { width: 400, quality: 80 }, { autoFormat: true });
-              
-              return (
-                <div key={image.id || index} className="relative group">
-                  <div className="aspect-square rounded-lg overflow-hidden bg-muted">
-                    <OptimizedImage
-                      src={imageUrl || image.directus_files_id}
-                      alt={`Portfolio ${index + 1}`}
-                      className="w-full h-full"
-                      aspectRatio="square"
-                      objectFit="cover"
-                      loading="lazy"
-                      width={400}
-                      quality={80}
-                      fallbackSrc="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik00MCA0MEg2MFY2MEg0MFY0MFoiIGZpbGw9IiM5Q0EzQUYiLz4KPC9zdmc+"
-                    />
-                  </div>
-                  <Button
-                    onClick={() => handleRemoveImage(image)}
-                    disabled={isUpdating}
-                    variant="destructive"
-                    size="sm"
-                    className="absolute top-2 right-2 bg-background/80 hover:bg-destructive hover:text-destructive-foreground transition-colors w-8 h-8 p-0 border border-border/50 shadow-sm rounded-full flex items-center justify-center"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
-                </div>
-              );
-            })}
+          {/* Portfolio Grid and Placeholder Container */}
+          <div className="space-y-4">
+            {/* Image Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 min-h-[140px]">
+              {(currentImages || []).map((image, index) => {
+                const imageUrl = image.url || getDirectusAssetUrl(image.directus_files_id, {
+                  width: 400,
+                  height: 400,
+                  fit: 'cover',
+                  quality: 80
+                });
 
-            {/* Add Image Button (Visible when images exist) */}
-            {(currentImages || []).length > 0 && (
-              <button
-                onClick={handleUploadClick}
-                disabled={isUploading || isUpdating}
-                className="aspect-square rounded-lg border-2 border-dashed border-strandly-brown/40 hover:border-strandly-brown/60 hover:bg-strandly-brown/5 transition-all flex flex-col items-center justify-center p-4 group disabled:opacity-50 disabled:cursor-not-allowed"
-                type="button"
-                id="add-portfolio-image-btn"
-              >
-                {isUploading ? (
-                  <div className="flex flex-col items-center">
-                    <Loader2 className="w-6 h-6 animate-spin text-strandly-brown/60 mb-2" />
-                    <span className="text-[10px] text-strandly-brown/40 font-medium">Uploading...</span>
-                  </div>
-                ) : (
-                  <>
-                    <div className="w-10 h-10 rounded-full bg-strandly-brown/10 flex items-center justify-center mb-2 group-hover:bg-strandly-brown/20 transition-colors">
-                      <Upload className="w-5 h-5 text-strandly-brown/60 group-hover:text-strandly-brown/80" />
+                return (
+                  <div key={image.id || index} className="relative group">
+                    <div className="aspect-square rounded-lg overflow-hidden bg-strandly-brown/5 border border-strandly-brown/10">
+                      <img
+                        src={imageUrl}
+                        alt={`Portfolio item ${index + 1}`}
+                        className="w-full h-full object-cover transition-transform group-hover:scale-105"
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.src = 'https://via.placeholder.com/400x400?text=Image+Not+Found';
+                        }}
+                      />
                     </div>
-                    <span className="text-xs font-medium text-strandly-brown/60 group-hover:text-strandly-brown/80 text-center">
-                      Add Image
-                    </span>
-                  </>
-                )}
-              </button>
-            )}
+                    {(isUploading || isUpdating) ? (
+                      <div className="absolute inset-0 bg-background/60 flex items-center justify-center rounded-lg">
+                        <Loader2 className="w-6 h-6 animate-spin text-strandly-brown" />
+                      </div>
+                    ) : (
+                      <Button
+                        onClick={() => handleRemoveImage(image)}
+                        variant="destructive"
+                        size="icon"
+                        className="absolute top-2 right-2 w-8 h-8 opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
+                        type="button"
+                        aria-label="Delete image"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
+                );
+              })}
+
+              {/* Add Image Button (ALWAYS Visible when images exist) */}
+              {(currentImages || []).length > 0 && (
+                <button
+                  onClick={handleUploadClick}
+                  disabled={isUploading || isUpdating}
+                  className="aspect-square rounded-lg border-2 border-dashed border-strandly-brown/40 hover:border-strandly-brown/60 hover:bg-strandly-brown/5 transition-all flex flex-col items-center justify-center p-4 group disabled:opacity-50 disabled:cursor-not-allowed bg-white/50 shadow-sm"
+                  type="button"
+                  id="add-portfolio-image-btn"
+                  title="Upload more images"
+                >
+                  {isUploading ? (
+                    <div className="flex flex-col items-center text-center">
+                      <Loader2 className="w-6 h-6 animate-spin text-strandly-brown mb-2" />
+                      <span className="text-[10px] text-strandly-brown font-medium">Uploading...</span>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="w-10 h-10 rounded-full bg-strandly-brown/10 flex items-center justify-center mb-2 group-hover:bg-strandly-brown/20 transition-colors">
+                        <Upload className="w-5 h-5 text-strandly-brown" />
+                      </div>
+                      <span className="text-xs font-semibold text-strandly-brown group-hover:text-strandly-brown/80 text-center">
+                        Add More
+                      </span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
 
             {/* Initial Upload Placeholder (Visible when NO images exist) */}
             {(currentImages || []).length === 0 && (
-              <div className="col-span-2 sm:col-span-3 lg:col-span-4 text-center py-12 bg-strandly-brown/5 rounded-xl border border-strandly-brown/10" id="portfolio-upload-placeholder">
-                <ImageIcon className="w-12 h-12 text-strandly-brown/40 mx-auto mb-4" />
-                <p className="text-strandly-brown/60 mb-6 font-medium">No portfolio images yet</p>
+              <div 
+                className="w-full text-center py-16 bg-strandly-brown/5 rounded-xl border-2 border-dashed border-strandly-brown/30 cursor-pointer hover:bg-strandly-brown/10 transition-colors group" 
+                id="portfolio-upload-placeholder"
+                onClick={handleUploadClick}
+              >
+                <ImageIcon className="w-16 h-16 text-strandly-brown/30 mx-auto mb-4 group-hover:text-strandly-brown/50 transition-colors" />
+                <h3 className="text-lg font-display text-strandly-brown/70 mb-2">No portfolio images yet</h3>
+                <p className="text-sm text-strandly-brown/50 mb-8 max-w-xs mx-auto">Showcase your skills by uploading photos of your best work.</p>
                 <Button
-                  onClick={handleUploadClick}
                   disabled={isUploading || isUpdating}
                   variant="hero"
-                  size="default"
-                  className="flex items-center space-x-2 shadow-md"
+                  size="lg"
+                  className="flex items-center space-x-2 shadow-lg"
+                  type="button"
                 >
                   {isUploading ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-5 h-5 animate-spin" />
                   ) : (
-                    <Upload className="w-4 h-4" />
+                    <Upload className="w-5 h-5" />
                   )}
                   <span>Upload Your First Images</span>
                 </Button>
@@ -348,11 +380,12 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
           </div>
 
           {/* Upload Guidelines */}
-          <div className="text-xs text-muted-foreground space-y-1">
-            <p>• Supported formats: JPG, PNG, GIF</p>
-            <p>• Maximum file size: 5MB per image</p>
-            <p>• Recommended size: 800x800px or larger</p>
-            <p>• You can upload multiple images at once</p>
+          <div className="pt-4 border-t border-strandly-brown/10 text-[11px] text-muted-foreground space-y-1.5 bg-strandly-brown/5 p-4 rounded-lg">
+            <p className="font-semibold text-strandly-brown/60 uppercase tracking-wider mb-2">Guidelines</p>
+            <p className="flex items-center gap-2">• Supported formats: <span className="text-foreground">JPG, PNG, GIF</span></p>
+            <p className="flex items-center gap-2">• Maximum file size: <span className="text-foreground">5MB per image</span></p>
+            <p className="flex items-center gap-2">• Recommended size: <span className="text-foreground">800x800px or larger</span></p>
+            <p className="flex items-center gap-2">• You can upload multiple images at once</p>
           </div>
         </div>
       </CardContent>

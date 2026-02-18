@@ -355,33 +355,56 @@ export const ProfileManagement: React.FC<ProfileManagementProps> = ({ stylistDat
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {stylistData.stylist.portfolio && stylistData.stylist.portfolio.length > 0 ? (
-              stylistData.stylist.portfolio.map((image: any, index: number) => (
-                <div key={index} className="relative group">
-                  <div className="aspect-square rounded-lg overflow-hidden bg-muted">
-                    <img
-                      src={image.url || `${import.meta.env.VITE_DIRECTUS_URL}/assets/${image.directus_files_id}`}
-                      alt={`Portfolio ${index + 1}`}
-                      className="w-full h-full object-cover"
-                    />
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              {stylistData.stylist.portfolio && stylistData.stylist.portfolio.length > 0 && (
+                stylistData.stylist.portfolio.map((image: any, index: number) => (
+                  <div key={index} className="relative group">
+                    <div className="aspect-square rounded-lg overflow-hidden bg-muted border border-strandly-brown/10">
+                      <img
+                        src={image.url || `${import.meta.env.VITE_DIRECTUS_URL}/assets/${image.directus_files_id}`}
+                        alt={`Portfolio ${index + 1}`}
+                        className="w-full h-full object-cover transition-transform group-hover:scale-105"
+                      />
+                    </div>
+                    <Button
+                      variant="destructive"
+                      size="icon"
+                      className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 p-0"
+                      onClick={() => logger.debug('Delete not implemented in this component view')}
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
                   </div>
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 p-0"
-                  >
-                    <X className="w-4 h-4" />
-                  </Button>
-                </div>
-              ))
-            ) : (
-              <div className="col-span-full text-center py-8">
-                <ImageIcon className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                <p className="text-muted-foreground">No portfolio images yet</p>
-                <Button variant="hero-outline" size="sm" className="mt-4">
+                ))
+              )}
+
+              {/* Add More Button (Persistent) */}
+              {stylistData.stylist.portfolio && stylistData.stylist.portfolio.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => logger.debug('Upload triggered')}
+                  className="aspect-square rounded-lg border-2 border-dashed border-strandly-brown/40 hover:border-strandly-brown/60 hover:bg-strandly-brown/5 transition-all flex flex-col items-center justify-center p-4 group"
+                >
+                  <div className="w-10 h-10 rounded-full bg-strandly-brown/10 flex items-center justify-center mb-2 group-hover:bg-strandly-brown/20 transition-colors">
+                    <Upload className="w-5 h-5 text-strandly-brown/60 group-hover:text-strandly-brown/80" />
+                  </div>
+                  <span className="text-xs font-medium text-strandly-brown/60 group-hover:text-strandly-brown/80 text-center">
+                    Add Photos
+                  </span>
+                </button>
+              )}
+            </div>
+
+            {/* Empty State */}
+            {(!stylistData.stylist.portfolio || stylistData.stylist.portfolio.length === 0) && (
+              <div className="text-center py-12 bg-strandly-brown/5 rounded-xl border-2 border-dashed border-strandly-brown/20">
+                <ImageIcon className="w-16 h-16 text-strandly-brown/20 mx-auto mb-4" />
+                <h3 className="text-lg font-display text-strandly-brown/60">No portfolio images yet</h3>
+                <p className="text-sm text-muted-foreground mb-6">Showcase your work to help clients book with confidence.</p>
+                <Button variant="hero" size="default" className="shadow-md">
                   <Upload className="w-4 h-4 mr-2" />
-                  Upload Images
+                  Upload Your First Images
                 </Button>
               </div>
             )}
