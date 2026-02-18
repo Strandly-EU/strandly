@@ -1020,13 +1020,55 @@ export const robustDirectusApi = {
 
         if (!response.ok) {
           let errorMessage = `Failed to upload image: ${response.status} ${response.statusText}`;
+          let isStorageUnavailable = false;
           try {
             const errorData = await response.json();
-            errorMessage = errorData?.errors?.[0]?.message || errorMessage;
+            const serverMessage = errorData?.errors?.[0]?.message || '';
+            errorMessage = serverMessage || errorMessage;
             logger.error('❌ Directus upload error response:', errorData);
+            
+            // Detect storage service unavailability
+            if (serverMessage.includes('Service "files" is unavailable') || 
+                serverMessage.includes("Couldn't save file") ||
+                serverMessage.includes('storage') ||
+                serverMessage.includes('STORAGE')) {
+              isStorageUnavailable = true;
+            }
           } catch {
             // If JSON parse fails, use status text
           }
+          
+          // If storage is unavailable, provide a more descriptive error
+          if (isStorageUnavailable) {
+            logger.error('❌ Directus file storage service is unavailable. This is a server-side issue.');
+            
+            // Auto-retry once after a delay for transient storage issues
+            logger.debug('🔄 Retrying file upload after 2s delay (storage may be temporarily unavailable)...');
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            
+            const retryResponse = await fetch(uploadUrl, {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
+              },
+              body: formData,
+            });
+            
+            if (retryResponse.ok) {
+              const retryData = await retryResponse.json();
+              const retryFile = retryData?.data || retryData;
+              if (retryFile?.id) {
+                logger.debug('✅ Retry succeeded! Image uploaded on second attempt.');
+                return { image: retryFile, error: null };
+              }
+            }
+            
+            throw new Error(
+              'File storage service is temporarily unavailable. ' +
+              'Please try again in a few minutes. If the issue persists, contact support.'
+            );
+          }
+          
           throw new Error(errorMessage);
         }
 

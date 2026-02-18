@@ -100,7 +100,11 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
 
     } catch (error) {
       logger.error(`❌ Failed to upload ${imageType} image:`, error);
-      // Error handling is now managed by useUpdateStatus
+      // Error handling is now managed by useUpdateStatus, but improve the message
+      const rawMessage = error instanceof Error ? error.message : 'Unknown error';
+      if (rawMessage.includes('storage service') || rawMessage.includes('Service "files"') || rawMessage.includes("Couldn't save file")) {
+        showError('Image storage is temporarily unavailable. Please try again in a few minutes.');
+      }
     } finally {
       setIsUploading(false);
       // Reset file input

@@ -161,7 +161,11 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
 
     } catch (error) {
       logger.error('❌ Failed to upload portfolio images:', error);
-      // Error handling is now managed by useUpdateStatus
+      // Error handling is now managed by useUpdateStatus, but add user-friendly message for storage errors
+      const rawMessage = error instanceof Error ? error.message : 'Unknown error';
+      if (rawMessage.includes('storage service') || rawMessage.includes('Service "files"') || rawMessage.includes("Couldn't save file")) {
+        showError('Image storage is temporarily unavailable. Please try again in a few minutes.');
+      }
     } finally {
       setIsUploading(false);
     }
@@ -293,24 +297,51 @@ export const PortfolioImageUpload: React.FC<PortfolioImageUploadProps> = ({
               );
             })}
 
-            {/* Upload Placeholder */}
+            {/* Add Image Button (Visible when images exist) */}
+            {(currentImages || []).length > 0 && (
+              <button
+                onClick={handleUploadClick}
+                disabled={isUploading || isUpdating}
+                className="aspect-square rounded-lg border-2 border-dashed border-strandly-brown/40 hover:border-strandly-brown/60 hover:bg-strandly-brown/5 transition-all flex flex-col items-center justify-center p-4 group disabled:opacity-50 disabled:cursor-not-allowed"
+                type="button"
+                id="add-portfolio-image-btn"
+              >
+                {isUploading ? (
+                  <div className="flex flex-col items-center">
+                    <Loader2 className="w-6 h-6 animate-spin text-strandly-brown/60 mb-2" />
+                    <span className="text-[10px] text-strandly-brown/40 font-medium">Uploading...</span>
+                  </div>
+                ) : (
+                  <>
+                    <div className="w-10 h-10 rounded-full bg-strandly-brown/10 flex items-center justify-center mb-2 group-hover:bg-strandly-brown/20 transition-colors">
+                      <Upload className="w-5 h-5 text-strandly-brown/60 group-hover:text-strandly-brown/80" />
+                    </div>
+                    <span className="text-xs font-medium text-strandly-brown/60 group-hover:text-strandly-brown/80 text-center">
+                      Add Image
+                    </span>
+                  </>
+                )}
+              </button>
+            )}
+
+            {/* Initial Upload Placeholder (Visible when NO images exist) */}
             {(currentImages || []).length === 0 && (
-              <div className="col-span-2 sm:col-span-3 lg:col-span-4 text-center py-12">
-                <ImageIcon className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                <p className="text-muted-foreground mb-4">No portfolio images yet</p>
+              <div className="col-span-2 sm:col-span-3 lg:col-span-4 text-center py-12 bg-strandly-brown/5 rounded-xl border border-strandly-brown/10" id="portfolio-upload-placeholder">
+                <ImageIcon className="w-12 h-12 text-strandly-brown/40 mx-auto mb-4" />
+                <p className="text-strandly-brown/60 mb-6 font-medium">No portfolio images yet</p>
                 <Button
                   onClick={handleUploadClick}
                   disabled={isUploading || isUpdating}
-                  variant="hero-outline"
-                  size="sm"
-                  className="flex items-center space-x-2"
+                  variant="hero"
+                  size="default"
+                  className="flex items-center space-x-2 shadow-md"
                 >
                   {isUploading ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
                     <Upload className="w-4 h-4" />
                   )}
-                  <span>Upload Images</span>
+                  <span>Upload Your First Images</span>
                 </Button>
               </div>
             )}

@@ -52,6 +52,7 @@ KEY=...
 ### Frontend Deployment (Sliplane/Vercel/Netlify)
 
 **Required:**
+
 ```env
 VITE_CLERK_PUBLISHABLE_KEY=pk_live_Y2xlcmsuc3RyYW5kbHlldS5jb20k
 VITE_DIRECTUS_URL=https://api.strandlyeu.com
@@ -64,6 +65,7 @@ VITE_GOOGLE_MAPS_API_KEY=your_key_here
 ### Backend/Directus Server
 
 **Required:**
+
 ```env
 # Directus Core
 DIRECTUS_ADMIN_EMAIL=koechcreatives@gmail.com
@@ -81,9 +83,10 @@ DB_PASSWORD=your_secure_password
 # Storage (S3/Backblaze)
 STORAGE_S3_BUCKET=strandlyeu
 STORAGE_S3_REGION=eu-central-003
-STORAGE_S3_ENDPOINT=s3.eu-central-003.backblazeb2.com
+STORAGE_S3_ENDPOINT=https://s3.eu-central-003.backblazeb2.com
 STORAGE_S3_KEY=003dbfdc317a5650000000002
 STORAGE_S3_SECRET=your_s3_secret
+STORAGE_S3_FORCE_PATH_STYLE=true
 
 # Security
 SECRET=6d9e42e0f934fd39302c4fd06c408ed9
@@ -103,6 +106,7 @@ SESSION_COOKIE_SECURE=true
 ### Webhook Handler (Separate Backend Service)
 
 **Required:**
+
 ```env
 CLERK_WEBHOOK_SECRET=whsec_JPvGWN3uYEoRxep4vz/4mnW5CjLiNTlq
 CLERK_SECRET_KEY=sk_live_LzdXyKpatBLXJjIm5lYMGNjKAnDNq8uZ0MTLTMX6bO
@@ -116,6 +120,7 @@ PORT=3001
 ## 🚨 Security Best Practices
 
 ### ✅ DO:
+
 - Use strong, unique passwords for admin accounts
 - Rotate secrets regularly
 - Use different values for dev/staging/production
@@ -125,6 +130,7 @@ PORT=3001
 - Use secure cookies (`SECURE=true`) in production
 
 ### ❌ DON'T:
+
 - Commit secrets to Git
 - Share secrets in public channels
 - Use production secrets in development
@@ -156,20 +162,25 @@ CLERK_SECRET_KEY=sk_live_LzdXyKpatBLXJjIm5lYMGNjKAnDNq8uZ0MTLTMX6bO ✅
 ## 📝 Notes on Provided Values
 
 ### Directus Admin Credentials
+
 ⚠️ **Security**: The admin password `p@55word` should be changed to a stronger password.
 
 **To change:**
+
 1. Login to Directus admin panel
 2. Go to Settings → Admin Users
 3. Change password to a strong, unique password
 4. Update environment variable on server
 
 ### Database Credentials
+
 ✅ Using Supabase managed PostgreSQL
+
 - Connection pooler: `aws-0-eu-central-1.pooler.supabase.com`
 - SSL should be enabled in production (`DB_SSL=true`)
 
 ### CORS Configuration
+
 Current origins include localhost for development. For production-only:
 
 ```env
@@ -177,6 +188,7 @@ CORS_ORIGIN=https://app.strandlyeu.com,https://www.strandlyeu.com,https://api.st
 ```
 
 ### Cookie Security
+
 ⚠️ For production, enable secure cookies:
 
 ```env
@@ -185,6 +197,7 @@ SESSION_COOKIE_SECURE=true
 ```
 
 ### Rate Limiting
+
 ✅ Currently disabled. Consider enabling for production:
 
 ```env
@@ -210,5 +223,3 @@ RATE_LIMITER_DURATION=1
 **Status**: Environment variables documented ✅
 
 **Next**: Verify all variables are set correctly in each deployment environment.
-
-

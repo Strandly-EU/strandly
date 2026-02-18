@@ -873,24 +873,32 @@ const StylistDashboard: React.FC = () => {
               // Navigate to the appropriate section for editing
               if (section === "billing_setup") {
                 setActiveTab("billing");
-              } else if (section === "phone_number") {
+              } else if (section === "availability") {
+                setActiveTab("availability");
+                setIsEditing(false); // Availability has its own save button
+              } else if (section === "cover_image" || section === "portfolio") {
                 setActiveTab("business");
-                setIsEditing(true);
+                setIsEditing(false); // These are separate components
+                // Small delay to ensure tab has switched before scrolling
+                setTimeout(() => {
+                  const elementId = section === "cover_image" ? "cover-image-section" : "portfolio-section";
+                  document.getElementById(elementId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 100);
               } else if (
                 section === "social_instagram" ||
                 section === "social_website"
               ) {
                 setActiveTab("business");
                 setIsEditing(true);
-              } else if (section === "availability") {
-                setActiveTab("business");
-                setIsEditing(true);
-              } else if (section === "cover_image" || section === "portfolio") {
-                // These are handled by the ProfilePhotoUpload component
-                return;
+                // Scroll to social media section
+                setTimeout(() => {
+                  document.getElementById("social-media-section")?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 100);
               } else {
+                // Default to business info
                 setActiveTab("business");
                 setIsEditing(true);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
               }
             }}
           />

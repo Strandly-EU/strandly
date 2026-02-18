@@ -213,6 +213,16 @@ export class ImageUploadService {
           attempt
         });
 
+        // Don't retry storage service errors - they are persistent and the underlying
+        // uploadImage function already does its own retry for these
+        const isStorageError = lastError.message.includes('storage service') || 
+                              lastError.message.includes('Service "files"') ||
+                              lastError.message.includes("Couldn't save file");
+        if (isStorageError) {
+          logger.error('❌ Storage service is unavailable, stopping retries early');
+          break;
+        }
+
         // Don't retry on the last attempt
         if (attempt < maxAttempts) {
           const delay = baseDelay * Math.pow(2, attempt - 1); // Exponential backoff

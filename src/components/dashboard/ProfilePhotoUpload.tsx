@@ -119,7 +119,15 @@ export const ProfilePhotoUpload: React.FC<ProfilePhotoUploadProps> = ({
       showSuccess('Profile photo updated successfully!');
     } catch (error) {
       logger.error('❌ Failed to upload image:', error);
-      showError(`Failed to upload profile photo: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      const rawMessage = error instanceof Error ? error.message : 'Unknown error';
+      // Make the error message more user-friendly
+      let userMessage = rawMessage;
+      if (rawMessage.includes('storage service') || rawMessage.includes('Service "files"') || rawMessage.includes("Couldn't save file")) {
+        userMessage = 'Image storage is temporarily unavailable. Please try again in a few minutes.';
+      } else if (rawMessage.includes('Failed to fetch') || rawMessage.includes('NetworkError')) {
+        userMessage = 'Network error. Please check your internet connection and try again.';
+      }
+      showError(`Failed to update cover image`, userMessage);
       if (previewUrl) {
         URL.revokeObjectURL(previewUrl);
       }

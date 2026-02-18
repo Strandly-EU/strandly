@@ -25,6 +25,7 @@
 You have duplicate entries that conflict. **Keep only the secure/production values:**
 
 **Remove these lines:**
+
 ```env
 RATE_LIMITER_ENABLED="false"          # Remove - conflicting with "true"
 REFRESH_TOKEN_COOKIE_SECURE="false"   # Remove - conflicting with "true"
@@ -32,6 +33,7 @@ SESSION_COOKIE_SECURE="false"         # Remove - conflicting with "true"
 ```
 
 **Keep these:**
+
 ```env
 RATE_LIMITER_ENABLED=true
 REFRESH_TOKEN_COOKIE_SECURE=true
@@ -43,16 +45,19 @@ SESSION_COOKIE_SECURE=true
 For **production**, remove localhost and development URLs:
 
 **Current (includes dev URLs):**
+
 ```env
 CORS_ORIGIN="https://strandly.onrender.com,http://192.168.0.102:8080,http://192.168.0.102:8081,http://localhost:8080, http://localhost:8081, https://www.strandlyeu.com,http://localhost:3000, http://localhost:3001, https://www.strandlyeu.com, https://strandly-app.onrender.com,https://app.strandlyeu.com,https://api.strandlyeu.com"
 ```
 
 **Production-only (recommended):**
+
 ```env
 CORS_ORIGIN="https://app.strandlyeu.com,https://www.strandlyeu.com,https://api.strandlyeu.com"
 ```
 
 **OR keep render.com if still using it:**
+
 ```env
 CORS_ORIGIN="https://app.strandlyeu.com,https://www.strandlyeu.com,https://api.strandlyeu.com,https://strandly-app.onrender.com"
 ```
@@ -108,10 +113,11 @@ STORAGE_LOCATIONS="s3"
 STORAGE_S3_DRIVER="s3"
 STORAGE_S3_BUCKET="strandlyeu"
 STORAGE_S3_REGION="eu-central-003"
-STORAGE_S3_ENDPOINT="s3.eu-central-003.backblazeb2.com"
+STORAGE_S3_ENDPOINT="https://s3.eu-central-003.backblazeb2.com"
 STORAGE_S3_KEY="003dbfdc317a5650000000002"
 STORAGE_S3_SECRET="K003+XnRvqF6RWlz/gWeo+UqGMN7OVs"
-STORAGE_S3_ROOT="strandlyeu"
+STORAGE_S3_ROOT=""
+STORAGE_S3_FORCE_PATH_STYLE="true"
 STORAGE_LOCAL_ROOT="./uploads"
 
 # Caching
@@ -158,6 +164,7 @@ CLERK_SECRET_KEY="sk_live_LzdXyKpatBLXJjIm5lYMGNjKAnDNq8uZ0MTLTMX6bO"
 ## 📋 Final Checklist
 
 ### ✅ Security
+
 - [x] Strong admin password (UUID) ✅
 - [x] Database SSL enabled ✅
 - [x] Secure cookies enabled ✅
@@ -166,6 +173,7 @@ CLERK_SECRET_KEY="sk_live_LzdXyKpatBLXJjIm5lYMGNjKAnDNq8uZ0MTLTMX6bO"
 - [ ] Restrict CORS to production domains only
 
 ### ✅ Configuration
+
 - [x] All required variables present
 - [x] Clerk keys configured
 - [x] Directus tokens configured
@@ -182,5 +190,3 @@ CLERK_SECRET_KEY="sk_live_LzdXyKpatBLXJjIm5lYMGNjKAnDNq8uZ0MTLTMX6bO"
 ---
 
 **Status**: Almost perfect! ✅ Just need to clean up duplicates and restrict CORS.
-
-
