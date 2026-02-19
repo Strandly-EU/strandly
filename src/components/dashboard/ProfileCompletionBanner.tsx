@@ -4,7 +4,7 @@ import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { CheckCircle, AlertCircle, Edit } from 'lucide-react';
+import { CheckCircle, AlertCircle, Phone, CreditCard, Camera, Image, Instagram, Clock, Briefcase, Type, FileText } from 'lucide-react';
 import { useStylistData } from '@/hooks/useStylistData';
 
 interface ProfileCompletionBannerProps {
@@ -162,6 +162,22 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
     onEdit?.(fieldKey);
   };
 
+  const getFieldIcon = (fieldKey: string) => {
+    const iconClass = "w-3 h-3 mr-1";
+    switch (fieldKey) {
+      case 'phone_number': return <Phone className={iconClass} />;
+      case 'billing_setup': return <CreditCard className={iconClass} />;
+      case 'cover_image': return <Camera className={iconClass} />;
+      case 'portfolio': return <Image className={iconClass} />;
+      case 'social_instagram': return <Instagram className={iconClass} />;
+      case 'availability': return <Clock className={iconClass} />;
+      case 'business_name': return <Briefcase className={iconClass} />;
+      case 'headline': return <Type className={iconClass} />;
+      case 'bio': return <FileText className={iconClass} />;
+      default: return <AlertCircle className={iconClass} />;
+    }
+  };
+
   if (completion.percentage === 100) {
     return (
       <Card className="bg-green-50 border-green-200 mb-6">
@@ -229,7 +245,7 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
                         onClick={() => handleEditField(field.key)}
                         className="text-xs h-7 border-[#e7cfb1]/30 text-[#e7cfb1] bg-warm-beige/10 hover:bg-warm-beige/20"
                       >
-                        <Edit className="w-3 h-3 mr-1" />
+                        {getFieldIcon(field.key)}
                         {field.label}
                       </Button>
                     ))}
@@ -254,7 +270,7 @@ export const ProfileCompletionBanner: React.FC<ProfileCompletionBannerProps> = (
                         onClick={() => handleEditField(field.key)}
                         className="text-xs h-7 border-[#e7cfb1]/30 text-[#e7cfb1] bg-warm-beige/10 hover:bg-warm-beige/20"
                       >
-                        <Edit className="w-3 h-3 mr-1" />
+                        {getFieldIcon(field.key)}
                         {field.label}
                       </Button>
                     ))}
