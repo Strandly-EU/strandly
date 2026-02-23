@@ -1342,21 +1342,7 @@ const StylistDashboard: React.FC = () => {
                               </div>
                             </div>
 
-                            <div className="flex items-start gap-2">
-                              <div className="w-4 h-4 flex items-center justify-center shrink-0">
-                                <span className="text-xs font-bold text-strandly-brown/70">#</span>
-                              </div>
-                              <div>
-                                <p className="text-xs text-muted-foreground mb-0.5">Postleitzahl</p>
-                                <p className="text-sm font-medium text-foreground">
-                                  {hasData(displayStylistData.stylist.location_postal_code) ? (
-                                    displayStylistData.stylist.location_postal_code
-                                  ) : (
-                                    <span className="text-muted-foreground italic opacity-75">Not set</span>
-                                  )}
-                                </p>
-                              </div>
-                            </div>
+
 
                             <div className="flex items-start gap-2">
                               <Globe className="w-4 h-4 text-strandly-brown/70 mt-0.5 shrink-0" />
@@ -1423,7 +1409,7 @@ const StylistDashboard: React.FC = () => {
               <Card className="bg-background border-strandly-brown/30 shadow-warm">
                 <CardHeader>
                   <CardTitle className="text-xl font-display text-foreground">
-                    Profile Status
+                    Pro Benefit
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">

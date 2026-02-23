@@ -236,9 +236,7 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
             >
               <MapPin className="w-3.5 h-3.5 text-[#6B3F1D]" />
               <span>
-                {stylist.location_postal_code 
-                  ? `${stylist.location_postal_code} ${stylist.location_city || ''}`
-                  : stylist.location_city || 'No Location'}
+                {stylist.location_city || stylist.location || stylist.location_country || stylist.location_postal_code || 'No Location'}
               </span>
             </Badge>
           </div>

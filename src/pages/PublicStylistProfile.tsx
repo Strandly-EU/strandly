@@ -274,12 +274,7 @@ const PublicStylistProfile = () => {
                       <p className="text-sm font-medium">{stylist.location_city}</p>
                     </div>
                   )}
-                  {stylist.location_postal_code && (
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-0.5">Postleitzahl</p>
-                      <p className="text-sm font-medium">{stylist.location_postal_code}</p>
-                    </div>
-                  )}
+
                 </div>
                 {stylist.location_country && (
                   <div>

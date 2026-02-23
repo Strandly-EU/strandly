@@ -19,14 +19,16 @@ jobs:
           script: |
             export VITE_CLERK_PUBLISHABLE_KEY="${{ secrets.VITE_CLERK_PUBLISHABLE_KEY }}"
             export VITE_GOOGLE_MAPS_API_KEY="${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}"
-            mkdir -p ~/apps
-            cd ~/apps
+            mkdir -p /var/www
+            cd /var/www
             if [ ! -d "strandly" ]; then
               git clone git@github.com:Strandly-EU/strandly.git strandly
             fi
             cd strandly
-            git pull
+            git pull origin main
             npm install
             npm run build
-            npm install -g pm2 typescript
-            pm2 restart strandly || pm2 start npm --name "strandly" -- start
+            # Nginx serves static files directly, so we reload it to clear any server-side caching
+            nginx -s reload
+            # PM2 is not needed for serving static files, but if you have a backend process:
+            # pm2 restart strandly || true

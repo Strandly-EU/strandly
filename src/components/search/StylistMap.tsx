@@ -13,7 +13,6 @@ import { MapTheme, getDefaultTheme, getMapTypeId } from "@/lib/mapThemes";
 import { useLocation } from "@/hooks/use-location";
 import { type StylistWithDistance, calculateDistances } from "@/lib/geolocation";
 import { ServiceAreaOverlay, generateServiceAreas } from "@/components/map/ServiceAreaOverlay";
-import { formatPostalCode } from "@/lib/geocoding";
 import { cn } from "@/lib/utils";
 import { StylistWithProfileData } from "@/lib/simple-directus-api";
 
@@ -393,9 +392,9 @@ export const StylistMap = ({ stylists = [], isLoading = false, isError = false }
             const hasProfileImage = profileImage && profileImage !== 'null' && profileImage !== '';
             
             // Get location info
-            const location = stylist.stylist.location_city && stylist.stylist.location_country 
-              ? `${stylist.stylist.location_city}, ${stylist.stylist.location_country}`
-              : stylist.stylist.location_city || stylist.stylist.location_country || 'Location Available';
+            const location = stylist.stylist.location_city 
+              ? (stylist.stylist.location_country ? `${stylist.stylist.location_city}, ${stylist.stylist.location_country}` : stylist.stylist.location_city)
+              : (stylist.stylist.location_postal_code || stylist.stylist.location_country || 'Location Available');
             
             // Get specialties/skills
             const specialties = stylist.stylist.badges && stylist.stylist.badges.length > 0 
@@ -478,11 +477,6 @@ export const StylistMap = ({ stylists = [], isLoading = false, isError = false }
                         <div className="flex items-center gap-1">
                           <MapPin className="w-4 h-4 text-[#4B2E2B]" />
                           <span className="text-sm text-[#4B2E2B]/70 font-medium">
-                            {stylist.stylist.location_postal_code && (
-                              <span className="font-semibold text-[#4B2E2B]">
-                                {formatPostalCode(stylist.stylist.location_postal_code, stylist.stylist.location_country)}{' '}
-                              </span>
-                            )}
                             {location}
                           </span>
                           {(() => {

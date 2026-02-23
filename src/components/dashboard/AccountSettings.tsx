@@ -628,12 +628,6 @@ const AccountSettings: React.FC = () => {
           </Card>
 
           <Card className="bg-background border-red-200 shadow-warm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-red-600">
-                <AlertTriangle className="w-5 h-5" />
-                Danger Zone
-              </CardTitle>
-            </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-3">
                 <div className="flex items-center justify-between p-4 bg-red-50 rounded-lg border border-red-200">
