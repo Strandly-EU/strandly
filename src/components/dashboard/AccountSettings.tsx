@@ -22,7 +22,6 @@ import {
   Save,
   Edit,
   X,
-  AlertTriangle,
   CheckCircle,
   LogOut,
   Trash2,

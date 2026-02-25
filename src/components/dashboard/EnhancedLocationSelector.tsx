@@ -388,7 +388,7 @@ export const EnhancedLocationSelector: React.FC<EnhancedLocationSelectorProps> =
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-[#4B2E2B] mb-1">Selected Location</p>
-                <p className="text-xs text-[#4B2E2B]/70 break-words">{address || 'Loading address...'}</p>
+                <p className="text-xs text-[#4B2E2B]/70 break-words">{(address || 'Loading address...').replace(/\d+\.\d+,\s*-?[\d.]+/g, '').replace(/,\s*,/g, ',').replace(/^\s*,\s*/, '').trim()}</p>
                 {postalCode && (
                   <p className="text-xs text-[#4B2E2B]/70 mt-1">
                     <span className="font-medium">Postleitzahl:</span> {postalCode}

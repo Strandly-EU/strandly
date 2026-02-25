@@ -408,7 +408,7 @@ export const StylistMap = ({ stylists = [], isLoading = false, isError = false }
 
             const location = stylist.stylist.location_city 
               ? (stylist.stylist.location_country ? `${stylist.stylist.location_city}, ${getFlag(stylist.stylist.location_country)}` : stylist.stylist.location_city)
-              : (stylist.stylist.location_postal_code || (stylist.stylist.location_country ? getFlag(stylist.stylist.location_country) : 'Location Available'));
+              : (stylist.stylist.location_country ? getFlag(stylist.stylist.location_country) : 'Location Available');
             
             // Get specialties/skills
             const specialties = stylist.stylist.badges && stylist.stylist.badges.length > 0 

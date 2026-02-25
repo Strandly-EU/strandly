@@ -10,6 +10,7 @@ interface StylistLocationMapProps {
   stylist?: {
     id: number | string;
     name?: string;
+    business_name?: string;
     location?: string;
     location_latitude?: number;
     location_longitude?: number;
@@ -227,7 +228,7 @@ export const StylistLocationMap: React.FC<StylistLocationMapProps> = ({ stylist 
         {lat && lng && (
           <Marker
             position={{ lat, lng }}
-            title={stylist?.name || 'Stylist Location'}
+            title={stylist?.business_name || stylist?.name || 'Stylist Location'}
             icon={{
               url: '/new-strandly-marker.svg',
               scaledSize: new google.maps.Size(90, 90),

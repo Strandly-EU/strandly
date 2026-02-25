@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  Star, MapPin, Mail, Instagram, Globe, Share2, Heart, Clock, Image as ImageIcon,
+  Star, MapPin, Instagram, Globe, Share2, Heart, Clock, Image as ImageIcon,
   Calendar, Award
 } from "lucide-react";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
@@ -190,18 +190,38 @@ const PublicStylistProfile = () => {
                 </div>
 
                 <div className="mt-4 space-y-2">
-                  {stylist.location_address && (
+                  {(stylist.location_city || stylist.location_country) && (
                     <p className="flex items-center text-muted-foreground">
                       <MapPin className="w-4 h-4 mr-2" />
-                      {stylist.location_address}
+                      {(() => {
+                        const getFlag = (c: string) => {
+                          const map: Record<string, string> = {
+                            'Germany': '🇩🇪', 'Deutschland': '🇩🇪', 'DE': '🇩🇪',
+                            'Kenya': '🇰🇪', 'KE': '🇰🇪',
+                            'Belgium': '🇧🇪', 'BE': '🇧🇪',
+                            'United Kingdom': '🇬🇧', 'UK': '🇬🇧', 'GB': '🇬🇧',
+                            'United States': '🇺🇸', 'US': '🇺🇸', 'USA': '🇺🇸',
+                            'France': '🇫🇷', 'FR': '🇫🇷',
+                            'Switzerland': '🇨🇭', 'CH': '🇨🇭',
+                            'Austria': '🇦🇹', 'AT': '🇦🇹'
+                          };
+                          return map[c] || c.substring(0, 2).toUpperCase();
+                        };
+                        
+                        if (stylist.location_city && stylist.location_country) {
+                          return `${stylist.location_city}, ${getFlag(stylist.location_country)}`;
+                        }
+                        return stylist.location_city || getFlag(stylist.location_country || '');
+                      })()}
                     </p>
                   )}
-                  {stylist.profile.email && (
+                  {/* Email hidden for privacy */}
+                  {/* {stylist.profile.email && (
                     <p className="flex items-center text-muted-foreground">
                       <Mail className="w-4 h-4 mr-2" />
                       {stylist.profile.email}
                     </p>
-                  )}
+                  )} */}
                 </div>
 
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -252,8 +272,8 @@ const PublicStylistProfile = () => {
               </CardContent>
             </Card>
 
-            {/* Location Details */}
-            <Card className="bg-background border-strandly-brown/30 shadow-warm">
+            {/* Location Details - Hidden for privacy */}
+            {/* <Card className="bg-background border-strandly-brown/30 shadow-warm">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <MapPin className="h-5 w-5" />
@@ -283,7 +303,7 @@ const PublicStylistProfile = () => {
                 )}
 
               </CardContent>
-            </Card>
+            </Card> */}
 
             {/* Map */}
             {stylist.location_latitude && stylist.location_longitude && (

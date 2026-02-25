@@ -281,11 +281,22 @@ export const useStylistData = () => {
       // Optimistic update
       setStylistData((prev) => {
         if (!prev) return prev;
+        
+        const updatedStylist = {
+          ...prev.stylist,
+          ...updates
+        };
+
         return {
           ...prev,
-          stylist: {
-            ...prev.stylist,
-            ...updates
+          stylist: updatedStylist,
+          profile: {
+            ...prev.profile,
+            first_name: updatedStylist.first_name ?? prev.profile.first_name,
+            last_name: updatedStylist.last_name ?? prev.profile.last_name,
+            bio: updatedStylist.bio ?? prev.profile.bio,
+            headline: updatedStylist.headline ?? prev.profile.headline,
+            phone_number: updatedStylist.phone_number ?? prev.profile.phone_number
           }
         };
       });

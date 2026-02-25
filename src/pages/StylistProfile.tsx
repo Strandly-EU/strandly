@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { MapPin, Phone, Instagram, Facebook, Globe, MessageSquare, Star, Clock, Euro, Tag, Award, ThumbsUp, Loader2, Image as ImageIcon } from "lucide-react";
+import { MapPin, Instagram, Facebook, Globe, Star, Clock, Euro, Tag, Award, ThumbsUp, Loader2, Image as ImageIcon } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getDirectusAssetUrl } from "@/lib/directus-blog";
 import BookingButton from "@/components/booking/BookingButton";
@@ -43,7 +43,9 @@ export default function StylistProfile() {
     user_id: stylistData.stylist.user_id,
     business_name: stylistData.stylist.business_name || 'Unnamed Stylist',
     stylist_name: stylistData.stylist.business_name || `${stylistData.profile.first_name || ''} ${stylistData.profile.last_name || ''}`.trim(),
-    business_address: stylistData.stylist.location_latitude ? `${stylistData.stylist.location_latitude}, ${stylistData.stylist.location_longitude}` : '',
+    location_city: stylistData.stylist.location_city || '',
+    location_country: stylistData.stylist.location_country || '',
+    business_address: '', // Redacted
     business_phone: stylistData.stylist.social_links?.phone || '',
     business_email: stylistData.stylist.social_links?.email || '',
     ratings: stylistData.stylist.ratings,
@@ -153,7 +155,31 @@ export default function StylistProfile() {
 
   // Use only API data
   const stylistName = stylistToRender.business_name || stylistToRender.stylist_name || `${stylistToRender.user?.first_name || ''} ${stylistToRender.user?.last_name || ''}`.trim() || 'Unnamed Stylist';
-  const stylistLocation = stylistToRender?.business_address || 'Location not available';
+  
+  const stylistLocation = (() => {
+    const city = (stylistToRender as any).location_city;
+    const country = (stylistToRender as any).location_country;
+    
+    const getFlag = (c: string) => {
+      const map: Record<string, string> = {
+        'Germany': '🇩🇪', 'Deutschland': '🇩🇪', 'DE': '🇩🇪',
+        'Kenya': '🇰🇪', 'KE': '🇰🇪',
+        'Belgium': '🇧🇪', 'BE': '🇧🇪',
+        'United Kingdom': '🇬🇧', 'UK': '🇬🇧', 'GB': '🇬🇧',
+        'United States': '🇺🇸', 'US': '🇺🇸', 'USA': '🇺🇸',
+        'France': '🇫🇷', 'FR': '🇫🇷',
+        'Switzerland': '🇨🇭', 'CH': '🇨🇭',
+        'Austria': '🇦🇹', 'AT': '🇦🇹'
+      };
+      return map[c] || c.substring(0, 2).toUpperCase();
+    };
+
+    if (city && country) return `${city}, ${getFlag(country)}`;
+    if (city) return city;
+    if (country) return getFlag(country);
+    return 'Location Available';
+  })();
+
   const stylistRating = typeof stylistToRender?.ratings === 'number' ? stylistToRender.ratings : null;
   
   // Debug cover image data
@@ -219,12 +245,6 @@ export default function StylistProfile() {
   }
   
   logger.debug('🔍 StylistProfile: Generated image URL:', stylistImage);
-
-  // Contact preferred link: WhatsApp > website > Instagram
-  const cleanWhatsapp = (stylistToRender.social_whatsapp || '').replace(/\D/g, '');
-  const bestContactHref = cleanWhatsapp
-    ? `https://wa.me/${cleanWhatsapp}`
-    : (stylistToRender.social_website ? (stylistToRender.social_website.startsWith('http') ? stylistToRender.social_website : `https://${stylistToRender.social_website}`) : undefined) || (stylistToRender.social_instagram ? `https://instagram.com/${stylistToRender.social_instagram}` : undefined);
 
   // Availability rendering
   const days: Array<{ key: keyof NonNullable<any>; label: string }> = [
@@ -509,7 +529,7 @@ export default function StylistProfile() {
             <div className="bg-card rounded-2xl border border-border/30 p-6">
               {/* Map */}
               <div className="rounded-xl overflow-hidden mb-3">
-                <StylistLocationMap stylist={stylistToRender} />
+                <StylistLocationMap stylist={{ ...stylistToRender, location: stylistLocation }} />
               </div>
               {stylistLocation && (
                 <div className="flex items-start gap-2 font-body text-sm text-muted-foreground">
@@ -520,11 +540,11 @@ export default function StylistProfile() {
 
               <hr className="my-6 border-border/40" />
 
-              {/* Contact & Hours */}
-              <h3 className="font-display text-xl text-foreground mb-3">Contact Details</h3>
+              {/* Contact & Hours - Hidden for privacy */}
+              {/* <h3 className="font-display text-xl text-foreground mb-3">Contact Details</h3> */}
               
-              {/* Contact Button */}
-              {bestContactHref ? (
+              {/* Contact Button - Hidden for privacy */}
+              {/* {bestContactHref ? (
                 <a href={bestContactHref} target="_blank" rel="noreferrer">
                   <Button className="w-full mb-4">
                     <Phone className="h-4 w-4 mr-2" />
@@ -538,7 +558,7 @@ export default function StylistProfile() {
                     <p className="font-body text-sm text-muted-foreground">Contact information not provided</p>
                   </div>
                 </div>
-              )}
+              )} */}
 
               {/* Business Hours */}
               <div className="space-y-3">
@@ -609,12 +629,13 @@ export default function StylistProfile() {
                         <span className="ml-2 text-sm">{stylistToRender.social_website}</span>
                       </a>
                     )}
-                    {stylistToRender.social_whatsapp && (
+                    {/* WhatsApp hidden for privacy */}
+                    {/* {stylistToRender.social_whatsapp && (
                       <a aria-label="WhatsApp" href={`https://wa.me/${cleanWhatsapp}`} target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors">
                         <MessageSquare className="h-5 w-5" />
                         <span className="ml-2 text-sm">{stylistToRender.social_whatsapp}</span>
                       </a>
-                    )}
+                    )} */}
                   </div>
                 ) : (
                   <div className="p-4 bg-muted/30 rounded-lg border border-dashed border-border/50">

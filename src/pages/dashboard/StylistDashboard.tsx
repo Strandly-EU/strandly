@@ -1316,7 +1316,7 @@ const StylistDashboard: React.FC = () => {
                                   <p className="text-xs text-muted-foreground mb-0.5">Address</p>
                                   <p className="text-sm font-medium text-foreground break-words">
                                     {hasData(displayStylistData.stylist.location_address) ? (
-                                      displayStylistData.stylist.location_address
+                                      (displayStylistData.stylist.location_address || '').replace(/\d+\.\d+,\s*-?[\d.]+/g, '').replace(/,\s*,/g, ',').replace(/^\s*,\s*/, '').trim()
                                     ) : (
                                       <span className="text-muted-foreground italic opacity-75">Not set</span>
                                     )}

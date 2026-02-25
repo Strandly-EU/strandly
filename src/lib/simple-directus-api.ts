@@ -70,6 +70,7 @@ export interface SimpleProfile {
   avatar?: string;
   bio?: string;
   email?: string; // Added email field
+  headline?: string; // Added headline field
   date_created?: string; // Made optional
   date_updated?: string;
 }

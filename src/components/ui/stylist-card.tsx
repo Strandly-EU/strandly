@@ -258,7 +258,7 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
                   if (city && country) return `${city}, ${getFlag(country)}`;
                   if (city) return city;
                   if (country) return getFlag(country);
-                  return stylist.location_postal_code || 'No Location';
+                  return 'Location Available';
                 })()}
               </span>
             </Badge>
