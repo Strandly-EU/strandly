@@ -261,12 +261,6 @@ const PublicStylistProfile = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                {stylist.location_address && (
-                  <div>
-                    <p className="text-xs text-muted-foreground mb-0.5">Address</p>
-                    <p className="text-sm font-medium">{stylist.location_address}</p>
-                  </div>
-                )}
                 <div className="grid grid-cols-2 gap-4">
                   {stylist.location_city && (
                     <div>
@@ -274,7 +268,12 @@ const PublicStylistProfile = () => {
                       <p className="text-sm font-medium">{stylist.location_city}</p>
                     </div>
                   )}
-
+                  {stylist.location_postal_code && (
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-0.5">Postleitzahl</p>
+                      <p className="text-sm font-medium">{stylist.location_postal_code}</p>
+                    </div>
+                  )}
                 </div>
                 {stylist.location_country && (
                   <div>
@@ -282,12 +281,7 @@ const PublicStylistProfile = () => {
                     <p className="text-sm font-medium">{stylist.location_country}</p>
                   </div>
                 )}
-                {stylist.location_latitude && stylist.location_longitude && (
-                  <div>
-                    <p className="text-xs text-muted-foreground mb-0.5">Coordinates</p>
-                    <p className="text-sm font-mono">{stylist.location_latitude.toFixed(6)}, {stylist.location_longitude.toFixed(6)}</p>
-                  </div>
-                )}
+
               </CardContent>
             </Card>
 

@@ -236,7 +236,30 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
             >
               <MapPin className="w-3.5 h-3.5 text-[#6B3F1D]" />
               <span>
-                {stylist.location_city || stylist.location || stylist.location_country || stylist.location_postal_code || 'No Location'}
+                {(() => {
+                  const cityMatch = stylist.location?.match(/^([^,]+)/);
+                  const city = stylist.location_city || (cityMatch ? cityMatch[1] : '') || '';
+                  const country = stylist.location_country || '';
+                  
+                  const getFlag = (c: string) => {
+                    const map: Record<string, string> = {
+                      'Germany': '🇩🇪', 'Deutschland': '🇩🇪', 'DE': '🇩🇪',
+                      'Kenya': '🇰🇪', 'KE': '🇰🇪',
+                      'Belgium': '🇧🇪', 'BE': '🇧🇪',
+                      'United Kingdom': '🇬🇧', 'UK': '🇬🇧', 'GB': '🇬🇧',
+                      'United States': '🇺🇸', 'US': '🇺🇸', 'USA': '🇺🇸',
+                      'France': '🇫🇷', 'FR': '🇫🇷',
+                      'Switzerland': '🇨🇭', 'CH': '🇨🇭',
+                      'Austria': '🇦🇹', 'AT': '🇦🇹'
+                    };
+                    return map[c] || c.substring(0, 2).toUpperCase();
+                  };
+
+                  if (city && country) return `${city}, ${getFlag(country)}`;
+                  if (city) return city;
+                  if (country) return getFlag(country);
+                  return stylist.location_postal_code || 'No Location';
+                })()}
               </span>
             </Badge>
           </div>

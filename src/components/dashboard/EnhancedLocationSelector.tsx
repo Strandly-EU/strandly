@@ -394,9 +394,6 @@ export const EnhancedLocationSelector: React.FC<EnhancedLocationSelectorProps> =
                     <span className="font-medium">Postleitzahl:</span> {postalCode}
                   </p>
                 )}
-                <p className="text-xs text-[#4B2E2B]/50 mt-1">
-                  Coordinates: {markerPosition.lat.toFixed(6)}, {markerPosition.lng.toFixed(6)}
-                </p>
               </div>
             </div>
           </CardContent>
