@@ -414,7 +414,7 @@ export const StylistMap = ({ stylists = [], isLoading = false, isError = false }
             const mainPart = [city, postalCode].filter(Boolean).join(' ');
             const location = mainPart 
               ? (flag ? `${mainPart}, ${flag}` : mainPart)
-              : (flag || null);
+              : (flag || undefined);
             
             // Get specialties/skills
             const specialties = stylist.stylist.badges && stylist.stylist.badges.length > 0 

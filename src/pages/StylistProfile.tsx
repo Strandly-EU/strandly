@@ -177,7 +177,7 @@ export default function StylistProfile() {
 
     const flag = country ? getFlag(country) : '';
     
-    if (!city && !country && !postalCode) return null;
+    if (!city && !country && !postalCode) return undefined;
 
     const mainPart = [city, postalCode].filter(Boolean).join(' ');
     
