@@ -229,40 +229,45 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
           )}
 
           {/* Location Badge - Bottom Right */}
-          <div className="absolute bottom-3 right-3 z-10">
-            <Badge 
-              variant="default" 
-              className="bg-white/95 backdrop-blur-sm text-[#3D2314] font-semibold text-xs px-2.5 py-1.5 shadow-md flex items-center gap-1.5 border border-[#6B3F1D]/10"
-            >
-              <MapPin className="w-3.5 h-3.5 text-[#6B3F1D]" />
-              <span>
-                {(() => {
-                  const cityMatch = stylist.location?.match(/^([^,]+)/);
-                  const city = stylist.location_city || (cityMatch ? cityMatch[1] : '') || '';
-                  const country = stylist.location_country || '';
-                  
-                  const getFlag = (c: string) => {
-                    const map: Record<string, string> = {
-                      'Germany': '🇩🇪', 'Deutschland': '🇩🇪', 'DE': '🇩🇪',
-                      'Kenya': '🇰🇪', 'KE': '🇰🇪',
-                      'Belgium': '🇧🇪', 'BE': '🇧🇪',
-                      'United Kingdom': '🇬🇧', 'UK': '🇬🇧', 'GB': '🇬🇧',
-                      'United States': '🇺🇸', 'US': '🇺🇸', 'USA': '🇺🇸',
-                      'France': '🇫🇷', 'FR': '🇫🇷',
-                      'Switzerland': '🇨🇭', 'CH': '🇨🇭',
-                      'Austria': '🇦🇹', 'AT': '🇦🇹'
-                    };
-                    return map[c] || c.substring(0, 2).toUpperCase();
-                  };
+          {(() => {
+            const cityMatch = stylist.location?.match(/^([^,]+)/);
+            const city = stylist.location_city || (cityMatch ? cityMatch[1] : '') || '';
+            const country = stylist.location_country || '';
+            const postalCode = stylist.location_postal_code || '';
+            
+            const getFlag = (c: string) => {
+              const map: Record<string, string> = {
+                'Germany': '🇩🇪', 'Deutschland': '🇩🇪', 'DE': '🇩🇪',
+                'Kenya': '🇰🇪', 'KE': '🇰🇪',
+                'Belgium': '🇧🇪', 'BE': '🇧🇪',
+                'United Kingdom': '🇬🇧', 'UK': '🇬🇧', 'GB': '🇬🇧',
+                'United States': '🇺🇸', 'US': '🇺🇸', 'USA': '🇺🇸',
+                'France': '🇫🇷', 'FR': '🇫🇷',
+                'Switzerland': '🇨🇭', 'CH': '🇨🇭',
+                'Austria': '🇦🇹', 'AT': '🇦🇹'
+              };
+              return map[c] || (c.length === 2 ? c.toUpperCase() : '');
+            };
 
-                  if (city && country) return `${city}, ${getFlag(country)}`;
-                  if (city) return city;
-                  if (country) return getFlag(country);
-                  return 'Location Available';
-                })()}
-              </span>
-            </Badge>
-          </div>
+            const flag = country ? getFlag(country) : '';
+            
+            if (!city && !country && !postalCode) return null;
+
+            return (
+              <div className="absolute bottom-3 right-3 z-10">
+                <Badge 
+                  variant="default" 
+                  className="bg-white/95 backdrop-blur-sm text-[#3D2314] font-semibold text-xs px-2.5 py-1.5 shadow-md flex items-center gap-1.5 border border-[#6B3F1D]/10"
+                >
+                  <MapPin className="w-3.5 h-3.5 text-[#6B3F1D]" />
+                  <span>
+                    {[city, postalCode].filter(Boolean).join(' ')}
+                    {flag && (city || postalCode ? `, ${flag}` : flag)}
+                  </span>
+                </Badge>
+              </div>
+            );
+          })()}
 
           {/* Dark Overlay on Hover */}
           <div className="absolute inset-0 bg-cocoa-brown/40 opacity-0 group-hover:opacity-100 transition-smooth rounded-t-3xl pointer-events-none" />

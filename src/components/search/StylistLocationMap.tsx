@@ -176,7 +176,7 @@ export const StylistLocationMap: React.FC<StylistLocationMapProps> = ({ stylist 
           <MapPin className="h-8 w-8 text-gray-500 mx-auto mb-2" />
           <p className="text-gray-600">Map failed to load</p>
           <p className="text-sm text-gray-500 mt-1">
-            {stylist?.location || 'Location not available'}
+            {stylist?.location || ''}
           </p>
         </div>
       </div>

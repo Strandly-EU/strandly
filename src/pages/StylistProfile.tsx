@@ -157,8 +157,9 @@ export default function StylistProfile() {
   const stylistName = stylistToRender.business_name || stylistToRender.stylist_name || `${stylistToRender.user?.first_name || ''} ${stylistToRender.user?.last_name || ''}`.trim() || 'Unnamed Stylist';
   
   const stylistLocation = (() => {
-    const city = (stylistToRender as any).location_city;
-    const country = (stylistToRender as any).location_country;
+    const city = stylistData?.stylist?.location_city;
+    const country = stylistData?.stylist?.location_country;
+    const postalCode = stylistData?.stylist?.location_postal_code;
     
     const getFlag = (c: string) => {
       const map: Record<string, string> = {
@@ -171,13 +172,17 @@ export default function StylistProfile() {
         'Switzerland': '🇨🇭', 'CH': '🇨🇭',
         'Austria': '🇦🇹', 'AT': '🇦🇹'
       };
-      return map[c] || c.substring(0, 2).toUpperCase();
+      return map[c] || (c.length === 2 ? c.toUpperCase() : '');
     };
 
-    if (city && country) return `${city}, ${getFlag(country)}`;
-    if (city) return city;
-    if (country) return getFlag(country);
-    return 'Location Available';
+    const flag = country ? getFlag(country) : '';
+    
+    if (!city && !country && !postalCode) return null;
+
+    const mainPart = [city, postalCode].filter(Boolean).join(' ');
+    
+    if (mainPart && flag) return `${mainPart}, ${flag}`;
+    return mainPart || flag;
   })();
 
   const stylistRating = typeof stylistToRender?.ratings === 'number' ? stylistToRender.ratings : null;

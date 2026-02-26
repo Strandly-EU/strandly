@@ -406,9 +406,15 @@ export const StylistMap = ({ stylists = [], isLoading = false, isError = false }
               return map[c] || c.substring(0, 2).toUpperCase();
             };
 
-            const location = stylist.stylist.location_city 
-              ? (stylist.stylist.location_country ? `${stylist.stylist.location_city}, ${getFlag(stylist.stylist.location_country)}` : stylist.stylist.location_city)
-              : (stylist.stylist.location_country ? getFlag(stylist.stylist.location_country) : 'Location Available');
+            const city = stylist.stylist.location_city;
+            const country = stylist.stylist.location_country;
+            const postalCode = stylist.stylist.location_postal_code;
+            
+            const flag = country ? getFlag(country) : '';
+            const mainPart = [city, postalCode].filter(Boolean).join(' ');
+            const location = mainPart 
+              ? (flag ? `${mainPart}, ${flag}` : mainPart)
+              : (flag || null);
             
             // Get specialties/skills
             const specialties = stylist.stylist.badges && stylist.stylist.badges.length > 0 
