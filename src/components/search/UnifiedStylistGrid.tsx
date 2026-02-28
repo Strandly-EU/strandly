@@ -152,8 +152,10 @@ export const UnifiedStylistGrid = ({
       },
       location: stylist.business_description || '',
       location_city: stylist.location_city || '',
-      location_postal_code: stylist.location_city || '',
+      location_postal_code: stylist.location_postal_code || '',
       location_country: stylist.location_country || '',
+      location_latitude: stylist.location_latitude,
+      location_longitude: stylist.location_longitude,
       rating: stylist.ratings || 0,
       image: stylist.cover_image 
         ? `${import.meta.env.VITE_DIRECTUS_URL}/assets/${typeof stylist.cover_image === 'string' ? stylist.cover_image : (stylist.cover_image as any)?.directus_files_id || (stylist.cover_image as any)?.id}?access_token=${import.meta.env.VITE_DIRECTUS_TOKEN}`

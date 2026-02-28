@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { MapPin, Navigation, Search, Loader2 } from 'lucide-react';
 import { logger } from '@/utils/logger';
 import { cn } from '@/lib/utils';
+import { getCountryFlag, getCountryCode } from '@/lib/location-utils';
 
 const LIBRARIES: ("places" | "geocoding")[] = ['places', 'geocoding'];
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
@@ -55,6 +56,8 @@ export const EnhancedLocationSelector: React.FC<EnhancedLocationSelectorProps> =
   );
   const [address, setAddress] = useState(initialAddress);
   const [postalCode, setPostalCode] = useState<string>('');
+  const [country, setCountry] = useState<string>('');
+  const [city, setCity] = useState<string>('');
   const [isGeocoding, setIsGeocoding] = useState(false);
   const [autocomplete, setAutocomplete] = useState<google.maps.places.Autocomplete | null>(null);
   const geocoderRef = useRef<google.maps.Geocoder | null>(null);
@@ -92,21 +95,27 @@ export const EnhancedLocationSelector: React.FC<EnhancedLocationSelectorProps> =
     const postalTownComp = findComponent('postal_town');
     const sublocalityComp = findComponent('sublocality');
     const sublocalityLevel1Comp = findComponent('sublocality_level_1');
+    const neighborhoodComp = findComponent('neighborhood');
+    const adminAreaLevel3Comp = findComponent('administrative_area_level_3');
     const adminAreaLevel2Comp = findComponent('administrative_area_level_2'); // County/district level
     const adminAreaLevel1Comp = findComponent('administrative_area_level_1'); // State/province level
     
-    if (localityComp) {
-      result.city = localityComp.long_name;
-    } else if (postalTownComp) {
-      result.city = postalTownComp.long_name;
-    } else if (sublocalityComp) {
+    // We prioritize sublocalities first for better local context, like in our global util
+    if (sublocalityComp) {
       result.city = sublocalityComp.long_name;
     } else if (sublocalityLevel1Comp) {
       result.city = sublocalityLevel1Comp.long_name;
+    } else if (neighborhoodComp) {
+      result.city = neighborhoodComp.long_name;
+    } else if (localityComp) {
+      result.city = localityComp.long_name;
+    } else if (postalTownComp) {
+      result.city = postalTownComp.long_name;
+    } else if (adminAreaLevel3Comp) {
+      result.city = adminAreaLevel3Comp.long_name;
     } else if (adminAreaLevel2Comp) {
       result.city = adminAreaLevel2Comp.long_name;
     } else if (adminAreaLevel1Comp) {
-      // Use admin area level 1 as last resort for city
       result.city = adminAreaLevel1Comp.long_name;
     }
     
@@ -158,6 +167,8 @@ export const EnhancedLocationSelector: React.FC<EnhancedLocationSelectorProps> =
         
         setAddress(formattedAddress);
         setPostalCode(components.postalCode || '');
+        setCity(components.city || '');
+        setCountry(components.country || '');
         
         const locationData: LocationData = {
           address: formattedAddress,
@@ -194,6 +205,8 @@ export const EnhancedLocationSelector: React.FC<EnhancedLocationSelectorProps> =
         // Extract address components
         const components = parseAddressComponents(place.address_components || [], place.formatted_address);
         setPostalCode(components.postalCode || '');
+        setCity(components.city || '');
+        setCountry(components.country || '');
         
         // Pan map to new location
         if (map) {
@@ -388,12 +401,14 @@ export const EnhancedLocationSelector: React.FC<EnhancedLocationSelectorProps> =
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-[#4B2E2B] mb-1">Selected Location</p>
-                <p className="text-xs text-[#4B2E2B]/70 break-words">{(address || 'Loading address...').replace(/\d+\.\d+,\s*-?[\d.]+/g, '').replace(/,\s*,/g, ',').replace(/^\s*,\s*/, '').trim()}</p>
-                {postalCode && (
-                  <p className="text-xs text-[#4B2E2B]/70 mt-1">
-                    <span className="font-medium">Postleitzahl:</span> {postalCode}
+                <div className="space-y-1">
+                  <p className="text-xs text-[#4B2E2B]/70 break-words">
+                    <span className="font-semibold">Full Address:</span> {(address || 'Loading address...').replace(/\d+\.\d+,\s*-?[\d.]+/g, '').replace(/,\s*,/g, ',').replace(/^\s*,\s*/, '').trim()}
                   </p>
-                )}
+                  <p className="text-xs text-[#4B2E2B] font-bold mt-2">
+                    <span className="text-[#4B2E2B]/70 font-medium">Public View:</span> {city || '...'} {postalCode} {getCountryFlag(country)} {getCountryCode(country)}
+                  </p>
+                </div>
               </div>
             </div>
           </CardContent>

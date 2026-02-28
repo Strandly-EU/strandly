@@ -10,12 +10,14 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { MapPin, Instagram, Facebook, Globe, Star, Clock, Euro, Tag, Award, ThumbsUp, Loader2, Image as ImageIcon } from "lucide-react";
+import { Instagram, Facebook, Globe, Star, Clock, Euro, Tag, Award, ThumbsUp, Loader2, Image as ImageIcon } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getDirectusAssetUrl } from "@/lib/directus-blog";
 import BookingButton from "@/components/booking/BookingButton";
 import { Service } from "@/components/booking/BookingModal";
 import PortfolioGallery from "@/components/portfolio/PortfolioGallery";
+import { LocationLabel } from "@/components/shared/LocationLabel";
+import { formatPrice } from "@/lib/location-utils";
 import { StylistLocationMap } from "@/components/search/StylistLocationMap";
 
 // No placeholder data: rely strictly on API responses
@@ -45,6 +47,9 @@ export default function StylistProfile() {
     stylist_name: stylistData.stylist.business_name || `${stylistData.profile.first_name || ''} ${stylistData.profile.last_name || ''}`.trim(),
     location_city: stylistData.stylist.location_city || '',
     location_country: stylistData.stylist.location_country || '',
+    location_postal_code: stylistData.stylist.location_postal_code || '',
+    location_latitude: stylistData.stylist.location_latitude,
+    location_longitude: stylistData.stylist.location_longitude,
     business_address: '', // Redacted
     business_phone: stylistData.stylist.social_links?.phone || '',
     business_email: stylistData.stylist.social_links?.email || '',
@@ -97,7 +102,10 @@ export default function StylistProfile() {
       name: service.name,
       price: service.price || 'Contact for pricing',
       duration: service.duration_minutes || 60, // Default duration
-      description: service.description || 'Professional styling service'
+      description: service.description || 'Professional styling service',
+      cover: service.cover,
+      price_is_from: service.price_is_from,
+      requires_confirmation: service.requires_confirmation
     }));
   };
 
@@ -156,34 +164,7 @@ export default function StylistProfile() {
   // Use only API data
   const stylistName = stylistToRender.business_name || stylistToRender.stylist_name || `${stylistToRender.user?.first_name || ''} ${stylistToRender.user?.last_name || ''}`.trim() || 'Unnamed Stylist';
   
-  const stylistLocation = (() => {
-    const city = stylistData?.stylist?.location_city;
-    const country = stylistData?.stylist?.location_country;
-    const postalCode = stylistData?.stylist?.location_postal_code;
-    
-    const getFlag = (c: string) => {
-      const map: Record<string, string> = {
-        'Germany': '🇩🇪', 'Deutschland': '🇩🇪', 'DE': '🇩🇪',
-        'Kenya': '🇰🇪', 'KE': '🇰🇪',
-        'Belgium': '🇧🇪', 'BE': '🇧🇪',
-        'United Kingdom': '🇬🇧', 'UK': '🇬🇧', 'GB': '🇬🇧',
-        'United States': '🇺🇸', 'US': '🇺🇸', 'USA': '🇺🇸',
-        'France': '🇫🇷', 'FR': '🇫🇷',
-        'Switzerland': '🇨🇭', 'CH': '🇨🇭',
-        'Austria': '🇦🇹', 'AT': '🇦🇹'
-      };
-      return map[c] || (c.length === 2 ? c.toUpperCase() : '');
-    };
-
-    const flag = country ? getFlag(country) : '';
-    
-    if (!city && !country && !postalCode) return undefined;
-
-    const mainPart = [city, postalCode].filter(Boolean).join(' ');
-    
-    if (mainPart && flag) return `${mainPart}, ${flag}`;
-    return mainPart || flag;
-  })();
+  // Location-related hooks and logic are now handled by LocationLabel component
 
   const stylistRating = typeof stylistToRender?.ratings === 'number' ? stylistToRender.ratings : null;
   
@@ -302,12 +283,13 @@ export default function StylistProfile() {
               )}
               <div className="p-6 space-y-2">
                 <h1 className="font-display text-3xl sm:text-4xl text-foreground">{stylistName || 'Unnamed Stylist'}</h1>
-                {stylistLocation && (
-                  <div className="flex items-center gap-2 text-muted-foreground font-body">
-                    <MapPin className="h-4 w-4" />
-                    {stylistLocation}
-                  </div>
-                )}
+                <LocationLabel 
+                  latitude={stylistToRender.location_latitude}
+                  longitude={stylistToRender.location_longitude}
+                  city={stylistToRender.location_city}
+                  country={stylistToRender.location_country}
+                  postalCode={stylistToRender.location_postal_code}
+                />
                 {typeof stylistRating === 'number' && (
                   <div className="flex items-center gap-1 mt-2">
                     <Star className="w-4 h-4 fill-cocoa-brown text-cocoa-brown" />
@@ -364,69 +346,74 @@ export default function StylistProfile() {
                   ) : (services && services.length > 0) ? (
                         <div className="space-y-4">
                           {services.map((service: any) => (
-                        <Card key={service.id} className="p-6 hover:shadow-lg transition-shadow">
-                          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                            <div className="flex-1 space-y-3">
-                              <div className="flex items-start justify-between">
-                                <div>
-                                  <h3 className="font-display text-xl text-foreground mb-2">{service.name}</h3>
-                                  {service.price_is_from && (
-                                    <Badge className="mb-2 font-body">
-                                      <Tag className="h-3 w-3 mr-1" />
-                                      From {service.price}
-                                    </Badge>
+                        <Card key={service.id} className="overflow-hidden hover:shadow-lg transition-shadow border-border/30">
+                          <div className="flex flex-col md:flex-row">
+                            {service.cover && (
+                              <div className="w-full md:w-48 lg:w-64 h-48 md:h-auto shrink-0 relative overflow-hidden bg-muted">
+                                <img 
+                                  src={getDirectusAssetUrl(service.cover)} 
+                                  alt={service.name}
+                                  className="absolute inset-0 w-full h-full object-cover"
+                                />
+                              </div>
+                            )}
+                            <div className="flex-1 p-6">
+                              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                                <div className="flex-1 space-y-3">
+                                  <div className="flex items-start justify-between">
+                                    <div>
+                                      <h3 className="font-display text-xl text-foreground mb-2">{service.name}</h3>
+                                      {service.price_is_from && (
+                                        <Badge className="mb-2 font-body">
+                                          <Tag className="h-3 w-3 mr-1" />
+                                          From {formatPrice(service.price)}
+                                        </Badge>
+                                      )}
+                                    </div>
+                                    {service.requires_confirmation && (
+                                      <Badge className="bg-amber-600 text-white font-body">
+                                        <ThumbsUp className="h-3 w-3 mr-1" />
+                                        Confirmation Required
+                                      </Badge>
+                                    )}
+                                  </div>
+                                  
+                                  {service.description && (
+                                    <p className="font-body text-muted-foreground text-sm leading-relaxed line-clamp-3">
+                                      {service.description}
+                                    </p>
                                   )}
-                                </div>
-                                {service.requires_confirmation && (
-                                  <Badge className="bg-amber-600 text-white font-body">
-                                    <ThumbsUp className="h-3 w-3 mr-1" />
-                                    Confirmation Required
-                                  </Badge>
-                                )}
-                              </div>
-                              
-                              {service.description && (
-                                <p className="font-body text-muted-foreground leading-relaxed">
-                                  {service.description}
-                                </p>
-                              )}
-                              
-                              {service.buffer_time_after && (
-                                <div className="flex items-center gap-2 text-muted-foreground font-body text-sm">
-                                  <Clock className="h-3 w-3" />
-                                  {service.buffer_time_after} min buffer time
-                                </div>
-                              )}
-                            </div>
-                            
-                            <div className="flex flex-col lg:flex-row items-start lg:items-center gap-4">
-                              <div className="text-right">
-                                <div className="flex items-center gap-1 mb-1">
-                                  <Euro className="h-4 w-4 text-cocoa-brown" />
-                                  <span className="font-display text-2xl text-foreground">
-                                    {service.price}
-                                  </span>
-                                </div>
-                                {service.duration_minutes && (
-                                  <div className="flex items-center gap-1 text-muted-foreground font-body text-sm">
-                                    <Clock className="h-3 w-3" />
-                                    {Math.floor(service.duration_minutes / 60)}h {service.duration_minutes % 60}m
+                                  
+                                  <div className="flex flex-wrap items-center gap-4 mt-4">
+                                    <div className="flex items-center gap-1.5 text-foreground font-display text-lg">
+                                      <Euro className="h-4 w-4 text-cocoa-brown" />
+                                      <span>{formatPrice(service.price)}</span>
+                                    </div>
+                                    {service.duration && (
+                                      <div className="flex items-center gap-1.5 text-muted-foreground font-body text-sm">
+                                        <Clock className="h-3.5 w-3.5" />
+                                        <span>
+                                          {service.duration >= 60 
+                                            ? `${Math.floor(service.duration / 60)}h ${service.duration % 60}m` 
+                                            : `${service.duration}m`
+                                          }
+                                        </span>
+                                      </div>
+                                    )}
                                   </div>
-                                )}
-                                {service.requires_confirmation && (
-                                  <div className="text-xs text-amber-600 font-body mt-1">
-                                    Requires confirmation
-                                  </div>
-                                )}
+                                </div>
+                                
+                                <div className="shrink-0">
+                                  <BookingButton
+                                    stylist={{
+                                      id: String(stylistToRender.id),
+                                      name: stylistName,
+                                      services: services
+                                    }}
+                                    showIcon={false}
+                                  />
+                                </div>
                               </div>
-                              <BookingButton
-                                stylist={{
-                                  id: String(stylistToRender.id),
-                                  name: stylistName,
-                                  services: services
-                                }}
-                                showIcon={false}
-                              />
                             </div>
                           </div>
                         </Card>
@@ -534,14 +521,15 @@ export default function StylistProfile() {
             <div className="bg-card rounded-2xl border border-border/30 p-6">
               {/* Map */}
               <div className="rounded-xl overflow-hidden mb-3">
-                <StylistLocationMap stylist={{ ...stylistToRender, location: stylistLocation }} />
+                <StylistLocationMap stylist={{ ...stylistToRender }} />
               </div>
-              {stylistLocation && (
-                <div className="flex items-start gap-2 font-body text-sm text-muted-foreground">
-                  <MapPin className="h-4 w-4 mt-0.5" />
-                  <div>{stylistLocation}</div>
-                </div>
-              )}
+                <LocationLabel 
+                  latitude={stylistToRender.location_latitude}
+                  longitude={stylistToRender.location_longitude}
+                  city={stylistToRender.location_city}
+                  country={stylistToRender.location_country}
+                  postalCode={stylistToRender.location_postal_code}
+                />
 
               <hr className="my-6 border-border/40" />
 

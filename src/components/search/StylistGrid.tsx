@@ -250,6 +250,12 @@ export const StylistGrid = ({
       total_bookings: s.total_bookings || 0,
       // Keep services as Service objects for proper type compatibility
       services: services,
+      // Map coordinates and location details correctly
+      location_city: s.location_city,
+      location_country: s.location_country,
+      location_postal_code: s.location_postal_code,
+      location_latitude: s.location_latitude,
+      location_longitude: s.location_longitude,
       // Add distance information
       distance: stylistWithDistance?.distance,
       distanceText: stylistWithDistance?.distanceText,

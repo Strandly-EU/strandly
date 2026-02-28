@@ -57,6 +57,7 @@ import { ImageUpload } from "@/components/dashboard/ImageUpload";
 import { EnhancedLocationSelector, type LocationData } from "@/components/dashboard/EnhancedLocationSelector";
 
 import { AvailabilityCalendar } from "@/components/dashboard/AvailabilityCalendar";
+import { LocationLabel } from "@/components/shared/LocationLabel";
 
 const StylistDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -1325,50 +1326,22 @@ const StylistDashboard: React.FC = () => {
                               </div>
                             </div>
                             
-                            <div className="flex items-start gap-2">
-                              <div className="w-4 h-4 flex items-center justify-center shrink-0">
-                                <span className="text-xs font-bold text-strandly-brown/70">C</span>
+                            {/* Location Details Pill */}
+                            <div className="flex flex-col gap-2">
+                              <p className="text-xs text-muted-foreground pl-[36px]">Location Details</p>
+                              <div className="pl-[36px]">
+                                <LocationLabel 
+                                  latitude={displayStylistData.stylist.location_latitude}
+                                  longitude={displayStylistData.stylist.location_longitude}
+                                  city={displayStylistData.stylist.location_city}
+                                  country={displayStylistData.stylist.location_country}
+                                  postalCode={displayStylistData.stylist.location_postal_code}
+                                  animate={false}
+                                />
                               </div>
-                              <div>
-                                <p className="text-xs text-muted-foreground mb-0.5">City</p>
-                                <p className="text-sm font-medium text-foreground">
-                                  {hasData(displayStylistData.stylist.location_city) ? (
-                                    displayStylistData.stylist.location_city
-                                  ) : (
-                                    <span className="text-muted-foreground italic opacity-75">Not set</span>
-                                  )}
+                                <p className="text-[10px] text-muted-foreground mt-1 italic pl-[36px]">
+                                  This is how your location appears on your public profile and search results.
                                 </p>
-                              </div>
-                            </div>
- 
-                            <div className="flex items-start gap-2">
-                              <div className="w-4 h-4 flex items-center justify-center shrink-0">
-                                <span className="text-xs font-bold text-strandly-brown/70">#</span>
-                              </div>
-                              <div>
-                                <p className="text-xs text-muted-foreground mb-0.5">Postleitzahl</p>
-                                <p className="text-sm font-medium text-foreground">
-                                  {hasData(displayStylistData.stylist.location_postal_code) ? (
-                                    displayStylistData.stylist.location_postal_code
-                                  ) : (
-                                    <span className="text-muted-foreground italic opacity-75">Not set</span>
-                                  )}
-                                </p>
-                              </div>
-                            </div>
-
-                            <div className="flex items-start gap-2">
-                              <Globe className="w-4 h-4 text-strandly-brown/70 mt-0.5 shrink-0" />
-                              <div>
-                                <p className="text-xs text-muted-foreground mb-0.5">Country</p>
-                                <p className="text-sm font-medium text-foreground">
-                                  {hasData(displayStylistData.stylist.location_country) ? (
-                                    displayStylistData.stylist.location_country
-                                  ) : (
-                                    <span className="text-muted-foreground italic opacity-75">Not set</span>
-                                  )}
-                                </p>
-                              </div>
                             </div>
 
 

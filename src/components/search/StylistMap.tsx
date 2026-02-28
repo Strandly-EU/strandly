@@ -6,7 +6,7 @@ import { GoogleMap, useJsApiLoader, Marker } from "@react-google-maps/api";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Star, MapPin, X, User, ChevronDown, ChevronUp, Clock, Phone, Instagram, Globe, Target } from "lucide-react";
+import { Star, X, User, ChevronDown, ChevronUp, Clock, Phone, Instagram, Globe, Target } from "lucide-react";
 import { getDirectusAssetUrl } from "@/lib/directus-blog";
 import { MapThemeToggle } from "@/components/map/MapThemeToggle";
 import { MapTheme, getDefaultTheme, getMapTypeId } from "@/lib/mapThemes";
@@ -15,6 +15,7 @@ import { type StylistWithDistance, calculateDistances } from "@/lib/geolocation"
 import { ServiceAreaOverlay, generateServiceAreas } from "@/components/map/ServiceAreaOverlay";
 import { cn } from "@/lib/utils";
 import { StylistWithProfileData } from "@/lib/simple-directus-api";
+import { LocationLabel } from "@/components/shared/LocationLabel";
 
 const containerStyle = {
   width: '100%',
@@ -391,30 +392,6 @@ export const StylistMap = ({ stylists = [], isLoading = false, isError = false }
             const profileImage = getDirectusAssetUrl(stylist.profile?.avatar);
             const hasProfileImage = profileImage && profileImage !== 'null' && profileImage !== '';
             
-            // Get location info
-            const getFlag = (c: string) => {
-              const map: Record<string, string> = {
-                'Germany': '🇩🇪', 'Deutschland': '🇩🇪', 'DE': '🇩🇪',
-                'Kenya': '🇰🇪', 'KE': '🇰🇪',
-                'Belgium': '🇧🇪', 'BE': '🇧🇪',
-                'United Kingdom': '🇬🇧', 'UK': '🇬🇧', 'GB': '🇬🇧',
-                'United States': '🇺🇸', 'US': '🇺🇸', 'USA': '🇺🇸',
-                'France': '🇫🇷', 'FR': '🇫🇷',
-                'Switzerland': '🇨🇭', 'CH': '🇨🇭',
-                'Austria': '🇦🇹', 'AT': '🇦🇹'
-              };
-              return map[c] || c.substring(0, 2).toUpperCase();
-            };
-
-            const city = stylist.stylist.location_city;
-            const country = stylist.stylist.location_country;
-            const postalCode = stylist.stylist.location_postal_code;
-            
-            const flag = country ? getFlag(country) : '';
-            const mainPart = [city, postalCode].filter(Boolean).join(' ');
-            const location = mainPart 
-              ? (flag ? `${mainPart}, ${flag}` : mainPart)
-              : (flag || undefined);
             
             // Get specialties/skills
             const specialties = stylist.stylist.badges && stylist.stylist.badges.length > 0 
@@ -458,29 +435,37 @@ export const StylistMap = ({ stylists = [], isLoading = false, isError = false }
                     {/* Stylist Information */}
                     <div className="flex-1 min-w-0">
                       {/* Name and Rating */}
-                      <div className="flex items-start justify-between mb-2">
-                        <div>
-                          <h3 className="font-prata font-bold text-[#4B2E2B] text-lg mb-1 truncate">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex-1">
+                          <h3 className="font-display text-2xl font-bold text-[#4B2E2B] tracking-tight leading-tight">
                             {stylistName}
                           </h3>
-                          <div className="flex items-center gap-2">
-                            <div className="flex items-center">
+                          <div className="flex items-center gap-2 mt-1.5">
+                            <div className="flex items-center gap-0.5">
                               {[...Array(5)].map((_, i) => (
                                 <Star 
                                   key={i} 
-                                  className={`w-4 h-4 ${i < Math.floor(rating) ? 'text-[#4B2E2B] fill-current' : 'text-gray-300'}`} 
+                                  className={cn(
+                                    "w-3.5 h-3.5",
+                                    i < Math.floor(rating) 
+                                      ? "text-[#C9A66B] fill-current" 
+                                      : "text-gray-300"
+                                  )} 
                                 />
                               ))}
                             </div>
-                            <span className="text-sm text-[#4B2E2B]/70 font-medium">
-                              {rating.toFixed(1)} ({reviewCount} reviews)
+                            <span className="text-xs font-semibold text-[#4B2E2B]/80 font-body">
+                              {rating.toFixed(1)}
+                            </span>
+                            <span className="text-xs text-[#4B2E2B]/50 font-body">
+                              ({reviewCount} reviews)
                             </span>
                           </div>
                         </div>
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="text-[#4B2E2B] hover:text-[#4B2E2B]/70 p-1"
+                          className="text-[#4B2E2B]/40 hover:text-[#4B2E2B] hover:bg-[#4B2E2B]/5 -mt-1 -mr-1 h-8 w-8 rounded-full"
                           onClick={() => setSelectedStylist(null)}
                         >
                           <X className="w-4 h-4" />
@@ -488,52 +473,55 @@ export const StylistMap = ({ stylists = [], isLoading = false, isError = false }
                       </div>
                       
                       {/* Specialties */}
-                      <p className="text-sm text-[#4B2E2B]/80 mb-3 line-clamp-2">
+                      <p className="text-sm font-medium text-[#4B2E2B]/70 mb-4 line-clamp-2 leading-relaxed">
                         {specialties}
                       </p>
                       
-                      {/* Location and Distance */}
-                      <div className="flex flex-col gap-2 mb-4">
-                        <div className="flex items-center gap-1">
-                          <MapPin className="w-4 h-4 text-[#4B2E2B]" />
-                          <span className="text-sm text-[#4B2E2B]/70 font-medium">
-                            {location}
-                          </span>
-                          {(() => {
-                            const stylistWithDistance = stylistsWithDistance.find(s => s.id === stylist.stylist.id);
-                            return stylistWithDistance ? (
-                              <span className="text-xs bg-[#4B2E2B]/10 text-[#4B2E2B] px-2 py-1 rounded-full ml-2">
+                      {/* Meta Info Row */}
+                      <div className="flex flex-wrap items-center gap-y-2 gap-x-4 mb-5 pb-5 border-b border-[#4B2E2B]/10">
+                        <LocationLabel 
+                          latitude={stylist.stylist.location_latitude}
+                          longitude={stylist.stylist.location_longitude}
+                          city={stylist.stylist.location_city}
+                          country={stylist.stylist.location_country}
+                          postalCode={stylist.stylist.location_postal_code}
+                          animate={false}
+                        />
+                        
+                        {(() => {
+                          const stylistWithDistance = stylistsWithDistance.find(s => s.id === stylist.stylist.id);
+                          return stylistWithDistance ? (
+                            <Badge variant="secondary" className="bg-[#C9A66B]/10 text-[#6B3F1D] font-bold py-1">
                                 {stylistWithDistance.distanceText} away
-                              </span>
-                            ) : null;
-                          })()}
-                        </div>
-                        {/* Service Area Info */}
+                            </Badge>
+                          ) : null;
+                        })()}
+
                         {((stylist.stylist.service_postal_codes && stylist.stylist.service_postal_codes.length > 0) || stylist.stylist.service_radius_km) && (
-                          <div className="flex items-center gap-1 text-xs text-[#4B2E2B]/60">
-                            <Target className="w-3 h-3" />
+                          <div className="flex items-center gap-1.5 text-xs font-bold text-[#C9A66B] uppercase tracking-wider">
+                            <Target className="w-3.5 h-3.5" />
                             {stylist.stylist.service_radius_km ? (
-                              <span>Serves within {stylist.stylist.service_radius_km}km</span>
+                              <span>{stylist.stylist.service_radius_km}km Radius</span>
                             ) : (
-                              <span>Serves {stylist.stylist.service_postal_codes?.length || 0} area{(stylist.stylist.service_postal_codes?.length || 0) > 1 ? 's' : ''}</span>
+                              <span>{stylist.stylist.service_postal_codes?.length || 0} Areas</span>
                             )}
                           </div>
                         )}
                       </div>
-                      
+
                       {/* Action Buttons */}
                       <div className="flex gap-3">
                         <Button 
                           variant="outline" 
                           size="sm"
-                          className="flex-1 bg-[#F5E6D3]/50 border-[#4B2E2B]/40 text-[#4B2E2B] hover:bg-[#E8D5B7]/80 hover:border-[#4B2E2B] rounded-xl font-medium transition-all duration-200"
+                          className="flex-1 bg-white border-[#C9A66B]/30 text-[#4B2E2B] hover:bg-white hover:border-[#C9A66B] rounded-xl font-bold text-sm shadow-sm transition-all duration-300"
                           onClick={() => handleViewProfile(stylist.stylist.id)}
                         >
                           View Profile
                         </Button>
                         <Button 
                           size="sm"
-                          className="flex-1 bg-[#4B2E2B] hover:bg-[#4B2E2B]/90 text-[#F5E6D3] rounded-xl font-medium transition-all duration-200 shadow-lg hover:shadow-xl"
+                          className="flex-1 bg-[#4B2E2B] hover:bg-[#2D1B19] text-[#F5E6D3] rounded-xl font-bold text-sm shadow-md hover:shadow-xl transition-all duration-300"
                           onClick={() => handleBookNow(stylist.stylist.id)}
                         >
                           Book Now
@@ -541,7 +529,7 @@ export const StylistMap = ({ stylists = [], isLoading = false, isError = false }
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="px-2 text-[#4B2E2B] hover:text-[#4B2E2B]/70"
+                          className="px-2 text-[#4B2E2B]/60 hover:text-[#4B2E2B] hover:bg-[#4B2E2B]/5 rounded-lg h-9"
                           onClick={() => setExpandedCard(isExpanded ? null : stylist.stylist.id)}
                         >
                           {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -646,11 +634,11 @@ export const StylistMap = ({ stylists = [], isLoading = false, isError = false }
                               </div>
                             </div>
                           )}
-                        </div>
-                      )}
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                </CardContent>
+                  </CardContent>
               </Card>
             );
           })()}

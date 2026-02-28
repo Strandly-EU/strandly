@@ -2,7 +2,7 @@ import { logger } from '@/utils/logger';
 
 import * as React from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, Euro, Award, Users, CheckCircle, MapPin } from "lucide-react";
+import { Heart, Euro, Award, Users, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import type { Service } from "@/components/booking/BookingModal";
@@ -10,6 +10,7 @@ import { Badge } from "./badge";
 import BookingButton from "@/components/booking/BookingButton";
 import { useFavorites } from "@/hooks/useFavorites";
 import logoImage from "@/assets/strandly-logo.png";
+import { LocationLabel } from "@/components/shared/LocationLabel";
 
 export interface Stylist {
   id: string;
@@ -54,6 +55,8 @@ export interface Stylist {
   location_city?: string;
   location_country?: string;
   location_postal_code?: string;
+  location_latitude?: number;
+  location_longitude?: number;
   availability?: any;
   is_featured?: boolean;
 }
@@ -80,12 +83,9 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
     const navigate = useNavigate();
     const { toggleFavorite, isFavorited, isToggling } = useFavorites();
 
-    logger.debug(`🃏 StylistCard mounting for: ${stylist.name} (ID: ${stylist.id})`);
-    logger.debug(`📍 Stylist location data:`, {
-      city: stylist.location_city,
-      postal_code: stylist.location_postal_code,
-      location: stylist.location
-    });
+    logger.debug(` joker StylistCard mounting for: ${stylist.name} (ID: ${stylist.id})`);
+    
+    // Location-related hooks and logic are now handled by LocationLabel component
 
     const handleToggleFavorite = async (e?: React.MouseEvent) => {
       if (e) {
@@ -228,47 +228,6 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
             </button>
           )}
 
-          {/* Location Badge - Bottom Right */}
-          {(() => {
-            const cityMatch = stylist.location?.match(/^([^,]+)/);
-            const city = stylist.location_city || (cityMatch ? cityMatch[1] : '') || '';
-            const country = stylist.location_country || '';
-            const postalCode = stylist.location_postal_code || '';
-            
-            const getFlag = (c: string) => {
-              const map: Record<string, string> = {
-                'Germany': '🇩🇪', 'Deutschland': '🇩🇪', 'DE': '🇩🇪',
-                'Kenya': '🇰🇪', 'KE': '🇰🇪',
-                'Belgium': '🇧🇪', 'BE': '🇧🇪',
-                'United Kingdom': '🇬🇧', 'UK': '🇬🇧', 'GB': '🇬🇧',
-                'United States': '🇺🇸', 'US': '🇺🇸', 'USA': '🇺🇸',
-                'France': '🇫🇷', 'FR': '🇫🇷',
-                'Switzerland': '🇨🇭', 'CH': '🇨🇭',
-                'Austria': '🇦🇹', 'AT': '🇦🇹'
-              };
-              return map[c] || (c.length === 2 ? c.toUpperCase() : '');
-            };
-
-            const flag = country ? getFlag(country) : '';
-            
-            if (!city && !country && !postalCode) return null;
-
-            return (
-              <div className="absolute bottom-3 right-3 z-10">
-                <Badge 
-                  variant="default" 
-                  className="bg-white/95 backdrop-blur-sm text-[#3D2314] font-semibold text-xs px-2.5 py-1.5 shadow-md flex items-center gap-1.5 border border-[#6B3F1D]/10"
-                >
-                  <MapPin className="w-3.5 h-3.5 text-[#6B3F1D]" />
-                  <span>
-                    {[city, postalCode].filter(Boolean).join(' ')}
-                    {flag && (city || postalCode ? `, ${flag}` : flag)}
-                  </span>
-                </Badge>
-              </div>
-            );
-          })()}
-
           {/* Dark Overlay on Hover */}
           <div className="absolute inset-0 bg-cocoa-brown/40 opacity-0 group-hover:opacity-100 transition-smooth rounded-t-3xl pointer-events-none" />
         </div>
@@ -286,6 +245,17 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
                   {stylist.headline}
                 </p>
               )}
+              {/* Detailed Location Pill */}
+              <div className="mt-2 flex items-center overflow-hidden">
+                <LocationLabel 
+                  latitude={stylist.location_latitude}
+                  longitude={stylist.location_longitude}
+                  city={stylist.location_city}
+                  country={stylist.location_country}
+                  postalCode={stylist.location_postal_code}
+                  animate={false}
+                />
+              </div>
             </div>
             {/* Commented out ratings section */}
             {/* {stylist.rating && (
@@ -336,18 +306,12 @@ const StylistCard = React.forwardRef<HTMLDivElement, StylistCardProps>(
           )}
 
           {/* Headline and Bio - Always show if available */}
-          {(stylist.headline || stylist.bio) && (
-            <div className="space-y-1">
-              {stylist.headline && (
-                <p className="text-sm font-body font-semibold text-strandly-brown line-clamp-1">
-                  {stylist.headline}
-                </p>
-              )}
-              {stylist.bio && (
-                <p className="text-sm font-body text-muted-foreground line-clamp-2">
-                  {stylist.bio}
-                </p>
-              )}
+          {/* Expanded Bio Section */}
+          {stylist.bio && (
+            <div className="mt-4">
+              <p className="text-sm font-body text-muted-foreground line-clamp-2 leading-relaxed italic">
+                &quot;{stylist.bio}&quot;
+              </p>
             </div>
           )}
 

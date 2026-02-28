@@ -9,13 +9,14 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  Star, MapPin, Instagram, Globe, Share2, Heart, Clock, Image as ImageIcon,
+  Star, Instagram, Globe, Share2, Heart, Clock, Image as ImageIcon,
   Calendar, Award
 } from "lucide-react";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { StylistWithUser, Review, ReviewSummary } from '@/types/stylist';
 import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
 import { getDefaultTheme, getMapTypeId } from '@/lib/mapThemes';
+import { LocationLabel } from "@/components/shared/LocationLabel";
 
 const LIBRARIES: ("places" | "geocoding")[] = ['places', 'geocoding'];
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
@@ -127,6 +128,7 @@ const PublicStylistProfile = () => {
     );
   }
 
+
   const getInitials = (name: string) => {
     const parts = name.split(" ");
     if (parts.length > 1) {
@@ -190,31 +192,13 @@ const PublicStylistProfile = () => {
                 </div>
 
                 <div className="mt-4 space-y-2">
-                  {(stylist.location_city || stylist.location_country) && (
-                    <p className="flex items-center text-muted-foreground">
-                      <MapPin className="w-4 h-4 mr-2" />
-                      {(() => {
-                        const getFlag = (c: string) => {
-                          const map: Record<string, string> = {
-                            'Germany': '🇩🇪', 'Deutschland': '🇩🇪', 'DE': '🇩🇪',
-                            'Kenya': '🇰🇪', 'KE': '🇰🇪',
-                            'Belgium': '🇧🇪', 'BE': '🇧🇪',
-                            'United Kingdom': '🇬🇧', 'UK': '🇬🇧', 'GB': '🇬🇧',
-                            'United States': '🇺🇸', 'US': '🇺🇸', 'USA': '🇺🇸',
-                            'France': '🇫🇷', 'FR': '🇫🇷',
-                            'Switzerland': '🇨🇭', 'CH': '🇨🇭',
-                            'Austria': '🇦🇹', 'AT': '🇦🇹'
-                          };
-                          return map[c] || c.substring(0, 2).toUpperCase();
-                        };
-                        
-                        if (stylist.location_city && stylist.location_country) {
-                          return `${stylist.location_city}, ${getFlag(stylist.location_country)}`;
-                        }
-                        return stylist.location_city || getFlag(stylist.location_country || '');
-                      })()}
-                    </p>
-                  )}
+                  <LocationLabel
+                    latitude={stylist.location_latitude}
+                    longitude={stylist.location_longitude}
+                    city={stylist.location_city}
+                    country={stylist.location_country}
+                    postalCode={stylist.location_postal_code}
+                  />
                   {/* Email hidden for privacy */}
                   {/* {stylist.profile.email && (
                     <p className="flex items-center text-muted-foreground">
@@ -347,6 +331,16 @@ const PublicStylistProfile = () => {
                       <LoadingSpinner size="lg" text="Loading map..." centered={false} />
                     </div>
                   )}
+                  {/* Location pill below map */}
+                  <div className="px-6 py-3">
+                    <LocationLabel
+                      latitude={stylist.location_latitude}
+                      longitude={stylist.location_longitude}
+                      city={stylist.location_city}
+                      country={stylist.location_country}
+                      postalCode={stylist.location_postal_code}
+                    />
+                  </div>
                 </CardContent>
               </Card>
             )}
