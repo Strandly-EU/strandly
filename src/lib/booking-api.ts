@@ -112,35 +112,63 @@ export async function createBookingDirectus(
     logger.debug('Creating booking in Directus:', { bookingData, clerkUserId });
 
     // First, get the user profile to ensure it exists
-    let userProfile = await directus.request(
-      readItems('user_profiles', {
-        filter: { clerk_user_id: { _eq: clerkUserId } },
-        limit: 1,
-        fields: ['id', 'clerk_user_id', 'email', 'first_name', 'last_name']
-      })
-    ) as UserProfile[];
+    let userProfile: UserProfile[] = [];
+    
+    try {
+      userProfile = await directus.request(
+        readItems('user_profiles', {
+          filter: { clerk_user_id: { _eq: clerkUserId } },
+          limit: 1,
+          fields: ['id', 'clerk_user_id', 'email', 'first_name', 'last_name']
+        })
+      ) as UserProfile[];
+    } catch (readErr) {
+      logger.warn('Failed to read user profile, will attempt to create if needed:', readErr);
+    }
 
     // If profile doesn't exist, attempt to create it
     if (!userProfile || userProfile.length === 0) {
-      logger.info(`User profile not found for ${clerkUserId}, creating one on the fly...`);
+      logger.info(`User profile not found for ${clerkUserId}, creating one...`);
       
       const email = clerkUser?.emailAddresses?.find(
         (e: any) => e.id === clerkUser.primaryEmailAddressId
       )?.emailAddress || clerkUser?.emailAddresses?.[0]?.emailAddress || '';
       
-      const newProfile = await directus.request(
-        createItem('user_profiles', {
-          clerk_user_id: clerkUserId,
-          email: email,
-          first_name: clerkUser?.firstName || '',
-          last_name: clerkUser?.lastName || '',
-          status: 'published',
-          user_type: clerkUser?.publicMetadata?.userType || 'client'
-        })
-      ) as UserProfile;
-      
-      userProfile = [newProfile];
-      logger.info(`Successfully created user profile for ${clerkUserId}`);
+      try {
+        const newProfile = await directus.request(
+          createItem('user_profiles', {
+            clerk_user_id: clerkUserId,
+            email: email,
+            first_name: clerkUser?.firstName || '',
+            last_name: clerkUser?.lastName || '',
+            status: 'published',
+            user_type: clerkUser?.publicMetadata?.userType || 'client'
+          })
+        ) as UserProfile;
+        
+        userProfile = [newProfile];
+        logger.info(`Successfully created user profile for ${clerkUserId}`);
+      } catch (createErr: any) {
+        // If creation fails because it already exists (race condition or search failed), try to fetch it again
+        if (createErr.errors?.[0]?.extensions?.code === 'RECORD_NOT_UNIQUE' || 
+            createErr.message?.includes('RECORD_NOT_UNIQUE') ||
+            createErr.message?.includes('already exists')) {
+          logger.info('Profile created by another process or exists, fetching again...');
+          userProfile = await directus.request(
+            readItems('user_profiles', {
+              filter: { clerk_user_id: { _eq: clerkUserId } },
+              limit: 1,
+              fields: ['id', 'clerk_user_id', 'email', 'first_name', 'last_name']
+            })
+          ) as UserProfile[];
+        } else {
+          throw createErr;
+        }
+      }
+    }
+
+    if (!userProfile || userProfile.length === 0) {
+      throw new Error(`Failed to find or create user profile for ${clerkUserId}`);
     }
 
     // Calculate end time based on service duration
