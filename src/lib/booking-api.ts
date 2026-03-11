@@ -16,6 +16,11 @@ interface UserProfile {
   email?: string;
   first_name?: string;
   last_name?: string;
+  status?: string;
+  user_type?: string;
+  phone_number?: string;
+  avatar?: string | null;
+  bio?: string;
 }
 
 // DirectusBooking represents the booking data as it comes from Directus
@@ -94,9 +99,9 @@ export interface Booking {
 
 // Create a type for your Directus schema
 type MyCollections = {
-  user_profiles: UserProfile[];
-  bookings: Booking[];
-  stylist_profiles: any[]; // Add this to fix the type check
+  user_profiles: UserProfile;
+  bookings: Booking;
+  stylist_profiles: any;
 };
 
 // Use environment-aware URL configuration
