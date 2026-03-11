@@ -120,31 +120,27 @@ export async function createBookingDirectus(
       })
     ) as UserProfile[];
 
-    // If profile doesn't exist, attempt to create it if we have Clerk user info
+    // If profile doesn't exist, attempt to create it
     if (!userProfile || userProfile.length === 0) {
-      if (clerkUser) {
-        logger.info(`User profile not found for ${clerkUserId}, creating one on the fly...`);
-        
-        const email = clerkUser.emailAddresses?.find(
-          (e: any) => e.id === clerkUser.primaryEmailAddressId
-        )?.emailAddress || clerkUser.emailAddresses?.[0]?.emailAddress || '';
-        
-        const newProfile = await directus.request(
-          createItem('user_profiles', {
-            clerk_user_id: clerkUserId,
-            email: email,
-            first_name: clerkUser.firstName || '',
-            last_name: clerkUser.lastName || '',
-            status: 'published',
-            user_type: clerkUser.publicMetadata?.userType || 'client'
-          })
-        ) as UserProfile;
-        
-        userProfile = [newProfile];
-        logger.info(`Successfully created user profile for ${clerkUserId}`);
-      } else {
-        throw new Error(`User profile not found for Clerk user ID: ${clerkUserId}. Please ensure you are logged in and your profile is synced.`);
-      }
+      logger.info(`User profile not found for ${clerkUserId}, creating one on the fly...`);
+      
+      const email = clerkUser?.emailAddresses?.find(
+        (e: any) => e.id === clerkUser.primaryEmailAddressId
+      )?.emailAddress || clerkUser?.emailAddresses?.[0]?.emailAddress || '';
+      
+      const newProfile = await directus.request(
+        createItem('user_profiles', {
+          clerk_user_id: clerkUserId,
+          email: email,
+          first_name: clerkUser?.firstName || '',
+          last_name: clerkUser?.lastName || '',
+          status: 'published',
+          user_type: clerkUser?.publicMetadata?.userType || 'client'
+        })
+      ) as UserProfile;
+      
+      userProfile = [newProfile];
+      logger.info(`Successfully created user profile for ${clerkUserId}`);
     }
 
     // Calculate end time based on service duration
@@ -156,7 +152,7 @@ export async function createBookingDirectus(
     // Prepare booking data for Directus
     const directusBookingData: any = {
       stylist_id: bookingData.stylistId,
-      user_id: clerkUserId, // Store the Clerk user ID as a string
+      user_id: userProfile[0].id, // Link to the user profile ID
       appointment_date: bookingData.appointmentDate,
       appointment_time: bookingData.appointmentTime,
       end_time: endTime,

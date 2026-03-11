@@ -52,7 +52,7 @@ export const BookingCheckout: React.FC = () => {
         title: 'No Booking Data',
         description: 'Please start a new booking.',
       });
-      navigate('/booking');
+      navigate('/');
       return;
     }
 
@@ -154,7 +154,7 @@ export const BookingCheckout: React.FC = () => {
                 {error || 'Missing booking information'}
               </p>
               <div className="flex flex-col gap-2">
-                <Button onClick={() => navigate('/booking')} className="w-full">
+                <Button onClick={() => navigate('/')} className="w-full">
                   Start New Booking
                 </Button>
                 <Button variant="outline" onClick={handleBack} className="w-full">
