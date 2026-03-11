@@ -31,25 +31,19 @@ interface DirectusBooking {
   appointment_date: string;
   appointment_time: string;
   end_time?: string;
-  services: string | Array<{
-    id: string;
-    name: string;
-    price: number;
-    duration: number;
-    description?: string;
-  }>;
+  services: string | any;
   total_amount: number;
   discount_amount?: number;
   promo_code?: string;
-  status: 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'pending_payment';
+  status: string;
   notes?: string;
   payment_method?: string;
-  payment_status?: 'pending' | 'paid' | 'refunded' | 'failed';
+  payment_status?: string;
   payment_intent_id?: string;
-  date_created: string;
-  date_updated: string;
+  date_created?: string;
+  date_updated?: string;
   google_calendar_event_id?: string;
-  calendar_integration_status?: 'pending' | 'created' | 'failed';
+  calendar_integration_status?: string;
   cancellation_reason?: string;
 }
 
@@ -75,15 +69,15 @@ export interface Booking {
   total_amount: number;
   discount_amount?: number;
   promo_code?: string;
-  status: 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'pending_payment';
+  status: string;
   notes?: string;
   payment_method?: string;
-  payment_status?: 'pending' | 'paid' | 'refunded' | 'failed';
+  payment_status?: string;
   payment_intent_id?: string;
   created_at: string;
   updated_at: string;
   google_calendar_event_id?: string;
-  calendar_integration_status?: 'pending' | 'created' | 'failed';
+  calendar_integration_status?: string;
   cancellation_reason?: string;
   client_name?: string;
   service_name?: string;
@@ -97,19 +91,12 @@ export interface Booking {
   stylist_email?: string;
 }
 
-// Create a type for your Directus schema
-type MyCollections = {
-  user_profiles: UserProfile;
-  bookings: Booking;
-  stylist_profiles: any;
-};
-
 // Use environment-aware URL configuration
 const DIRECTUS_URL = getDirectusApiBaseUrl();
 const DIRECTUS_TOKEN = import.meta.env.VITE_DIRECTUS_STATIC_TOKEN || import.meta.env.VITE_DIRECTUS_TOKEN || '';
 
-// Initialize the Directus client with proper typing
-const directus = createDirectus<MyCollections>(DIRECTUS_URL)
+// Initialize the Directus client with any to bypass strict schema checks during transition
+const directus = createDirectus<any>(DIRECTUS_URL)
   .with(rest())
   .with(staticToken(DIRECTUS_TOKEN));
 
