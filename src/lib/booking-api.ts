@@ -113,13 +113,14 @@ const directus = createDirectus<MyCollections>(DIRECTUS_URL)
  */
 export async function createBookingDirectus(
   bookingData: CreateBookingData,
-  clerkUserId: string
+  clerkUserId: string,
+  clerkUser?: any
 ): Promise<any> {
   try {
     logger.debug('Creating booking in Directus:', { bookingData, clerkUserId });
 
     // First, get the user profile to ensure it exists
-    const userProfile = await directus.request(
+    let userProfile = await directus.request(
       readItems('user_profiles', {
         filter: { clerk_user_id: { _eq: clerkUserId } },
         limit: 1,
@@ -127,8 +128,31 @@ export async function createBookingDirectus(
       })
     ) as UserProfile[];
 
+    // If profile doesn't exist, attempt to create it if we have Clerk user info
     if (!userProfile || userProfile.length === 0) {
-      throw new Error(`User profile not found for Clerk user ID: ${clerkUserId}`);
+      if (clerkUser) {
+        logger.info(`User profile not found for ${clerkUserId}, creating one on the fly...`);
+        
+        const email = clerkUser.emailAddresses?.find(
+          (e: any) => e.id === clerkUser.primaryEmailAddressId
+        )?.emailAddress || clerkUser.emailAddresses?.[0]?.emailAddress || '';
+        
+        const newProfile = await directus.request(
+          createItem('user_profiles', {
+            clerk_user_id: clerkUserId,
+            email: email,
+            first_name: clerkUser.firstName || '',
+            last_name: clerkUser.lastName || '',
+            status: 'published',
+            user_type: clerkUser.publicMetadata?.userType || 'client'
+          })
+        ) as UserProfile;
+        
+        userProfile = [newProfile];
+        logger.info(`Successfully created user profile for ${clerkUserId}`);
+      } else {
+        throw new Error(`User profile not found for Clerk user ID: ${clerkUserId}. Please ensure you are logged in and your profile is synced.`);
+      }
     }
 
     // Calculate end time based on service duration

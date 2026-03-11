@@ -113,7 +113,7 @@ export function useBookings(role: 'client' | 'stylist' = 'client') {
 
     try {
       // Use Directus SDK to create the booking
-      const directusBooking = await createBookingDirectus(bookingData, user.id);
+      const directusBooking = await createBookingDirectus(bookingData, user.id, user);
       const booking = directusBooking as Booking;
 
       // Add to local state
@@ -548,7 +548,8 @@ export async function createBookingWithPayment(
     // 1. Create booking with pending_payment status
     const directusBooking = await createBookingDirectus(
       { ...bookingData, paymentMethod: bookingData.paymentMethod || 'card' },
-      user.id
+      user.id,
+      user
     );
     const booking = directusBooking as Booking;
 
