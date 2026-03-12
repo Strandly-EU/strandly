@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Image as ImageIcon, ZoomIn, Grid3x3, LayoutGrid } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -136,6 +136,27 @@ function PortfolioImageCard({
 }: PortfolioImageCardProps) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
+  const [isInView, setIsInView] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        // Show overlay when element is mostly in view (center of screen)
+        setIsInView(entry.intersectionRatio > 0.6);
+      },
+      {
+        threshold: [0.0, 0.6, 1.0],
+        rootMargin: "-10% 0px -10% 0px" // Trigger slightly inside the viewport
+      }
+    );
+
+    if (cardRef.current) {
+      observer.observe(cardRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, []);
 
   if (hasError) {
     return (
@@ -155,6 +176,7 @@ function PortfolioImageCard({
 
   return (
     <div
+      ref={cardRef}
       className={cn(
         "group relative rounded-xl overflow-hidden cursor-pointer",
         "transform transition-all duration-300 hover:shadow-xl hover:-translate-y-1",
@@ -195,8 +217,14 @@ function PortfolioImageCard({
         onError={() => setHasError(true)}
       />
 
-      {/* Hover overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-3 sm:p-4">
+      {/* Hover overlay & Scroll-trigger overlay */}
+      <div 
+        className={cn(
+          "absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent transition-opacity duration-300 flex items-end justify-between p-3 sm:p-4 pointer-events-none",
+          isInView ? "opacity-100 sm:opacity-0" : "opacity-0", // Show on mobile scroll, hide on desktop unless hovered
+          "group-hover:opacity-100" // Always show on desktop hover
+        )}
+      >
         {/* Caption or index */}
         <div className="flex-1 min-w-0">
           {image.caption && (
@@ -207,11 +235,22 @@ function PortfolioImageCard({
         </div>
 
         {/* View button */}
-        <div className="flex-shrink-0 ml-2">
-          <div className="flex items-center gap-2 bg-white/20 hover:bg-white/30 backdrop-blur-md px-3 py-1.5 rounded-full transform group-hover:scale-100 scale-95 transition-all duration-300">
+        <div className="flex-shrink-0 ml-2 pointer-events-auto">
+          <button 
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onClick();
+            }}
+            className={cn(
+              "flex items-center gap-2 bg-white/20 hover:bg-white/30 backdrop-blur-md px-3 py-1.5 rounded-full transition-all duration-300",
+              isInView ? "scale-100 sm:scale-95" : "scale-95",
+              "group-hover:scale-100"
+            )}
+          >
             <ZoomIn className="w-4 h-4 text-white" />
             <span className="text-white text-xs font-medium">View</span>
-          </div>
+          </button>
         </div>
       </div>
 

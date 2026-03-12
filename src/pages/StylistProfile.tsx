@@ -15,7 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getDirectusAssetUrl } from "@/lib/directus-blog";
 import BookingButton from "@/components/booking/BookingButton";
 import { Service } from "@/components/booking/BookingModal";
-import PortfolioGallery from "@/components/portfolio/PortfolioGallery";
+import { PortfolioGallery } from "@/components/shared/PortfolioGallery";
 import { LocationLabel } from "@/components/shared/LocationLabel";
 import { formatPrice } from "@/lib/location-utils";
 import { StylistLocationMap } from "@/components/search/StylistLocationMap";
@@ -657,7 +657,10 @@ export default function StylistProfile() {
           
           {portfolioUrls.length > 0 && (
             <PortfolioGallery 
-              images={portfolioUrls}
+              images={portfolioUrls.map((url, index) => ({
+                url,
+                alt: `Portfolio image ${index + 1} for ${stylistName}`
+              }))}
               stylistName={stylistName}
             />
           )}
