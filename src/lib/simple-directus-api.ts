@@ -1022,11 +1022,20 @@ export const simpleDirectusApi = {
         conditions.push({
           _or: [
             { business_name: { _icontains: filters.query } },
-            { stylist_name: { _icontains: filters.query } },
             { bio: { _icontains: filters.query } },
-            { name: { _icontains: filters.query } }, // Added from instruction
-            { headline: { _icontains: filters.query } }, // Added from instruction
-            { specialties: { _icontains: filters.query } } // Added from instruction
+            { headline: { _icontains: filters.query } },
+            { first_name: { _icontains: filters.query } },
+            { last_name: { _icontains: filters.query } },
+            {
+              services: {
+                services_id: {
+                  _or: [
+                    { name: { _icontains: filters.query } },
+                    { description: { _icontains: filters.query } }
+                  ]
+                }
+              }
+            }
           ]
         });
       }
@@ -1146,7 +1155,7 @@ export const simpleDirectusApi = {
         logger.debug('🔍 First stylist sample:', JSON.stringify(stylists[0], null, 2));
       }
       stylists.forEach((stylist: any, index: number) => {
-        logger.debug(`   Stylist ${index + 1}: ${stylist.business_name || stylist.stylist_name || 'Unnamed'} (ID: ${stylist.id}, Status: ${stylist.status})`);
+        logger.debug(`   Stylist ${index + 1}: ${stylist.business_name || stylist.first_name || 'Unnamed'} (ID: ${stylist.id}, Status: ${stylist.status})`);
       });
 
       if (stylists.length === 0) {
@@ -1157,13 +1166,13 @@ export const simpleDirectusApi = {
           const allStylists = await directus.request(readItems('stylist_profiles', {
             limit: 20,
             sort: ['-date_created'],
-            fields: ['id', 'business_name', 'stylist_name', 'status', 'date_created', 'clerk_user_id']
+            fields: ['id', 'business_name', 'first_name', 'last_name', 'status', 'date_created', 'clerk_user_id']
           }));
           logger.debug(`📊 Total stylists in database (any status): ${allStylists?.length || 0}`);
           if (allStylists && allStylists.length > 0) {
             logger.warn('⚠️ Stylists exist but have non-published status:');
             allStylists.forEach((s: any) => {
-              logger.warn(`   - ${s.business_name || s.stylist_name || 'Unnamed'} (ID: ${s.id}, Status: ${s.status}, Created: ${s.date_created || 'unknown'})`);
+              logger.warn(`   - ${s.business_name || s.first_name || 'Unnamed'} (ID: ${s.id}, Status: ${s.status}, Created: ${s.date_created || 'unknown'})`);
             });
             logger.warn('💡 To fix: Go to Directus Admin → stylist_profiles → Edit stylist → Change status to "published"');
           } else {

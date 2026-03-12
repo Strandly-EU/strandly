@@ -251,13 +251,23 @@ export const UnifiedStylistGrid = ({
     const originalStylist = stylists.find(s => String(s.stylist.id) === String(stylist.id));
     if (!originalStylist) return false;
 
-    // Filter by query (name/specialties search)
+    // Filter by query (name/specialties/services search)
     if (query) {
       const searchTerm = query.toLowerCase();
       const matchesName = stylist.name?.toLowerCase().includes(searchTerm);
       const matchesBio = originalStylist.stylist.bio?.toLowerCase().includes(searchTerm);
       const matchesBusinessName = originalStylist.stylist.business_name?.toLowerCase().includes(searchTerm);
-      if (!matchesName && !matchesBio && !matchesBusinessName) return false;
+      const matchesHeadline = originalStylist.stylist.headline?.toLowerCase().includes(searchTerm);
+      const matchesFirstName = originalStylist.stylist.first_name?.toLowerCase().includes(searchTerm);
+      const matchesLastName = originalStylist.stylist.last_name?.toLowerCase().includes(searchTerm);
+      // Also check if any of the stylist's services match the search term
+      const services = originalStylist.stylist.services || [];
+      const matchesServiceName = services.some((service: any) => {
+        const serviceName = service?.services_id?.name || service?.name || '';
+        const serviceDesc = service?.services_id?.description || service?.description || '';
+        return serviceName.toLowerCase().includes(searchTerm) || serviceDesc.toLowerCase().includes(searchTerm);
+      });
+      if (!matchesName && !matchesBio && !matchesBusinessName && !matchesHeadline && !matchesFirstName && !matchesLastName && !matchesServiceName) return false;
     }
 
     // Filter by location (if you have location data)
