@@ -4,7 +4,7 @@ import Footer from '@/components/layout/Footer';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import PortfolioGallery from '@/components/portfolio/PortfolioGallery'
+import { PortfolioGallery } from '@/components/shared/PortfolioGallery'
 import { Star, MapPin } from 'lucide-react'
 
 // Sample portfolio data
@@ -147,7 +147,10 @@ export default function PortfolioDemo() {
 
               <TabsContent value="gallery" className="mt-6">
                 <PortfolioGallery 
-                  images={selectedStylist.portfolio}
+                  images={(selectedStylist.portfolio as string[]).map((url, index) => ({
+                    url,
+                    alt: `Portfolio image ${index + 1} for ${selectedStylist.name}`
+                  }))}
                   stylistName={selectedStylist.name}
                 />
               </TabsContent>
@@ -208,7 +211,10 @@ export default function PortfolioDemo() {
               </CardHeader>
               <CardContent>
                 <PortfolioGallery 
-                  images={samplePortfolios.withImages}
+                  images={samplePortfolios.withImages.map((url, index) => ({
+                    url,
+                    alt: `Demo image ${index + 1}`
+                  }))}
                   stylistName="Demo Stylist"
                 />
               </CardContent>
@@ -220,7 +226,10 @@ export default function PortfolioDemo() {
               </CardHeader>
               <CardContent>
                 <PortfolioGallery 
-                  images={samplePortfolios.singleImage}
+                  images={samplePortfolios.singleImage.map((url, index) => ({
+                    url,
+                    alt: `Demo image ${index + 1}`
+                  }))}
                   stylistName="Demo Stylist"
                 />
               </CardContent>

@@ -293,84 +293,86 @@ export function PortfolioLightbox({
           </DialogTitle>
 
           {/* Top toolbar */}
-          <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between px-4 py-3 bg-gradient-to-b from-black/70 to-transparent">
+          <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between px-4 pb-12 pt-[max(0.75rem,env(safe-area-inset-top))] bg-gradient-to-b from-black/90 via-black/50 to-transparent">
             {/* Image counter */}
             <div className="flex items-center gap-3">
-              <span className="text-white/90 text-sm font-medium bg-black/40 px-3 py-1.5 rounded-full backdrop-blur-sm">
+              <span className="text-white text-sm font-bold bg-black/60 px-4 py-2 rounded-full backdrop-blur-md border border-white/10 tabular-nums">
                 {currentIndex + 1} / {images.length}
               </span>
               {currentImage?.caption && (
-                <span className="text-white/70 text-sm hidden sm:inline truncate max-w-[300px]">
+                <span className="text-white/80 text-sm hidden md:inline truncate max-w-[400px] font-medium drop-shadow-sm">
                   {currentImage.caption}
                 </span>
               )}
             </div>
 
             {/* Toolbar actions */}
-            <div className="flex items-center gap-1">
-              {/* Zoom controls */}
-              <button
-                onClick={handleZoomOut}
-                disabled={zoom <= 1}
-                className="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                title="Zoom out (−)"
-              >
-                <ZoomOut className="w-5 h-5" />
-              </button>
-              <span className="text-white/60 text-xs min-w-[3rem] text-center tabular-nums">
-                {Math.round(zoom * 100)}%
-              </span>
-              <button
-                onClick={handleZoomIn}
-                disabled={zoom >= 4}
-                className="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                title="Zoom in (+)"
-              >
-                <ZoomIn className="w-5 h-5" />
-              </button>
+            <div className="flex items-center gap-1 sm:gap-2">
+              {/* Zoom controls - hidden on very small screens to save space, but visible on most */}
+              <div className="flex items-center bg-white/10 rounded-xl p-0.5 backdrop-blur-md border border-white/10">
+                <button
+                  onClick={handleZoomOut}
+                  disabled={zoom <= 1}
+                  className="p-2 sm:p-2.5 text-white/80 hover:text-white hover:bg-white/10 active:bg-white/20 rounded-lg transition-all disabled:opacity-30"
+                  title="Zoom out (−)"
+                >
+                  <ZoomOut className="w-5 h-5 sm:w-6 sm:h-6" />
+                </button>
+                <span className="text-white/80 text-[10px] sm:text-xs min-w-[2.5rem] sm:min-w-[3rem] text-center tabular-nums font-bold">
+                  {Math.round(zoom * 100)}%
+                </span>
+                <button
+                  onClick={handleZoomIn}
+                  disabled={zoom >= 4}
+                  className="p-2 sm:p-2.5 text-white/80 hover:text-white hover:bg-white/10 active:bg-white/20 rounded-lg transition-all disabled:opacity-30"
+                  title="Zoom in (+)"
+                >
+                  <ZoomIn className="w-5 h-5 sm:w-6 sm:h-6" />
+                </button>
+              </div>
 
-              <div className="w-px h-5 bg-white/20 mx-1 block" />
+              <div className="w-px h-6 bg-white/20 mx-1 hidden sm:block" />
 
               {/* Rotate */}
               <button
                 onClick={handleRotate}
-                className="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors flex"
+                className="p-2.5 text-white/80 hover:text-white hover:bg-white/10 active:bg-white/20 rounded-xl bg-white/5 backdrop-blur-md border border-white/5 transition-all"
                 title="Rotate (R)"
               >
-                <RotateCw className="w-5 h-5" />
+                <RotateCw className="w-5 h-5 sm:w-6 sm:h-6" />
               </button>
 
               {/* Download */}
               <button
                 onClick={handleDownload}
-                className="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors flex"
+                className="p-2.5 text-white/80 hover:text-white hover:bg-white/10 active:bg-white/20 rounded-xl bg-white/5 backdrop-blur-md border border-white/5 transition-all"
                 title="Download"
               >
-                <Download className="w-5 h-5" />
+                <Download className="w-5 h-5 sm:w-6 sm:h-6" />
               </button>
 
               {/* Fullscreen */}
               <button
                 onClick={toggleFullscreen}
-                className="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors flex"
+                className="p-2.5 text-white/80 hover:text-white hover:bg-white/10 active:bg-white/20 rounded-xl bg-white/5 backdrop-blur-md border border-white/5 transition-all hidden sm:flex"
                 title="Fullscreen"
               >
                 {isFullscreen ? (
-                  <Minimize2 className="w-5 h-5" />
+                  <Minimize2 className="w-5 h-5 sm:w-6 sm:h-6" />
                 ) : (
-                  <Maximize2 className="w-5 h-5" />
+                  <Maximize2 className="w-5 h-5 sm:w-6 sm:h-6" />
                 )}
               </button>
 
-              <div className="w-px h-5 bg-white/20 mx-1" />
+              <div className="w-px h-6 bg-white/20 mx-1" />
 
               {/* Close */}
               <button
                 onClick={() => onOpenChange(false)}
-                className="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+                className="p-2.5 text-white hover:text-white bg-strandly-brown/80 active:bg-strandly-brown hover:bg-strandly-brown rounded-xl backdrop-blur-md transition-all shadow-lg"
                 title="Close (Esc)"
               >
-                <X className="w-5 h-5" />
+                <X className="w-6 h-6" />
               </button>
             </div>
           </div>

@@ -142,12 +142,12 @@ function PortfolioImageCard({
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
-        // Show overlay when element is mostly in view (center of screen)
-        setIsInView(entry.intersectionRatio > 0.6);
+        // Show overlay when element is in view
+        setIsInView(entry.intersectionRatio > 0.4);
       },
       {
-        threshold: [0.0, 0.6, 1.0],
-        rootMargin: "-10% 0px -10% 0px" // Trigger slightly inside the viewport
+        threshold: [0.0, 0.4, 0.8, 1.0],
+        rootMargin: "0px 0px -10% 0px" // Trigger slightly sooner
       }
     );
 
@@ -220,9 +220,9 @@ function PortfolioImageCard({
       {/* Hover overlay & Scroll-trigger overlay */}
       <div 
         className={cn(
-          "absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent transition-opacity duration-300 flex items-end justify-between p-3 sm:p-4 pointer-events-none",
-          isInView ? "opacity-100 sm:opacity-0" : "opacity-0", // Show on mobile scroll, hide on desktop unless hovered
-          "group-hover:opacity-100" // Always show on desktop hover
+          "absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent transition-opacity duration-300 flex items-end justify-between p-3 sm:p-4",
+          isInView ? "opacity-100 sm:opacity-0 pointer-events-auto" : "opacity-0 pointer-events-none", // Mobile scroll logic
+          "group-hover:opacity-100 group-hover:pointer-events-auto" // Desktop hover logic
         )}
       >
         {/* Caption or index */}
@@ -235,21 +235,22 @@ function PortfolioImageCard({
         </div>
 
         {/* View button */}
-        <div className="flex-shrink-0 ml-2 pointer-events-auto">
+        <div className="flex-shrink-0 ml-2">
           <button 
             type="button"
             onClick={(e) => {
               e.stopPropagation();
+              e.preventDefault();
               onClick();
             }}
             className={cn(
-              "flex items-center gap-2 bg-white/20 hover:bg-white/30 backdrop-blur-md px-3 py-1.5 rounded-full transition-all duration-300",
+              "flex items-center gap-2 bg-white/30 hover:bg-white/40 active:scale-90 backdrop-blur-lg px-4 py-2 rounded-full transition-all duration-200 shadow-lg border border-white/20",
               isInView ? "scale-100 sm:scale-95" : "scale-95",
               "group-hover:scale-100"
             )}
           >
-            <ZoomIn className="w-4 h-4 text-white" />
-            <span className="text-white text-xs font-medium">View</span>
+            <ZoomIn className="w-5 h-5 text-white shadow-sm" />
+            <span className="text-white text-sm font-bold shadow-sm">View</span>
           </button>
         </div>
       </div>
