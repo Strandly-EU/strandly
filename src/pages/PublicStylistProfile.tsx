@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  Star, Instagram, Globe, Share2, Heart, Clock, Image as ImageIcon,
+  Star, Instagram, Globe, Share2, Heart, Clock,
   Calendar, Award
 } from "lucide-react";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
@@ -17,6 +17,7 @@ import { StylistWithUser, Review, ReviewSummary } from '@/types/stylist';
 import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
 import { getDefaultTheme, getMapTypeId } from '@/lib/mapThemes';
 import { LocationLabel } from "@/components/shared/LocationLabel";
+import { PortfolioGallery } from "@/components/shared/PortfolioGallery";
 
 const LIBRARIES: ("places" | "geocoding")[] = ['places', 'geocoding'];
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
@@ -468,27 +469,13 @@ const PublicStylistProfile = () => {
           </TabsContent>
 
           <TabsContent value="gallery" className="mt-6">
-            {/* Portfolio Grid */}
-            {stylist.portfolio && stylist.portfolio.length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                {stylist.portfolio.map((image, index) => (
-                  <div key={index} className="aspect-square relative rounded-lg overflow-hidden">
-                          <img
-                            src={image.url}
-                      alt={`Portfolio ${index + 1}`}
-                      className="absolute inset-0 w-full h-full object-cover"
-                    />
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <Card className="bg-background border-strandly-brown/30 shadow-warm">
-                <CardContent className="p-12 text-center">
-                  <ImageIcon className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-                  <p className="text-muted-foreground">No portfolio images available yet.</p>
-                </CardContent>
-              </Card>
-            )}
+            <PortfolioGallery 
+              images={(stylist.portfolio || []).map((img: any) => ({
+                url: img.url || (typeof img === 'string' ? img : ''),
+                alt: `Portfolio image for ${stylist.business_name}`,
+              }))} 
+              stylistName={stylist.business_name} 
+            />
           </TabsContent>
 
           <TabsContent value="reviews" className="mt-6">
