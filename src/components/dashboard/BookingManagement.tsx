@@ -189,12 +189,12 @@ const BookingManagement: React.FC = () => {
             </div>
             <div className="flex gap-2">
               <Tabs value={filter} onValueChange={(value) => setFilter(value as any)}>
-                <TabsList className="bg-strandly-brown/10">
-                  <TabsTrigger value="all">All</TabsTrigger>
-                  <TabsTrigger value="pending">Pending</TabsTrigger>
-                  <TabsTrigger value="confirmed">Confirmed</TabsTrigger>
-                  <TabsTrigger value="completed">Completed</TabsTrigger>
-                  <TabsTrigger value="cancelled">Cancelled</TabsTrigger>
+                <TabsList className="bg-strandly-brown/10 flex w-full overflow-x-auto overflow-y-hidden no-scrollbar justify-start h-auto p-1 gap-1">
+                  <TabsTrigger value="all" className="flex-shrink-0">All</TabsTrigger>
+                  <TabsTrigger value="pending" className="flex-shrink-0">Pending</TabsTrigger>
+                  <TabsTrigger value="confirmed" className="flex-shrink-0">Confirmed</TabsTrigger>
+                  <TabsTrigger value="completed" className="flex-shrink-0">Completed</TabsTrigger>
+                  <TabsTrigger value="cancelled" className="flex-shrink-0">Cancelled</TabsTrigger>
                 </TabsList>
               </Tabs>
             </div>

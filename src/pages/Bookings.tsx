@@ -129,20 +129,20 @@ const BookingsPage: React.FC = () => {
 
           {/* Filter Tabs */}
           <Tabs value={filter} onValueChange={(value) => setFilter(value as any)} className="mb-8">
-            <TabsList className="grid w-full grid-cols-5 bg-warm-beige border border-cocoa-brown/20">
-              <TabsTrigger value="all" className="data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
+            <TabsList className="flex w-full overflow-x-auto overflow-y-hidden bg-warm-beige border border-cocoa-brown/20 no-scrollbar justify-start h-auto p-1 gap-1">
+              <TabsTrigger value="all" className="flex-shrink-0 data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
                 All ({bookings.length})
               </TabsTrigger>
-              <TabsTrigger value="pending" className="data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
+              <TabsTrigger value="pending" className="flex-shrink-0 data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
                 Pending ({bookings.filter(b => b.status === 'pending').length})
               </TabsTrigger>
-              <TabsTrigger value="confirmed" className="data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
+              <TabsTrigger value="confirmed" className="flex-shrink-0 data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
                 Confirmed ({bookings.filter(b => b.status === 'confirmed').length})
               </TabsTrigger>
-              <TabsTrigger value="cancelled" className="data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
+              <TabsTrigger value="cancelled" className="flex-shrink-0 data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
                 Cancelled ({bookings.filter(b => b.status === 'cancelled').length})
               </TabsTrigger>
-              <TabsTrigger value="completed" className="data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
+              <TabsTrigger value="completed" className="flex-shrink-0 data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
                 Completed ({bookings.filter(b => b.status === 'completed').length})
               </TabsTrigger>
             </TabsList>
