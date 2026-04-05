@@ -8,6 +8,8 @@ import { format, addMinutes, parse, isBefore, isAfter, setHours, setMinutes } fr
 export interface TimeSlot {
   time: string;
   available: boolean;
+  occupiedUntil?: string;
+  conflictType?: 'booked' | 'break';
 }
 
 export interface DayAvailability {
@@ -111,6 +113,8 @@ export function generateTimeSlots(
     const timeString = format(currentTime, 'HH:mm');
 
     // Check if this slot conflicts with existing bookings
+    let maxEndTime: Date | null = null;
+
     const isBooked = existingBookings.some(booking => {
       const bookingStart = parse(booking.appointment_time, 'HH:mm', date);
       const bookingEnd = booking.end_time
@@ -118,15 +122,21 @@ export function generateTimeSlots(
         : addMinutes(bookingStart, serviceDuration);
 
       // Check for overlap: slot starts before booking ends AND slot ends after booking starts
-      return (
-        isBefore(currentTime, bookingEnd) &&
-        isAfter(slotEndTime, bookingStart)
-      );
+      const hasOverlap = isBefore(currentTime, bookingEnd) && isAfter(slotEndTime, bookingStart);
+      
+      if (hasOverlap) {
+        if (!maxEndTime || isAfter(bookingEnd, maxEndTime)) {
+          maxEndTime = bookingEnd;
+        }
+      }
+      return hasOverlap;
     });
 
     slots.push({
       time: timeString,
-      available: !isBooked
+      available: !isBooked,
+      occupiedUntil: maxEndTime ? format(maxEndTime, 'HH:mm') : undefined,
+      conflictType: isBooked ? 'booked' : undefined
     });
 
     // Move to next slot

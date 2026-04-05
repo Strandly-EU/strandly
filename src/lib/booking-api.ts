@@ -177,6 +177,47 @@ export async function createBookingDirectus(
     const endDateTime = addMinutes(appointmentDateTime, totalDuration);
     const endTime = format(endDateTime, 'HH:mm');
 
+    // PRE-BOOKING COLLISION CHECK
+    // Ensure the slot wasn't snatched by another user in the time they took to click confirm.
+    try {
+      const existingBookingsResponse = await directus.request(
+        readItems('bookings', {
+          filter: {
+            stylist_id: { _eq: bookingData.stylistId },
+            appointment_date: { _eq: bookingData.appointmentDate },
+            status: { _nin: ['cancelled', 'completed'] }
+          },
+          fields: ['appointment_time', 'end_time', 'status', 'date_created']
+        })
+      );
+      
+      const existingBookings = (existingBookingsResponse || []) as Array<{appointment_time: string, end_time?: string, status?: string, date_created?: string}>;
+      
+      const hasOverlap = existingBookings.some(b => {
+        // Ignore expired pending_payment holds (>15 mins)
+        if (b.status === 'pending_payment' && b.date_created) {
+          const minutesSinceCreation = (new Date().getTime() - new Date(b.date_created).getTime()) / (1000 * 60);
+          if (minutesSinceCreation > 15) return false;
+        }
+
+        const bStart = new Date(`${bookingData.appointmentDate}T${b.appointment_time}`);
+        const bEnd = b.end_time 
+          ? new Date(`${bookingData.appointmentDate}T${b.end_time}`)
+          : addMinutes(bStart, 60); // fallback duration
+
+        return appointmentDateTime < bEnd && endDateTime > bStart;
+      });
+
+      if (hasOverlap) {
+        throw new Error('This time slot is no longer available. Please select another time.');
+      }
+    } catch (checkErr: any) {
+      if (checkErr.message === 'This time slot is no longer available. Please select another time.') {
+        throw checkErr;
+      }
+      logger.warn('Failed to verify slot availability prior to booking, proceeding anyway:', checkErr);
+    }
+
     // Prepare booking data for Directus
     const directusBookingData: any = {
       stylist_id: bookingData.stylistId,

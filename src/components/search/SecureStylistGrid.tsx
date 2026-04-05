@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { StylistCard, type Stylist } from "@/components/ui/stylist-card";
 import { secureDirectusApi, validateData, sanitizeData, handleApiError } from "@/lib/secure-directus-api";
 import { useSecureAuth } from "@/contexts/SecureAuthContext";
+import { useFavorites } from "@/hooks/useFavorites";
 import { ErrorState } from "@/components/ui/loading-spinner";
 import { EnhancedStylistSkeleton } from "@/components/ui/EnhancedStylistSkeleton";
 import { getDirectusAssetUrl } from "@/lib/directus-blog";
@@ -36,6 +37,7 @@ export const SecureStylistGrid = ({
   const navigate = useNavigate();
   const { userLocation } = useLocation();
   const { hasPermission } = useSecureAuth();
+  const { toggleFavorite, isFavorited } = useFavorites();
   const [stylistsWithDistance, setStylistsWithDistance] = useState<StylistWithDistance[]>([]);
   const [error, setError] = useState<string | null>(null);
   
@@ -51,8 +53,9 @@ export const SecureStylistGrid = ({
     navigate(`/stylists/${stylist.id}`);
   };
 
-  const handleToggleFavorite = (stylistId: string) => {
+  const handleToggleFavorite = async (stylistId: string) => {
     logger.debug("Toggling favorite for stylist:", stylistId);
+    await toggleFavorite(stylistId);
   };
 
   const { data: remoteStylists = [], isLoading, isError, error: queryError } = useQuery<StylistWithProfileData[]>({ 
@@ -185,10 +188,10 @@ export const SecureStylistGrid = ({
       rating: typeof sanitizedStylist.ratings === 'number' ? sanitizedStylist.ratings : undefined,
       image: finalImage || undefined,
       isTopRated: Boolean(sanitizedStylist.is_featured) || (typeof sanitizedStylist.ratings === 'number' ? Number(sanitizedStylist.ratings) >= 4.5 : false),
-      isFavorite: false,
       bio: sanitizedStylist.bio,
       specialties: sanitizedStylist.badges,
       services: services,
+      isFavorite: isFavorited(sanitizedStylist.id.toString()),
       distance: stylistWithDistance?.distance,
       distanceText: stylistWithDistance?.distanceText,
       priceRange: priceRange,

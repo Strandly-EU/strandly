@@ -13,6 +13,7 @@ import {
   Calendar, Award
 } from "lucide-react";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
+import { useFavorites } from '@/hooks/useFavorites';
 import { StylistWithUser, Review, ReviewSummary } from '@/types/stylist';
 import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
 import { getDefaultTheme, getMapTypeId } from '@/lib/mapThemes';
@@ -33,7 +34,7 @@ const PublicStylistProfile = () => {
   const [stylist, setStylist] = useState<StylistWithUser | null>(null);
   const [services, setServices] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isFavorited, setIsFavorited] = useState(false);
+  const { toggleFavorite, isFavorited, isToggling } = useFavorites();
   const [reviews, setReviews] = useState<Review[]>([]);
   const [reviewSummary, setReviewSummary] = useState<ReviewSummary>({
     average: 0,
@@ -92,10 +93,13 @@ const PublicStylistProfile = () => {
     window.location.href = `/book/${id}`;
   };
 
-  const handleToggleFavorite = () => {
-    setIsFavorited(!isFavorited);
-    // TODO: Implement favorite functionality
+  const handleToggleFavorite = async () => {
+    if (!id) return;
+    await toggleFavorite(String(id));
   };
+
+  const isFavoritedState = id ? isFavorited(String(id)) : false;
+  const isTogglingState = isToggling === String(id);
 
   const handleShare = () => {
     if (navigator.share) {
@@ -178,12 +182,17 @@ const PublicStylistProfile = () => {
                       Share
                     </Button>
                     <Button
-                      variant={isFavorited ? "default" : "outline"}
+                      variant={isFavoritedState ? "default" : "outline"}
                       size="sm"
                       onClick={handleToggleFavorite}
+                      disabled={isTogglingState}
                     >
-                      <Heart className={`w-4 h-4 mr-2 ${isFavorited ? "fill-current" : ""}`} />
-                      {isFavorited ? "Saved" : "Save"}
+                      {isTogglingState ? (
+                        <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-2" />
+                      ) : (
+                        <Heart className={`w-4 h-4 mr-2 ${isFavoritedState ? "fill-current" : ""}`} />
+                      )}
+                      {isFavoritedState ? "Saved" : "Save"}
                     </Button>
                     <Button variant="hero" size="sm" onClick={handleBookAppointment}>
                       <Calendar className="w-4 h-4 mr-2" />

@@ -112,12 +112,10 @@ export const ServiceBookingDialog: React.FC<ServiceBookingDialogProps> = ({
     return total;
   };
 
-  // Get available time slots from the hook, filtered to only show available ones
-  const getAvailableTimeSlots = () => {
+  // Get all time slots from the hook
+  const getAllTimeSlots = () => {
     if (!selectedDate) return [];
-    return availableTimeSlots
-      .filter(slot => slot.available)
-      .map(slot => slot.time);
+    return availableTimeSlots;
   };
 
   const handleNext = () => {
@@ -336,7 +334,7 @@ export const ServiceBookingDialog: React.FC<ServiceBookingDialogProps> = ({
                       <div className="p-4 border rounded-md bg-destructive/10 text-destructive text-sm">
                         Error loading availability: {availabilityError}
                       </div>
-                    ) : getAvailableTimeSlots().length === 0 ? (
+                    ) : getAllTimeSlots().length === 0 ? (
                       <div className="p-4 border rounded-md bg-muted text-muted-foreground text-sm">
                         {selectedDate ? 'No available time slots for this date' : 'Please select a date first'}
                       </div>
@@ -345,10 +343,22 @@ export const ServiceBookingDialog: React.FC<ServiceBookingDialogProps> = ({
                         <SelectTrigger>
                           <SelectValue placeholder="Choose time slot" />
                         </SelectTrigger>
-                        <SelectContent>
-                          {getAvailableTimeSlots().map(time => (
-                            <SelectItem key={time} value={time}>
-                              {time}
+                        <SelectContent className="max-h-[300px]">
+                          {getAllTimeSlots().map(slot => (
+                            <SelectItem 
+                              key={slot.time} 
+                              value={slot.time}
+                              disabled={!slot.available}
+                              className={!slot.available ? "text-muted-foreground opacity-60 bg-muted/30" : ""}
+                            >
+                              <div className="flex items-center justify-between w-full min-w-[150px]">
+                                <span>{slot.time}</span>
+                                {!slot.available && (
+                                  <span className="text-xs ml-2 italic">
+                                    {slot.occupiedUntil ? `Booked till ${slot.occupiedUntil}` : 'Booked'}
+                                  </span>
+                                )}
+                              </div>
                             </SelectItem>
                           ))}
                         </SelectContent>

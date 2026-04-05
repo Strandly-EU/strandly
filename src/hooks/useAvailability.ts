@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { createDirectus, rest, readItems, staticToken } from '@directus/sdk';
 import { logger } from '@/utils/logger';
 import { generateTimeSlots, TimeSlot } from '@/utils/availability';
-import { format } from 'date-fns';
+import { format, differenceInMinutes } from 'date-fns';
 
 const getDirectusUrl = () => {
   // In development, use the proxy to avoid CORS issues
@@ -105,11 +105,24 @@ export function useAvailability({
               appointment_date: { _eq: dateString },
               status: { _nin: ['cancelled', 'completed'] } // Only count active bookings
             },
-            fields: ['appointment_time', 'end_time'],
+            fields: ['appointment_time', 'end_time', 'status', 'date_created'],
           })
         );
 
-        return (existingBookings || []) as Array<{ appointment_time: string; end_time?: string }>;
+        if (!existingBookings) return [];
+
+        // Filter out expired "pending_payment" holds (older than 15 minutes)
+        const validBookings = existingBookings.filter((b: any) => {
+          if (b.status === 'pending_payment' && b.date_created) {
+            const minutesSinceCreation = differenceInMinutes(new Date(), new Date(b.date_created));
+            if (minutesSinceCreation > 15) {
+              return false; // Expired hold, don't count it as conflicting
+            }
+          }
+          return true;
+        });
+
+        return validBookings as Array<{ appointment_time: string; end_time?: string; status?: string; date_created?: string }>;
       } catch (err) {
         logger.error('Error fetching bookings:', err);
         // Don't throw - return empty array if bookings can't be fetched
@@ -117,7 +130,8 @@ export function useAvailability({
       }
     },
     enabled: !!stylistId && !!dateString && !isNaN(date.getTime()), // Only run if date is valid
-    staleTime: 1 * 60 * 1000, // Cache for 1 minute (bookings change more frequently)
+    staleTime: 1 * 60 * 1000, // Cache for 1 minute
+    refetchInterval: 10000,   // Real-time polling every 10 seconds to catch new bookings instantly
   });
 
   // Generate time slots when data is available
@@ -211,22 +225,33 @@ export async function checkAvailability({
     const dateString = format(date, 'yyyy-MM-dd');
 
     // Fetch existing bookings
-    const existingBookings: Array<{ appointment_time: string; end_time?: string }> = await directus.request(
+    const existingBookingsRequest = await directus.request(
       readItems('bookings', {
         filter: {
           stylist_id: { _eq: typeof stylistId === 'string' ? parseInt(stylistId) : stylistId },
           appointment_date: { _eq: dateString },
           status: { _nin: ['cancelled', 'completed'] }
         },
-        fields: ['appointment_time', 'end_time'],
+        fields: ['appointment_time', 'end_time', 'status', 'date_created'],
       })
-    ).catch(() => []) as Array<{ appointment_time: string; end_time?: string }>; // Return empty array if bookings can't be fetched
+    ).catch(() => []); // Return empty array if bookings can't be fetched
+    
+    const existingBookings = existingBookingsRequest as Array<{ appointment_time: string; end_time?: string; status?: string; date_created?: string }>;
+
+    // Filter out expired "pending_payment" holds
+    const validBookings = (existingBookings as any[]).filter(b => {
+      if (b.status === 'pending_payment' && b.date_created) {
+        const minutesSinceCreation = differenceInMinutes(new Date(), new Date(b.date_created));
+        if (minutesSinceCreation > 15) return false;
+      }
+      return true;
+    });
 
     // Generate time slots
     return generateTimeSlots(
       date,
       stylist.availability,
-      existingBookings,
+      validBookings,
       slotDuration,
       serviceDuration
     );

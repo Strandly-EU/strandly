@@ -15,11 +15,16 @@ import { useFavorites } from '@/hooks/useFavorites';
 import { StylistCard as StylistCardComponent } from '@/components/ui/stylist-card';
 
 const FavoritesTab = () => {
-  const { favorites, loading, refetch } = useFavorites();
+  const { favorites, loading, refetch, removeFromFavorites } = useFavorites();
 
   useEffect(() => {
     refetch();
   }, [refetch]);
+
+  const handleToggleFavorite = async (stylistId: string) => {
+    await removeFromFavorites(stylistId);
+    await refetch();
+  };
 
   if (loading) {
     return (
@@ -68,6 +73,7 @@ const FavoritesTab = () => {
             isFavorite: true
           }}
           showFavoriteButton={true}
+          onToggleFavorite={handleToggleFavorite}
           className="w-full"
         />
       ))}
