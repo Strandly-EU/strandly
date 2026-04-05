@@ -449,24 +449,15 @@ export async function fetchBookingsDirectus(
 }
 
 /**
- * Send booking emails (Placeholder)
+ * Send booking emails (Handled by backend payment service)
  */
 async function sendBookingEmails(booking: DirectusBooking, user: UserProfile) {
-  // In production, use a real email service
-  logger.info(`📧 [MOCK] Sending booking confirmation to client: ${user.email || user.clerk_user_id}`);
-  logger.info(`📧 [MOCK] Sending new booking notification to stylist ID: ${booking.stylist_id}`);
+  // Emails are now automatically sent by the stripe-server's directus-payment-service.ts
+  // when the payment_intent.succeeded webhook is received.
+  logger.info(`📧 [PARITY] Emails for booking #${booking.id} are handled server-side.`);
   
-  // Example of how you might call a backend endpoint:
-  /*
-  await fetch('/api/send-email', {
-    method: 'POST',
-    body: JSON.stringify({
-      to: user.email,
-      template: 'booking_confirmation',
-      data: { booking }
-    })
-  });
-  */
+  // TODO: Implement Client Push Notification
+  // TODO: Implement Stylist Push Notification
 }
 
 

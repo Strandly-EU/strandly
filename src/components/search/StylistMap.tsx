@@ -23,7 +23,7 @@ const containerStyle = {
 };
 
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-const LIBRARIES: ("places" | "geocoding")[] = ['places', 'geocoding'];
+const LIBRARIES: "places"[] = ['places'];
 
 if (!API_KEY) {
   logger.error("❌ Google Maps API key not found. Please set VITE_GOOGLE_MAPS_API_KEY environment variable.");

@@ -463,7 +463,7 @@ export function useBookings(role: 'client' | 'stylist' = 'client') {
       // Add periodic refresh for "real-time" updates
       const intervalId = setInterval(() => {
         fetchBookings().catch(logger.error);
-      }, 30000); // 30 seconds
+      }, 15000); // 15 seconds
       
       return () => clearInterval(intervalId);
     }

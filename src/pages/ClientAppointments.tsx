@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ArrowLeft, Heart, Calendar, RefreshCw } from "lucide-react";
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useBookings } from '@/hooks/useBookings';
+import { BookingCard } from '@/components/booking/BookingCard';
 import { RescheduleBookingModal } from '@/components/booking/RescheduleBookingModal';
 import { useToastSimple } from '@/hooks/use-toast-simple';
 import type { Booking } from '@/hooks/useBookings';
@@ -75,7 +76,6 @@ const FavoritesTab = () => {
 };
 
 const AppointmentsTab = () => {
-  const navigate = useNavigate();
   const { bookings, loading, rescheduleBooking, cancelBooking, fetchBookings } = useBookings('client');
   const toastNotifications = useToastSimple();
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
@@ -88,8 +88,13 @@ const AppointmentsTab = () => {
   }, [fetchBookings]);
 
   const handleReschedule = async (bookingId: number, newDate: string, newTime: string) => {
-    await rescheduleBooking(bookingId, newDate, newTime);
-    await fetchBookings(); // Refresh list
+    try {
+      await rescheduleBooking(bookingId, newDate, newTime);
+      await fetchBookings(); // Refresh list
+    } catch (error) {
+      logger.error('Error rescheduling booking:', error);
+      toastNotifications.showBookingError('Failed to reschedule booking.');
+    }
   };
 
   const handleCancel = async (bookingId: number) => {
@@ -114,12 +119,12 @@ const AppointmentsTab = () => {
     return (
       <div className="space-y-6">
         <div className="animate-pulse">
-          <div className="h-8 bg-foreground/20 rounded mb-4"></div>
-          <div className="h-32 bg-foreground/20 rounded mb-6"></div>
-          <div className="h-8 bg-foreground/20 rounded mb-4"></div>
+          <div className="h-8 bg-foreground/10 rounded mb-4 w-1/4"></div>
+          <div className="h-32 bg-foreground/5 rounded-2xl mb-6"></div>
+          <div className="h-8 bg-foreground/10 rounded mb-4 w-1/4"></div>
           <div className="space-y-4">
-            <div className="h-24 bg-foreground/20 rounded"></div>
-            <div className="h-24 bg-foreground/20 rounded"></div>
+            <div className="h-24 bg-foreground/5 rounded-2xl"></div>
+            <div className="h-24 bg-foreground/5 rounded-2xl"></div>
           </div>
         </div>
       </div>
@@ -127,95 +132,58 @@ const AppointmentsTab = () => {
   }
 
   const upcomingAppointments = bookings?.filter(apt => 
-    new Date(apt.appointment_date) > new Date() && apt.status === 'confirmed'
+    (new Date(apt.appointment_date) > new Date() || (new Date(apt.appointment_date).toDateString() === new Date().toDateString())) && 
+    (apt.status === 'confirmed' || apt.status === 'pending' || apt.status === 'pending_payment')
   ) || [];
   
   const previousAppointments = bookings?.filter(apt => 
-    new Date(apt.appointment_date) <= new Date() || apt.status === 'completed'
+    new Date(apt.appointment_date) < new Date() && 
+    (new Date(apt.appointment_date).toDateString() !== new Date().toDateString()) || 
+    apt.status === 'completed' || apt.status === 'cancelled'
   ) || [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8 pb-10">
       <div className="flex items-center justify-between">
-        <h3 className="font-display text-2xl text-foreground mb-4">Upcoming</h3>
+        <h3 className="font-display text-2xl text-foreground">Upcoming</h3>
         <Button 
-          variant="outline" 
+          variant="ghost" 
           size="sm" 
           onClick={() => fetchBookings()}
           disabled={loading}
-          className="border-strandly-brown/20 text-strandly-brown hover:bg-strandly-brown/10 mb-4"
+          className="text-strandly-brown hover:bg-strandly-brown/5"
         >
           <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
           Refresh
         </Button>
       </div>
 
-      <div>
+      <div className="space-y-4">
         {upcomingAppointments.length > 0 ? (
-          <div className="space-y-4">
-            {upcomingAppointments.map((appointment) => (
-              <Card key={appointment.id} className="bg-[#F3EFEA] border-none shadow-sm rounded-2xl overflow-hidden">
-                <CardContent className="p-4">
-                  <div className="flex gap-4">
-                    <div className="w-20 h-20 bg-strandly-brown/10 rounded-lg flex items-center justify-center">
-                      <Calendar className="h-8 w-8 text-strandly-brown" />
-                    </div>
-                    <div className="flex-1">
-                      <h4 className="font-display text-lg text-foreground">
-                        {appointment.stylist?.name && appointment.stylist.name !== 'Stylist' 
-                          ? appointment.stylist.name 
-                          : 'Stylist'}
-                      </h4>
-                      <p className="text-foreground/80 text-sm">
-                        {new Date(appointment.appointment_date).toLocaleDateString('en-US', {
-                          weekday: 'long',
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric'
-                        })} at {appointment.appointment_time}
-                      </p>
-                      <p className="text-foreground/80 text-sm">
-                        €{Number(appointment.total_amount).toFixed(2)} • {appointment.services?.length || 0} service(s)
-                      </p>
-                      <div className="flex gap-2 mt-2">
-                        <Button 
-                          variant="outline" 
-                          size="sm"
-                          className="bg-transparent hover:bg-strandly-brown/5 border-strandly-brown/20 text-strandly-brown"
-                          onClick={() => {
-                            setSelectedBooking(appointment);
-                            setIsRescheduleModalOpen(true);
-                          }}
-                        >
-                          Reschedule
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="text-red-600 bg-transparent hover:bg-red-50 border-strandly-brown/20"
-                          onClick={() => handleCancel(appointment.id)}
-                          disabled={isCancelling === appointment.id}
-                        >
-                          {isCancelling === appointment.id ? 'Cancelling...' : 'Cancel'}
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          upcomingAppointments.map((appointment) => (
+            <BookingCard 
+              key={appointment.id} 
+              booking={appointment} 
+              role="client"
+              onCancel={handleCancel}
+              onReschedule={(b: Booking) => {
+                setSelectedBooking(b);
+                setIsRescheduleModalOpen(true);
+              }}
+              isProcessing={isCancelling === appointment.id}
+            />
+          ))
         ) : (
-          <Card className="bg-[#F3EFEA] border-none shadow-sm rounded-2xl">
-            <CardContent className="p-6">
-              <div className="text-center py-8">
-                <div className="bg-strandly-brown/10 rounded-full p-3 w-12 h-12 mx-auto mb-4 flex items-center justify-center">
-                  <Calendar className="h-6 w-6 text-strandly-brown" />
+          <Card className="bg-white/50 border-dashed border-strandly-brown/20 shadow-none rounded-2xl">
+            <CardContent className="p-10">
+              <div className="text-center">
+                <div className="bg-strandly-brown/5 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+                  <Calendar className="h-8 w-8 text-strandly-brown/40" />
                 </div>
                 <p className="text-foreground font-medium text-lg">No upcoming appointments</p>
-                <p className="text-foreground/60 text-sm mt-1">Your upcoming appointments will appear here once you book.</p>
+                <p className="text-foreground/50 text-sm mt-1 max-w-xs mx-auto">Your upcoming appointments will appear here once you book.</p>
                 <Link to="/search">
-                  <Button className="mt-4 bg-strandly-brown text-white hover:bg-strandly-brown/90">
+                  <Button className="mt-6 bg-strandly-brown text-white hover:bg-strandly-brown/90 px-8 rounded-xl h-11 shadow-md">
                     Book Now
                   </Button>
                 </Link>
@@ -225,60 +193,24 @@ const AppointmentsTab = () => {
         )}
       </div>
       
-      <div>
-        <h3 className="font-display text-2xl text-foreground mb-4">Previous</h3>
+      <div className="pt-4">
+        <h3 className="font-display text-2xl text-foreground mb-6">Previous</h3>
         {previousAppointments.length > 0 ? (
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 opacity-80 hover:opacity-100 transition-opacity">
             {previousAppointments.map((appointment) => (
-              <Card key={appointment.id} className="bg-[#F3EFEA] border-none shadow-sm rounded-2xl overflow-hidden">
-                <CardContent className="p-4">
-                  <div className="flex gap-4">
-                    <div className="w-20 h-20 bg-strandly-brown/10 rounded-lg flex items-center justify-center">
-                      <Calendar className="h-8 w-8 text-strandly-brown" />
-                    </div>
-                    <div className="flex-1">
-                      <h4 className="font-display text-lg text-foreground">
-                        {appointment.stylist?.name && appointment.stylist.name !== 'Stylist' 
-                          ? appointment.stylist.name 
-                          : 'Stylist'}
-                      </h4>
-                      <p className="text-foreground/80 text-sm">
-                        {new Date(appointment.appointment_date).toLocaleDateString('en-US', {
-                          weekday: 'long',
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric'
-                        })} at {appointment.appointment_time}
-                      </p>
-                      <p className="text-foreground/80 text-sm">
-                        €{Number(appointment.total_amount).toFixed(2)} • {appointment.services?.length || 0} service(s)
-                      </p>
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        className="mt-2 bg-transparent hover:bg-strandly-brown/5 border-strandly-brown/20 text-strandly-brown"
-                        onClick={() => {
-                          if (appointment.stylist?.id) {
-                            navigate(`/stylist/${appointment.stylist.id}`);
-                          }
-                        }}
-                        disabled={!appointment.stylist?.id}
-                      >
-                        Book Again
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+              <BookingCard 
+                key={appointment.id} 
+                booking={appointment} 
+                role="client"
+                isProcessing={isCancelling === appointment.id}
+              />
             ))}
           </div>
         ) : (
-          <Card className="bg-[#F3EFEA] border-none shadow-sm rounded-2xl">
-            <CardContent className="p-6">
-              <div className="text-center py-8">
-                <Calendar className="h-12 w-12 text-foreground/40 mx-auto mb-4" />
-                <p className="text-foreground/60 font-medium">No previous appointments</p>
-              </div>
+          <Card className="bg-white/30 border border-strandly-brown/10 shadow-none rounded-2xl">
+            <CardContent className="p-8 text-center">
+              <Calendar className="h-10 w-10 text-foreground/20 mx-auto mb-3" />
+              <p className="text-foreground/40 font-medium">No previous appointments</p>
             </CardContent>
           </Card>
         )}
@@ -291,6 +223,7 @@ const AppointmentsTab = () => {
           onClose={() => {
             setIsRescheduleModalOpen(false);
             setSelectedBooking(null);
+            fetchBookings();
           }}
           onReschedule={handleReschedule}
           booking={selectedBooking}

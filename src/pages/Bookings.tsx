@@ -1,18 +1,19 @@
 import { logger } from '@/utils/logger';
 
 import React, { useState } from 'react';
-import { Calendar, MapPin, Euro, AlertCircle, CheckCircle, XCircle, Loader2, CreditCard, RefreshCw } from 'lucide-react';
+import { Calendar, AlertCircle, Loader2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useBookings, Booking } from '@/hooks/useBookings';
-import { cn } from '@/lib/utils';
+import { BookingCard } from '@/components/booking/BookingCard';
+import { RescheduleBookingModal } from '@/components/booking/RescheduleBookingModal';
 
 const BookingsPage: React.FC = () => {
-  const { bookings, loading, error, cancelBooking, fetchBookings } = useBookings();
+  const { bookings, loading, error, cancelBooking, fetchBookings, rescheduleBooking } = useBookings();
   const [cancellingId, setCancellingId] = useState<number | null>(null);
   const [filter, setFilter] = useState<'all' | 'pending' | 'confirmed' | 'cancelled' | 'completed'>('all');
+  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+  const [isRescheduleModalOpen, setIsRescheduleModalOpen] = useState(false);
 
   const filteredBookings = bookings.filter(booking => {
     if (filter === 'all') return true;
@@ -20,59 +21,14 @@ const BookingsPage: React.FC = () => {
     return booking.status === filter;
   });
 
-  const getStatusIcon = (status: Booking['status']) => {
-  switch (status) {
-      case 'pending_payment':
-        return <CreditCard className="h-4 w-4 text-orange-500" />;
-      case 'pending':
-        return <AlertCircle className="h-4 w-4 text-yellow-500" />;
-    case 'confirmed':
-        return <CheckCircle className="h-4 w-4 text-green-500" />;
-      case 'cancelled':
-        return <XCircle className="h-4 w-4 text-red-500" />;
-      case 'completed':
-        return <CheckCircle className="h-4 w-4 text-blue-500" />;
-      default:
-        return <AlertCircle className="h-4 w-4 text-gray-500" />;
-    }
-  };
-
-  const getStatusColor = (status: Booking['status']) => {
-    switch (status) {
-    case 'pending_payment':
-      return 'bg-orange-100 text-orange-800 border-orange-200';
-    case 'pending':
-      return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-      case 'confirmed':
-        return 'bg-green-100 text-green-800 border-green-200';
-    case 'cancelled':
-      return 'bg-red-100 text-red-800 border-red-200';
-    case 'completed':
-      return 'bg-blue-100 text-blue-800 border-blue-200';
-    default:
-      return 'bg-gray-100 text-gray-800 border-gray-200';
-  }
-};
-
-  const getStatusLabel = (status: string) => {
-    switch (status) {
-      case 'pending_payment': return 'Awaiting Payment';
-      case 'pending': return 'Pending';
-      case 'confirmed': return 'Confirmed';
-      case 'cancelled': return 'Cancelled';
-      case 'completed': return 'Completed';
-      default: return status.charAt(0).toUpperCase() + status.slice(1);
-    }
-  };
-
   const handleCancelBooking = async (bookingId: number) => {
-    if (!window.confirm('Are you sure you want to cancel this booking?')) {
+    if (!window.confirm('Are you sure you want to cancel this booking? A refund will be processed if payment was made.')) {
       return;
     }
 
     setCancellingId(bookingId);
     try {
-      await cancelBooking(bookingId, 'Cancelled by client');
+      await cancelBooking(bookingId, 'Cancelled by client', true);
       // Refresh bookings
       await fetchBookings();
     } catch (error) {
@@ -83,21 +39,14 @@ const BookingsPage: React.FC = () => {
     }
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
-  };
-
-  const formatTime = (timeString: string) => {
-    const [hours, minutes] = timeString.split(':');
-    const hour = parseInt(hours);
-    const ampm = hour >= 12 ? 'PM' : 'AM';
-    const displayHour = hour % 12 || 12;
-    return `${displayHour}:${minutes} ${ampm}`;
+  const handleReschedule = async (bookingId: number, newDate: string, newTime: string) => {
+    try {
+      await rescheduleBooking(bookingId, newDate, newTime);
+      await fetchBookings(); // Refresh list
+    } catch (error) {
+       logger.error('Error rescheduling booking:', error);
+       alert('Failed to reschedule booking.');
+    }
   };
 
   if (loading && bookings.length === 0) {
@@ -105,8 +54,8 @@ const BookingsPage: React.FC = () => {
       <div className="min-h-screen bg-background py-8">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-cocoa-brown" />
-            <span className="ml-2 text-lg text-cocoa-brown">Loading your bookings...</span>
+            <Loader2 className="h-8 w-8 animate-spin text-strandly-brown" />
+            <span className="ml-2 text-lg text-strandly-brown">Loading your bookings...</span>
           </div>
         </div>
               </div>
@@ -119,8 +68,8 @@ const BookingsPage: React.FC = () => {
         <div className="container mx-auto px-4">
           <div className="text-center py-12">
             <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
-            <h2 className="text-2xl font-display text-cocoa-brown mb-2">Error Loading Bookings</h2>
-            <p className="text-cocoa-brown/70 mb-4">{error}</p>
+            <h2 className="text-2xl font-display text-strandly-brown mb-2">Error Loading Bookings</h2>
+            <p className="text-strandly-brown/70 mb-4">{error}</p>
             <Button onClick={() => fetchBookings()} variant="default">
               Try Again
               </Button>
@@ -131,207 +80,108 @@ const BookingsPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background py-8">
-      <div className="container mx-auto px-4">
+    <div className="min-h-screen bg-warm-beige/30 py-8 px-4 font-body">
+      <div className="container mx-auto">
         <div className="max-w-6xl mx-auto">
           {/* Header */}
-          <div className="mb-8">
-            <h1 className="text-4xl sm:text-5xl font-display text-cocoa-brown mb-2">
-              My Bookings
-            </h1>
-            <div className="flex items-center justify-between">
-              <p className="text-lg text-cocoa-brown/70">
-                Manage your hair styling appointments
-              </p>
-              <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={() => fetchBookings()}
-                disabled={loading}
-                className="border-cocoa-brown/20 text-cocoa-brown hover:bg-cocoa-brown/10"
-              >
-                <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
-                Refresh
-              </Button>
+          <div className="mb-8 p-6 rounded-3xl bg-white/50 border border-strandly-brown/10 backdrop-blur-md shadow-warm relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+              <Calendar className="w-24 h-24 text-strandly-brown" />
+            </div>
+            <div className="relative z-10">
+              <h1 className="text-4xl sm:text-5xl font-display text-foreground mb-2">
+                My Bookings
+              </h1>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <p className="text-lg text-foreground/60 max-w-lg">
+                  View and manage your upcoming hair appointments, payments, and history.
+                </p>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => fetchBookings()}
+                  disabled={loading}
+                  className="w-full sm:w-auto rounded-xl border-strandly-brown/20 text-strandly-brown hover:bg-strandly-brown/10 bg-white"
+                >
+                  <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+                  Refresh
+                </Button>
+              </div>
             </div>
           </div>
 
           {/* Filter Tabs */}
           <Tabs value={filter} onValueChange={(value) => setFilter(value as any)} className="mb-8">
-            <TabsList className="flex w-full overflow-x-auto overflow-y-hidden bg-warm-beige border border-cocoa-brown/20 no-scrollbar justify-start h-auto p-1 gap-1">
-              <TabsTrigger value="all" className="flex-shrink-0 data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
+            <TabsList className="flex w-full overflow-x-auto overflow-y-hidden bg-white/40 border border-strandly-brown/10 backdrop-blur-sm no-scrollbar justify-start h-auto p-1.5 gap-1.5 rounded-2xl">
+              <TabsTrigger value="all" className="flex-shrink-0 px-5 py-2.5 rounded-xl transition-all data-[state=active]:bg-strandly-brown data-[state=active]:text-white data-[state=active]:shadow-md">
                 All ({bookings.length})
               </TabsTrigger>
-              <TabsTrigger value="pending" className="flex-shrink-0 data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
+              <TabsTrigger value="pending" className="flex-shrink-0 px-5 py-2.5 rounded-xl transition-all data-[state=active]:bg-strandly-brown data-[state=active]:text-white data-[state=active]:shadow-md">
                 Pending ({bookings.filter(b => b.status === 'pending' || b.status === 'pending_payment').length})
               </TabsTrigger>
-              <TabsTrigger value="confirmed" className="flex-shrink-0 data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
+              <TabsTrigger value="confirmed" className="flex-shrink-0 px-5 py-2.5 rounded-xl transition-all data-[state=active]:bg-strandly-brown data-[state=active]:text-white data-[state=active]:shadow-md">
                 Confirmed ({bookings.filter(b => b.status === 'confirmed').length})
               </TabsTrigger>
-              <TabsTrigger value="cancelled" className="flex-shrink-0 data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
+              <TabsTrigger value="cancelled" className="flex-shrink-0 px-5 py-2.5 rounded-xl transition-all data-[state=active]:bg-strandly-brown data-[state=active]:text-white data-[state=active]:shadow-md">
                 Cancelled ({bookings.filter(b => b.status === 'cancelled').length})
               </TabsTrigger>
-              <TabsTrigger value="completed" className="flex-shrink-0 data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
+              <TabsTrigger value="completed" className="flex-shrink-0 px-5 py-2.5 rounded-xl transition-all data-[state=active]:bg-strandly-brown data-[state=active]:text-white data-[state=active]:shadow-md">
                 Completed ({bookings.filter(b => b.status === 'completed').length})
               </TabsTrigger>
             </TabsList>
 
-            <TabsContent value={filter} className="mt-6">
+            <TabsContent value={filter} className="mt-8">
             {filteredBookings.length === 0 ? (
-                <div className="text-center py-12">
-                  <Calendar className="h-16 w-16 text-cocoa-brown/30 mx-auto mb-4" />
-                  <h3 className="text-xl font-display text-cocoa-brown mb-2">
+                <div className="text-center py-20 bg-white/30 rounded-3xl border border-dashed border-strandly-brown/20 backdrop-blur-sm">
+                  <div className="bg-strandly-brown/5 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <Calendar className="h-10 w-10 text-strandly-brown/40" />
+                  </div>
+                  <h3 className="text-2xl font-display text-foreground mb-2">
                     No {filter === 'all' ? '' : filter} bookings found
                 </h3>
-                  <p className="text-cocoa-brown/70">
+                  <p className="text-foreground/50 max-w-xs mx-auto">
                     {filter === 'all' 
-                      ? 'You haven\'t made any bookings yet.' 
-                      : `You don't have any ${filter} bookings.`
+                      ? 'You haven\'t made any bookings yet. Start by finding a stylist!' 
+                      : `You don't have any ${filter} bookings at the moment.`
                   }
                 </p>
+                <Button className="mt-6 bg-strandly-brown text-white hover:bg-strandly-brown/90 shadow-lg rounded-2xl h-11 px-8">
+                  Find a Stylist
+                </Button>
                 </div>
           ) : (
-                <div className="grid gap-6">
+                <div className="grid grid-cols-1 gap-6">
                   {filteredBookings.map((booking) => (
-                    <Card key={booking.id} className="bg-warm-beige border border-cocoa-brown/20 shadow-warm">
-                <CardHeader className="pb-4">
-                  <div className="flex items-start justify-between">
-                          <div className="flex items-center space-x-3">
-                            {getStatusIcon(booking.status)}
-                            <div>
-                              <CardTitle className="text-xl font-display text-cocoa-brown">
-                                {booking.stylist.name}
-                              </CardTitle>
-                              <div className="flex items-center space-x-2 mt-1">
-                                <Badge className={cn("text-xs", getStatusColor(booking.status))}>
-                                  {getStatusLabel(booking.status)}
-                                </Badge>
-                                {booking.stylist.location_city && (
-                                  <div className="flex items-center text-sm text-cocoa-brown/70">
-                                    <MapPin className="h-3 w-3 mr-1" />
-                                    {booking.stylist.location_city}
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <div className="text-2xl font-display text-cocoa-brown">
-                              €{booking.total_amount.toFixed(2)}
-                            </div>
-                            {booking.discount_amount && booking.discount_amount > 0 && (
-                              <div className="text-sm text-green-600">
-                                -€{booking.discount_amount.toFixed(2)} discount
-                      </div>
-                            )}
-                    </div>
-                  </div>
-                </CardHeader>
-
-                <CardContent className="pt-0">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                          {/* Appointment Details */}
-                          <div className="space-y-4">
-                            <div className="flex items-center space-x-3">
-                              <Calendar className="h-5 w-5 text-cocoa-brown/70" />
-                      <div>
-                                <div className="font-medium text-cocoa-brown">
-                                  {formatDate(booking.appointment_date)}
-                      </div>
-                                <div className="text-sm text-cocoa-brown/70">
-                                  {formatTime(booking.appointment_time)}
-                                  {booking.end_time && (
-                                    <span> - {formatTime(booking.end_time)}</span>
-                                  )}
-                      </div>
-                    </div>
-                      </div>
-
-                            {/* Services */}
-                      <div>
-                              <h4 className="font-medium text-cocoa-brown mb-2">Services:</h4>
-                              <div className="space-y-1">
-                                {booking.services.map((service, index) => (
-                                  <div key={index} className="flex justify-between text-sm">
-                                    <span className="text-cocoa-brown/70">{service.name}</span>
-                                    <span className="text-cocoa-brown">€{service.price.toFixed(2)}</span>
-                      </div>
-                                ))}
-                    </div>
-                  </div>
-
-                            {/* Payment Method */}
-                            {booking.payment_method && (
-                              <div className="flex items-center space-x-3">
-                                <Euro className="h-5 w-5 text-cocoa-brown/70" />
-                                <div className="text-sm text-cocoa-brown/70">
-                                  Payment: {booking.payment_method.charAt(0).toUpperCase() + booking.payment_method.slice(1)}
-                                </div>
-                    </div>
-                  )}
-
-                            {/* Promo Code */}
-                            {booking.promo_code && (
-                              <div className="text-sm text-cocoa-brown/70">
-                                Promo code: {booking.promo_code}
-                    </div>
-                  )}
-
-                            {/* Notes */}
-                            {booking.notes && (
-                              <div className="text-sm text-cocoa-brown/70">
-                                <strong>Notes:</strong> {booking.notes}
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Actions */}
-                          <div className="space-y-4">
-                            <div className="text-sm text-cocoa-brown/70">
-                              <div>Booking ID: #{booking.id}</div>
-                              <div>Created: {new Date(booking.created_at).toLocaleDateString()}</div>
-                            </div>
-
-                            {/* Action Buttons */}
-                            <div className="space-y-2">
-                              {(booking.status === 'pending' || booking.status === 'pending_payment' || booking.status === 'confirmed') && (
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                                  onClick={() => handleCancelBooking(booking.id)}
-                                  disabled={cancellingId === booking.id}
-                                  className="w-full text-red-600 border-red-200 hover:bg-red-50"
-                                >
-                                  {cancellingId === booking.id ? (
-                                    <>
-                                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                                      Cancelling...
-                                    </>
-                                  ) : (
-                                    'Cancel Booking'
-                                  )}
-                      </Button>
-                    )}
-
-                              {booking.status === 'completed' && (
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                                  className="w-full text-blue-600 border-blue-200 hover:bg-blue-50"
-                      >
-                                  Leave Review
-                      </Button>
-                    )}
-                            </div>
-                          </div>
-                  </div>
-                </CardContent>
-              </Card>
+                    <BookingCard 
+                      key={booking.id} 
+                      booking={booking} 
+                      role="client"
+                      onCancel={handleCancelBooking}
+                      onReschedule={(b) => {
+                        setSelectedBooking(b);
+                        setIsRescheduleModalOpen(true);
+                      }}
+                      isProcessing={cancellingId === booking.id}
+                    />
                   ))}
-          </div>
-        )}
+                </div>
+              )}
             </TabsContent>
           </Tabs>
+
+          {/* Shared Modals */}
+          {selectedBooking && (
+            <RescheduleBookingModal
+              isOpen={isRescheduleModalOpen}
+              onClose={() => {
+                setIsRescheduleModalOpen(false);
+                setSelectedBooking(null);
+                fetchBookings(); // Refresh list just in case
+              }}
+              onReschedule={handleReschedule}
+              booking={selectedBooking}
+            />
+          )}
         </div>
       </div>
     </div>
@@ -339,3 +189,4 @@ const BookingsPage: React.FC = () => {
 };
 
 export default BookingsPage;
+sPage;
