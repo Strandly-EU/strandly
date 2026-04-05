@@ -26,7 +26,7 @@ interface UserProfile {
 // DirectusBooking represents the booking data as it comes from Directus
 interface DirectusBooking {
   id: number;
-  user_id: string;
+  client: number | string;
   stylist_id: number;
   appointment_date: string;
   appointment_time: string;
@@ -180,7 +180,7 @@ export async function createBookingDirectus(
     // Prepare booking data for Directus
     const directusBookingData: any = {
       stylist_id: bookingData.stylistId,
-      user_id: userProfile[0].id, // Link to the user profile ID
+      client: userProfile[0].id, // Link to the user profile ID (M2O relation field)
       appointment_date: bookingData.appointmentDate,
       appointment_time: bookingData.appointmentTime,
       end_time: endTime,
@@ -272,7 +272,7 @@ export async function fetchBookingsDirectus(
 
     if (role === 'client') {
       // Filter by user_id (clerk_user_id)
-      filter.user_id = { _eq: clerkUserId };
+      filter.client = { _eq: clerkUserId };
     } else {
       // Filter by stylist_id
       // First, we need to find the stylist profile for this user
@@ -363,21 +363,21 @@ export async function fetchBookingsDirectus(
     // If role is stylist, we should try to get client names
     if (role === 'stylist') {
        // We need to fetch user profiles for these bookings
-       const userIds = [...new Set(result.map((b: any) => b.user_id as string))];
-       if (userIds.length > 0) {
+       const clientIds = [...new Set(result.map((b: any) => b.client as string))];
+       if (clientIds.length > 0) {
          const userProfiles = await directus.request(
            readItems('user_profiles', {
-             filter: { clerk_user_id: { _in: userIds } },
-             fields: ['clerk_user_id', 'first_name', 'last_name']
+             filter: { id: { _in: clientIds } },
+             fields: ['id', 'first_name', 'last_name']
            })
          ) as UserProfile[];
 
-         const userMap = new Map(userProfiles.map((u: any) => [u.clerk_user_id, u]));
+         const userMap = new Map(userProfiles.map((u: any) => [u.id, u]));
          
          bookings.forEach(b => {
             const originalBooking = result.find((rb: any) => rb.id === b.id);
-            if (originalBooking && userMap.has(originalBooking.user_id as string)) {
-              const u = userMap.get(originalBooking.user_id as string);
+            if (originalBooking && userMap.has(originalBooking.client)) {
+              const u = userMap.get(originalBooking.client);
               b.client_name = `${u.first_name || ''} ${u.last_name || ''}`.trim() || 'Client';
             }
          });

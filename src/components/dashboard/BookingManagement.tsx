@@ -10,7 +10,9 @@ import {
   XCircle,
   AlertCircle,
   Search,
-  MoreVertical
+  MoreVertical,
+  CreditCard,
+  RefreshCw
 } from 'lucide-react';
 import { useBookings } from '@/hooks/useBookings';
 import { AddToCalendarButton } from '@/components/shared/AddToCalendarButton';
@@ -39,6 +41,7 @@ const BookingManagement: React.FC = () => {
   const {
     bookings = [],
     loading,
+    fetchBookings,
     // error,
     updateBookingStatus,
     stats,
@@ -46,7 +49,8 @@ const BookingManagement: React.FC = () => {
   } = useBookings('stylist');
 
   const filteredBookings = bookings.filter(booking => {
-    const matchesFilter = filter === 'all' || booking.status === filter;
+    const matchesFilter = filter === 'all' || booking.status === filter || 
+      (filter === 'pending' && booking.status === 'pending_payment');
     const matchesSearch = (booking.client_name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (booking.service_name || booking.services?.[0]?.name || '').toLowerCase().includes(searchTerm.toLowerCase());
     return matchesFilter && matchesSearch;
@@ -54,6 +58,7 @@ const BookingManagement: React.FC = () => {
 
   const getStatusColor = (status: string) => {
     switch (status) {
+      case 'pending_payment': return 'bg-orange-100 text-orange-800 border-orange-200';
       case 'pending': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
       case 'confirmed': return 'bg-blue-100 text-blue-800 border-blue-200';
       case 'completed': return 'bg-green-100 text-green-800 border-green-200';
@@ -64,11 +69,23 @@ const BookingManagement: React.FC = () => {
 
   const getStatusIcon = (status: string) => {
     switch (status) {
+      case 'pending_payment': return <CreditCard className="w-4 h-4" />;
       case 'pending': return <AlertCircle className="w-4 h-4" />;
       case 'confirmed': return <CheckCircle className="w-4 h-4" />;
       case 'completed': return <CheckCircle className="w-4 h-4" />;
       case 'cancelled': return <XCircle className="w-4 h-4" />;
       default: return <AlertCircle className="w-4 h-4" />;
+    }
+  };
+
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case 'pending_payment': return 'Awaiting Payment';
+      case 'pending': return 'Pending';
+      case 'confirmed': return 'Confirmed';
+      case 'completed': return 'Completed';
+      case 'cancelled': return 'Cancelled';
+      default: return status.charAt(0).toUpperCase() + status.slice(1);
     }
   };
 
@@ -109,13 +126,36 @@ const BookingManagement: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-display font-bold text-foreground">Booking Management</h2>
-          <p className="text-muted-foreground">Manage your client appointments and bookings</p>
+          <h2 className="text-2xl font-display font-bold text-foreground">My Bookings</h2>
+          <div className="flex items-center justify-between">
+            <p className="text-lg text-cocoa-brown/70">
+              Manage your hair styling appointments
+            </p>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={() => fetchBookings()}
+              disabled={loading}
+              className="border-cocoa-brown/20 text-cocoa-brown hover:bg-cocoa-brown/10"
+            >
+              <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+              Refresh
+            </Button>
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm">
             <Calendar className="w-4 h-4 mr-2" />
             Calendar View
+          </Button>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={() => fetchBookings()}
+            disabled={loading}
+          >
+            <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+            Refresh
           </Button>
         </div>
       </div>
@@ -233,7 +273,7 @@ const BookingManagement: React.FC = () => {
                       </div>
                       <Badge className={`${getStatusColor(booking.status)} flex items-center gap-1`}>
                         {getStatusIcon(booking.status)}
-                        {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
+                        {getStatusLabel(booking.status)}
                       </Badge>
                     </div>
 
@@ -284,7 +324,7 @@ const BookingManagement: React.FC = () => {
                       variant="outline"
                       size="sm"
                     />
-                    {booking.status === 'pending' && (
+                    {(booking.status === 'pending' || booking.status === 'pending_payment') && (
                       <>
                         <Button
                           onClick={() => handleStatusUpdate(booking.id.toString(), 'confirmed')}

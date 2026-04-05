@@ -455,10 +455,17 @@ export function useBookings(role: 'client' | 'stylist' = 'client') {
     }
   }, [user, isLoaded]);
 
-  // Load bookings on mount
+  // Initial load and periodic refresh
   useEffect(() => {
     if (user && isLoaded) {
       fetchBookings().catch(logger.error);
+      
+      // Add periodic refresh for "real-time" updates
+      const intervalId = setInterval(() => {
+        fetchBookings().catch(logger.error);
+      }, 30000); // 30 seconds
+      
+      return () => clearInterval(intervalId);
     }
   }, [user, isLoaded, fetchBookings]);
 
@@ -506,6 +513,47 @@ export function useBookings(role: 'client' | 'stylist' = 'client') {
     };
   }, [bookings]);
 
+  // Check payment status for a specific booking
+  const checkPaymentStatus = useCallback(async (bookingId: number): Promise<{ status: string; payment_status: string }> => {
+    if (!user || !isLoaded) {
+      throw new Error('User not authenticated');
+    }
+
+    try {
+      const token = await getToken();
+      const response = await fetch(buildBookingApiUrl(`/bookings/${bookingId}/status`), {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (!response.ok) {
+        // Fallback to getting full booking if status endpoint doesn't exist
+        const booking = await getBooking(bookingId);
+        return { status: booking.status, payment_status: booking.payment_status || 'pending' };
+      }
+
+      const result = await response.json();
+      
+      // Update local state if the status changed
+      if (result.status) {
+        setBookings(prev => 
+          prev.map(b => b.id === bookingId ? { ...b, status: result.status, payment_status: result.payment_status } : b)
+        );
+      }
+
+      return { 
+        status: result.status, 
+        payment_status: result.payment_status || (result.status === 'confirmed' ? 'paid' : 'pending')
+      };
+    } catch (err) {
+      logger.error('Error checking payment status:', err);
+      // Fallback
+      const booking = await getBooking(bookingId);
+      return { status: booking.status, payment_status: booking.payment_status || 'pending' };
+    }
+  }, [user, isLoaded, getToken, getBooking]);
+
   return {
     bookings,
     loading,
@@ -518,6 +566,7 @@ export function useBookings(role: 'client' | 'stylist' = 'client') {
     cancelBooking,
     checkAvailability,
     updateBookingStatus,
+    checkPaymentStatus,
     stats,
   };
 }

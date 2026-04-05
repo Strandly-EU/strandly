@@ -107,39 +107,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
     // Initial calculation handled by currentTotals useMemo
   }, []); // Run once on mount
 
-  // Sample services if none provided
-  const defaultServices: Service[] = [
-    {
-      id: "1",
-      name: "Knotless Braids (medium length)",
-      price: 140,
-      duration: 180,
-      description: "Professional knotless braids with medium length"
-    },
-    {
-      id: "2", 
-      name: "Deep Conditioning / Protein Treatment",
-      price: 45,
-      duration: 60,
-      description: "Intensive hair treatment for healthy hair"
-    },
-    {
-      id: "3",
-      name: "Hair Wash & Style",
-      price: 35,
-      duration: 45,
-      description: "Complete wash and styling service"
-    },
-    {
-      id: "4",
-      name: "Haircut & Shape",
-      price: 55,
-      duration: 90,
-      description: "Professional haircut and shaping"
-    }
-  ];
-
-  const services = availableServices.length > 0 ? availableServices : defaultServices;
+  const services = availableServices;
 
   // Normalize incoming services to ensure they are render-safe and numeric
   const normalizedServices: Service[] = services.map((s: any, index: number) => {

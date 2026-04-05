@@ -25,37 +25,8 @@ const BookingDemo = () => {
     fetchStylists();
   }, []);
 
-  // Sample services for demo
-  const sampleServices: Service[] = [
-    {
-      id: "1",
-      name: "Knotless Braids (medium length)",
-      price: 140,
-      duration: 180,
-      description: "Professional knotless braids with medium length"
-    },
-    {
-      id: "2", 
-      name: "Deep Conditioning / Protein Treatment",
-      price: 45,
-      duration: 60,
-      description: "Intensive hair treatment for healthy hair"
-    },
-    {
-      id: "3",
-      name: "Hair Wash & Style",
-      price: 35,
-      duration: 45,
-      description: "Complete wash and styling service"
-    },
-    {
-      id: "4",
-      name: "Haircut & Shape",
-      price: 55,
-      duration: 90,
-      description: "Professional haircut and shaping"
-    }
-  ];
+  // No sample services for demo, use real data
+  const sampleServices: Service[] = [];
 
   // Transform API data to match StylistCard props
   const transformStylistData = (stylistWithProfile: StylistWithProfileData) => {

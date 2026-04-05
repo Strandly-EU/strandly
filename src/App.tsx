@@ -57,6 +57,7 @@ import { StylistRoute } from "./components/auth/StylistRoute";
 import { FloatingFeedbackButton } from "./components/feedback/FloatingFeedbackButton";
 import BookingsPage from "./pages/Bookings";
 import BookingDetailPage from "./pages/client/BookingDetailPage";
+import TestBookingPage from "./pages/TestBookingPage";
 
 const queryClient = new QueryClient();
 
@@ -123,6 +124,7 @@ function App() {
                   <Route path="/about-us" element={<AboutUs />} />
 
                   {/* Debug Routes */}
+                  <Route path="/test-booking" element={<TestBookingPage />} />
                   {/* Debug routes removed for production */}
 
                   {/* Authentication Routes */}

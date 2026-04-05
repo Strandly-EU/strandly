@@ -3,23 +3,67 @@
  * Displays confirmation after successful payment
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { useToast } from '@/components/ui/use-toast';
-import { CheckCircle2, Calendar, ArrowRight, Download } from 'lucide-react';
+import { useToastSimple } from '@/hooks/use-toast-simple';
+import { CheckCircle2, Calendar, ArrowRight, Download, Loader2 } from 'lucide-react';
 import { useAuth } from '@clerk/clerk-react';
 import { buildBookingApiUrl } from '@/lib/api-config';
+import { useBookings } from '@/hooks/useBookings';
+import { logger } from '@/utils/logger';
 
 export const PaymentSuccess: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { toast } = useToast();
+  const toastNotifications = useToastSimple();
   const { getToken } = useAuth();
 
   const paymentIntentId = searchParams.get('payment_intent');
   const bookingId = searchParams.get('booking_id');
+  const { checkPaymentStatus } = useBookings('client');
+  const [isVerifying, setIsVerifying] = useState(true);
+  const [bookingStatus, setBookingStatus] = useState<string>('pending_payment');
+  const [retryCount, setRetryCount] = useState(0);
+
+  const verifyStatus = useCallback(async () => {
+    if (!bookingId) return;
+    
+    try {
+      const result = await checkPaymentStatus(Number(bookingId));
+      setBookingStatus(result.status);
+      
+      if (result.status === 'confirmed' || result.status === 'paid' || result.payment_status === 'paid') {
+        setIsVerifying(false);
+      } else if (retryCount < 10) {
+        // Poll every 2 seconds for up to 20 seconds
+        setTimeout(() => {
+          setRetryCount(prev => prev + 1);
+        }, 2000);
+      } else {
+        // Stop verifying after 10 retries, but still show success (the payment WAS successful from Stripe's perspective)
+        setIsVerifying(false);
+      }
+    } catch (err) {
+      logger.error('Error verifying booking status:', err);
+      if (retryCount < 5) {
+        setTimeout(() => {
+           setRetryCount(prev => prev + 1);
+        }, 3000);
+      } else {
+        setIsVerifying(false);
+      }
+    }
+  }, [bookingId, checkPaymentStatus, retryCount]);
+
+  useEffect(() => {
+    if (bookingId) {
+      verifyStatus();
+    } else {
+      setIsVerifying(false);
+    }
+  }, [bookingId, verifyStatus]);
 
   useEffect(() => {
     // Track successful payment (analytics)
@@ -28,11 +72,7 @@ export const PaymentSuccess: React.FC = () => {
 
   const handleDownloadReceipt = async () => {
     if (!bookingId) {
-      toast({
-        variant: 'destructive',
-        title: 'Receipt unavailable',
-        description: 'Booking information was not provided.',
-      });
+      toastNotifications.showError('Receipt unavailable', 'Booking information was not provided.');
       return;
     }
 
@@ -77,11 +117,7 @@ export const PaymentSuccess: React.FC = () => {
     } catch (error) {
       console.error('Receipt download error:', error);
       const errorMessage = error instanceof Error ? error.message : 'Could not download receipt';
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: errorMessage,
-      });
+      toastNotifications.showError('Error', errorMessage);
     }
   };
 
@@ -99,11 +135,20 @@ export const PaymentSuccess: React.FC = () => {
           {/* Success Message */}
           <div className="text-center space-y-3 mb-8">
             <h1 className="text-3xl font-display font-bold text-foreground">
-              Payment Successful!
+              {isVerifying ? 'Verifying Booking...' : 'Payment Successful!'}
             </h1>
             <p className="text-lg text-muted-foreground">
-              Your booking has been confirmed
+              {isVerifying 
+                ? 'We are confirming your appointment status...' 
+                : bookingStatus === 'pending_payment'
+                  ? 'Payment received! Your booking status will be updated shortly.'
+                  : 'Your booking has been confirmed'}
             </p>
+            {isVerifying && (
+              <div className="flex justify-center mt-4">
+                <Loader2 className="h-6 w-6 animate-spin text-strandly-brown" />
+              </div>
+            )}
           </div>
 
           {/* Booking Details */}

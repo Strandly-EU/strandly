@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { ArrowLeft, Heart, Calendar } from "lucide-react";
+import { ArrowLeft, Heart, Calendar, RefreshCw } from "lucide-react";
 import { Link, useNavigate } from 'react-router-dom';
 import { useBookings } from '@/hooks/useBookings';
 import { RescheduleBookingModal } from '@/components/booking/RescheduleBookingModal';
@@ -110,7 +110,7 @@ const AppointmentsTab = () => {
     }
   };
 
-  if (loading) {
+  if (loading && bookings.length === 0) {
     return (
       <div className="space-y-6">
         <div className="animate-pulse">
@@ -136,8 +136,21 @@ const AppointmentsTab = () => {
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="flex items-center justify-between">
         <h3 className="font-display text-2xl text-foreground mb-4">Upcoming</h3>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => fetchBookings()}
+          disabled={loading}
+          className="border-strandly-brown/20 text-strandly-brown hover:bg-strandly-brown/10 mb-4"
+        >
+          <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+          Refresh
+        </Button>
+      </div>
+
+      <div>
         {upcomingAppointments.length > 0 ? (
           <div className="space-y-4">
             {upcomingAppointments.map((appointment) => (

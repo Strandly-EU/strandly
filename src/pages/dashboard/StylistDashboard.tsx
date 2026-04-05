@@ -27,7 +27,8 @@ import {
   Loader2,
   Eye,
   UserCircle,
-  Edit
+  Edit,
+  Sparkles
 } from "lucide-react";
 import { useStylistData } from "@/hooks/useStylistData";
 import { useToastSimple } from "@/hooks/use-toast-simple";
@@ -1107,7 +1108,7 @@ const StylistDashboard: React.FC = () => {
                   : "text-white/70 hover:text-white hover:bg-strandly-brown/80"
                   } transition-colors`}
               >
-                <Settings className="w-5 h-5" />
+                <Sparkles className="w-5 h-5" />
                 <span className="text-[10px] font-medium">Services</span>
               </button>
               <button

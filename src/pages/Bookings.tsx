@@ -1,7 +1,7 @@
 import { logger } from '@/utils/logger';
 
 import React, { useState } from 'react';
-import { Calendar, MapPin, Euro, AlertCircle, CheckCircle, XCircle, Loader2 } from 'lucide-react';
+import { Calendar, MapPin, Euro, AlertCircle, CheckCircle, XCircle, Loader2, CreditCard, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -14,12 +14,16 @@ const BookingsPage: React.FC = () => {
   const [cancellingId, setCancellingId] = useState<number | null>(null);
   const [filter, setFilter] = useState<'all' | 'pending' | 'confirmed' | 'cancelled' | 'completed'>('all');
 
-  const filteredBookings = bookings.filter(booking => 
-    filter === 'all' || booking.status === filter
-  );
+  const filteredBookings = bookings.filter(booking => {
+    if (filter === 'all') return true;
+    if (filter === 'pending') return booking.status === 'pending' || booking.status === 'pending_payment';
+    return booking.status === filter;
+  });
 
   const getStatusIcon = (status: Booking['status']) => {
   switch (status) {
+      case 'pending_payment':
+        return <CreditCard className="h-4 w-4 text-orange-500" />;
       case 'pending':
         return <AlertCircle className="h-4 w-4 text-yellow-500" />;
     case 'confirmed':
@@ -35,6 +39,8 @@ const BookingsPage: React.FC = () => {
 
   const getStatusColor = (status: Booking['status']) => {
     switch (status) {
+    case 'pending_payment':
+      return 'bg-orange-100 text-orange-800 border-orange-200';
     case 'pending':
       return 'bg-yellow-100 text-yellow-800 border-yellow-200';
       case 'confirmed':
@@ -47,6 +53,17 @@ const BookingsPage: React.FC = () => {
       return 'bg-gray-100 text-gray-800 border-gray-200';
   }
 };
+
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case 'pending_payment': return 'Awaiting Payment';
+      case 'pending': return 'Pending';
+      case 'confirmed': return 'Confirmed';
+      case 'cancelled': return 'Cancelled';
+      case 'completed': return 'Completed';
+      default: return status.charAt(0).toUpperCase() + status.slice(1);
+    }
+  };
 
   const handleCancelBooking = async (bookingId: number) => {
     if (!window.confirm('Are you sure you want to cancel this booking?')) {
@@ -122,9 +139,21 @@ const BookingsPage: React.FC = () => {
             <h1 className="text-4xl sm:text-5xl font-display text-cocoa-brown mb-2">
               My Bookings
             </h1>
-            <p className="text-lg text-cocoa-brown/70">
-              Manage your hair styling appointments
-            </p>
+            <div className="flex items-center justify-between">
+              <p className="text-lg text-cocoa-brown/70">
+                Manage your hair styling appointments
+              </p>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => fetchBookings()}
+                disabled={loading}
+                className="border-cocoa-brown/20 text-cocoa-brown hover:bg-cocoa-brown/10"
+              >
+                <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+                Refresh
+              </Button>
+            </div>
           </div>
 
           {/* Filter Tabs */}
@@ -134,7 +163,7 @@ const BookingsPage: React.FC = () => {
                 All ({bookings.length})
               </TabsTrigger>
               <TabsTrigger value="pending" className="flex-shrink-0 data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
-                Pending ({bookings.filter(b => b.status === 'pending').length})
+                Pending ({bookings.filter(b => b.status === 'pending' || b.status === 'pending_payment').length})
               </TabsTrigger>
               <TabsTrigger value="confirmed" className="flex-shrink-0 data-[state=active]:bg-cocoa-brown data-[state=active]:text-warm-beige">
                 Confirmed ({bookings.filter(b => b.status === 'confirmed').length})
@@ -175,7 +204,7 @@ const BookingsPage: React.FC = () => {
                               </CardTitle>
                               <div className="flex items-center space-x-2 mt-1">
                                 <Badge className={cn("text-xs", getStatusColor(booking.status))}>
-                                  {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
+                                  {getStatusLabel(booking.status)}
                                 </Badge>
                                 {booking.stylist.location_city && (
                                   <div className="flex items-center text-sm text-cocoa-brown/70">
@@ -265,7 +294,7 @@ const BookingsPage: React.FC = () => {
 
                             {/* Action Buttons */}
                             <div className="space-y-2">
-                              {(booking.status === 'pending' || booking.status === 'confirmed') && (
+                              {(booking.status === 'pending' || booking.status === 'pending_payment' || booking.status === 'confirmed') && (
                     <Button 
                       variant="outline" 
                       size="sm" 
