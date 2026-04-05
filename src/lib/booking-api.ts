@@ -451,7 +451,7 @@ export async function fetchBookingsDirectus(
 /**
  * Send booking emails (Handled by backend payment service)
  */
-async function sendBookingEmails(booking: DirectusBooking, user: UserProfile) {
+async function sendBookingEmails(booking: DirectusBooking, _user: UserProfile) {
   // Emails are now automatically sent by the stripe-server's directus-payment-service.ts
   // when the payment_intent.succeeded webhook is received.
   logger.info(`📧 [PARITY] Emails for booking #${booking.id} are handled server-side.`);

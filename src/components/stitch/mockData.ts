@@ -1,5 +1,3 @@
-import { ReactNode } from 'react';
-
 export const mockUsers = {
   currentUser: {
     avatarUrl: "https://lh3.googleusercontent.com/aida-public/AB6AXuAsbc9xnBlXGRYnULzp6ZRzDvC3o3uBrj4fgLQQSjGIg_sa7RZ5IvejSl-9jn3UA1VgNrxGI2yaQL64Hyvl2lu1zhtHD6U6Y7GwKlc2RueULuMjaskj156H_ZpCgFO6PCd110HxTaPQVcDxzcr2fBpxPEmomMdW-pVHHc-UnBQJNGSoiEtknE92UVLwATAWTHUBy-Jrw6QsezRtBc0ZxCkid2xtVpLuqmmD83QRvi0jzbDMKRFDv8WtRhKo4QAuLbgVlTQV-MbyU1c",

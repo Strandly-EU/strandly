@@ -1052,7 +1052,7 @@ const StylistDashboard: React.FC = () => {
               value="services"
               className="flex items-center space-x-2 data-[state=active]:bg-strandly-brown data-[state=active]:text-white text-white hover:text-white"
             >
-              <Settings className="w-4 h-4" />
+              <Sparkles className="w-4 h-4" />
               <span>Services</span>
             </TabsTrigger>
             <TabsTrigger
