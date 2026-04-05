@@ -46,17 +46,17 @@ fi
 
 # Run the container
 echo "🏃 Starting container..."
-# Mapping host port 80 to container port 10000 (standard for Nginx in this project)
+# Mapping host port 10005 to container port 10000 as required by host Nginx config
 docker run -d \
     --name strandly-pwa \
-    -p 80:10000 \
+    -p 10005:10000 \
     --restart unless-stopped \
     strandly-pwa:latest
 
 # Check if container started successfully
 if [ $? -eq 0 ]; then
     echo "✅ Container started successfully!"
-    echo "🌐 Application should now be accessible at port 80"
+    echo "🌐 Application should now be accessible via Nginx at app.strandlyeu.com"
 else
     echo "❌ Failed to start container!"
     exit 1
