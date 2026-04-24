@@ -13,6 +13,7 @@ import { useToastSimple } from '@/hooks/use-toast-simple';
 import { useAvailability } from '@/hooks/useAvailability';
 import { format } from 'date-fns';
 import type { Booking } from '@/hooks/useBookings';
+import { isDateAvailable } from '@/utils/availability';
 
 export interface RescheduleBookingModalProps {
   isOpen: boolean;
@@ -44,7 +45,7 @@ export const RescheduleBookingModal: React.FC<RescheduleBookingModalProps> = ({
   }, [booking]);
 
   // Fetch availability for the selected date
-  const { timeSlots: availableTimeSlots, loading: loadingAvailability, error: availabilityError } = useAvailability({
+  const { timeSlots: availableTimeSlots, loading: loadingAvailability, error: availabilityError, stylistData } = useAvailability({
     stylistId: booking?.stylist?.id || 0,
     date: selectedDate,
     serviceDuration: totalServiceDuration,
@@ -117,7 +118,7 @@ export const RescheduleBookingModal: React.FC<RescheduleBookingModalProps> = ({
     const daysInMonth = lastDay.getDate();
     const startingDayOfWeek = firstDay.getDay();
     
-    const days: Array<{ date: Date; isCurrentMonth: boolean }> = [];
+    const days: Array<{ date: Date; isCurrentMonth: boolean; isBlocked?: boolean }> = [];
     
     // Add previous month's trailing days
     const prevMonth = new Date(year, monthIndex - 1, 0);
@@ -131,9 +132,12 @@ export const RescheduleBookingModal: React.FC<RescheduleBookingModalProps> = ({
     
     // Add current month's days
     for (let day = 1; day <= daysInMonth; day++) {
+      const date = new Date(year, monthIndex, day);
+      const isBlocked = stylistData ? !isDateAvailable(date, stylistData.availability) : false;
       days.push({
-        date: new Date(year, monthIndex, day),
-        isCurrentMonth: true
+        date,
+        isCurrentMonth: true,
+        isBlocked
       });
     }
     
@@ -228,19 +232,21 @@ export const RescheduleBookingModal: React.FC<RescheduleBookingModalProps> = ({
                   const isToday = dayInfo.date.toDateString() === today.toDateString();
                   const isSelected = dayInfo.date.toDateString() === selectedDate.toDateString();
                   const isPast = dayInfo.date < today && !isToday;
+                  const disabled = isPast || !dayInfo.isCurrentMonth || dayInfo.isBlocked;
                   
                   return (
                     <button
                       key={idx}
-                      onClick={() => !isPast && dayInfo.isCurrentMonth && setSelectedDate(dayInfo.date)}
-                      disabled={isPast || !dayInfo.isCurrentMonth}
+                      onClick={() => !disabled && dayInfo.isCurrentMonth && setSelectedDate(dayInfo.date)}
+                      disabled={disabled}
                       className={cn(
                         "aspect-square text-sm font-body rounded-lg transition-colors",
                         !dayInfo.isCurrentMonth && "text-cocoa-brown/20",
-                        isPast && "text-cocoa-brown/30 cursor-not-allowed",
+                        disabled && dayInfo.isCurrentMonth && "text-cocoa-brown/30 cursor-not-allowed",
+                        dayInfo.isBlocked && "bg-gray-50 opacity-50",
                         isToday && !isSelected && "bg-cocoa-brown/10 text-cocoa-brown font-semibold",
                         isSelected && "bg-cocoa-brown text-warm-beige font-semibold",
-                        !isSelected && !isPast && dayInfo.isCurrentMonth && "hover:bg-cocoa-brown/10 text-cocoa-brown"
+                        !isSelected && !disabled && dayInfo.isCurrentMonth && "hover:bg-cocoa-brown/10 text-cocoa-brown"
                       )}
                     >
                       {dayInfo.date.getDate()}
@@ -288,7 +294,7 @@ export const RescheduleBookingModal: React.FC<RescheduleBookingModalProps> = ({
                       className={cn(
                         "w-full px-3 py-2 text-sm font-body rounded-lg border transition-colors",
                         !slot.available 
-                          ? "bg-[#F3EFEA] text-cocoa-brown/40 border-strandly-brown/20 cursor-not-allowed"
+                          ? "bg-red-500/10 text-red-500/60 border-red-500/50 cursor-not-allowed"
                           : selectedTime === slot.time
                             ? "bg-cocoa-brown text-warm-beige border-cocoa-brown"
                             : "bg-warm-white text-cocoa-brown border-cocoa-brown/30 hover:border-cocoa-brown hover:bg-cocoa-brown/5"

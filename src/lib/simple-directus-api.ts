@@ -922,7 +922,7 @@ export const simpleDirectusApi = {
       response = await directus.request(readItems('stylist_profiles', {
         filter: {
           _and: [
-            { status: { _in: ['published', 'archived'] } },
+            { status: { _eq: 'published' } },
             { ratings: { _gte: 4 } }
           ]
         },
@@ -946,7 +946,7 @@ export const simpleDirectusApi = {
       logger.debug('📭 No high-rated stylists found (or fetch failed), fetching any published stylists...');
       try {
         response = await directus.request(readItems('stylist_profiles', {
-          filter: { status: { _in: ['published', 'archived'] } },
+          filter: { status: { _eq: 'published' } },
           limit,
           sort: ['-date_created'],
           fields: ['*', 'services.services_id.*']

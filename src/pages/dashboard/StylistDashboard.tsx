@@ -99,6 +99,7 @@ const StylistDashboard: React.FC = () => {
   });
   const [isUpdatingPhoto, setIsUpdatingPhoto] = useState(false);
   const [isUpdatingOnline, setIsUpdatingOnline] = useState(false);
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [isOpeningProfile, setIsOpeningProfile] = useState(false);
   const [portfolioImages, setPortfolioImages] = useState<any[]>([]);
   const [coverImage, setCoverImage] = useState<string | null>(null);
@@ -269,6 +270,31 @@ const StylistDashboard: React.FC = () => {
       );
     } finally {
       setIsUpdatingOnline(false);
+    }
+  };
+
+  const handleStatusToggle = async () => {
+    if (!displayStylistData?.stylist) return;
+    
+    const currentStatus = displayStylistData.stylist.status || 'draft';
+    const newStatus = currentStatus === 'published' ? 'archived' : 'published';
+    
+    setIsUpdatingStatus(true);
+    try {
+      if (updateStylistData) {
+        await updateStylistData({
+          status: newStatus,
+        });
+        
+        logger.debug("🔄 Refreshing data to show updated status...");
+        await refetch();
+      }
+      showSuccess(`Profile is now ${newStatus}`);
+    } catch (error) {
+      logger.error("Failed to update status:", error);
+      showError("Failed to update profile status");
+    } finally {
+      setIsUpdatingStatus(false);
     }
   };
 
@@ -1358,22 +1384,40 @@ const StylistDashboard: React.FC = () => {
                     </label>
                     <div className="p-3 bg-strandly-brown/5 rounded-lg border border-strandly-brown/20">
                       <div className="flex items-center justify-between">
-                        <span className="text-foreground">Profile Status</span>
-                        <Badge
-                          variant={
-                            displayStylistData.stylist.status === "published"
-                              ? "default"
-                              : "secondary"
-                          }
-                          className="text-sm"
-                        >
-                          {displayStylistData.stylist.status || "draft"}
-                        </Badge>
+                        <span className="text-foreground font-medium">Profile Status</span>
+                        <div className="flex items-center gap-3">
+                          <Badge
+                            variant={
+                              displayStylistData.stylist.status === "published"
+                                ? "default"
+                                : "secondary"
+                            }
+                            className="text-sm capitalize"
+                          >
+                            {displayStylistData.stylist.status || "draft"}
+                          </Badge>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            onClick={handleStatusToggle}
+                            disabled={isUpdatingStatus}
+                            className="text-xs h-8"
+                          >
+                            {isUpdatingStatus ? (
+                              <Loader2 className="w-3 h-3 animate-spin mr-1" />
+                            ) : null}
+                            {displayStylistData.stylist.status === 'published' ? 'Archive Profile' : 'Publish Profile'}
+                          </Button>
+                        </div>
                       </div>
                       {displayStylistData.stylist.status !== "published" && (
                         <p className="text-xs text-muted-foreground mt-2 opacity-75">
-                          Complete your profile to publish and start receiving
-                          bookings
+                          Publish your profile to appear in the app and receive bookings.
+                        </p>
+                      )}
+                      {displayStylistData.stylist.status === "published" && (
+                        <p className="text-xs text-muted-foreground mt-2 opacity-75">
+                          Your profile is visible in the app. Archive it to hide from clients.
                         </p>
                       )}
                     </div>

@@ -286,6 +286,17 @@ export const BookingCard: React.FC<BookingCardProps> = ({
                           Mark Complete
                         </Button>
                       )}
+                      {(booking.status === 'confirmed' || booking.status === 'pending' || booking.status === 'pending_payment') && (
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="h-9 px-4 rounded-xl text-red-500 hover:text-red-600 hover:bg-red-50"
+                          onClick={() => onStatusUpdate?.(booking.id.toString(), 'cancelled')}
+                          disabled={isProcessing}
+                        >
+                          Cancel Booking
+                        </Button>
+                      )}
                     </div>
                   )}
 

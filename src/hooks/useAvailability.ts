@@ -36,6 +36,7 @@ interface AvailabilityResult {
   timeSlots: TimeSlot[];
   loading: boolean;
   error: string | null;
+  stylistData?: any;
 }
 
 /**
@@ -178,7 +179,8 @@ export function useAvailability({
   return {
     timeSlots,
     loading: isLoadingStylist || isLoadingBookings,
-    error: error || (bookingsError instanceof Error ? bookingsError.message : null)
+    error: error || (bookingsError instanceof Error ? bookingsError.message : null),
+    stylistData
   };
 }
 

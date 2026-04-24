@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { useAvailability } from '@/hooks/useAvailability';
+import { isDateAvailable } from '@/utils/availability';
 
 interface ServiceBookingDialogProps {
   service: {
@@ -73,7 +74,7 @@ export const ServiceBookingDialog: React.FC<ServiceBookingDialogProps> = ({
   const [step, setStep] = useState<'details' | 'datetime' | 'contact' | 'payment' | 'confirmation'>('details');
 
   // Use availability hook to fetch and generate time slots
-  const { timeSlots: availableTimeSlots, loading: loadingAvailability, error: availabilityError } = useAvailability({
+  const { timeSlots: availableTimeSlots, loading: loadingAvailability, error: availabilityError, stylistData } = useAvailability({
     stylistId: service.stylist.id,
     date: selectedDate || new Date(),
     serviceDuration: service.duration_minutes || 60,
@@ -319,7 +320,11 @@ export const ServiceBookingDialog: React.FC<ServiceBookingDialogProps> = ({
                       mode="single"
                       selected={selectedDate}
                       onSelect={setSelectedDate}
-                      disabled={(date) => date < new Date()}
+                      disabled={(date) => {
+                        if (date < new Date(new Date().setHours(0, 0, 0, 0))) return true;
+                        if (stylistData && !isDateAvailable(date, stylistData.availability)) return true;
+                        return false;
+                      }}
                       className="rounded-md border"
                     />
                   </div>
@@ -349,12 +354,12 @@ export const ServiceBookingDialog: React.FC<ServiceBookingDialogProps> = ({
                               key={slot.time} 
                               value={slot.time}
                               disabled={!slot.available}
-                              className={!slot.available ? "text-muted-foreground opacity-60 bg-muted/30" : ""}
+                              className={!slot.available ? "bg-red-500/10 text-red-500 border border-red-500/50 my-1 opacity-60" : ""}
                             >
                               <div className="flex items-center justify-between w-full min-w-[150px]">
                                 <span>{slot.time}</span>
                                 {!slot.available && (
-                                  <span className="text-xs ml-2 italic">
+                                  <span className="text-xs ml-2 italic text-red-500/70">
                                     {slot.occupiedUntil ? `Booked till ${slot.occupiedUntil}` : 'Booked'}
                                   </span>
                                 )}

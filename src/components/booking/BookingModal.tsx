@@ -12,6 +12,7 @@ import { useUser } from "@clerk/clerk-react";
 import { useAvailability } from "@/hooks/useAvailability";
 import { format } from "date-fns";
 import type { CreateBookingData } from "@/hooks/useBookings";
+import { isDateAvailable } from "@/utils/availability";
 
 export interface Service {
   id: string;
@@ -77,7 +78,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
   }, [selectedServices]);
 
   // Use availability hook to fetch and generate time slots
-  const { timeSlots: availableTimeSlots, loading: loadingAvailability, error: availabilityError } = useAvailability({
+  const { timeSlots: availableTimeSlots, loading: loadingAvailability, error: availabilityError, stylistData } = useAvailability({
     stylistId: _stylistId,
     date: selectedDate,
     serviceDuration: totalServiceDuration,
@@ -298,19 +299,19 @@ const BookingModal: React.FC<BookingModalProps> = ({
       days.push({ date, isCurrentMonth: false, isPast: true });
     }
     
-    // Add days of current month
     for (let day = 1; day <= lastDay.getDate(); day++) {
       const date = new Date(year, monthIndex, day);
-    const today = new Date();
+      const today = new Date();
       const isPast = date < today && date.toDateString() !== today.toDateString();
-      days.push({ date, isCurrentMonth: true, isPast });
+      const isBlocked = stylistData ? !isDateAvailable(date, stylistData.availability) : false;
+      days.push({ date, isCurrentMonth: true, isPast, isBlocked });
     }
     
     // Add padding days from next month
     const remainingDays = 42 - days.length; // 6 weeks * 7 days
     for (let day = 1; day <= remainingDays; day++) {
       const date = new Date(year, monthIndex + 1, day);
-      days.push({ date, isCurrentMonth: false, isPast: false });
+      days.push({ date, isCurrentMonth: false, isPast: false, isBlocked: false });
     }
     
     return days;
@@ -413,24 +414,25 @@ const BookingModal: React.FC<BookingModalProps> = ({
                 </div>
                 
                 <div className="grid grid-cols-7 gap-1">
-                  {getCalendarDays(currentMonth).map(({ date, isCurrentMonth, isPast }, index) => {
+                  {getCalendarDays(currentMonth).map(({ date, isCurrentMonth, isPast, isBlocked }, index) => {
                     const isToday = date.toDateString() === new Date().toDateString();
                     const isSelected = selectedDate.toDateString() === date.toDateString();
+                    const disabled = isPast || !isCurrentMonth || isBlocked;
                     
                     return (
                       <button
                         key={index}
                         onClick={() => {
-                          if (!isPast && isCurrentMonth) {
+                          if (!disabled) {
                             setSelectedDate(date);
                             setShowMonthPicker(false);
                           }
                         }}
-                        disabled={isPast || !isCurrentMonth}
+                        disabled={disabled}
                         className={cn(
                           "h-10 w-10 text-sm font-body rounded-lg transition-colors flex items-center justify-center",
-                          isPast || !isCurrentMonth
-                            ? "text-gray-400 cursor-not-allowed"
+                          disabled
+                            ? "text-gray-400 bg-gray-50 cursor-not-allowed opacity-50"
                             : isSelected
                             ? "bg-cocoa-brown text-warm-beige"
                             : isToday
@@ -451,16 +453,18 @@ const BookingModal: React.FC<BookingModalProps> = ({
                 {getCalendarDays(currentMonth)
                   .filter(({ isCurrentMonth, isPast }) => isCurrentMonth && !isPast)
                   .slice(0, 7) // Show next 7 available days
-                  .map(({ date }, index) => {
+                  .map(({ date, isBlocked }, index) => {
                     const isToday = date.toDateString() === new Date().toDateString();
                     const isTomorrow = date.toDateString() === new Date(Date.now() + 24 * 60 * 60 * 1000).toDateString();
                     
                     return (
                 <button
                   key={index}
-                  onClick={() => setSelectedDate(date)}
+                  onClick={() => !isBlocked && setSelectedDate(date)}
+                  disabled={isBlocked}
                   className={cn(
                           "px-3 py-2 text-sm font-body rounded-lg border transition-colors flex-shrink-0 min-w-[60px]",
+                          isBlocked ? "opacity-50 cursor-not-allowed bg-gray-50 border-gray-200" :
                     selectedDate.toDateString() === date.toDateString()
                       ? "bg-cocoa-brown text-warm-beige border-cocoa-brown"
                       : "bg-warm-white text-cocoa-brown border-cocoa-brown/30 hover:border-cocoa-brown hover:bg-cocoa-brown/5"
@@ -508,7 +512,7 @@ const BookingModal: React.FC<BookingModalProps> = ({
                       className={cn(
                         "w-full px-3 py-2 text-sm font-body rounded-lg border transition-colors",
                         !slot.available 
-                          ? "bg-[#F3EFEA] text-cocoa-brown/40 border-strandly-brown/20 cursor-not-allowed"
+                          ? "bg-red-500/10 text-red-500/60 border-red-500/50 cursor-not-allowed"
                           : selectedTime === slot.time
                             ? "bg-cocoa-brown text-warm-beige border-cocoa-brown"
                             : "bg-warm-white text-cocoa-brown border-cocoa-brown/30 hover:border-cocoa-brown hover:bg-cocoa-brown/5"
