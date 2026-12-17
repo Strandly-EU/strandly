@@ -1,5 +1,3 @@
-import { Request, Response } from 'express';
-import * as functions from 'firebase-functions';
 import { Webhook } from 'svix';
 import { fetch, FormData } from 'node-fetch-native';
 
@@ -76,7 +74,7 @@ async function directusRequest(endpoint: string, options: RequestInit = {}) {
       bodyPreview = JSON.parse(raw as string);
     }
   } catch { }
-  functions.logger.info('[Directus] →', { url, method, body: bodyPreview });
+  console.log('[Directus] →', { url, method, body: bodyPreview });
 
   const response = await fetch(url, {
     ...options,
@@ -106,7 +104,7 @@ async function directusRequest(endpoint: string, options: RequestInit = {}) {
       errorsArray: errorData.errors || []
     };
 
-    functions.logger.error('[Directus] ❌ FAILED REQUEST:', fullErrorDetails);
+    console.error('[Directus] ❌ FAILED REQUEST:', fullErrorDetails);
 
     const error = new Error(
       `Directus API error: ${response.status} - ${errorMessage}`
@@ -117,7 +115,7 @@ async function directusRequest(endpoint: string, options: RequestInit = {}) {
   }
 
   const json: any = await response.json().catch(() => ({} as any));
-  functions.logger.info('[Directus] ✅', { url, status: response.status, dataKeys: Object.keys(json || {}) });
+  console.log('[Directus] ✅', { url, status: response.status, dataKeys: Object.keys(json || {}) });
   return json;
 }
 
@@ -128,7 +126,7 @@ async function uploadClerkImageToDirectus(clerkImageUrl: string, directusToken: 
     if (!imageRes.ok) return null;
     const imageBuffer = Buffer.from(await imageRes.arrayBuffer());
     const form = new FormData();
-    form.append('file', imageBuffer, 'profile.jpg');
+    form.append('file', new Blob([imageBuffer]), 'profile.jpg');
     const uploadRes = await fetch('https://api.strandlyeu.com/files', {
       method: 'POST',
       headers: {
@@ -137,13 +135,13 @@ async function uploadClerkImageToDirectus(clerkImageUrl: string, directusToken: 
       body: form
     });
     if (!uploadRes.ok) {
-      functions.logger.warn('⚠️ Failed to upload profile image to Directus:', { status: uploadRes.status });
+      console.warn('⚠️ Failed to upload profile image to Directus:', { status: uploadRes.status });
       return null;
     }
     const uploadJson: any = await uploadRes.json().catch(() => ({} as any));
     return uploadJson.data?.id ?? null;
   } catch (error: any) {
-    functions.logger.warn('⚠️ Exception during Clerk image upload to Directus:', { error: error?.message });
+    console.warn('⚠️ Exception during Clerk image upload to Directus:', { error: error?.message });
     return null;
   }
 }
@@ -158,7 +156,7 @@ async function createUserProfile(clerkUser: any): Promise<any> {
     clerkUser.private_metadata?.userType ||
     'client';
 
-  functions.logger.info('🔍 User type detection:', {
+  console.log('🔍 User type detection:', {
     clerkUserId: clerkUser.id,
     detected_userType: userType,
   });
@@ -174,11 +172,11 @@ async function createUserProfile(clerkUser: any): Promise<any> {
     );
 
     if (existingUsers.data && existingUsers.data.length > 0) {
-      functions.logger.info('⚠️ User profile already exists, skipping creation:', clerkUser.id);
+      console.log('⚠️ User profile already exists, skipping creation:', clerkUser.id);
       return existingUsers.data[0];
     }
   } catch (checkError: any) {
-    functions.logger.warn('⚠️ Could not check existing user, proceeding with creation:', checkError.message);
+    console.warn('⚠️ Could not check existing user, proceeding with creation:', checkError.message);
   }
 
   const userData = {
@@ -193,7 +191,7 @@ async function createUserProfile(clerkUser: any): Promise<any> {
     avatar: avatarId,
   };
 
-  functions.logger.info('🔄 Creating user profile in Directus:', {
+  console.log('🔄 Creating user profile in Directus:', {
     clerkUserId: clerkUser.id,
     email: email || '(no email found)',
     userType,
@@ -206,22 +204,22 @@ async function createUserProfile(clerkUser: any): Promise<any> {
 
   const createdUserId = response.data?.id;
   if (!createdUserId) {
-    functions.logger.error('❌ CRITICAL: User profile creation succeeded but no ID returned!');
+    console.error('❌ CRITICAL: User profile creation succeeded but no ID returned!');
     return null;
   }
 
-  functions.logger.info('✅ User profile created:', createdUserId);
+  console.log('✅ User profile created:', createdUserId);
 
   try {
     if (userType === 'stylist') {
-      functions.logger.info('🎨 Creating stylist profile...');
+      console.log('🎨 Creating stylist profile...');
       await createStylistProfile(clerkUser, createdUserId);
     } else {
-      functions.logger.info('👤 Creating client profile...');
+      console.log('👤 Creating client profile...');
       await createClientProfile(clerkUser, createdUserId);
     }
   } catch (profileError: any) {
-    functions.logger.error('⚠️ Failed to create role-specific profile (non-critical):', profileError.message);
+    console.error('⚠️ Failed to create role-specific profile (non-critical):', profileError.message);
   }
 
   return response.data || { id: createdUserId };
@@ -284,10 +282,10 @@ async function createStylistProfile(clerkUser: any, directusUserId?: string | nu
       body: JSON.stringify(stylistData),
     });
 
-    functions.logger.info('✅ Stylist profile created:', response.data?.id);
+    console.log('✅ Stylist profile created:', response.data?.id);
     return response.data;
   } catch (error: any) {
-    functions.logger.error('❌ Failed to create stylist profile:', error.message);
+    console.error('❌ Failed to create stylist profile:', error.message);
     return null;
   }
 }
@@ -310,10 +308,10 @@ async function createClientProfile(clerkUser: any, directusUserId?: string) {
       body: JSON.stringify(clientData),
     });
 
-    functions.logger.info('✅ Client profile created:', response.data?.id);
+    console.log('✅ Client profile created:', response.data?.id);
     return response.data;
   } catch (error: any) {
-    functions.logger.error('❌ Failed to create client profile:', error.message);
+    console.error('❌ Failed to create client profile:', error.message);
     return null;
   }
 }
@@ -339,10 +337,10 @@ async function updateUserProfile(clerkUser: any) {
           phone_number: clerkUser.phone_numbers?.[0]?.phone_number || '',
         }),
       });
-      functions.logger.info('✅ User profile updated:', userId);
+      console.log('✅ User profile updated:', userId);
     }
   } catch (error: any) {
-    functions.logger.error('❌ Failed to update user profile:', error.message);
+    console.error('❌ Failed to update user profile:', error.message);
   }
 }
 
@@ -357,15 +355,15 @@ async function deleteUserProfile(clerkUser: any) {
       await directusRequest(`/items/user_profiles/${userId}`, {
         method: 'DELETE',
       });
-      functions.logger.info('✅ User profile deleted:', userId);
+      console.log('✅ User profile deleted:', userId);
     }
   } catch (error: any) {
-    functions.logger.error('❌ Failed to delete user profile:', error.message);
+    console.error('❌ Failed to delete user profile:', error.message);
   }
 }
 
 export function createWebhookHandler() {
-  return async (req: Request, res: Response) => {
+  return async (req: any, res: any) => {
     if (req.method !== 'POST') {
       res.status(405).json({ error: 'Method not allowed' });
       return;
@@ -382,15 +380,15 @@ export function createWebhookHandler() {
         'svix-signature': headers['svix-signature'] as string,
       });
 
-      const eventType = evt.type;
-      const data = evt.data;
-      const eventId = evt.id;
+      const eventType = (evt as any).type;
+      const data = (evt as any).data;
+      const eventId = (evt as any).id;
 
-      functions.logger.info(`Webhook received: ${eventType}`, { eventId });
+      console.log(`Webhook received: ${eventType}`, { eventId });
 
       // Idempotency check
       if (isEventProcessed(eventId)) {
-        functions.logger.info('Event already processed, skipping:', eventId);
+        console.log('Event already processed, skipping:', eventId);
         res.status(200).json({ success: true, idempotent: true });
         return;
       }
@@ -420,7 +418,7 @@ export function createWebhookHandler() {
           debugEntry.status = 'success';
           break;
         default:
-          functions.logger.info(`Unhandled event type: ${eventType}`);
+          console.log(`Unhandled event type: ${eventType}`);
       }
 
       markEventProcessed(eventId);
@@ -428,7 +426,7 @@ export function createWebhookHandler() {
 
       res.status(200).json({ success: true });
     } catch (err: any) {
-      functions.logger.error('Webhook error:', err);
+      console.error('Webhook error:', err);
       res.status(400).json({ error: err.message });
     }
   };

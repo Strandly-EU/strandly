@@ -235,9 +235,9 @@ async function handlePaymentIntentSucceeded(paymentIntent: Stripe.PaymentIntent)
         try {
           const customer = await stripeService.getCustomer(paymentIntent.customer);
           // Handle both Customer and DeletedCustomer types
-          if (customer && 'email' in customer && !customer.deleted) {
-            customerEmail = customer.email || customerEmail;
-            customerName = customer.name || customerName || (customerEmail ? customerEmail.split('@')[0] : '');
+          if (customer && 'email' in customer && !(customer as any).deleted) {
+            customerEmail = (customer as any).email || customerEmail;
+            customerName = (customer as any).name || customerName || (customerEmail ? customerEmail.split('@')[0] : '');
           }
         } catch (error) {
           console.warn('Failed to get customer details for email:', error);
@@ -384,7 +384,7 @@ async function handlePaymentIntentFailed(paymentIntent: Stripe.PaymentIntent): P
       if (paymentIntent.customer && typeof paymentIntent.customer === 'string') {
         try {
           const customer = await stripeService.getCustomer(paymentIntent.customer);
-          if (customer && 'email' in customer && !customer.deleted) {
+          if (customer && 'email' in customer && !(customer as any).deleted) {
             customerEmail = customer.email || customerEmail;
             customerName = customer.name || customerName || (customerEmail ? customerEmail.split('@')[0] : '');
           }
@@ -542,13 +542,13 @@ async function handleChargeRefunded(charge: Stripe.Charge): Promise<void> {
       // Get customer email from payment intent or Stripe customer
       let customerEmail = paymentIntent.receipt_email || '';
       let customerName = paymentIntent.metadata.customerName || '';
-      
+
       if (paymentIntent.customer && typeof paymentIntent.customer === 'string') {
         try {
           const customer = await stripeService.getCustomer(paymentIntent.customer);
-          if (customer && 'email' in customer && !customer.deleted) {
-            customerEmail = customer.email || customerEmail;
-            customerName = customer.name || customerName || (customerEmail ? customerEmail.split('@')[0] : '');
+          if (customer && 'email' in customer && !(customer as any).deleted) {
+            customerEmail = (customer as any).email || customerEmail;
+            customerName = (customer as any).name || customerName || (customerEmail ? customerEmail.split('@')[0] : '');
           }
         } catch (error) {
           console.warn('Failed to get customer details for email:', error);

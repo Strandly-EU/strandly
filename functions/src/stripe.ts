@@ -1,8 +1,6 @@
-import { Request, Response } from 'express';
-import * as functions from 'firebase-functions';
-import * as express from 'express';
-import * as cors from 'cors';
-import * as crypto from 'crypto';
+import express from 'express';
+import cors from 'cors';
+import crypto from 'crypto';
 
 // Import existing routes from stripe-server
 import { paymentRoutes } from './routes/payment-routes';
@@ -18,39 +16,17 @@ import { getMetricsSummary } from './services/metrics-service';
 const stripeApp = express();
 
 // Request ID middleware
-stripeApp.use((req: express.Request, res: express.Response, next: express.NextFunction) => {
-  (req as any).id = crypto.randomUUID();
-  res.setHeader('X-Request-ID', (req as any).id);
+stripeApp.use((req: any, res: any, next: any) => {
+  req.id = crypto.randomUUID();
+  res.setHeader('X-Request-ID', req.id);
   next();
 });
 
-// CORS configuration
-const allowedOrigins = [
-  'https://strandlyeu.com',
-  'https://dev.strandlyeu.com',
-  'https://app.strandlyeu.com',
-  process.env.FRONTEND_URL,
-].filter(Boolean);
-
-const isAllowedOrigin = (origin: string | undefined): boolean => {
-  if (!origin) return false;
-  if (allowedOrigins.includes(origin)) return true;
-  if (origin.match(/^https:\/\/([a-zA-Z0-9-]+\.)?strandlyeu\.com$/)) return true;
-  if (process.env.NODE_ENV === 'development' && origin.match(/^http:\/\/localhost(:\d+)?$/)) return true;
-  return false;
-};
-
+// CORS configuration - simplified for Firebase
 stripeApp.use(cors({
-  origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
-    if (!origin || isAllowedOrigin(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error('Not allowed by CORS'));
-    }
-  },
+  origin: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'Stripe-Signature'],
-  credentials: true,
 }));
 
 // Apply metrics middleware
@@ -63,7 +39,7 @@ stripeApp.use('/api/webhook', webhookRoutes);
 stripeApp.use(express.json());
 
 // Health check
-stripeApp.get('/health', (req, res) => {
+stripeApp.get('/health', (req: any, res: any) => {
   try {
     const metrics = getMetricsSummary();
     const formatRate = (rate: number): string => {
@@ -113,7 +89,7 @@ stripeApp.use('/api/gdpr', gdprRoutes);
 stripeApp.use('/api/metrics', metricsRoutes);
 
 // Root endpoint
-stripeApp.get('/', (req, res) => {
+stripeApp.get('/', (req: any, res: any) => {
   res.json({
     service: 'Stripe Server',
     version: '1.0.0',
@@ -131,8 +107,8 @@ stripeApp.get('/', (req, res) => {
 // Error handling
 stripeApp.use(errorTrackingMiddleware);
 
-stripeApp.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  const requestId = (req as any).id || crypto.randomUUID();
+stripeApp.use((err: any, req: any, res: any, next: any) => {
+  const requestId = req.id || crypto.randomUUID();
   logger.error('Server error:', err);
   res.status(err.status || 500).json({
     error: 'An internal server error occurred. Please try again.',
@@ -142,7 +118,7 @@ stripeApp.use((err: any, req: express.Request, res: express.Response, next: expr
 });
 
 // 404 handler
-stripeApp.use((req, res) => {
+stripeApp.use((req: any, res: any) => {
   res.status(404).json({
     error: 'Not found',
     path: req.path,
