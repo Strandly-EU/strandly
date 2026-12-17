@@ -46,10 +46,10 @@ export default defineConfig(({ mode }) => {
         getEnv("VITE_STRIPE_PUBLISHABLE_KEY", "")
       ),
       "import.meta.env.VITE_STRIPE_SERVER_URL": JSON.stringify(
-        getEnv("VITE_STRIPE_SERVER_URL", "/.netlify/functions/stripe")
+        getEnv("VITE_STRIPE_SERVER_URL", "/api/stripe")
       ),
       "import.meta.env.VITE_WEBHOOK_SERVER_URL": JSON.stringify(
-        getEnv("VITE_WEBHOOK_SERVER_URL", "/.netlify/functions/webhook")
+        getEnv("VITE_WEBHOOK_SERVER_URL", "/api/webhook")
       ),
     },
 
