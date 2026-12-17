@@ -1,0 +1,15 @@
+name: Keep Render CMS Alive
+
+on:
+  schedule:
+    - cron: '*/14 * * * *'  # Every 14 minutes
+  workflow_dispatch:  # Allow manual trigger
+
+jobs:
+  ping-directus:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Directus CMS
+        run: |
+          curl -f https://strandly.onrender.com/health || curl -f https://strandly.onrender.com/api/ || echo "Health endpoint not available, pinging root"
+          curl -f https://strandly.onrender.com/api/ || echo "Directus API ping completed"
