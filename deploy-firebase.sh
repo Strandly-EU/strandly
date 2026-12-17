@@ -9,7 +9,7 @@ echo "🚀 Starting Firebase deployment for Strandly..."
 
 # Check if user is logged in to Firebase
 echo "📋 Checking Firebase login status..."
-firebase login --no-localhost || {
+firebase projects:list > /dev/null 2>&1 || {
   echo "❌ Please login to Firebase first:"
   echo "   firebase login"
   exit 1
