@@ -1,0 +1,14 @@
+name: Keep Render Studio Alive
+
+on:
+  schedule:
+    - cron: '*/14 * * * *'  # Every 14 minutes
+  workflow_dispatch:  # Allow manual trigger
+
+jobs:
+  ping-studio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render Studio
+        run: |
+          curl -f https://koech-studio-yp71.onrender.com/health || curl -f https://koech-studio-yp71.onrender.com/admin || echo "Studio ping completed"
