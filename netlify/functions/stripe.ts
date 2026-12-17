@@ -4,16 +4,16 @@ import serverless from 'serverless-http';
 import cors from 'cors';
 import crypto from 'crypto';
 
-// Import existing routes from stripe-server
-import { paymentRoutes } from '../functions/src/routes/payment-routes';
-import { connectRoutes } from '../functions/src/routes/connect-routes';
-import { payoutRoutes } from '../functions/src/routes/payout-routes';
-import { gdprRoutes } from '../functions/src/routes/gdpr-routes';
-import { metricsRoutes } from '../functions/src/routes/metrics-routes';
-import { webhookRoutes } from '../functions/src/routes/webhook-routes';
-import { logger } from '../functions/src/utils/logger';
-import { metricsMiddleware, errorTrackingMiddleware } from '../functions/src/middleware/metrics';
-import { getMetricsSummary } from '../functions/src/services/metrics-service';
+// Import existing routes from stripe-server (parent directory)
+import { paymentRoutes } from '../../stripe-server/routes/payment-routes.js';
+import { connectRoutes } from '../../stripe-server/routes/connect-routes.js';
+import { payoutRoutes } from '../../stripe-server/routes/payout-routes.js';
+import { gdprRoutes } from '../../stripe-server/routes/gdpr-routes.js';
+import { metricsRoutes } from '../../stripe-server/routes/metrics-routes.js';
+import { webhookRoutes } from '../../stripe-server/routes/webhook-routes.js';
+import { logger } from '../../stripe-server/utils/logger.js';
+import { metricsMiddleware, errorTrackingMiddleware } from '../../stripe-server/middleware/metrics.js';
+import { getMetricsSummary } from '../../stripe-server/services/metrics-service.js';
 
 const stripeApp = express();
 
