@@ -1,0 +1,21 @@
+{
+  "projects": {
+    "default": "strandly-app",
+    "production": "strandly-prod"
+  },
+  "targets": {
+    "strandly-app": {
+      "hosting": {
+        "app": [
+          "strandly-pwa"
+        ]
+      },
+      "functions": {
+        "strandly-functions": {
+          "codebase": "default",
+          "location": "europe-west1"
+        }
+      }
+    }
+  }
+}
