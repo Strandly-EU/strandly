@@ -1,7 +1,7 @@
 import { Handler } from '@netlify/functions';
 import { Webhook } from 'svix';
 import { fetch, FormData } from 'node-fetch-native';
-import { Directus } from '@directus/sdk';
+import { createDirectus, rest } from '@directus/sdk';
 
 // Environment variables
 const WEBHOOK_SECRET = process.env.CLERK_WEBHOOK_SECRET || process.env.VITE_CLERK_WEBHOOK_SECRET || '';
@@ -17,11 +17,8 @@ if (!DIRECTUS_TOKEN) {
 }
 
 // Initialize Directus
-const directus = new Directus(DIRECTUS_URL, {
-  auth: {
-    staticToken: DIRECTUS_TOKEN,
-  },
-});
+const directus = createDirectus(DIRECTUS_URL)
+  .with(rest({ token: DIRECTUS_TOKEN }));
 
 // In-memory event tracking for idempotency
 const processedEvents = new Map<string, { processed: boolean; timestamp: number }>();
@@ -97,6 +94,45 @@ async function directusRequest(endpoint: string, options: any = {}) {
   }
 
   return await response.json().catch(() => ({} as any));
+}
+
+// Helper function to create users in Directus
+async function createDirectusUser(userData: any) {
+  try {
+    const result = await directusRequest('/users', {
+      method: 'POST',
+      body: JSON.stringify(userData),
+    });
+    return result.data;
+  } catch (error: any) {
+    console.error('Error creating Directus user:', error);
+    throw error;
+  }
+}
+
+// Helper function to update users in Directus
+async function updateDirectusUser(userId: string, userData: any) {
+  try {
+    const result = await directusRequest(`/users/${userId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(userData),
+    });
+    return result.data;
+  } catch (error: any) {
+    console.error('Error updating Directus user:', error);
+    throw error;
+  }
+}
+
+// Helper function to get users from Directus
+async function getDirectusUser(clerkId: string) {
+  try {
+    const result = await directusRequest(`/users?filter={ "clerk_id": { "_eq": "${clerkId}" } }`);
+    return result.data?.[0] || null;
+  } catch (error: any) {
+    console.error('Error getting Directus user:', error);
+    return null;
+  }
 }
 
 async function createUserProfile(clerkUser: any): Promise<any> {

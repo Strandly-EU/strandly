@@ -1,68 +1,73 @@
 /**
- * Structured Logging Utility
- * 
+ * Structured Logging Utility for Netlify Functions
+ *
  * GDPR & SOC2 Compliant Logging
  * - Never logs PII (Personal Identifiable Information)
  * - Structured JSON format for easy parsing
- * - Separate error and access logs
+ * - Console-based (no file storage in serverless)
  * - Supports log levels and filtering
  */
 
-import winston from 'winston';
+import crypto from 'crypto';
 
-// Custom format to remove PII
-const removePII = winston.format((info) => {
-  // Remove common PII fields
+// Remove PII from log data
+function removePII(data: any): any {
   const piiFields = ['email', 'phone', 'name', 'address', 'ssn', 'cardNumber'];
+  const sanitized = { ...data };
   piiFields.forEach(field => {
-    if (info[field]) {
-      delete info[field];
+    if (sanitized[field]) {
+      delete sanitized[field];
     }
   });
-  return info;
-});
-
-// Create logger instance
-export const logger = winston.createLogger({
-  level: process.env.LOG_LEVEL || 'info',
-  format: winston.format.combine(
-    winston.format.timestamp(),
-    winston.format.errors({ stack: true }),
-    removePII(),
-    winston.format.json()
-  ),
-  defaultMeta: {
-    service: 'stripe-server',
-    environment: process.env.NODE_ENV || 'development',
-  },
-  transports: [
-    // Error logs
-    new winston.transports.File({
-      filename: 'logs/error.log',
-      level: 'error',
-      maxsize: 5242880, // 5MB
-      maxFiles: 5,
-    }),
-    // Combined logs
-    new winston.transports.File({
-      filename: 'logs/combined.log',
-      maxsize: 5242880, // 5MB
-      maxFiles: 5,
-    }),
-  ],
-});
-
-// Add console transport in development
-if (process.env.NODE_ENV !== 'production') {
-  logger.add(
-    new winston.transports.Console({
-      format: winston.format.combine(
-        winston.format.colorize(),
-        winston.format.simple()
-      ),
-    })
-  );
+  return sanitized;
 }
+
+// Hash ID for logging (one-way hash, not reversible)
+function hashId(id: string): string {
+  return crypto.createHash('sha256').update(id).digest('hex').substring(0, 16);
+}
+
+const logLevel = process.env.LOG_LEVEL || 'info';
+
+export const logger = {
+  info: (message: string, data?: any) => {
+    if (logLevel === 'error') return;
+    console.log(JSON.stringify({
+      level: 'info',
+      message,
+      timestamp: new Date().toISOString(),
+      ...removePII(data),
+    }));
+  },
+  error: (message: string, error?: any, data?: any) => {
+    console.error(JSON.stringify({
+      level: 'error',
+      message,
+      timestamp: new Date().toISOString(),
+      error: error?.message,
+      stack: process.env.NODE_ENV === 'development' ? error?.stack : undefined,
+      ...removePII(data),
+    }));
+  },
+  warn: (message: string, data?: any) => {
+    if (logLevel === 'error') return;
+    console.warn(JSON.stringify({
+      level: 'warn',
+      message,
+      timestamp: new Date().toISOString(),
+      ...removePII(data),
+    }));
+  },
+  debug: (message: string, data?: any) => {
+    if (logLevel !== 'debug') return;
+    console.debug(JSON.stringify({
+      level: 'debug',
+      message,
+      timestamp: new Date().toISOString(),
+      ...removePII(data),
+    }));
+  },
+};
 
 /**
  * Log payment event (without PII)
@@ -113,16 +118,6 @@ export function logAccess(
 }
 
 /**
- * Hash ID for logging (one-way hash, not reversible)
- * This allows tracking without exposing real IDs
- */
-import crypto from 'crypto';
-
-function hashId(id: string): string {
-  return crypto.createHash('sha256').update(id).digest('hex').substring(0, 16);
-}
-
-/**
  * Log error (sanitized, no stack traces in production)
  */
 export function logError(
@@ -133,9 +128,7 @@ export function logError(
     [key: string]: any;
   }
 ) {
-  logger.error('Error occurred', {
-    message: error.message,
-    stack: process.env.NODE_ENV === 'development' ? error.stack : undefined,
+  logger.error('Error occurred', error, {
     ...context,
     userId: context?.userId ? hashId(context.userId) : undefined,
   });

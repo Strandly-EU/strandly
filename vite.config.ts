@@ -14,8 +14,8 @@ export default defineConfig(({ mode }) => {
   let clerkKey = getEnv("VITE_CLERK_PUBLISHABLE_KEY", "");
 
   if (!clerkKey) {
-    console.error("\n❌ ERROR: VITE_CLERK_PUBLISHABLE_KEY is not set!");
-    console.error("Add it to your .env or Sliplane build environment.\n");
+    console.warn("\n⚠️  WARNING: VITE_CLERK_PUBLISHABLE_KEY is not set!");
+    console.warn("Authentication will not work without it.\n");
   } else if (isDevelopment && clerkKey.startsWith("pk_live_")) {
     console.warn(
       "\n⚠️  WARNING: You’re using a production Clerk key (pk_live_...) in development!\n" +
