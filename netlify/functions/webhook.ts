@@ -1,6 +1,7 @@
 import { Handler } from '@netlify/functions';
 import { Webhook } from 'svix';
 import { fetch, FormData } from 'node-fetch-native';
+import { Directus } from '@directus/sdk';
 
 // Environment variables
 const WEBHOOK_SECRET = process.env.CLERK_WEBHOOK_SECRET || process.env.VITE_CLERK_WEBHOOK_SECRET || '';
@@ -14,6 +15,13 @@ if (!WEBHOOK_SECRET) {
 if (!DIRECTUS_TOKEN) {
   throw new Error('Please add VITE_DIRECTUS_TOKEN to environment variables');
 }
+
+// Initialize Directus
+const directus = new Directus(DIRECTUS_URL, {
+  auth: {
+    staticToken: DIRECTUS_TOKEN,
+  },
+});
 
 // In-memory event tracking for idempotency
 const processedEvents = new Map<string, { processed: boolean; timestamp: number }>();
@@ -35,36 +43,6 @@ function isEventProcessed(eventId: string): boolean {
 
 function markEventProcessed(eventId: string) {
   processedEvents.set(eventId, { processed: true, timestamp: Date.now() });
-}
-
-async function directusRequest(endpoint: string, options: RequestInit = {}) {
-  const url = `${DIRECTUS_URL}${endpoint}`;
-  const method = (options.method || 'GET') as string;
-
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
-      ...options.headers,
-    },
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text().catch(() => '');
-    let errorData: any = {};
-    try {
-      errorData = errorText ? JSON.parse(errorText) : {};
-    } catch { }
-
-    const errorMessage = errorData.errors?.[0]?.message || errorData.message || response.statusText || 'Unknown error';
-    const error = new Error(`Directus API error: ${response.status} - ${errorMessage}`) as any;
-    error.response = { status: response.status, data: errorData, text: errorText };
-    error.errors = errorData.errors || [];
-    throw error;
-  }
-
-  return await response.json().catch(() => ({} as any));
 }
 
 async function uploadClerkImageToDirectus(clerkImageUrl: string): Promise<string | null> {
@@ -92,6 +70,33 @@ async function uploadClerkImageToDirectus(clerkImageUrl: string): Promise<string
     console.warn('⚠️ Exception during Clerk image upload to Directus:', { error: error?.message });
     return null;
   }
+}
+
+async function directusRequest(endpoint: string, options: any = {}) {
+  const response = await fetch(`${DIRECTUS_URL}${endpoint}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${DIRECTUS_TOKEN}`,
+      ...options.headers,
+    },
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text().catch(() => '');
+    let errorData: any = {};
+    try {
+      errorData = errorText ? JSON.parse(errorText) : {};
+    } catch { }
+
+    const errorMessage = errorData.errors?.[0]?.message || errorData.message || response.statusText || 'Unknown error';
+    const error = new Error(`Directus API error: ${response.status} - ${errorMessage}`) as any;
+    error.response = { status: response.status, data: errorData, text: errorText };
+    error.errors = errorData.errors || [];
+    throw error;
+  }
+
+  return await response.json().catch(() => ({} as any));
 }
 
 async function createUserProfile(clerkUser: any): Promise<any> {

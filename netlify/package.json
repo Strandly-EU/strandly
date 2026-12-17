@@ -15,6 +15,7 @@
     "express": "^4.19.2",
     "express-rate-limit": "^7.3.1",
     "googleapis": "^166.0.0",
+    "node-fetch-native": "^1.6.7",
     "serverless-http": "^2.3.0",
     "stripe": "^19.3.0",
     "svix": "^1.76.1",
