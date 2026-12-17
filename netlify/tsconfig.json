@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "target": "es2017",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "moduleResolution": "node",
+    "noImplicitAny": false,
+    "strict": false
+  },
+  "include": [
+    "functions/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

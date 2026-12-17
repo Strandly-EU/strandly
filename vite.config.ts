@@ -46,10 +46,10 @@ export default defineConfig(({ mode }) => {
         getEnv("VITE_STRIPE_PUBLISHABLE_KEY", "")
       ),
       "import.meta.env.VITE_STRIPE_SERVER_URL": JSON.stringify(
-        getEnv("VITE_STRIPE_SERVER_URL", "https://europe-west1-strandly-app.cloudfunctions.net/stripeApi")
+        getEnv("VITE_STRIPE_SERVER_URL", "/.netlify/functions/stripe")
       ),
       "import.meta.env.VITE_WEBHOOK_SERVER_URL": JSON.stringify(
-        getEnv("VITE_WEBHOOK_SERVER_URL", "https://europe-west1-strandly-app.cloudfunctions.net/clerkWebhook")
+        getEnv("VITE_WEBHOOK_SERVER_URL", "/.netlify/functions/webhook")
       ),
     },
 
