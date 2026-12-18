@@ -1,4 +1,4 @@
-name: Keep Render CMS Alive
+name: Keep Render Services Alive
 
 on:
   schedule:
@@ -6,10 +6,17 @@ on:
   workflow_dispatch:  # Allow manual trigger
 
 jobs:
-  ping-directus:
+  ping-services:
     runs-on: ubuntu-latest
     steps:
       - name: Ping Directus CMS
         run: |
-          curl -f https://strandly.onrender.com/health || curl -f https://strandly.onrender.com/api/ || echo "Health endpoint not available, pinging root"
-          curl -f https://strandly.onrender.com/api/ || echo "Directus API ping completed"
+          curl -f https://api.strandlyeu.com/health || curl -f https://api.strandlyeu.com/api || echo "Directus ping completed"
+      
+      - name: Ping Webhook Server
+        run: |
+          curl -f https://strandly-webhook-server.onrender.com/health || echo "Webhook server ping completed"
+      
+      - name: Ping Stripe Server
+        run: |
+          curl -f https://strandly-stripe-server.onrender.com/health || echo "Stripe server ping completed"
